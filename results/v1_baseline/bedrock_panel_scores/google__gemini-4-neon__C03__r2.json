@@ -1,0 +1,96 @@
+{
+  "key": "google__gemini-4-neon__C03__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance release at 3:30 PM accidentally stored (cached) and shared signed-in account data, so some web users saw another person's name and org on the dashboard.",
+        "correct": false,
+        "reason": "It identifies caching as the cause but omits the key mechanism: the release made private responses publicly cacheable, and the CDN reused them for the same URL without distinguishing users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "An emergency cache wipe was done at 5:02 PM and a fix for web users shipped at 5:20 PM. The wipe spiked server traffic from 1,200 to 19,000 requests/second, causing about 6 minutes of errors. Traffic handled by the cache has since recovered from 11% to 87% (normally 93%).",
+        "correct": false,
+        "reason": "It captures the traffic spike and error duration but omits what the CDN fix did, the origin revert under review, and why logged-in requests caused the spike: the CDN does not merge them."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "An estimated ~410 mismatched responses between 3:30 and 5:20 PM. It is only an estimate because logs sample 10% of traffic, so an exact list of affected users can't be pulled. The number of users is not stated.",
+        "correct": false,
+        "reason": "The answer captures the estimated 410 responses and the sampling caveat, but omits the 17 users identified in the sampled logs and incorrectly says no user count was stated."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Until the full rollback ships, older mobile apps (~3% of mobile traffic) can still cross-share role-restricted team member data.",
+        "correct": false,
+        "reason": "It captures the cross-user exposure for older mobile apps and its approximate scale, but omits the header mismatch that bypasses the fix and the other API routes that remain public until the origin re"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An emergency cache wipe at 5:02 PM also spiked server traffic from 1,200 to 19,000 requests/second",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the cache is or why wiping it would flood the servers, and the closing caveat likewise doesn't explain why older mobile apps remain exposed or what the \"full rollback\" is versus the fix already shipped.",
+      "insider_traps_in_note": [
+        "SEC-0912"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the incident, explains the exposure and sampling uncertainty, quantifies the cache-wipe disruption and recovery, and states the remaining older-mobile-app risk without relying on unexplained internal references.",
+      "insider_traps_in_note": [
+        "SEC-0912"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An emergency cache wipe at 5:02 PM also spiked server traffic from 1,200 to 19,000 requests/second, causing ~6 minutes of errors.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the cache does or why clearing it forced more requests onto the servers, leaving Nina unable to understand the traffic spike or subsequent recovery figures.",
+      "insider_traps_in_note": [
+        "SEC-0912"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "~3% of mobile traffic",
+        "why": "The transcript says legacy 4.x clients account for about 3% of mobile sessions. It does not establish what share of mobile request traffic those sessions generate."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C05__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Kenji — since Thursday, tickstream subscribers across the fleet have been disconnecting daily at 14:02 UTC, missing about three seconds of market data each time. A recent infrastructure upgrade caused routine security certificate renewals to interrupt live connections, and all servers were renewing simultaneously.\n\nToday we rolled back the upgrade and configured renewals to spread out over six hours. At 14:02, we saw zero disconnects and zero forced connection closures on sampled servers, down from roughly 1,900 closures per server in the original sample.\n\nThe immediate issue appears resolved. A permanent infrastructure fix is planned for the next release. The remaining product risk is that reconnecting still doesn't recover missed ticks. We’ll need to add stream replay support to close that gap.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

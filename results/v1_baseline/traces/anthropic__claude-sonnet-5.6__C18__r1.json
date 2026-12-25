@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C18__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Grace, at yesterday's traffic peak, the shared database that enforces customer request limits reached 84% of processor capacity. Checking it on every request also added 3.8 milliseconds of delay (measured at the slowest 1%).\n\nWe plan to let each server reserve small batches of a customer's allowance. In load tests, database load fell to about 11% and added delay to 0.18 milliseconds.\n\nTesting exposed a flaw: one customer limited to 20 requests per minute got 238. Customers below 600 per minute will therefore keep the old, slower check.\n\nThe catch: larger customers can still briefly exceed limits, by about 8.5% in testing. We'll first observe for 24 hours in production without enforcing the new method, then roll out gradually if excess stays within 10%. We can switch back instantly.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

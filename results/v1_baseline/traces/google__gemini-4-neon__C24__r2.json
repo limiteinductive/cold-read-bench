@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C24__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Sam — quick heads-up from yesterday's search outage. During our nightly catalog update, search got overloaded and silently hid huge chunks of products from results pages, plus threw some errors.\n\nTo stop showing incomplete catalogs, we're shipping a fallback Thursday that serves saved hourly snapshots of popular searches whenever search struggles.\n\nNeed two results-page updates to land with it:\n• When the response has `stale: true`, show a \"Results may be out of date\" banner using the `as_of` timestamp.\n• On a `503` (includes `Retry-After`), show a \"try again shortly\" message instead of an empty page.\n\nThe catch while fallback is active: prices and stock can be up to an hour old (product pages still live-check), and rare searches or pages past page 5 will get that 503.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1039,
+  "completion_tokens": 2782,
+  "latency_s": 22.26,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

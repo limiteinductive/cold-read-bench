@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C14__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "**Chloe — quick note on the billing-tier column rename before Q1 pricing.**\n\nThe obvious fix (rename the column in place) fails. Postgres does it instantly, but our servers take ~20 minutes to finish rolling out, and any older server still serving traffic errors out the moment the rename lands. We reproduced that on staging: checkout was broken for about 20 minutes.\n\nInstead we add the new column beside the old one, keep them mirrored automatically, then shift reads and writes gradually behind switches we can flip off. Backfilling 180M rows in small chunks keeps replica lag under 0.5s (limit 1.5s) and takes ~5 hours.\n\nCatch: both columns coexist for at least three days after launch. Rollback is one switch flip, no data repair.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note opens by naming the exact change (billing-tier column rename ahead of Q1 pricing), plainly explains why the in-place rename breaks older servers during the ~20-minute rollout (with a staging reproduction where checkout broke for 20 minutes), describes",
+    "insider_traps_in_note": []
+  }
+}

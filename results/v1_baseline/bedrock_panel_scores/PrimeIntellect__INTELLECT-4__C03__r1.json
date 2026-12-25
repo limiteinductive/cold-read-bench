@@ -1,0 +1,86 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C03__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance change at 3:30pm accidentally made API responses shareable across users, so some customers saw someone else's name and org on their dashboard summary card.",
+        "correct": false,
+        "reason": "The answer describes the exposure but omits the key mechanism: the CDN cached one user's private dashboard response as public and served it to other users requesting the same URL."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It was stopped at 5:20pm by turning caching off for those requests, and the original change is being reverted. The full cache reset at 5:02pm backfired because origin traffic spiked from ~1,200 to ~19,000 requests/sec, pinning API servers and causing errors for ~6 minutes; cache hit rate fell from 93% to 11% (now back to 87%).",
+        "correct": false,
+        "reason": "It matches the mitigation and the scale of the traffic spike, but omits why the purge caused that spike: the CDN does not merge logged-in requests."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "An estimated ~400 users saw mismatched data. The figure is based on sampled logs, so it is an estimate, not an exact count.",
+        "correct": false,
+        "reason": "The cold answer correctly describes the figure as an estimate from sampled logs, but it mistakes roughly 410 wrong responses for roughly 400 distinct affected users."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Users on the older mobile app (4.x), which sends its session differently, could still see wrong data in some per-team member lists until the revert ships; a fix goes out today.",
+        "correct": false,
+        "reason": "It captures the legacy-app exposure on team member lists but omits that other API routes remain marked public until the origin revert ships."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Before, origin handled ~1,200 requests/sec; a full cache reset at 5:02pm spiked it to ~19,000",
+      "failing_quote_verified": true,
+      "reason": "\"Origin\", the \"full cache reset\" and \"cache hit rate\" are never explained, so a reader who doesn't know caching can't tell what the reset was, why it was done, or why it caused a traffic spike and errors.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Before, origin handled ~1,200 requests/sec; a full cache reset at 5:02pm spiked it to ~19,000, pinning API servers and causing errors for ~6 minutes.",
+      "failing_quote_verified": true,
+      "reason": "Nina is never told what \"origin\" means or why a cache reset makes its traffic surge and overloads the API servers, so the key load numbers and their causal link are not self-contained.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We estimate ~400 users saw mismatched data",
+        "why": "The estimate was about 410 mismatched responses, not 400 distinct users. The sampled logs identified 17 distinct users whose data was exposed, but did not establish how many distinct users saw mismatched data."
+      },
+      {
+        "exact_quote": "a fix goes out today",
+        "why": "The transcript says the revert was in review and identifies an alternative fix, but gives no commitment that either would ship that day."
+      }
+    ]
+  }
+}

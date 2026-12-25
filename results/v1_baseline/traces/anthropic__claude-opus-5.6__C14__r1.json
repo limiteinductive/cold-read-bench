@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C14__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Chloe, we're renaming the customer billing plan field in the accounts database before the Q1 pricing launch. In staging, a direct rename broke checkout for nearly 20 minutes because servers still running old code looked for the old name.\n\nInstead, we'll keep both names in sync while we switch over gradually, with flags to switch back. Copying existing data in smaller batches takes about 5.2 hours instead of 1.9, but in testing it cut the peak delay in our read-only database copies from 4.8 seconds to under 0.4, within our 1.5-second limit.\n\nThe main catch: if old code loads an account just before a plan change and then saves it, it could still restore the old plan. We need to close that gap before switching over, as our mismatch alert wouldn't catch it.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

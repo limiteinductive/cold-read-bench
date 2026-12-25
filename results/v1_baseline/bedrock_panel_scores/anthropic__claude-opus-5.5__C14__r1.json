@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C14__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "In staging, renaming the field in one step broke checkout for about 20 minutes, because older app servers kept using the old name until the rollout finished.",
+        "correct": true,
+        "reason": "Both answers explain that a direct rename causes errors because old servers still reference the old column name during the roughly 20-minute rollout."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: keep both names in sync temporarily, copy existing data in small batches, then gradually switch over behind feature flags over several days. Rollback: if anything looks off, turn the flags back off, with no data cleanup needed.",
+        "correct": false,
+        "reason": "The rollback matches, but the rollout replaces the explicit 20-minute waits and writes-before-reads sequence with a vague multi-day switchover and omits the clean 72-hour soak before dropping the old "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The slower copy takes about 5 hours and keeps backup database delays under 0.4 seconds (the limit is 1.5). Copying quickly caused delays of up to 4.8 seconds, so checkout showed stale data.",
+        "correct": false,
+        "reason": "It captures the slower copy’s duration and the faster copy’s lag breach, but omits the 1.9-hour runtime for larger batches and adds an unsupported claim that checkout showed stale data."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not say this in those words, but it indicates the data copy should not be rushed: copying quickly delayed backup databases by up to 4.8 seconds (the limit is 1.5), so checkout showed stale data.",
+        "correct": false,
+        "reason": "The cold reader discusses replication lag from rushing the data copy, not the required 20-minute server drain and 72-hour clean soak that prevent old servers from failing or writing stale data."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An early fix also briefly reverted customer plan upgrades.",
+      "failing_quote_verified": true,
+      "reason": "The note mentions an \"early fix\" without saying what it was or why it would revert customers' upgrades, so a cold reader cannot tell what happened or whether the shipped approach avoids it.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An early fix also briefly reverted customer plan upgrades.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the early fix was or why it reverted plan upgrades, leaving a significant incident and how the new approach prevents it unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "so checkout showed stale data.",
+        "why": "The transcript says the replica lag triggered stale-read alerts in checkout, not that checkout actually displayed stale data."
+      }
+    ]
+  }
+}

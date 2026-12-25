@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C17__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Victor — We found the lightweight WebAssembly sandbox met our latency, memory, and tenant-isolation targets, but four enterprise tenants’ plugins rely on native C extensions that cannot run in it. We’re shipping a dual-runtime rollout: 94% of plugins move to the new sandbox, while those four stay on the old container runtime. Before/after: cold start drops from 1.44s to 120ms, memory per instance from 92 MiB to about 4 MiB, and throughput stays within 8% of current. The catch: we must keep a small warm pool for those four tenants, so we can shrink but not fully eliminate the $18k/mo cost until they migrate. Rollback is a config flag.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1350,
+  "completion_tokens": 719,
+  "latency_s": 2.44,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

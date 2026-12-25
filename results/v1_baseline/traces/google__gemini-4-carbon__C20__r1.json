@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C20__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Priya — update on the checkout mis-tap tickets. Since the brand refresh, our new font resized text mid-load and the promo banner popped in late, pushing Pay down right as shoppers reached for it so they hit Apply Coupon instead.\n\nTomorrow’s release keeps both the font and banner, but matches the backup font’s sizing and reserves space upfront for the banner and card logos. In tests, tapping Pay worked 50/50 times (up from 31/50).\n\nOne catch: ~6% of mobile shoppers on very slow connections could still see a small jump from taller holiday banners—we filed MKT-311 to cap their height.",
+  "finish_reason": "STOP",
+  "error": ""
+}

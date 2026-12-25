@@ -1,0 +1,98 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C04__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A brief health-check hiccup made the service directory answer \"no such database,\" and every DNS cache in the path held that wrong answer for up to 5 minutes per hiccup. There were 31 hiccups in 15 minutes, so the bad answer kept refreshing itself, even though the database itself failed over fine within seconds.",
+        "correct": true,
+        "reason": "Both answers explain that repeated health-check flaps refreshed cached DNS responses saying the database did not exist, keeping checkout down after failover had completed."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The cache time for \"doesn't exist\" answers was cut from 5 minutes to 5 seconds in both DNS layers, and the health-check failure threshold was raised so a single blip won't trigger it.",
+        "correct": false,
+        "reason": "It captures the DNS cache change and the direction of the health-check change, but omits the new three-failure threshold and the pending fix to serve the last known-good address."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't reach the database for 22 minutes; there were 31 hiccups in 15 minutes; \"doesn't exist\" lookups ran roughly 50x normal.",
+        "correct": false,
+        "reason": "The answer captures the roughly 50× spike but misstates the 22 minutes as a database outage rather than checkout lookup failures persisting after a four-minute network blip, and adds an unsupported 15"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Until a code fix merges mid-January, a failover can still briefly return \"no such database\" — worst case about 20 seconds of checkout errors, not 22 minutes.",
+        "correct": true,
+        "reason": "Both answers say that before the fix merges, a failover can briefly make the database name unresolvable, causing roughly 20 seconds of checkout disruption rather than many minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the incident ID inline, describes the cause in plain words (a wrong \"no such database\" answer cached for 5 minutes and refreshed by repeated hiccups), and gives the fix, the before/after numbers and the remaining caveat without undefined jarg",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident, plainly explains how repeated hiccups kept refreshing the cached wrong answer, and provides the fixes, key numbers, and residual risk without requiring session context.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Sept 9 network blip",
+        "why": "The transcript gives the time of the network blip but does not give a calendar date."
+      },
+      {
+        "exact_quote": "checkout couldn't reach the database for 22 minutes",
+        "why": "The 22 minutes were measured from the end of the network blip at 09:06 to the end of the lookup failures around 09:28, not from the onset of the checkout impact."
+      },
+      {
+        "exact_quote": "\"doesn't exist\" lookups ran roughly 50x normal",
+        "why": "The roughly 50-fold increase was in denial-cache hits, not in the total rate of lookups that returned \"doesn't exist.\""
+      },
+      {
+        "exact_quote": "until a code fix merges mid-January",
+        "why": "Mid-January was the estimated merge date for an open PR, not a confirmed merge date."
+      }
+    ]
+  }
+}

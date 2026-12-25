@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.6__C06__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A quarterly cohort report that had been running for 31 hours on an analytics copy held back routine cleanup on the main database. That made urgent maintenance necessary, and a database change got stuck behind that maintenance, which caused checkout to time out.",
+        "correct": false,
+        "reason": "The answer captures the cleanup and migration delay but omits the key write-stall mechanism: inserts queued behind the blocked migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The database change was cancelled, the report was stopped, and the analytics copy was set so long reports can't hold up the main database. The change is rescheduled for January 3 with a 5-second limit on waiting. Cleanup should finish around 20:00.",
+        "correct": false,
+        "reason": "The cold answer substitutes a 5-second wait limit for the 30-minute replica holdback cap and omits both the within-a-minute write recovery and the cleanup progress."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The slowest 1% of writes went from 12 milliseconds to 9 seconds and are now at 28 (unit not given). Checkout was timing out from 10:47 to 10:59 today, about 12 minutes.",
+        "correct": true,
+        "reason": "It captures the core severity and duration: write p99 rose from 12 ms to 9 s, and the incident lasted about 12 minutes, from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Reports running over about 30 minutes on that analytics copy may now be cancelled. Lena's 6-hour nightly export will almost certainly fail tonight. It needs a dedicated copy or a snapshot, and neither is set up yet.",
+        "correct": false,
+        "reason": "The cold reader mistakes the 30-minute replica lag allowance for a query runtime cutoff, omits update conflicts as the cancellation trigger, and overstates the export risk as near-certain failure toni"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout outage up front, explains in plain words how the long report held back cleanup and led to the blocking maintenance, and gives the fix, the before/after write times, and the concrete catch for Lena's nightly export without unexplain",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A quarterly cohort report, running for 31 hours on an analytics copy, had been holding back routine cleanup, making that maintenance necessary.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a long report on an analytics copy blocks cleanup on the main database, leaving the central causal chain and the reason long reports may now be cancelled opaque to Lena.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A quarterly cohort report, running for 31 hours on an analytics copy, had been holding back routine cleanup, making that maintenance necessary.",
+      "failing_quote_verified": true,
+      "reason": "Lena is not told why a report running on a separate analytics copy could prevent cleanup on the main database, leaving the central causal link unexplained.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "neither is set up yet.",
+        "why": "The transcript suggests a dedicated replica and a snapshot as options, but does not establish whether either is already set up."
+      }
+    ]
+  }
+}

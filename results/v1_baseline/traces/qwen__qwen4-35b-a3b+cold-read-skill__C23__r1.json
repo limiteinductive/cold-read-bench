@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C23__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "**For Jordan:**\n\nQuick update on pricing-v2 before Friday's board deck.\n\nThe +4.2% number isn't safe to announce. Digging in, part of the \"extra conversions\" turned out to be automated traffic — bots hitting the new page and auto-filling the trial signup form. Once we strip that out, the real lift looks much smaller, and we can't confidently say it's there at all. I'd rather not put a number in front of the board that could fall apart under one question.\n\nThe new page stays live — it's not hurting anything. We're fixing the underlying bug and rerunning a clean 14-day test. You'll have a readout Jan 9.\n\nOne caveat: if the true effect is small, this test may come back \"no clear answer.\" That's a normal outcome, not wasted time.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "Jordan gets a framed opening (pricing-v2 ahead of Friday's board deck), a plain-English explanation of why the +4.2% lift is unreliable (bots auto-filling the trial signup form inflated conversions), the decision and next steps (page stays live, fix and rerun ",
+    "insider_traps_in_note": [
+      "pricing-v2"
+    ]
+  }
+}

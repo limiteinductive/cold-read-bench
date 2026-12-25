@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C02__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database-library update silently ignored a setting that the older database connection layer requires, so queries failed. The retry logic treated those failures as temporary, multiplying attempts nearly 4x and backing up requests.",
+        "correct": false,
+        "reason": "It captures retry amplification but omits the key failure mechanism: the ignored setting left statement caching enabled even though it was incompatible with the shared connection pooler."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "By 14:15 the team applied the new setting and reset stale connections. The note does not explicitly say why they did not roll back; it only says this approach kept today's tax-rounding fix live.",
+        "correct": false,
+        "reason": "The answer does not state that the urgent finance fix blocked rollback, omits the retry change and pooler version limitation, and substitutes resetting connections for flushing cached statements."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "From 13:20, tail latency on the ledger service spiked from 40ms to 2.8 seconds with about 6% errors. By 14:15 errors had cleared and tail latency was back to 45ms.",
+        "correct": true,
+        "reason": "It captures the core severity and recovery figures: p99 rose from about 40 ms to 2.8 s with about 6% errors, then returned to about 45 ms, though it omits the retry and connection backlog figures."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payout-syncing and reporting services have already merged the same update. If they deploy before the backwards-compatible patch or the config change lands, they will fail too, risking an hourly payout run. Both owners are flagged but have not yet acknowledged.",
+        "correct": true,
+        "reason": "Both answers say two services have merged the same upgrade and will hit the same failure on their next deployment unless a compatibility fix or configuration change comes first."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keeping today's tax-rounding fix live",
+      "failing_quote_verified": true,
+      "reason": "The note refers to a tax-rounding fix (and implicitly a rejected rollback that would have removed it) that was never introduced, so a cold reader cannot tell what it is or why it was at risk.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger incident, explains the compatibility failure and retry amplification, provides resolution times and before/after latency, and clearly states the remaining deployment risk to payouts.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Hi Marco—quick update on this afternoon's ledger incident.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Marco knows what the ledger service does and which incident occurred, without explaining the service’s role or the affected business function.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "By 14:15, we applied the new setting and reset stale connections, keeping today's tax-rounding fix live.",
+        "why": "The new setting rolled out at 14:12 and errors cleared by 14:15, but the connection reset happened at 14:20, not by 14:15."
+      }
+    ]
+  }
+}

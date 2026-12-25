@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C06__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Lena, at 10:47 a database change got stuck behind routine maintenance, blocking new writes to a key table and timing out checkout. Writes recovered by 10:59. The slowest 1% went from 12ms normally to 9 seconds, and were 28ms at last check.\n\nAn underlying cause was a 31-hour quarterly cohort query on a reporting copy of the database, which held back cleanup on the main one. We stopped it, changed a setting to prevent a repeat, and moved the database change to January 3 with a 5-second give-up limit.\n\n**The catch:** reporting queries over about 30 minutes on that copy may now be cancelled. Your 6-hour nightly export will very likely fail tonight, while cleanup continues (finishing around 20:00 or later). Can we discuss a dedicated copy or exporting from a point-in-time snapshot?",
+  "finish_reason": "end_turn",
+  "error": ""
+}

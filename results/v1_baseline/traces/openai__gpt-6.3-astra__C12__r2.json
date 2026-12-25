@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C12__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tessa, we traced the quality issue to a scoring bug, not a change in the reward model. A recent update caused the scorer to read padding instead of the end of each answer, favoring longer, repetitive responses. This affected both training and evaluation.\n\nOn 200 previously reviewed examples, the buggy scorer preferred concise answers just 58 times. After correcting where it reads each answer, that rose to 151, exactly matching the previous scorer. Human reviewers preferred concise answers 164 times.\n\nWe can reuse the reward model and saved answers. We’ll rescore them, rebuild the training data, and retrain the policy. The reported 68.1% win rate is unreliable. We still need to validate the fix on answers cut short by length limits.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

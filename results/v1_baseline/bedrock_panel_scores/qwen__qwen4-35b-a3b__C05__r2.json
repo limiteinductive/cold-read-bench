@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C05__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A fleet-wide certificate rotation around 14:02 UTC each day was causing network proxies to close existing connections.",
+        "correct": true,
+        "reason": "It captures the core cause: synchronized certificate renewals across the fleet closed existing streaming connections around 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They backed out the mesh change that made cert rotation disruptive, and spread future certificate rotations across a 6-hour window.",
+        "correct": true,
+        "reason": "It captures the core changes—the mesh rollback and the six-hour renewal window—while omitting only the secondary detail about the limited retry fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the first bad day about 1,900 connections were closed and roughly 1,600–1,700 requests/streams were reset. After today's 14:02 UTC test window, sampled sidecars showed zero connection drains and no tickstream disconnects, so the fix appears to have worked.",
+        "correct": false,
+        "reason": "The cold answer captures the zero-disconnect result but omits that the outages were daily and fleet-wide and that each affected subscriber lost about three seconds of data because streams could not re"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickstream still does not resume mid-stream after a connection loss, so any future restart or network reset can cause a short data gap until replay/resume support exists.",
+        "correct": false,
+        "reason": "The cold reader describes data gaps from missing stream-resume support, while the gold answer describes failed certificate renewals that could let a certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We backed out the mesh change that made cert rotation disruptive",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the mesh change\" as if the reader already knows it, never saying what changed or why it made rotation close connections, and then adds unexplained mesh jargon (\"sampled sidecars\", \"connection drains\") that Kenji would not know.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "sampled sidecars showed zero connection drains",
+      "failing_quote_verified": true,
+      "reason": "The outage and caveat are understandable, but the key validation relies on unexplained service-mesh jargon—\"sidecars\" and \"connection drains\"—so it is not self-contained for Kenji.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 105,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "On the first bad day",
+        "why": "The transcript reports these counters from a sidecar sampled just after 14:02, but does not establish that the sample came from the first day of the incident."
+      }
+    ]
+  }
+}

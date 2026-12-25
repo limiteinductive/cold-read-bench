@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C12__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Tessa, please hold off on judging the new model checkpoint: its 68% win rate over our baseline isn't reliable. A recent software change made our automated judge read its score from filler after each answer instead of from the answer's end. It then often favored padded answers, and those bad preferences were used to train the checkpoint.\n\nOn 200 answer pairs where human reviewers preferred the concise answer 164 times, the faulty judge did so only 58 times. With the fix, it's back to 151, the same as before the change. The judge itself doesn't need retraining.\n\nNext, we need to rescore the training data, retrain the checkpoint, and re-evaluate it with a human check. Main catch: we haven't tested answers cut off by the length limit or decided how to score them.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

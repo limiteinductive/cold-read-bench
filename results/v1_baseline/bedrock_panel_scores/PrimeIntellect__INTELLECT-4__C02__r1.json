@@ -1,0 +1,82 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C02__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgraded database library silently ignored the team's connection setting, so queries failed with prepared-statement errors across pooled connections. Retries multiplied each failure nearly 4x, backing up the pool queue with 900+ waiting clients.",
+        "correct": true,
+        "reason": "Both answers describe an ignored database setting causing prepared-statement failures on pooled connections, with up to three retries per failure overwhelming the pool; the 900+ figure is not establis"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Fix: setting the upgrade's new equivalent flag and redeploying at 14:12; they also stopped retrying those errors and cleaned leaked statements off the pooler nodes. Why they did not roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the key reason rollback was blocked: the same build contained an urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "p99 latency spiked from 40ms to 2.8s around 13:20, with ~6% 5xx errors and 900+ clients waiting in the pool queue. Errors cleared by 14:15 and p99 is back to 45ms; the fix costs a tiny bit of latency, which the team is accepting.",
+        "correct": false,
+        "reason": "It matches the latency spike, failure rate, connection backlog, and recovery, but omits that average attempts per query rose from about 1.02 to 3.7."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services, the payout batch and reporting, carry the same upgrade and will fail the same way on their next deploy unless they set the flag first. A patch honoring the old setting is in review.",
+        "correct": true,
+        "reason": "Both answers identify the same recurrence risk: two services will hit the same failure on their next deploy unless they adopt the new setting or the compatibility fix lands."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "silently ignored our connection setting, so queries started failing with prepared-statement errors across pooled connections",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the connection setting does or why ignoring it breaks prepared statements on pooled connections, so Marco cannot follow the cause, the \"new equivalent flag\" fix, the \"leaked statements\" cleanup, or the latency cost.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a database library upgrade that silently ignored our connection setting, so queries started failing with prepared-statement errors across pooled connections",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the connection setting controlled or why ignoring it caused prepared-statement failures, leaving the central mechanism opaque to a reader unfamiliar with connection poolers.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 145,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Yesterday's 13:05 deploy",
+        "why": "The transcript confirms the deploy happened at 13:05 but does not establish that it was yesterday relative to the update."
+      }
+    ]
+  }
+}

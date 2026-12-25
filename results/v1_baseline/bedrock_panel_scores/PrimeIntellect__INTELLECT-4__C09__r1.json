@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C09__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It was a numeric overflow, not hardware or the learning rate. A few channels ran hotter than the short-sequence calibration expected, and the low-precision conversion turned them into NaN instead of clipping.",
+        "correct": true,
+        "reason": "It captures the core mechanism: values exceeded the range calibrated on shorter sequences, so low-precision conversion produced NaNs instead of clipping them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Roll back to the last good save and keep low-precision math everywhere except the small gating layers feeding the residual path. Attention and the big feed-forward layers are untouched, and there is no blanket precision downgrade for the two-week run. Per-block overflow logging stays on at the later 64k transition, with a hard stop on bad values.",
+        "correct": true,
+        "reason": "Both answers call for rolling back to a known-good checkpoint, using higher precision only in the affected gating layers, retaining low precision elsewhere, and stopping on bad values."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Replaying the failing batch, 7 of 64 runs broke before the fix and zero after, with a clean loss of 2.207. The cost is about 2% throughput (3180 to 3110 tokens/s/GPU).",
+        "correct": true,
+        "reason": "Both answers report that failures fell from 7 of 64 to zero and throughput dropped from 3,180 to 3,110 tokens/s/GPU, a roughly 2% cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the first 64 packs at the new length are validated. The later 64k transition is untested.",
+        "correct": true,
+        "reason": "It preserves the key point that validation covered only the first 64 units before the move to 64k context, which remains untested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the later 64k transition is untested",
+      "failing_quote_verified": true,
+      "reason": "The note relies on unintroduced insider referents such as \"the later 64k transition\", \"64 packs\", \"gating layers feeding the residual path\" and a never-mentioned \"blanket precision downgrade\" alternative, so a budget-focused cold reader cannot tell what they r",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "only the first 64 packs at the new length are validated — the later 64k transition is untested",
+      "failing_quote_verified": true,
+      "reason": "The note never defines “packs” or explains that “64k” is a later sequence-length transition, leaving Sora unable to understand the scope of validation and the remaining risk without session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 151,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "not hardware or the learning rate",
+        "why": "The failure reproduced on another host without an optimizer update, showing that lowering the learning rate for that update would not prevent it. The transcript explicitly says this did not rule out hardware."
+      },
+      {
+        "exact_quote": "one save never committed",
+        "why": "The initial alert reported a failed commit, but the save retry completed and the shard manifest and checksums matched."
+      },
+      {
+        "exact_quote": "Replaying the failing batch: 7 of 64 runs broke before, zero after; loss 2.207 clean",
+        "why": "The seven-to-zero result came from replaying 64 packs with the residual gate projections switched to BF16, not from 64 runs of one failing batch. The loss of 2.207 came from a separate replay of the exact failing batch u"
+      }
+    ]
+  }
+}

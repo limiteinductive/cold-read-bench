@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C17__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Victor, customers' custom webhook scripts were slow to start (about 1.4 seconds), and hiding that delay by keeping servers idling costs us $18k a month.\n\nWe've built a lighter way to run them securely and plan to roll it out to 10%, 50%, then 100% of eligible customers over 10 days. In testing, startup fell to 0.12 seconds, memory per run dropped from 92 MB to about 4 MB, and processing speed was about 8% lower. It also stopped our deliberately runaway test scripts.\n\nThe catch: 4 of 68 enterprise customers use components the new system can't run. They'll stay on the old one, with migration guidance and retirement targeted for Q3. We can switch others back if problems arise, but must retain enough old capacity. We expect to save most of the $18k, though the exact amount isn't confirmed.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

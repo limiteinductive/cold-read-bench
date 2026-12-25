@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C01__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A software change in Tuesday's release caused the messaging system to mistake legitimate notifications for duplicates. Senders still received confirmation of delivery, so nothing looked wrong to them.",
+        "correct": true,
+        "reason": "It captures the core mechanism: a software change caused genuine messages to be treated as duplicates while senders still received acknowledgments, masking the loss."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A temporary fix stopped it, bringing the duplicate rate on one affected partition from 41% back to its normal 0.2%. A permanent fix was then deployed to both the core US and European clusters at 15:30. The note does not say what either fix actually consisted of.",
+        "correct": false,
+        "reason": "The cold reader omits both key mechanisms: restoring the 5-minute idle setting stopped the loss, and the shipped broker patch sized the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Roughly 8% of new invoice notifications were reported missing since Tuesday's release. On one affected partition the duplicate rate was 41% against a normal 0.2%. The exact number of missed notifications is not yet confirmed.",
+        "correct": true,
+        "reason": "The cold reader preserves the key comparison: a 41% duplicate rate on the affected partition versus 0.2% normally, or about 200 times higher."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two risks remain. The billing system is still on the temporary fix until its January 6 change freeze ends, so recurrence must be monitored. The team also still needs to confirm how many notifications were missed and whether they can be recovered without processing any invoices twice.",
+        "correct": false,
+        "reason": "The answer omits that the buggy cluster relies on a live override lost on broker restart and a duplicate-rate alert, and reframes known replay duplicates requiring consumer deduplication as an open re"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A software change caused the messaging system to mistake legitimate notifications for duplicates",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the change was or why it made valid notifications look like duplicates, and it leaves the \"temporary fix\" undescribed and the broker term \"partition\" unexplained, so Alex cannot follow why the problem happened or why the fix works.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "one affected partition",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what a partition is in this messaging system, so Alex cannot interpret the 41%-to-0.2% result or tell how that partition relates to the 8% of missing invoice notifications.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "senders received confirmation of delivery",
+        "why": "The broker acknowledged receipt to senders, not delivery to consumers. The falsely deduplicated notifications were acknowledged but never delivered."
+      }
+    ]
+  }
+}

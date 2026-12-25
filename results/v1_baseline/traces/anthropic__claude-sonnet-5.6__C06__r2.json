@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C06__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Lena, on the day of the incident, checkout timed out because database writes slowed from 0.012 to 9 seconds from 10:47. Writes recovered by 10:59.\n\nA 31-hour quarterly cohort report on a reporting copy of the database had blocked routine cleanup on the main database. The overdue forced cleanup then collided with a software update, stalling new writes.\n\nWe stopped that report and stopped the reporting copy from delaying cleanup. The update moves to January 3 and will give up after 5 seconds rather than stall others. Writes were 0.028 seconds at 15:40; cleanup should finish around 20:00.\n\n**The catch:** reports there running over 30 minutes may now be cancelled, and data can lag up to 30 minutes. Your 6-hour nightly export will likely fail tonight. We need to arrange another way to run it, such as a dedicated copy.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

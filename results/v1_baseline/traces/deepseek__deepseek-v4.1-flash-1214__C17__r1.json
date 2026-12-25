@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C17__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "We found the $18k/month warm pool was mostly masking 1.44-second plugin cold starts; trimming the container image saved only ~140ms. We’re shipping a lightweight sandboxed runtime for webhook plugins. Benchmarks show cold starts dropping from 1.44s to 120ms (~12x faster), memory per instance from 92 MiB to ~4 MiB (~22x less), with throughput within 8% of today. Runaway plugins are stopped in under 2ms by CPU and memory caps. Main caveat: four enterprise tenants use native C extensions that aren’t compatible, so they stay on a smaller legacy pool until migrated. We can shrink most of the warm pool now, not eliminate it on launch day. Rollback is a config flag.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1350,
+  "completion_tokens": 623,
+  "latency_s": 2.05,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

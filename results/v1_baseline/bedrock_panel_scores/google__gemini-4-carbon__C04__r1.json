@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-carbon__C04__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The network blip triggered an orders-database failover. The database switched over within a minute, but hair-trigger health checks marked it down 31 times while replicas resynced. Each time, the internal service directory reported the database address as \"not found,\" and two layers of address caches held that error for 5 minutes, stretching brief hiccups into 25 minutes of failed checkout connections.",
+        "correct": true,
+        "reason": "Both answers explain that repeated health-check failures refreshed a cached database-not-found response across two DNS layers, keeping checkout down for about 25 minutes despite a quick failover."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The error-cache time was cut from 5 minutes to 5 seconds, and health checks now require 3 consecutive failed checks (6s) instead of 1 (2s) before marking the database down. This shrinks worst-case blackouts from 5–10 minutes to about 20 seconds.",
+        "correct": false,
+        "reason": "The answer captures both parameter changes but omits that the cache change applied to both DNS layers, why the restart failed, and the pending last-known-good fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 25 minutes of failed checkout connections (09:03–09:28), set off by a 4-minute network blip. The database was marked down 31 times, and cached \"not found\" responses jumped about 50x, from 40/sec to 2,100/sec. The note does not state customer, order or revenue impact.",
+        "correct": true,
+        "reason": "The answer preserves the core scale: a four-minute blip, checkout failures persisting until 09:28, 31 health-check flaps, and a roughly 50-fold jump in cached 'not found' responses."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "If the database switchover is slow (more than 6 seconds), checkout can still see a blip of about 20 seconds. This risk remains until a mid-January update keeps serving the last-known-good address during failovers.",
+        "correct": true,
+        "reason": "Both answers say a slow failover can cause a roughly 20-second interruption for checkout until the last-known-good fix is in place."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout outage up front, explains in plain words how brief health-check failures became 25 minutes of errors through cached \"not found\" answers, and gives the fix, before/after numbers and caveat without unexplained jargon or insider refer",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout outage, plainly explains how sensitive health checks and cached “not found” responses prolonged it, and provides clear before/after numbers plus the remaining switchover caveat.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "hair-trigger health checks briefly marked it down 31 times while replicas resynced",
+        "why": "The transcript reports 31 total flaps across the failover and recovery, including during primary promotion. It does not attribute all 31 to replica resyncing."
+      },
+      {
+        "exact_quote": "Each time, our internal service directory reported the database address as \"not found,\" and two layers of address caches held onto that error for 5 minutes",
+        "why": "The directory returned \"not found\" to queries that arrived while no endpoint was healthy. Both cache layers could retain those answers for up to five minutes, but the transcript does not establish that both cached every "
+      },
+      {
+        "exact_quote": "shrinking worst-case blackouts from 5–10 minutes to ~20 seconds",
+        "why": "The transcript gives these estimates for a single flap, not as a worst-case bound on an entire blackout when multiple flaps recur."
+      },
+      {
+        "exact_quote": "until a mid-January update keeps serving the last-known-good address during failovers",
+        "why": "Mid-January was the estimated merge date for an open pull request, not a confirmed date for the update to take effect."
+      }
+    ]
+  }
+}

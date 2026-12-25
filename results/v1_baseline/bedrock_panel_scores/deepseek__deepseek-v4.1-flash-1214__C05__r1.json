@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C05__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's mesh upgrade made daily certificate renewals restart the connection listener on every sidecar at once. All certificates renewed in the same minute each day, so every subscriber was cut at 14:02. Wednesday's certificate re-key made it visible.",
+        "correct": false,
+        "reason": "The answer captures the listener restarts and synchronized 14:02 disconnects, but treats the re-key as merely revealing the issue rather than synchronizing certificate renewals that had no timing rand"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The mesh was rolled back this morning and certificate renewals were spread over a 6-hour window. A permanent mesh fix lands in January.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the rollback kept renewals from disrupting open connections and that client-side retries helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Every subscriber was disconnected daily at 14:02, with about 1,900 forced connection closes per sidecar. The fix worked: today's 14:02 passed clean, with zero forced closes and no subscriber drops.",
+        "correct": false,
+        "reason": "The answer captures the fleet-wide disconnects and the successful fix but omits the key impact: each subscriber lost about three seconds of data because streams could not resume."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The client retry change doesn't help streams, so any future connection reset still means a short gap unless tickstream can resume from a sequence number. That resume capability is the durable fix.",
+        "correct": false,
+        "reason": "The cold answer describes gaps in streaming after connection resets, not the risk that two consecutive renewal failures on one server could let its certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the client retry change doesn't help streams",
+      "failing_quote_verified": true,
+      "reason": "The note refers to a \"client retry change\" it never introduced, and also leaves \"sidecar\" and \"Wednesday's certificate re-key made it visible\" unexplained for a reader who doesn't know service-mesh internals.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Wednesday's certificate re-key made it visible.",
+      "failing_quote_verified": true,
+      "reason": "Kenji is never told what Wednesday's certificate re-key was or why it exposed the disconnects, leaving an unexplained insider event and causal gap.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "rolled the mesh back this morning and spread certificate renewals over a 6-hour window.",
+        "why": "The six-hour jitter was configured that morning, but it did not spread that day's renewals. The 14:02 rotation still happened on the old schedule and was harmless because the rollback restored SDS. Renewals would start s"
+      },
+      {
+        "exact_quote": "down from ~1,900 per sidecar",
+        "why": "The transcript reports 1,874 drain closes on one sidecar. Rounding that to about 1,900 is valid, but presenting it as a per-sidecar baseline is unsupported."
+      },
+      {
+        "exact_quote": "A permanent mesh fix lands in January.",
+        "why": "The mesh team planned a fix for meshd 1.15 but gave no release date. January 4 was the end of the freeze for a separate keymint fix, not a confirmed ship date for either fix."
+      }
+    ]
+  }
+}

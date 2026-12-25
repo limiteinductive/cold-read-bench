@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C20__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Priya — the checkout jumped because content arrived after the page first appeared: the new brand font changed text spacing, and the promo banner was added late. That pushed Pay down, sometimes onto Apply Coupon, causing wrong taps. Tomorrow’s fix keeps the brand font but makes the page settle sooner: placeholder text matches the final spacing, the banner has reserved space, and card logos are sized upfront. In our tap test, Pay was hit correctly 100% of the time vs 62% before. Remaining risk: on very slow connections, a tall holiday banner can still cause a small bump unless marketing caps its height.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1097,
+  "completion_tokens": 1319,
+  "latency_s": 3.65,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

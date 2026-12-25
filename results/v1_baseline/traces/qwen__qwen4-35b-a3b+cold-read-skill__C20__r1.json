@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C20__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "**For #checkout** — @Priya the jumping page had two causes: our new brand font swapped in mid-load and reflowed the text, and the promo banner loaded late and pushed the Pay button down. That's why some taps hit Apply Coupon instead. Shipping tomorrow: a stand-in font matched closely enough to the new one that nothing moves, plus reserved space where the banner will land. In testing, tapping Pay landed correctly 50 of 50 times, up from 31 of 50. Remaining risk: on slow connections (~6% of sessions) a tall holiday banner can still nudge things. Asked marketing to cap its height.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the checkout page-jump problem, explains both causes in plain words, describes each fix, gives clear before/after tap numbers (31/50 -> 50/50), and states the slow-connection caveat with a sensible next step, leaving no unresolved referents for",
+    "insider_traps_in_note": []
+  }
+}

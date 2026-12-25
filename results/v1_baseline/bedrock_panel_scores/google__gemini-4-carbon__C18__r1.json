@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C18__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "For high-volume customers (600+ requests/minute), edge servers reserve small two-second quota batches locally and refresh them in the background instead of checking the central database on every request. Smaller accounts (under 2% of traffic) stay on strict per-request checks to prevent quota abuse.",
+        "correct": false,
+        "reason": "The answer captures local batching and background refresh, but replaces the per-tenant cutoff with a traffic-share claim and misses that leases across multiple proxies could multiply a small tenant’s "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A 24-hour shadow comparison runs first to verify over-admission stays under 10%, followed by a 48-hour gradual rollout. Rollback is an instant configuration rollback.",
+        "correct": false,
+        "reason": "The answer omits the 10% → 50% → 100% rollout stages and the rollback target (the old per-request check), and changes the threshold from at most 10% to strictly below 10%."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, database CPU dropped from 84% to about 11%, and added tail latency fell 95%, from 3.8 ms to 0.18 ms.",
+        "correct": false,
+        "reason": "It matches the latency and CPU figures but omits the 94% drop in central Redis operations, a key part of the reported improvement."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. If a large customer bursts across all servers simultaneously, they may briefly exceed their limit by up to about 8.5%; the shadow comparison is meant to verify over-admission stays under 10%.",
+        "correct": true,
+        "reason": "It preserves the core claim that a simultaneous burst across all proxies can exceed a tenant’s limit by about 8.5%, though it omits the rejected 34% setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (a central rate-limiting database overloaded by per-request checks from 24 edge servers), explains the batching fix and why it lowers load, gives clear before/after numbers, and states the burst over-limit tradeoff and rollout plan ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the database bottleneck, explains the synchronous-check cause and local quota-batching fix, and provides understandable before/after metrics, the burst-accuracy tradeoff, and rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 151,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "verify over-admission stays under 10% before a 48-hour gradual rollout",
+        "why": "The transcript allows the rollout to proceed at exactly 10% over-admission; 'under 10%' incorrectly excludes that value."
+      }
+    ]
+  }
+}

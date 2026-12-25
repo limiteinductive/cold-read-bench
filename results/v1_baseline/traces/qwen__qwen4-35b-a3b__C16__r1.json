@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C16__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "**Update: desktop wake-from-sleep freezes**\n\nThe 600–900 ms freezes weren't caused by search reindexing, as we'd suspected. The real cause was the database pausing to flush a chunk of data to disk during sync, which blocked the interface.\n\nWe've moved those flushes onto a background thread and made them happen less often. Interface stalls drop from roughly 740 ms to 14 ms — no longer perceptible. It ships behind a flag: 5% of beta first, then a full ramp over two weeks, and one remote setting turns it off again without any data migration.\n\nThe trade-off: after an unexpected crash or power loss, reopening the app takes about 1.45 seconds instead of 0.2 seconds while it catches up on unsynced work. We judged that acceptable against our 3-second startup target.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1396,
+  "completion_tokens": 762,
+  "latency_s": 1.6,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

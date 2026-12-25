@@ -1,0 +1,90 @@
+{
+  "key": "openai__gpt-6.3-astra__C02__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database library update silently ignored an existing setting, which caused errors in the financial ledger service. Automatic retries then made it worse, nearly quadrupling database traffic.",
+        "correct": false,
+        "reason": "It captures the retry amplification but omits the key mechanism: the ignored setting left statement caching enabled, which caused queries to fail behind the shared connection pooler."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They corrected the configuration. They did not roll back because the release contained a required tax-rounding fix that had to stay in place.",
+        "correct": false,
+        "reason": "It captures why rollback was avoided but omits two key parts of the fix: flushing cached statements on the pooler and stopping retries for these errors."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "At peak, response times for the slowest 1% of requests rose from 40 milliseconds to 2.8 seconds and about 6% of requests failed. By 14:15 the database errors had stopped and response times were back to 45 milliseconds.",
+        "correct": false,
+        "reason": "It captures the latency spike, failure rate, and latency recovery, but omits the retry surge from 1.02 to 3.7 attempts per query and the roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Other services upgrading the same library could hit the same issue; their configurations need to be verified before their next deployment.",
+        "correct": false,
+        "reason": "The answer gives a generic upgrade risk but omits that two services have already merged the upgrade and will hit the same failure on their next deploy because they still use only the old setting throu"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "without rolling back the required tax-rounding fix",
+      "failing_quote_verified": true,
+      "reason": "The note refers to a \"required tax-rounding fix\" that was never introduced, and it never says which setting was ignored or why that caused errors, so Marco cannot follow the cause or know what to verify in other services.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger incident in plain language, connects the configuration regression and retry amplification to the impact, and provides the fix, before/after metrics, and remaining cross-service risk without relying on insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a database library update silently ignored an existing setting, causing errors in our financial ledger service.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the ignored setting controlled or why ignoring it caused database errors, leaving the root cause and configuration fix unclear.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "nearly quadrupling database traffic",
+        "why": "The transcript reports 3.7 attempts per logical query versus 1.02 normally. That supports a near-fourfold increase in attempts per query, not in total database traffic."
+      }
+    ]
+  }
+}

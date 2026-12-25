@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C18__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Edge servers borrow small, two-second batches of rate-limit allowance and count requests locally instead of checking the central database on every request. Accounts under 600 requests per minute stay on strict central checks to prevent abuse.",
+        "correct": false,
+        "reason": "The answer captures local token leasing and the 600-request cutoff, but 'prevent abuse' omits the key reason for the cutoff: allowances leased across multiple proxies can let small tenants greatly exc"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Live traffic will be observed for 24 hours first, with instant rollback ready. The specific rollout and rollback mechanisms are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer calls the mechanisms NOT_STATED and omits the non-enforcing shadow mode, the 10% over-admission threshold, the staged 48-hour ramp, and the live config rollback to the old per-request check"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, database CPU falls from 84% to about 11%, and added latency drops by 95%, from 3.8 milliseconds of tail delay to under 0.2 milliseconds.",
+        "correct": false,
+        "reason": "The answer captures the latency and CPU improvements but omits the 94% reduction in central Redis operations, a key part of the operational impact."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. During sharp traffic spikes, high-volume accounts can briefly exceed their limit by up to 8.5%. Accounts under 600 requests per minute stay on strict central checks.",
+        "correct": true,
+        "reason": "The cold reader preserves the core claim that a tenant can briefly exceed its limit by up to about 8.5% during a burst."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the service and problem up front, explains local quota batching in plain words, gives clear before/after numbers (84% to 11% CPU, 3.8 ms to under 0.2 ms), and states the overshoot caveat and rollout plan without unexplained jargon or insider re",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the rate-limiting problem, explains how local two-second quota batches reduce central database work, and provides understandable before/after metrics, an accuracy caveat with its affected accounts and safeguard, and a rollback plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

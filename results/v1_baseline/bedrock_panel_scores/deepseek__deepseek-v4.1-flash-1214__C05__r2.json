@@ -1,0 +1,86 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C05__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's mesh upgrade made routine certificate renewals restart every sidecar's listener. All certificates renewed in the same minute each day, so the whole fleet dropped at once at 14:02 UTC.",
+        "correct": true,
+        "reason": "It captures the core mechanism: after the mesh upgrade, synchronized certificate renewals restarted listeners across the fleet and disconnected streams daily at 14:02 UTC."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The mesh was rolled back to the previous version (at 11:00 today, per the note), and certificate renewals were spread over a six-hour window.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the previous version preserves open connections during renewals and that the retry fix helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Impact: the whole fleet's tickstream connections dropped at once daily at 14:02 UTC; the number of subscribers affected and the duration are not stated. Result: yesterday's 14:02 passed with zero forced connection closes and no subscriber disconnects. The note dates the rollback as today but the clean pass as yesterday, so the timing is unclear.",
+        "correct": false,
+        "reason": "The answer omits the roughly three seconds of unrecoverable data loss per subscriber and does not establish that the zero-disconnect renewal occurred after the rollback."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A known file-write race can occasionally leave a single pod on a stale certificate. The permanent fix is written but blocked by a change freeze until January 4, with alerting on certificate expiry until then. Separately, streams will still drop on any future sidecar restart unless tickstream adds resume-from-sequence.",
+        "correct": false,
+        "reason": "The cold answer mentions the write race and fix freeze but omits the key risk that two consecutive renewal failures on one server could let its certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a known file-write race can occasionally leave a single pod on a stale certificate",
+      "failing_quote_verified": true,
+      "reason": "The note drops an unexplained \"known file-write race\" (and \"sidecar's listener\" earlier) on a reader who doesn't know mesh internals, and it credits a rollback done \"today\" for a clean run \"yesterday\", so Kenji cannot follow the why.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tuesday's mesh upgrade made routine certificate renewals restart every sidecar's listener.",
+      "failing_quote_verified": true,
+      "reason": "The cause relies on unexplained service-mesh jargon and never explains why restarting a sidecar listener closes subscriber connections, so Kenji cannot follow why certificate renewals caused the disconnects.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Yesterday's 14:02 passed with zero forced connection closes and no subscriber disconnects.",
+        "why": "This was observed at 14:02 today, after the rollback, not yesterday. Zero drain-related closes were reported on the sampled sidecars."
+      },
+      {
+        "exact_quote": "and spread certificate renewals over a six-hour window.",
+        "why": "The team configured six hours of renewal jitter, but today's 14:02 rotation was still synchronized. The spread starts with tomorrow's renewals; the rollback to SDS prevented today's listener drains."
+      }
+    ]
+  }
+}

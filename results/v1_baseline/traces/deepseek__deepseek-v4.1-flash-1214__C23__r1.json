@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C23__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Jordan — bad news on pricing-v2, and I know you were excited about it.\n\nThe +4.2% isn't real. Our bot filter runs after the experiment split, so bots got counted in the new-pricing group but cleaned out of the old one. A chunk of those bots were auto-filling the trial form. Once we strip them out, the lift drops to ~1% and could easily be zero. So we can't put a number in Friday's deck.\n\nWhat we're doing: fixed the ordering, and rerunning a clean 14-day test starting today. You'll have a readout Jan 9.\n\nOne heads-up: even a clean test may come back \"no clear answer\" — at this traffic, 14 days only reliably catches a fairly big effect, not a 1% one.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1016,
+  "completion_tokens": 983,
+  "latency_s": 2.61,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

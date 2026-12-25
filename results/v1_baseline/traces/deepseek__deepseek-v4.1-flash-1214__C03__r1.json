@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C03__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Update on the dashboard data exposure: a performance change shipped at 3:30 made some logged-in dashboard responses shareable in our web cache, so a small number of users could see another person's name and organization. Our sampled logs show 41 affected responses from 17 users, roughly 410 in total. We stopped caching logged-in account responses at 5:20; cache performance has recovered from 11% to 87% (normally 93%). The full rollback is in review. One caveat: older mobile app versions use a different login signal, and some team pages could still be affected until the rollback or a small rule update ships. The earlier emergency cache clear caused about six minutes of errors; service is stable now.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1328,
+  "completion_tokens": 891,
+  "latency_s": 3.46,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

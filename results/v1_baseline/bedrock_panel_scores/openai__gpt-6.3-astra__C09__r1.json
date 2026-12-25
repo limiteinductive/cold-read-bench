@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C09__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When training length went from 8,000 to 32,000 tokens, a few unusually large values exceeded the range the low-precision calculations could handle. The failed batches were skipped, so the loss chart looked healthier than the run really was.",
+        "correct": true,
+        "reason": "It captures the core cause: the jump from 8k to 32k pushed outlier values beyond the low-precision range, and skipping the failed batches masked the problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from the verified save just before the switch, using higher precision only for the affected calculations. Keep monitoring for overflows and stop training rather than silently skip failed batches.",
+        "correct": true,
+        "reason": "Both answers call for restarting from the verified pre-switch checkpoint, raising precision only for the affected work, and stopping on numerical failures rather than silently skipping data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of the same 64 batches, failures fell from 7 to zero. Processing speed dropped about 2% compared with successful batches under the old settings.",
+        "correct": true,
+        "reason": "It preserves the drop from 7 failures to 0 across the same 64 batches and the roughly 2% throughput cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Anything beyond the first 64 batches at 32,000 tokens, and the move to 64,000 tokens.",
+        "correct": true,
+        "reason": "The cold reader identifies the same untested scope: batches beyond the first 64 at 32k and the move to 64k context."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue in plain words (longer training inputs produced values too large for low-precision math, and skipped batches made the loss chart look healthier than it was), then gives the fix, the before/after numbers (7 failures to zero, about 2% s",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the training problem, why skipped failures made the loss chart misleading, the targeted precision fix, the 7-to-zero replay improvement, the roughly 2% speed cost, and the remaining test limitations in self-contained plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

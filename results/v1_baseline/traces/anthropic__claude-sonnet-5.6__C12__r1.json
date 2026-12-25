@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C12__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tessa, we're holding the new model back from human review. Its reported 68.1% win rate over the previous model is unreliable.\n\nA text-processing update made our automated judge read past the end of answers, which skewed which responses it preferred and therefore what the model learned from. We fixed this in testing without retraining the judge. Across 200 comparisons where human reviewers chose the concise answer 164 times, the judge's concise choices went from 58 with the bug to 151 with the fix, matching its earlier behavior.\n\nNext, we'll rescore the training answers, retrain the model and reevaluate it, including human checks. We don't yet know its true performance. We also still need to decide how to handle answers cut off by the length limit, which the fix currently rejects.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

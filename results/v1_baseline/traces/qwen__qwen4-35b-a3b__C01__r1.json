@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C01__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Alex — we found why some invoice.created events were missing. A change released Tuesday made the event system move quiet streams between servers more aggressively. During those moves, its duplicate-protection cache was rebuilt too small, so new invoices were wrongly treated as repeats and silently skipped. On the worst streams, about 41% of events were being misclassified this way; after the fix it is back to about 0.2%, which is normal. We’ve slowed those moves and shipped the permanent fix outside the frozen billing cluster. Roughly 61,000 events were affected. The remaining catch: billing is still temporarily protected rather than fully upgraded, and replay may resend some true retries, so payment consumers must safely ignore duplicate invoice IDs.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1828,
+  "completion_tokens": 1775,
+  "latency_s": 4.35,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

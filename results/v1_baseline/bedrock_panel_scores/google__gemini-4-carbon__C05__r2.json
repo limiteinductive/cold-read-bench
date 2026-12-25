@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-carbon__C05__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's network-proxy upgrade made routine 24-hour security-certificate renewals reset live connections instead of updating seamlessly. Wednesday's system-wide certificate reissue then synchronized every server's renewal to 14:02 UTC, so all connections dropped at once at that time each day.",
+        "correct": true,
+        "reason": "Both answers say the upgrade made certificate renewals drop live streams and the fleet-wide certificate reissue synchronized those drops at about 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The proxy software was rolled back and certificate renewals were staggered across a 6-hour window. An alert was also added for any certificate with under 24 hours left.",
+        "correct": false,
+        "reason": "The answer captures the rollback and six-hour staggering but omits that the rollback kept renewals from disrupting open connections and that the retry fix helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 1,870 connections per server were dropped at once at 14:02 UTC, causing about 3 seconds of missed ticks for subscribers. The fix worked: dropped connections at 14:02 UTC fell from about 1,870 per server to zero, and the incident is resolved.",
+        "correct": false,
+        "reason": "It captures the three-second data loss and the drop to zero disconnects, but omits that the outages happened daily across the fleet and treats one successful renewal after rollback as proof the incide"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Until a fix ships after the Jan 4 freeze, a rare file-timing glitch can skip a renewal (mitigated by alerting when any certificate has under 24 hours left). Also, until tickstream adds sequence-resume, normal restarts will still cause brief data gaps.",
+        "correct": false,
+        "reason": "The answer mentions missed renewals and the alert but omits the key consequence that two consecutive misses on one server could let its certificate expire and break secure connections, and adds an unr"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The incident ID is explained inline, the cause (proxy upgrade made renewals reset connections, and the reissue synchronised them all to 14:02) is in plain words, the fix and the ~1,870-to-zero result are clear, and the caveats state both consequence and mitiga",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note defines the incident, explains the certificate-renewal causal chain and rollback/staggering fix, quantifies the impact and result, and states the remaining renewal and restart caveats without requiring session-only context.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "dropping ~1,870 connections per server at once",
+        "why": "The transcript reports 1,874 drain-related connection closes on one sampled sidecar. It does not establish that every server dropped about 1,870 connections."
+      },
+      {
+        "exact_quote": "Today we rolled back the proxy software and staggered renewals across a 6-hour window.",
+        "why": "The team enabled renewal jitter that day, but the 14:02 renewal was still synchronized. Renewals were scheduled to spread across the six-hour window starting the next day."
+      },
+      {
+        "exact_quote": "At 14:02 UTC, dropped connections fell from ~1,870 per server to zero.",
+        "why": "The comparison overstates the evidence: the earlier count of 1,874 came from one sidecar, and the later zero was the drain-close count on sampled sidecars, not a fleet-wide count of all dropped connections."
+      }
+    ]
+  }
+}

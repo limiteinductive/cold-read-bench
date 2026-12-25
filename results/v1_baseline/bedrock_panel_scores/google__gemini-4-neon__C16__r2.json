@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-neon__C16__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When waking from sleep to sync large updates, the local database paused the app mid-sync to save pending changes to disk. It was not search indexing.",
+        "correct": false,
+        "reason": "The answer identifies the database as the source of the freeze but describes a generic disk save rather than the synchronous write-log checkpoint that blocked the UI."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the database cleanup (saving pending changes) to the background. It rolls out from 5% of beta users to everyone over three weeks. It sits behind a remote switch, so it can be rolled back safely without affecting user data.",
+        "correct": false,
+        "reason": "It captures the background cleanup and remote flag but blurs the distinct beta and stable rollout stages and omits that disabling the flag restores default behavior on the next app launch."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, worst-case freezes dropped 98%, from 740 ms to 14 ms, eliminating noticeable lag. Normal restarts stay under 0.2 seconds and temporary disk usage is capped at 128 MB. Trade-off: launching after a sudden crash or power loss takes about 1.5 seconds instead of 0.2 seconds, still under the 3-second target.",
+        "correct": false,
+        "reason": "It captures the freeze reduction and approximate crash-recovery slowdown, but conflates p99 with worst-case and omits that the 256 MiB setting was rejected because 6.8-second recovery exceeded the 3-s"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when launching after a sudden crash or power loss; normal restarts stay under 0.2 seconds.",
+        "correct": true,
+        "reason": "The answer captures that slower startup follows an unclean exit and that normal restarts remain on the roughly 180 ms scale."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "temporary disk usage is capped at 128 MB",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why the fix involves temporary disk usage or why launches after a crash become slower, and \"It wasn't search indexing\" refers to a prior suspicion it never introduced, so a cold reader is left asking why.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop-freeze issue, explains the database pause and background fix in plain language, and provides the rollout, before/after metrics, and crash-recovery caveat without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The main catch: launching after a sudden crash or power loss now takes about 1.5 seconds instead of 0.2 seconds, still well under our 3-second target.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why moving database cleanup to the background makes recovery after a crash or power loss slower, leaving Hannah unable to understand the trade-off.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "rolling out from 5% of beta users to everyone over three weeks",
+        "why": "The stated rollout is 5 days at 5% beta, followed by a 2-week stable ramp from 25% to 100%. That totals 19 days, not three weeks."
+      },
+      {
+        "exact_quote": "worst-case freezes dropped 98%—from 740 ms to 14 ms",
+        "why": "The 740 ms and 14 ms figures are 99th-percentile UI frame stalls, not worst-case measurements. The transcript does not report the maximum stall."
+      },
+      {
+        "exact_quote": "temporary disk usage is capped at 128 MB",
+        "why": "The transcript specifies a 128 MiB threshold for the database's write-ahead log that triggers a stronger checkpoint. It does not establish a guaranteed 128 MB limit on temporary disk usage."
+      }
+    ]
+  }
+}

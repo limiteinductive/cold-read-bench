@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C09__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Not a hardware fault. The fast, low-precision math uses range limits calibrated on shorter text; spikes on longer inputs exceeded those stale limits and produced invalid numbers, which the run hid by silently skipping failed batches.",
+        "correct": true,
+        "reason": "It captures the core mechanism: longer-context spikes exceeded stale low-precision range limits, producing invalid values in batches the run silently skipped."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from the last verified save, move one small, sensitive calculation back to higher precision while keeping the heavy math fast, and halt immediately if invalid numbers recur, rather than slowing the whole two-week run.",
+        "correct": true,
+        "reason": "Both answers call for restarting from a verified checkpoint, using higher precision only for the sensitive computation, keeping the rest fast, and halting on invalid values."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a 64-batch replay, failures dropped from 7 to 0, at a cost of about a 2% speed dip (3,110 vs. 3,180 tokens/sec per chip).",
+        "correct": true,
+        "reason": "Both answers report that failures fell from 7 to 0 in a 64-batch replay, with throughput dropping from 3,180 to 3,110 tokens per second per GPU, or about 2%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the first 64 batches were tested; the later jump to even longer inputs is untested, so overflow monitoring stays on.",
+        "correct": false,
+        "reason": "It preserves the monitoring decision but omits the key context lengths: testing was at 32k, and the untested jump was to 64k."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (alerts after the training run moved to longer inputs), explains in plain words why stale range limits produced invalid numbers that were silently skipped, and gives the fix, before/after numbers, budget impact and testing caveat with",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training-run issue, explains the cause and fix in plain language, and provides clear before/after results and a testing caveat without relying on insider jargon or hidden context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "It wasn't a hardware fault.",
+        "why": "The failure reproduced on another host, but the transcript explicitly says this did not rule out hardware."
+      },
+      {
+        "exact_quote": "which the run hid by silently skipping failed batches.",
+        "why": "The skipped failures were excluded from the loss plot, but they were recorded in the logs and the run raised alerts. The failures were hidden from the plot, not silent."
+      },
+      {
+        "exact_quote": "we're restarting from the last verified save, moving just one small, sensitive calculation back to higher precision while keeping the heavy math fast, and halting immediately if invalid numbers recur.",
+        "why": "The higher-precision change was tested in replay, and the restart and hard stop were recommended. The transcript does not confirm that this rollout was approved or underway."
+      }
+    ]
+  }
+}

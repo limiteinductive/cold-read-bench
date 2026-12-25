@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C16__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The local database was doing routine disk cleanup at the same moment the screen needed data. This happened when the app woke from sleep and synced a large workspace, causing freezes of up to a second.",
+        "correct": false,
+        "reason": "It describes generic disk cleanup but omits that synchronous write-log checkpointing blocked the UI and that the fix moved it to a background thread."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the database's disk cleanup to the background. Rollout starts with 5% of beta users for five days, then expands to everyone on stable over two weeks. It can be switched off remotely, taking effect at the next app launch.",
+        "correct": false,
+        "reason": "The answer captures background cleanup and remote rollback on the next launch, but omits the 25% starting point for the stable rollout and the fact that neither the schema nor the file format changes."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In tests on an M2 MacBook Pro, the worst freezes dropped from about 740 ms to 14 ms, which users shouldn't notice. The trade-off is that database recovery at the next launch after a crash or power loss could take about 1.5 seconds, up from 0.2.",
+        "correct": false,
+        "reason": "It captures the freeze reduction and recovery slowdown at roughly the right scale, but omits that the 256 MiB setting was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only at the next launch after a crash or power loss. Normal restarts aren't affected.",
+        "correct": false,
+        "reason": "The cold answer limits the slowdown to crashes and power loss, but the gold answer applies it to any unclean exit, including a force-kill or OS freeze."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the freeze-on-wake issue up front, explains the cause and fix in plain words without jargon or IDs, gives clear before/after numbers, and states the crash-recovery caveat and rollout plan in terms a desktop product lead can follow in one read.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the desktop-app freeze, its cause, the background-cleanup fix, before-and-after timings, the crash-recovery trade-off, and the rollout and remote-disable plan without relying on insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the worst freezes dropped from about 740 ms to 14 ms",
+        "why": "These figures are the 99th-percentile UI stall times, not the longest freezes observed. The transcript does not establish that the worst freezes dropped to 14 ms."
+      }
+    ]
+  }
+}

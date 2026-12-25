@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C15__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Search latency is still missing the 250 ms target because occasional Go garbage-collection pauses make a small fraction of catalog reads take hundreds of milliseconds. We prototyped “hedged requests”: if a read has not answered quickly, the client sends one backup copy of the same read and uses whichever result comes back first. The first prototype was unsafe because it guessed which calls were safe from method names and could have duplicated an inventory action. We fixed that so only explicitly approved read-only APIs are eligible, and backup attempts are capped during incidents. In testing, worst-case latency improved from about 312 ms to 131 ms at p99, and from 890 ms to 245 ms at p99.9, with about 4% more backend load. Main caveat: we must monitor overload risk and keep the kill switch ready.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the problem (search missing the stated 250 ms target due to Go GC pauses), explains hedged requests in plain English, explains why the first prototype was unsafe and how it was fixed, gives before/after percentile numbers tied to the stated tar",
+    "insider_traps_in_note": [
+      "131 ms"
+    ]
+  }
+}

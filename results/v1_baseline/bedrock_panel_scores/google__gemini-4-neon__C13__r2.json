@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-neon__C13__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (like the 640-column ledger) can hit open-file limits. About 4% of queries, mostly wide ledger and audit exports, automatically use a safer fallback that uses ~1.9 GB of memory, still under the 4 GB cap.",
+        "correct": false,
+        "reason": "It identifies the open-file limit and automatic fallback but omits both the per-column, per-partition file handles that caused the failure and the fix that shares those handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader that reads files directly without extra copies. It will run as a 48-hour, 10% rollout before moving to 100%, with instant rollback if needed. The rollback mechanism is not described.",
+        "correct": false,
+        "reason": "The answer captures the new reader and initial canary but omits the 50% rollout stage and misses that turning off the feature flag rolls back instantly without restarts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, peak memory dropped over 3x, from 4.8 GB to 1.4 GB, and scan times fell 39%, from 18.4 to 11.2 seconds.",
+        "correct": true,
+        "reason": "It preserves the core result of a more than threefold reduction in peak memory and a 39% reduction in scan time, despite omitting the benchmark size and p95 qualifier and using GB instead of GiB."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables can hit open-file limits with the new reader, so about 4% of queries (mostly wide ledger and audit exports) use a safer fallback that uses ~1.9 GB of memory instead of 1.4 GB, still under the 4 GB cap.",
+        "correct": false,
+        "reason": "It captures the roughly 4% fallback rate and higher memory use than the new path, but replaces the key comparison to the old 4.76 GiB peak with a comparison to a 4 GB cap."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing export crashes up front, explains why they happened (the old reader copied all data into memory, 4.8 GB against a 4 GB limit), describes the fix and rollout in plain words with before/after numbers, and ties the open-file caveat to ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "very wide tables (like the 640-column ledger) can hit open-file limits",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why wide tables make the new reader open enough files to hit that limit, leaving Liam unable to follow why the fallback is needed.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "very wide tables (like the 640-column ledger) can hit open-file limits",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why reading more columns requires more files to be open at once or how the fallback avoids that limit.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "peaking at 4.8 GB against our 4 GB limit",
+        "why": "The transcript reports a peak of 4.76 GiB and a limit of 4 GiB. Those are about 5.11 GB and 4.29 GB, respectively."
+      },
+      {
+        "exact_quote": "from 4.8 GB to 1.4 GB",
+        "why": "The measured drop was from 4.76 GiB to 1.40 GiB, or about 5.11 GB to 1.50 GB. The note rounds the original figures but changes the unit without converting them."
+      },
+      {
+        "exact_quote": "using ~1.9 GB of memory, still safely under our 4 GB cap",
+        "why": "The fallback peaked at 1.92 GiB (about 2.06 GB), and the cap was 4 GiB (about 4.29 GB). The conclusion that the fallback stayed under the cap is correct, but the stated GB values are not."
+      }
+    ]
+  }
+}

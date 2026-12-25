@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C24__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "About 25% of searches errored, and the rest silently showed incomplete results, which made whole categories look out of stock. The underlying cause is not stated.",
+        "correct": false,
+        "reason": "The answer captures the approximate error rate but omits the rebuild-induced cluster overload and the 38-minute duration, and says all remaining searches returned incomplete results rather than most."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this sprint: a fallback that serves saved search results when live search is unreliable. It needs two results-page changes by Thursday: a stale-results banner using `as_of` when `stale: true`, and a 503 'temporarily unavailable' message that respects `Retry-After` and never shows 'no results'. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the fallback shipping this sprint but omits the key decision to defer the rebuild on separate machines until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Saved results can be an hour old, including prices and stock. Rare searches and pages beyond page 5 may get a 503 instead of saved results.",
+        "correct": true,
+        "reason": "It captures the same three catches: prices and stock can be an hour stale, deep pages fall outside the cache, and rare searches can return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and its user impact, explains the saved-results fallback, and gives Sam two concrete page changes with a deadline and a plain caveat; `stale`, `as_of`, 503 and `Retry-After` are clear from context for a frontend developer.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the outage and its impact, explains the saved-results fallback and required page behavior, and states the staleness and 503 caveats in terms a frontend results-page owner can follow.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

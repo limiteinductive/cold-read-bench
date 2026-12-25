@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C13__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "An early version crashed when very wide exports ran simultaneously because it opened too many files. That is fixed and passed a 30-minute test with four running at once. Wide ledger and audit exports (about 4% of production queries) will use a backup method needing about 1.9 GB.",
+        "correct": false,
+        "reason": "It identifies too many open files and mentions a fallback, but omits the per-column, per-partition handle allocation, the fix that shares handles, and the automatic threshold for switching to the buff"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new file reader that avoids most of the in-memory copying that was crashing large billing exports at the 4 GB limit. It isn't live yet; after merging it will be enabled gradually and can be switched off instantly.",
+        "correct": false,
+        "reason": "It describes the reader as a fix for billing exports rather than a replacement for analytics batch scans, and omits the feature flag and the monitored 10% rollout for 48 hours before ramping to 50% an"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging, a 50-million-row billing export went from about 4.8 GB of memory to 1.4 GB, and from 18 seconds to 11 seconds.",
+        "correct": true,
+        "reason": "The rounded figures preserve the scale and direction of both the memory and scan-time reductions on the 50-million-row workload."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "About 4% of production queries, mostly wide ledger and audit exports, will use a backup method needing about 1.9 GB of memory, and no speed has been quoted for that method.",
+        "correct": false,
+        "reason": "It gives the fallback rate and approximate memory use but omits the key trade-off: the fallback uses more memory than the new path but far less than the old 4.76 GiB peak."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-export crash up front, includes the 4 GB limit that explains it, gives the before/after numbers, explains the too-many-files crash in plain words, and states the 4% backup-method caveat and rollout status without unexplained IDs or ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains the memory and file-opening causes, provides understandable before/after results, and states the backup-method and rollout caveats without relying on hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

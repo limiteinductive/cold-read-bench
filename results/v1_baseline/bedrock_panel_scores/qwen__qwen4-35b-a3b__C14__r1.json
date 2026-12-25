@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C14__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Postgres renames the column instantly, but the servers take about 20 minutes to finish rolling out, and any older server still serving traffic errors out the moment the rename lands. This was reproduced on staging, where checkout was broken for about 20 minutes.",
+        "correct": true,
+        "reason": "Both answers explain that a direct rename would break old servers still using the old column name during the roughly 20-minute rollout."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Add the new column beside the old one, keep the two mirrored automatically, then shift reads and writes gradually behind switches that can be flipped off. Both columns coexist for at least three days after launch. Rollback is one switch flip with no data repair.",
+        "correct": false,
+        "reason": "The answer captures mirrored columns and rollback without data repair, but omits the initial backfill, the writes-before-reads sequence with two 20-minute waits, and the requirement for a clean 72-hou"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Backfilling 180M rows in small chunks takes about 5 hours and keeps replica lag under 0.5s, against a limit of 1.5s.",
+        "correct": false,
+        "reason": "The answer captures the small-batch timing and acceptable lag but omits the key trade-off: larger batches would finish in 1.9 hours but drove replica lag to 4.8 seconds, breaching the 1.5-second limit"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (renaming the billing-tier column before Q1 pricing), explains in plain words why an in-place rename breaks checkout during the ~20-minute server rollout, and describes the side-by-side approach, the key numbers with their limit, and ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-tier rename, explains the rollout-related outage risk and checkout impact, describes the dual-column gradual fix with concrete backfill and lag figures, and states the coexistence caveat and rollback path.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "both columns coexist for at least three days after launch.",
+        "why": "The transcript requires a clean 72-hour soak after the read cutover before dropping the old column. It does not tie that waiting period to the Q1 pricing launch."
+      },
+      {
+        "exact_quote": "Rollback is one switch flip, no data repair.",
+        "why": "Rollback requires turning off two separate switches, one for reads and one for writes. The claim that no data repair is needed is supported."
+      }
+    ]
+  }
+}

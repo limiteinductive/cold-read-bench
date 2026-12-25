@@ -1,0 +1,82 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C11__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Raising the concurrent-request limit from 24 to 64 made returning finance-agent turns lose their reusable prompt history between tool calls, so much more text had to be reprocessed before responding. The Tuesday tokenizer image was not the cause, and queueing barely changed.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to the increase from 24 to 64 concurrent requests causing cached conversation history to be lost during tool calls and reprocessed afterward, and both rule out the tok"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restore the concurrent-request limit to 24 and keep the new tokenizer image. Then test at the forecast afternoon burst rate of 16 requests/sec before promising launch latency; more replicas may be needed.",
+        "correct": false,
+        "reason": "The cold reader preserves the limit of 24 and the new image but replaces the recommendation to monitor both queueing time and time to first response with a burst-rate test."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The 95th-percentile time to first token rose from about 0.5s to 1.9s, and prompt-token reuse fell from 86% to 34%. In replay with the limit back at 24, time to first token returned to near 0.5s and reuse to 86%.",
+        "correct": false,
+        "reason": "It matches the roughly fourfold slowdown and recovery in replay, but omits that the 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The replay peaked at 11 requests/sec, but the afternoon burst is forecast at 16. That rate must be tested before promising launch latency, and more replicas may be needed.",
+        "correct": true,
+        "reason": "Both answers say capacity planning cannot rely on the fix yet because the replay reached only 11 requests per second and the forecast 16 must be tested before making latency commitments or replica pla"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the Tuesday tokenizer image",
+      "failing_quote_verified": true,
+      "reason": "The note opens by ruling out an unexplained \"Tuesday tokenizer image\" as the cause of an unframed \"slowdown\", and never says why raising the concurrent-request limit makes prompt history unreusable.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We found the slowdown wasn’t the Tuesday tokenizer image.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Rami already knows which slowdown and which Tuesday tokenizer image are being discussed, and the note also never explains why higher concurrency causes reusable prompt history to be lost, leaving the incident context and central causal link",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We’re restoring the limit to 24 and keeping the new image.",
+        "why": "The transcript recommends restoring the limit to 24 and keeping the image, but does not confirm that this plan was approved or is being implemented."
+      }
+    ]
+  }
+}

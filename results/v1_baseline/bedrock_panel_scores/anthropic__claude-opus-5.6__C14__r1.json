@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C14__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "In staging, a direct rename broke checkout for nearly 20 minutes because servers still running old code looked for the old name.",
+        "correct": true,
+        "reason": "It captures the core failure mechanism and timescale: during the roughly 20-minute rollout, servers still running old code look for the old column name and fail if it is renamed directly."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep both names in sync while switching over gradually, with flags that allow switching back.",
+        "correct": false,
+        "reason": "It captures syncing and flag-based rollback but omits the backfill, the timed writes-before-reads cutover, and the clean 72-hour soak before dropping the old column."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Copying existing data in smaller batches takes about 5.2 hours instead of 1.9. In testing it cut the peak delay in the read-only database copies from 4.8 seconds to under 0.4, within the 1.5-second limit.",
+        "correct": true,
+        "reason": "The answer preserves the key trade-off: smaller batches take about 5.2 hours instead of 1.9 but keep replica delay below the 1.5-second limit, whereas larger batches caused a 4.8-second spike."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The switchover must not happen until a gap is closed: old code that loads an account just before a plan change and then saves it could restore the old plan, and the mismatch alert wouldn't catch it.",
+        "correct": false,
+        "reason": "The cold reader describes a stale-write scenario but omits both required waits: at least 20 minutes for old servers to drain before each switch and a 72-hour clean soak before removing the old column."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the field rename and why it matters to checkout, explains each cause in plain words (old code looking for the old name, stale saves restoring the old plan), and gives before/after numbers with the 1.5-second limit; the late \"mismatch alert\" men",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the rename’s context, why old code broke checkout, the gradual sync fix and its quantified trade-off, and the stale-save caveat in self-contained plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The main catch: if old code loads an account just before a plan change and then saves it, it could still restore the old plan. We need to close that gap before switching over, as our mismatch alert wouldn't catch it.",
+        "why": "The transcript presents the mixed-version save bug as fixed by replacing the UPDATE trigger's COALESCE logic with change detection. It does not identify a remaining stale-save bug as a cutover blocker or say that such a "
+      }
+    ]
+  }
+}

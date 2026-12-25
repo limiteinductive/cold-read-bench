@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C02__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Marco, quick update on today's ledger service incident.\n\nAfter our 13:05 deploy, the slowest ledger requests went from 0.04 seconds to 2.8 seconds, and about 6% failed. A routine dependency update had renamed a database setting and silently ignored our old one. That switched on a query optimization that breaks with the shared database connections we use. Our retry logic made it worse by repeating every failure several times.\n\nWe updated the setting at 14:12. By 14:15, errors were gone and slow requests were back to 0.045 seconds. We've stopped retrying these errors, and a fix for the old setting name is in review.\n\nThe catch is that the payouts batch job and reporting service have the same update merged but not deployed. They'll break on their next deploy unless we fix it first. Their owners haven't acknowledged yet.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2242,
+  "completion_tokens": 576,
+  "latency_s": 6.32,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

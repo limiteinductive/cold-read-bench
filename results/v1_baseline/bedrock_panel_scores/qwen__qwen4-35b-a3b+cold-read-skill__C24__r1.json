@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C24__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Part of the search index was down for about 40 minutes during the nightly rebuild. Some searches errored, but most silently returned incomplete results, so customers saw about half the catalog and might have assumed items were out of stock.",
+        "correct": false,
+        "reason": "It captures the duration and incomplete results, but omits that the rebuild overloaded the search cluster and that roughly a quarter of searches errored, while adding an unsupported claim that custome"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this week: when search can't return complete results, it serves cached popular results flagged as stale. Backend merges Thursday, and the UI changes (stale banner using `as_of`, 503 'try again shortly' state respecting `Retry-After`) must land first or alongside. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader captures the cached-results fallback shipping now but omits that rebuilding on separate machines waits until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Cached results can be up to an hour old, so prices and stock on the results page may lag. Pages past 5 and rare long-tail queries will error out rather than show wrong data, which is deliberate.",
+        "correct": true,
+        "reason": "Both answers identify the same three catches: prices and stock can be up to an hour stale, deep pages are unavailable, and rare searches return errors."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident, explains its customer impact, the fix, the exact UI asks with fields introduced in context, the caveats and the deadline, all in terms a frontend developer can follow without hidden context.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search incident, explains its customer impact and the stale-cache fallback, gives Sam concrete UI requirements, and clearly states the freshness and coverage caveats without relying on hidden context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 159,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

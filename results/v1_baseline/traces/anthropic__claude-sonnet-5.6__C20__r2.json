@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C20__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Priya, the wrong taps happened because the checkout page jumped while loading: the new brand font and the marketing banner arrived late and pushed Pay down, leaving Apply Coupon under people's thumbs.\n\nA fix ships tomorrow that holds space for the banner and stops text moving when the font loads. In our test, taps hit Pay 50 out of 50 times, up from 31.\n\nOne catch: on very slow connections (about 6% of mobile checkouts), a taller holiday banner can still cause a small jump. We've asked marketing to limit its height.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

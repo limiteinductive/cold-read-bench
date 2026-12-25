@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C18__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Grace—at yesterday’s 180,000 requests/second peak, checking our central rate-limiting database on every incoming request pushed its CPU to 84% and added 3.8 ms of p99 latency. To avoid sharding the database, we’re shipping local quota batching: our 24 edge servers will lease two-second quota batches for high-volume tenants (600+ requests/minute) and count requests locally, while smaller tenants stay on strict central checks. In load tests at peak scale, this cut database CPU from 84% to ~11% and dropped added p99 latency from 3.8 ms to 0.18 ms. The main caveat is that sudden bursts across all 24 servers can briefly let high-volume tenants exceed their limits by up to ~8.5%. We’re running a 24-hour shadow test first to confirm over-admission stays under 10%, followed by a 48-hour staged rollout with an instant rollback switch.",
+  "finish_reason": "STOP",
+  "error": ""
+}

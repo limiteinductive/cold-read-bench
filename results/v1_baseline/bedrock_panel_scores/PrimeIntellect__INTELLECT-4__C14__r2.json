@@ -1,0 +1,82 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C14__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Replaying the one-line rename on staging broke checkout for about 20 minutes, because old app versions still referenced the old column during deploys.",
+        "correct": true,
+        "reason": "Both answers explain that a direct rename would break old app versions that still reference the old column during the roughly 20-minute rollout."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout is expand-and-contract: add the new column alongside the old one, keep the two automatically in sync, copy existing rows gradually, flip apps over behind feature flags, and remove the old column last. Rollback is flipping the flags off; the old column stays in sync so no data repair is needed, but each step needs a ~20-minute wait for deploys to drain.",
+        "correct": false,
+        "reason": "The answer captures sync-based rollback but omits the write-before-read cutover, the clean 72-hour soak before dropping the old column, and the fact that rollback is instant."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The throttled copy takes about 5 hours and keeps replica lag under ~0.4 seconds. The fast version took about 2 hours but pushed replica lag past the 1.5-second read limit and triggered stale-read alerts.",
+        "correct": true,
+        "reason": "The rounded figures preserve the key trade-off: the throttled copy takes about five hours with low replica lag, while the faster two-hour copy breaches the 1.5-second lag limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not use the words 'must not be rushed', but it names two things that need time. Each step needs a ~20-minute wait for deploys to drain; during mixed-version deploys old and new pods write different columns. The data copy must also stay throttled, because the fast copy pushed replica lag past the 1.5-second limit and triggered stale-read alerts.",
+        "correct": false,
+        "reason": "The answer mentions the drain wait but replaces the required 72-hour clean soak before removing the old column with a separate point about throttling the data copy."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains why the one-line rename broke checkout, describes the safer rollout and the sync fix in plain words without unexplained IDs or trigger jargon, and gives the 1.5-second limit that makes the lag numbers and the 5-hour",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-plan rename, explains why the original approach broke checkout, and clearly covers the safer rollout, lag-versus-duration trade-off, mixed-version overwrite risk and fix, and rollback timing caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 179,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "but each step needs a ~20-minute wait for deploys to drain.",
+        "why": "The transcript specifies two waits: at least 20 minutes after the code deploy before enabling new writes, then another 20 minutes before enabling new reads. The second wait covers in-flight requests and any remaining leg"
+      }
+    ]
+  }
+}

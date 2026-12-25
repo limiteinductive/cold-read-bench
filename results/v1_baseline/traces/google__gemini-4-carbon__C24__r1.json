@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C24__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Sam — heads up on a search API update targeting Thursday that needs two small results-page changes.\n\nYesterday’s nightly catalog rebuild overloaded search for ~40 mins—about 25% of searches errored, and the rest silently hid whole categories, making us look out of stock. \n\nNow, when search struggles, the API will serve an hourly cache instead of incomplete results. Before Thursday, we need the results page to:\n1. Show a \"Results may be out of date\" banner when responses include `stale: true` and `as_of`.\n2. Show a \"try again shortly\" state on `503` (`Retry-After`) instead of an empty or broken page.\n\nThe catch during fallbacks: grid prices/stock can be up to an hour old (product pages still live-check stock), and we only cache 5 pages of popular searches—so rare queries and page 6+ will hit that 503.",
+  "finish_reason": "STOP",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C06__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "What happened: a 31-hour analytics query on the reporting replica was silently preventing the main database from cleaning up old data. Cleanup of three large tables then ran at once, saturating disk and stalling checkout writes.\n\nWhat we changed: stopped that query, adjusted the replica so long queries can't block cleanup again, and moved the deploy to Jan 3 with a 5-second safety timeout. Write latency is back from 9s to 28ms. Cleanup of the largest table is ~80% done, finishing around 20:00.\n\nThe catch: your ~6-hour nightly export on that replica may now be cancelled after 30 minutes. We'll set up a dedicated replica or snapshot for it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1456,
+  "completion_tokens": 291,
+  "latency_s": 1.21,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

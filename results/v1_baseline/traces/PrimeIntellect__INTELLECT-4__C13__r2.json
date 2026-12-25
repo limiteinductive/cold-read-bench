@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C13__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Liam—quick update on the billing export crashes. Our scan worker was building a full copy of every row in memory before sending it out, which blew past its 4 GB container limit on large exports and got killed. We fixed this by switching to a reader that maps the Parquet files directly instead of copying rows (PR #4821).\n\nNumbers: peak memory on the 50M-row billing export drops from ~4.8 GB to ~1.4 GB, and scans finish about 40% faster (18s down to ~11s). One catch: very wide tables (640 columns) can open too many file handles at once, so those automatically fall back to a buffered mode that still uses ~1.9 GB—fine, but worth knowing. Rolling out gradually starting with 10% of pods; instant rollback if anything looks off.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1547,
+  "completion_tokens": 513,
+  "latency_s": 3.08,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

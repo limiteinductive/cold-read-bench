@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C01__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A release of the messaging system made it mistake new messages for duplicates and discard them without raising errors.",
+        "correct": false,
+        "reason": "The answer captures false duplicate detection but omits the undersized filter rebuilt on frequent broker hops and the acknowledgments that made the drops look normal."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A settings change stopped the loss on Thursday. The permanent fix is live on the main US and EU clusters, but the billing cluster has only the temporary setting.",
+        "correct": false,
+        "reason": "The cold answer omits the restored 5-minute idle override, the roughly 20-minute recovery, and the shipped patch’s change to size the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 8% of new-invoice events failed to reach billing systems since Tuesday 08:00, about 61,000 messages withheld. On the worst-hit stream about 41% of messages were flagged as duplicates, versus a normal 0.2%.",
+        "correct": true,
+        "reason": "It captures the key comparison of 41% versus the normal 0.2% (roughly 200 times higher) and the approximately 61,000 affected messages."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing cluster is frozen until January 6 and has only the temporary setting, which a restart would undo. The roughly 61,000 withheld messages have not been resent and the earliest expire around 08:00 Friday. Invoice systems must ignore repeated invoice IDs because roughly 300 of the messages are true duplicates.",
+        "correct": false,
+        "reason": "The answer captures the restart-sensitive override and the need to deduplicate, but omits the duplicate-rate alert that serves as the operational guard."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem up front in plain words, avoids internal IDs and broker jargon, gives before/after numbers with a baseline (41% to 0.2%, which is normal), and explains the resend deadline, the duplicate-ID ask and the billing-cluster caveat well en",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the invoice-delivery incident, explains the false-duplicate cause and mitigation, and provides the impact metrics, recovery deadline, duplicate-handling requirement, and billing-cluster restart caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "they're recoverable, but not yet resent.",
+        "why": "The ground truth says the flagged messages are already being replayed from the WAL. The note presents resending as still pending rather than underway."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C15__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Omar, search pages are missing their 250 ms target because catalog lookups stall whenever one catalog server pauses to clean up memory. Our fix: if a lookup hasn't answered within 45 ms, we send a second copy and use whichever reply arrives first.\n\nIn load tests, the slowest 1% of lookups went from 312 ms or more to 131 ms or more, for about 4% extra catalog traffic. An early version also duplicated some stock reservations in staging. Now only calls explicitly marked as safe to repeat qualify, and a retest showed no duplicates.\n\nIt's ready to roll out gradually, starting with 25% of traffic in one region, with a quick off switch. The main catch: this works around the pauses rather than fixing them, and won't help much if the whole catalog service slows down.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

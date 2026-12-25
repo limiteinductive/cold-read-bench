@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C08__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The big-batch recipe treated every other item in a 4,096-item batch as a negative. That included relistings or close variants of the same product family that can legitimately answer the query, so it was too aggressive about negatives. A control confirmed the main issue was negative-pool width, not just extra training steps.",
+        "correct": true,
+        "reason": "Both answers explain that a larger candidate pool hurt retrieval by treating more valid near-duplicate listings as negatives, even though the cold answer omits the 29% versus 4% comparison."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Move to the version that keeps the large optimizer batch but splits the contrastive loss into 512-item pools, keeps unrelated hard negatives, and uses the standard eval.",
+        "correct": false,
+        "reason": "The answer captures the large batch and 512-item pools but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The note reports top-10 hit rate (not labelled recall) rising from about 71% to about 77% on the fixed May exact eval.",
+        "correct": false,
+        "reason": "It captures the approximate top-10 rates but omits the equal-update results and the key finding that sibling listings, not extra training steps, explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Size/spec-sensitive queries still need to be checked before treating the change as fully safe.",
+        "correct": true,
+        "reason": "It captures the main operational caveat: size- or spec-sensitive queries still need validation before the change can be treated as safe."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "On the fixed May exact eval",
+      "failing_quote_verified": true,
+      "reason": "The note opens with an unintroduced callback to a \"smaller\" setup that \"looked better\" and relies on unexplained insider referents (the \"fixed May exact eval\", \"a control\", \"extra training steps\", \"the standard eval\"), so a cold reader cannot tell what was com",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "Devon can follow the false-negative problem in 4,096-item batches, the 512-item loss-pool fix, the roughly 71% to 77% top-10 improvement, and the size/spec-sensitive-query caveat without needing session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "On the fixed May exact eval, the better setup raised top-10 hit rate from about 71% to 77%.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the May evaluation measures, what counts as an exact hit, or which setup produced the reported improvement.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "while keeping unrelated hard negatives",
+        "why": "The transcript attributes retention of essentially all unrelated hard negatives to the full-width same-family masking control, not to the 512-item pools. Splitting the batch into independent pools also removes unrelated "
+      }
+    ]
+  }
+}

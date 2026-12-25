@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C09__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "When we increased training length from 8,000 to 32,000 tokens, some values exceeded the range our low-precision calculations could handle. Training silently skipped those batches, so the loss chart looked healthier than the run actually was.\n\nWe verified that the saved training state was intact. We’ll restart from just before the switch, using higher precision only for the affected calculations. That keeps the most expensive operations unchanged.\n\nIn a replay of the same 64 batches, failures dropped from 7 to zero, with about a 2% speed penalty compared with previously successful batches.\n\nThe main caveat is that we haven’t tested the jump to 64,000 tokens yet. We’ll keep monitoring and stop on invalid results rather than silently skipping batches.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C19__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new ticket import stopped cleaning up long tickets, so email headers, quoted reply chains and legal footers were indexed as if they were the problem description. On long tickets that junk was most of the text, so search matched on shared boilerplate instead of the actual issue.",
+        "correct": true,
+        "reason": "Both answers explain that the import change stopped stripping email boilerplate, causing long tickets to match on that boilerplate rather than the actual issue."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Monday: a cleanup step that removes the boilerplate, with the search index rebuilt over the weekend. Deferred: a second-pass relevance model, because it needs hardware that isn't budgeted yet.",
+        "correct": false,
+        "reason": "The shipping plan matches, but the cold answer omits the next-quarter timeline and attributes the deferral to unbudgeted hardware rather than the search speed limit."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets that look truncated, since a small number of tickets where a customer pasted a stack trace may have that pasted text partly removed. Agents should flag those to the team.",
+        "correct": true,
+        "reason": "It captures the core instruction to flag the rare tickets where a pasted stack trace appears to have been mistakenly removed."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why boilerplate on long tickets caused bad matches, and states the Monday fix, the deferred option with its reason, and an actionable caveat; the only mild jargon (\"second-pass relevance model\", \"stac",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "adding a second-pass relevance model",
+      "failing_quote_verified": true,
+      "reason": "The deferred “second-pass relevance model” is unexplained search/ranking jargon: Dana is not told what the second pass does or how it would improve similar-ticket results beyond the vague “It helps.”",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "adding a second-pass relevance model. It helps, but needs hardware we don't have budgeted yet.",
+      "failing_quote_verified": true,
+      "reason": "Dana is not told what a second-pass relevance model does or how it would improve search results.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 156,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "It helps, but needs hardware we don't have budgeted yet.",
+        "why": "The reranker was deferred because it exceeded the latency limit. GPU inference was one option, alongside distillation, and a GPU cost estimate was planned. The transcript does not establish that new hardware was required"
+      }
+    ]
+  }
+}

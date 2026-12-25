@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C01__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Hopper's duplicate-retry safety feature remembers recent invoice IDs in a compact \"seen before\" table. When an event stream moved between Hopper servers, that table was rebuilt much smaller than needed. As it filled up, new invoice IDs falsely matched old entries, so valid invoice.created events were treated as duplicates and never delivered. The note does not explicitly say why no errors were raised.",
+        "correct": false,
+        "reason": "It identifies the undersized duplicate filter but omits the key reason the loss was silent: the broker acknowledged valid messages before discarding them as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Stopping the frequent server moves stopped the loss, bringing the false-duplicate rate back to about 0.2%. A permanent sizing fix is described as \"shipping\", not as already shipped.",
+        "correct": false,
+        "reason": "The cold answer omits the restored 5-minute idle override and says the sizing fix was still shipping, whereas the gold says the patched broker had already shipped to both main clusters."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "False duplicate matches rose from about 0.2% to roughly 40% on affected streams, causing around 8% missing events. The note does not give a normal rate of missing events.",
+        "correct": true,
+        "reason": "The cold reader captures the key comparison: the affected duplicate-discard rate rose from about 0.2% to about 40%, roughly 200 times normal."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "billing-events still has only a temporary workaround during the freeze. Replay of events is possible, but consumers must deduplicate.",
+        "correct": false,
+        "reason": "The answer mentions the temporary workaround and the need to deduplicate, but omits the key risk that a broker restart removes the live override and that a duplicate-rate alert is the only guard."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "billing-events still has only a temporary workaround during freeze",
+      "failing_quote_verified": true,
+      "reason": "The caveat names \"billing-events\" and a \"freeze\" that were never introduced, so a cold reader cannot tell what system this is, what freeze is in effect, or why the permanent fix does not apply there.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "billing-events still has only a temporary workaround during freeze",
+      "failing_quote_verified": true,
+      "reason": "The closing caveat introduces “billing-events” and “freeze” without identifying either, leaving Alex unsure what component remains on the workaround and what constraint prevents the permanent fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "False duplicate matches rose from about 0.2% to roughly 40% on affected streams",
+        "why": "The 0.2% baseline was the rate of all messages classified as duplicates, including genuine retries, not a measured false-positive rate. The transcript supports the rise in the overall duplicate classification rate but do"
+      }
+    ]
+  }
+}

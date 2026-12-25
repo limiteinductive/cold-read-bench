@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C12__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent text-formatting update made trailing padding use the same symbol as the end-of-answer marker. The scorer read the last match, so it graded empty padding instead of where each answer actually ended, which favored wordy answers.",
+        "correct": true,
+        "reason": "It captures that padding and the end marker became indistinguishable, causing the scorer to use the last padding position instead of the true answer end and favor verbose answers."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not state promotion criteria explicitly. It says human eval on plum-22 is on hold and its 68.1% automated win rate is quarantined. The planned steps are to rescore candidates with the corrected scorer, retrain from the baseline, and re-evaluate. No scorer retraining is needed.",
+        "correct": false,
+        "reason": "The answer captures the quarantined score and the broad rescore–retrain–reevaluate plan, but omits rebuilding the training pairs and the required human check before promotion."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 pairs, reviewers preferred the concise answer 164 times. The scorer's concise picks fell from 151 to 58 after the formatting update. Pointing the scorer to the true answer end restores 151/200 with zero disagreements. Plum-22's 68.1% automated win rate is quarantined.",
+        "correct": false,
+        "reason": "It matches the 151-to-58 drop and exact restoration, but calling the 68.1% win rate automated and quarantined omits the key fact that the faulty scorer produced it in 1,000 comparisons against the sup"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether responses cut off at the length limit should be dropped or scored differently is undecided. The fix check excluded them, and the safeguard rejects them until that decision is made.",
+        "correct": true,
+        "reason": "Both answers say length-truncated responses were excluded from the audit and that the team has not decided whether to drop them or score them differently."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "which our safeguard rejects",
+      "failing_quote_verified": true,
+      "reason": "The caveat cites a \"safeguard\" never introduced and never says why cut-off responses are a problem (presumably they lack an end marker), and \"plum-22\" is also dropped without saying what it is.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "plum-22",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the unexplained internal identifier “plum-22,” leaving Tessa to infer whether it is a model, run, or dataset rather than introducing it in plain words.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we’re holding human eval on plum-22",
+        "why": "The transcript calls for quarantining the automated result and rerunning evaluation with corrected pooling and a human check. It does not establish that human evaluation of plum-22 has been put on hold."
+      },
+      {
+        "exact_quote": "responses cut off at the length limit, which our safeguard rejects",
+        "why": "The audit excluded all length-truncated responses, but the safeguard rejects them only if they lack an end-of-answer marker. The note treats rejection as unconditional."
+      }
+    ]
+  }
+}

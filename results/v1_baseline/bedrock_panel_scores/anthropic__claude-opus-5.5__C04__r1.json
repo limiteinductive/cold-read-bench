@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C04__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After the database switched to a backup server, the system that tells checkout where the database lives repeatedly answered \"doesn't exist\" for a few seconds at a time, and the lookup layer remembered each wrong answer for five minutes. So checkout couldn't find the database long after AWS had recovered.",
+        "correct": true,
+        "reason": "It captures the core mechanism: repeated ‘doesn’t exist’ responses refreshed five-minute negative caching, keeping checkout from finding the database after failover."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Wrong \"doesn't exist\" answers are now remembered for 5 seconds instead of 5 minutes, and the database must fail three checks in a row (not one) before being marked down. The full fix, which keeps the last known address instead of answering \"doesn't exist\", is still in review.",
+        "correct": true,
+        "reason": "It captures the cache reduction from five minutes to five seconds, the increase from one failed check to three, and the pending last-known-good address fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't reach the orders database from around 09:02 until about 09:28, roughly 22 minutes after AWS recovered. Other impact figures (orders, revenue, customers) are NOT_STATED.",
+        "correct": false,
+        "reason": "It captures the recovery lag but conflates failed checkout lookups with database unreachability and omits the 31 health-check flaps and roughly 50-fold spike in cached 'not found' responses."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A database switchover can still cause a checkout outage of about 20 seconds, until the full fix lands (expected mid-January).",
+        "correct": true,
+        "reason": "Both answers say that until the fix lands, another database failover can disrupt checkout for roughly 20 seconds."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains the lookup failure and five-minute memory of wrong answers in plain words without acronyms, and gives the fixes, before/after numbers (20+ minutes to about 20 seconds), and the remaining caveat in a way a new man",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident, explains in plain language how cached wrong database-location answers prolonged the outage, and clearly states the fixes, before/after impact, and remaining ~20-second outage caveat.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "A similar event should now cost about 20 seconds, not 20+ minutes.",
+        "why": "The transcript estimates about 20 seconds of failed lookups per flap, not for an entire repeat incident. Raising the health-check threshold makes flaps less likely, but the transcript does not establish that a similar in"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C05__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Kenji, quick update on the daily 14:02 UTC tickstream disconnects.\n\n**What went wrong:** Tuesday's networking-software upgrade made routine security-certificate renewals force-close open connections. Wednesday's certificate reset left every server renewing at the same minute daily, so the whole fleet dropped subscribers at once. Each server cut roughly 1,900 connections, and subscribers missed about 3 seconds of ticks on reconnect.\n\n**What we changed:** We rolled back the upgrade at 11:00 today and spread renewals randomly across a 6-hour window. Today's 14:02 passed with zero dropped connections.\n\n**Remaining catches:** Very occasionally a server can miss a renewal. We've added an alert, and a permanent fix ships after the January 4 freeze. Separately, tickstream can't resume a stream, so any reconnect (deploys, restarts) still loses data.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1947,
+  "completion_tokens": 561,
+  "latency_s": 6.29,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C06__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The long-running analytics export on the reporting replica held back routine database cleanup, which fell weeks behind. When a deploy's table change queued behind that cleanup, all writes to the events table stalled.",
+        "correct": false,
+        "reason": "The answer captures the lock queue but omits the mandatory safety cleanup triggered when three tables hit the threshold, and adds an unsupported claim that cleanup fell weeks behind."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They stopped the stuck export, changed the reporting replica so it no longer holds back cleanup, and rescheduled the deploy with a short timeout so it can't block writes again. Write latency is back to about 28ms, and cleanup on the largest table is 61% done with roughly four hours to go.",
+        "correct": false,
+        "reason": "The answer substitutes a stuck export for the cancelled migration, omits the Jan 3 reschedule date and the 30-minute replica cap, and leaves out that two of the three cleanups finished."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write latency went from 12ms to 9 seconds at the peak and is now back to about 28ms. How long the slowdown lasted: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader correctly reports the latency spike from 12 ms to 9 s but marks the duration as NOT_STATED, omitting the 12-minute window from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Long exports on the reporting replica can now be cancelled after 30 minutes. The six-hour nightly cohort export will likely hit this limit, so the team will set up a dedicated replica or snapshot for it.",
+        "correct": false,
+        "reason": "The cold reader mistakes the 30-minute replica lag allowance for a query timeout, whereas cancellations are triggered by conflicts with updates from the main database."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "when the deploy's table change queued behind it, all writes to the events table stalled",
+      "failing_quote_verified": true,
+      "reason": "\"The deploy\" is never introduced (which deploy, what table change), and the note never explains why a table change waiting behind cleanup would stall all writes, so Lena cannot follow the causal chain.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "when the deploy's table change queued behind it, all writes to the events table stalled",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces the deploy or explains why a table change waiting behind delayed cleanup would block every write, leaving the central cause unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "so it can never block writes again",
+        "why": "The five-second lock timeout limits how long the table change can wait for a lock. It does not guarantee that the change will never block writes."
+      },
+      {
+        "exact_quote": "long exports on the reporting replica can now be cancelled after 30 minutes",
+        "why": "The 30-minute limit applies to how long the replica can delay replay because of a recovery conflict, not to how long an export has been running."
+      },
+      {
+        "exact_quote": "we'll set up a dedicated replica or snapshot for it",
+        "why": "The transcript presents a dedicated replica and a snapshot as options, not as an agreed plan."
+      }
+    ]
+  }
+}

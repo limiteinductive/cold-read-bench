@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C06__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Lena — quick update on the checkout slowdown this morning.\n\nWhat happened: a database change from a deploy got stuck behind a long-running cleanup job, which blocked all writes to the events table for about 11 minutes. Checkouts timed out during that window. The cleanup jobs were also overdue on three large tables, so they all ran at once and kept disk busy all afternoon.\n\nWhat we did: cancelled the stuck change, restarted the cleanup, and turned off a setting that let a very long analytics query on the read replica freeze cleanup on the main database. That long query was silently preventing cleanup for weeks.\n\nNumbers: write latency went from ~12ms to 9 seconds at the worst, back to ~28ms now. The last cleanup finishes around 8pm tonight.\n\nOne caveat for your team: long-running reports on the read replica (over ~30 minutes) may get cancelled during tonight's cleanup. If the cohort export keeps hitting this, we can set up a dedicated replica for it — let me know.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1464,
+  "completion_tokens": 401,
+  "latency_s": 2.81,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C04__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Brief health-check failures made the internal naming service report that the orders database didn't exist, and those incorrect answers were cached for up to five minutes at a time. As a result, checkout couldn't find the database for 22 minutes after the network recovered, even though the database had switched over successfully.",
+        "correct": true,
+        "reason": "Both answers attribute the prolonged checkout outage after a successful failover to repeated health-check failures that produced cached DNS answers saying the database did not exist."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The caching window for those answers was cut from five minutes to five seconds, and it now takes three consecutive failed health checks instead of one.",
+        "correct": true,
+        "reason": "It captures both changes that took effect: the cache window dropped from five minutes to five seconds, and the health-check threshold rose from one failure to three."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't find the orders database for 22 minutes after the network recovered. The note gives no other impact figures, such as orders, revenue or customers affected.",
+        "correct": false,
+        "reason": "It captures the 22-minute post-recovery impact but omits the four-minute blip, 31 health-check flaps, and roughly 50-fold increase in cached 'not found' responses."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Similar interruptions are expected to last seconds rather than minutes. However, a longer health-check failure can still make the database temporarily undiscoverable; the fix for that (serving the last known address) is still under review, targeting mid-January.",
+        "correct": true,
+        "reason": "It preserves the core expectation that the database can briefly become undiscoverable until the last-known-good fix lands, with interruptions lasting seconds rather than minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident in plain words (checkout couldn't find the orders database for 22 minutes), explains the cause without jargon (brief health-check failures made the naming service say the database didn't exist, and those wrong answers were cached f",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout outage, explains how failed health checks and cached incorrect answers delayed database discovery, quantifies both fixes, and states the remaining risk and planned follow-up.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

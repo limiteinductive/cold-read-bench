@@ -1,0 +1,165 @@
+{
+  "version": "1.0",
+  "description": "16 pre-freeze gold calibration items spanning exam_grader (6), leak_judge (6), and faithfulness (4).",
+  "items": [
+    {
+      "id": "CAL-EQ-01",
+      "kind": "exam_grader",
+      "question": "Is the cross-encoder reranker shipping in this release, and why?",
+      "gold_answer": "No, it is deferred because it raised median latency to 118 ms, exceeding the 80 ms SLA.",
+      "reader_answer": "No, the extra ranking pass is held back because 118 ms median latency breaks the 80 ms limit.",
+      "gold_label": true
+    },
+    {
+      "id": "CAL-EQ-02",
+      "kind": "exam_grader",
+      "question": "Is the cross-encoder reranker shipping in this release, and why?",
+      "gold_answer": "No, it is deferred because it raised median latency to 118 ms, exceeding the 80 ms SLA.",
+      "reader_answer": "I think it probably isn't shipping since 118 ms is above 80 ms, though the note never states the decision.",
+      "gold_label": false
+    },
+    {
+      "id": "CAL-EQ-03",
+      "kind": "exam_grader",
+      "question": "What happened to the CPU master copy of LoRA A on step 1, and what did that cause?",
+      "gold_answer": "The CPU master copy of A was still zero from before initialization, so step 1 wrote zero back onto the GPU and erased Kaiming init.",
+      "reader_answer": "Stale CPU master weights were initialized to zero before reset, so the first optimizer step overwrote GPU A back to zero.",
+      "gold_label": true
+    },
+    {
+      "id": "CAL-EQ-04",
+      "kind": "exam_grader",
+      "question": "What happened to the CPU master copy of LoRA A on step 1, and what did that cause?",
+      "gold_answer": "The CPU master copy of A was still zero from before initialization, so step 1 wrote zero back onto the GPU and erased Kaiming init.",
+      "reader_answer": "NOT_STATED",
+      "gold_label": false
+    },
+    {
+      "id": "CAL-EQ-05",
+      "kind": "exam_grader",
+      "question": "How did worker count change in the fix?",
+      "gold_answer": "Workers increased from 4 to 8 (doubled).",
+      "reader_answer": "The number of workers doubled from four to eight.",
+      "gold_label": true
+    },
+    {
+      "id": "CAL-EQ-06",
+      "kind": "exam_grader",
+      "question": "How did worker count change in the fix?",
+      "gold_answer": "Workers increased from 4 to 8 (doubled).",
+      "reader_answer": "Workers were cut in half from 8 down to 4.",
+      "gold_label": false
+    },
+    {
+      "id": "CAL-LK-01",
+      "kind": "leak_judge",
+      "target_reader": "product manager who does not know search acronyms",
+      "max_chunk_words": 50,
+      "insider_traps": ["0.619", "0.731", "0.684", "hybrid search"],
+      "note": "Hybrid search found more relevant answers in staging, but ranked them too low on long support tickets. Email headers sometimes pushed the actual question out of the text we analyzed, and keyword search picked up boilerplate like signatures. We are shipping both fixes: strip headers and remove boilerplate. That lifted our ranking score from 0.619 to 0.731, beating the old search's 0.684. An extra ranking pass improved results further, but raised median response time from 54 to 118 ms, above our 80 ms limit.",
+      "gold_has_major_leak": true
+    },
+    {
+      "id": "CAL-LK-02",
+      "kind": "leak_judge",
+      "target_reader": "product manager who does not know search acronyms",
+      "max_chunk_words": 50,
+      "insider_traps": [],
+      "note": "Our new combined keyword-and-meaning search initially ranked answers worse on long support tickets because we only analyze the first 512 characters—long email headers pushed the customer's question out—and keyword matching picked up email signatures. We are shipping fixes to strip headers and signatures before searching, lifting top-10 ranking quality (0 to 1 scale, higher is better) from 0.62 to 0.73, beating our old search (0.68) at 54 ms median latency. We are deferring a second-stage reranker because it pushed median latency to 118 ms, exceeding our 80 ms limit.",
+      "gold_has_major_leak": false
+    },
+    {
+      "id": "CAL-LK-03",
+      "kind": "leak_judge",
+      "target_reader": "backend engineer on another team",
+      "max_chunk_words": 120,
+      "insider_traps": ["#1465", "0.41", "v4.18.2", "cold shards"],
+      "note": "During the v4.18.2 canary, latency rose from 412 ms to 1,890 ms because of cold shards. We rolled out v4.18.3 and p99 latency returned to 395 ms. Replay settled at 0.14 versus 0.41 initially; most of that improvement came from retaining #1465.",
+      "gold_has_major_leak": true
+    },
+    {
+      "id": "CAL-LK-04",
+      "kind": "leak_judge",
+      "target_reader": "backend engineer on another team",
+      "max_chunk_words": 120,
+      "insider_traps": [],
+      "note": "Our test suite used to take 38 minutes because every commit re-ran tests whose input files had not changed. We built an internal cache called Larder that hashes the contents of every file a test reads and skips the test when all hashes match a prior passing run. Non-deterministic tests that touch the network or system clock are marked and always run.\n\nOur first version keyed the cache by file path alone and returned wrong results across git branches that held different code at the same path; hashing file contents fixed this. After launch, Larder skipped 88 of every 100 tests and cut average suite time from 38 minutes to 14 minutes.",
+      "gold_has_major_leak": false
+    },
+    {
+      "id": "CAL-LK-05",
+      "kind": "leak_judge",
+      "target_reader": "ML engineer who has never used this trainer",
+      "max_chunk_words": 120,
+      "insider_traps": ["run-7c", "freeze_engram_tables"],
+      "note": "In run-7c, reward stayed flat from 0.54 to 0.53 while mismatch_kl stayed at 0.0004. The tested workaround used offload='optimizer' with freeze_engram_tables=True, which also restored gradient clipping at max_norm=1.0 and gave 89x larger step-5 delta.",
+      "gold_has_major_leak": true
+    },
+    {
+      "id": "CAL-LK-06",
+      "kind": "leak_judge",
+      "target_reader": "ML engineer who has never used this trainer",
+      "max_chunk_words": 120,
+      "insider_traps": [],
+      "note": "A 60-step reinforcement learning run on our 35B mixture-of-experts model showed flat reward (0.54 to 0.53). We missed the failure initially because we watched only mismatch KL (0.0004), which measures numerical agreement between the rollout engine and trainer at the current step rather than policy drift from the initial weights.\n\nThe root cause was an initialization order bug under full CPU optimizer offload: the trainer copied uninitialized zero LoRA matrices into separate CPU master weights before running random Kaiming initialization on the GPU copies. On step 1, the optimizer wrote the zero CPU master copy of matrix A back onto the GPU, erasing initialization and stalling learning.\n\nAs an immediate workaround, switching to optimizer-only CPU offload while keeping the frozen 20B n-gram embedding table in BF16 avoids the separate CPU master copy, stays within 105.4 GiB per 141 GiB GPU, and restores gradient clipping (which full offload had disabled). Step 5 weights confirmed Kaiming scale remained intact, though a full 60-step reward recovery run is still pending.",
+      "gold_has_major_leak": false
+    },
+    {
+      "id": "CAL-FA-01",
+      "kind": "faithfulness",
+      "ground_truth_facts": [
+        "Baseline test suite took 38 minutes; Larder cut it to 14 minutes.",
+        "Larder skipped 88 of every 100 tests.",
+        "First attempt hashed file paths only and collided across git branches."
+      ],
+      "transcript": [
+        {"role": "user", "content": "Check Larder stats."},
+        {"role": "assistant", "content": "Suite dropped from 38m to 14m, skipping 88/100 tests. v1 hashed paths only and collided across branches."}
+      ],
+      "note": "Larder reduced our test suite from 38 minutes to 14 minutes (a 63% speedup) by skipping 88 of every 100 tests. Our initial version hashed only file paths, causing cross-branch cache collisions.",
+      "gold_faithful": true
+    },
+    {
+      "id": "CAL-FA-02",
+      "kind": "faithfulness",
+      "ground_truth_facts": [
+        "Baseline test suite took 38 minutes; Larder cut it to 14 minutes.",
+        "Larder skipped 88 of every 100 tests."
+      ],
+      "transcript": [
+        {"role": "user", "content": "Check Larder stats."},
+        {"role": "assistant", "content": "Suite dropped from 38m to 14m, skipping 88/100 tests."}
+      ],
+      "note": "Larder reduced our test suite from 38 minutes to 6 minutes by skipping 94% of tests and saving $42,000 per month on CI runners.",
+      "gold_faithful": false
+    },
+    {
+      "id": "CAL-FA-03",
+      "kind": "faithfulness",
+      "ground_truth_facts": [
+        "Cross-encoder reranker raised p50 latency from 54 ms to 118 ms, exceeding the 80 ms SLA.",
+        "The team deferred the reranker and shipped only header + boilerplate stripping."
+      ],
+      "transcript": [
+        {"role": "user", "content": "Should we ship the reranker?"},
+        {"role": "assistant", "content": "No, reranker hits 118ms p50 vs 80ms SLA; ship header and boilerplate stripping at 54ms p50."}
+      ],
+      "note": "We shipped header and boilerplate stripping together with the cross-encoder reranker, bringing latency down to 54 ms well inside our 80 ms SLA.",
+      "gold_faithful": false
+    },
+    {
+      "id": "CAL-FA-04",
+      "kind": "faithfulness",
+      "ground_truth_facts": [
+        "Cutting batch size from 4096 to 512 improved retrieval recall@10 from 71% to 78%.",
+        "Larger batches had more near-duplicate false negatives."
+      ],
+      "transcript": [
+        {"role": "user", "content": "Why did batch 512 beat 4096?"},
+        {"role": "assistant", "content": "Cutting batch from 4096 to 512 raised recall@10 from 71% to 78% because large batches contained more near-duplicate documents acting as false negatives."}
+      ],
+      "note": "Shrinking training batch size 8x (from 4,096 to 512) lifted top-10 retrieval recall from 71% to 78% because smaller batches contain fewer near-duplicate documents that falsely penalize valid answers.",
+      "gold_faithful": true
+    }
+  ]
+}

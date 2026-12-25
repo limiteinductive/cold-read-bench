@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C24__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "For about 25 minutes the search results page was quietly missing whole categories, and some queries returned 500s. No error was shown, so customers likely thought items were out of stock. The underlying cause is not stated.",
+        "correct": false,
+        "reason": "The answer captures search errors and missing results but omits the index rebuild that overloaded the search cluster, understates the outage duration, and misses the scale of both symptoms."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "The note does not use the term \"cached fallback\", but it lists these catches for the fix: during an outage results can be up to an hour old, pages past 5 will return 503, and rare queries may error rather than show partial results.",
+        "correct": true,
+        "reason": "It captures all three core catches: results can be up to an hour stale, deep pages fail, and rare queries can return errors."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "during an outage results can be up to an hour old, pages past 5 will 503",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the fix actually is (e.g. a cached fallback) or what caused the outage, so Sam cannot tell why results would be stale, an hour old, or cut off after page 5.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and its customer impact, gives Sam concrete UI instructions with examples, and clearly states the stale-results, pagination, error, and timing caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The catch: during an outage results can be up to an hour old, pages past 5 will 503, and rare queries may error rather than show partial results.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains how the backend fix works or why it produces stale results, a five-page limit, and errors for rare queries.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "For ~25 minutes",
+        "why": "The transcript says the outage lasted about 38 minutes. The figure 25 refers to the percentage of queries that returned 500 errors, not the duration."
+      }
+    ]
+  }
+}

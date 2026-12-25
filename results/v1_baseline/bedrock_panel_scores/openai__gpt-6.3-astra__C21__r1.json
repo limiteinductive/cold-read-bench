@@ -1,0 +1,90 @@
+{
+  "key": "openai__gpt-6.3-astra__C21__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Suspected, not confirmed: the latest iPhone app retried payments when processing was slow, so some customers were charged twice.",
+        "correct": false,
+        "reason": "The cold reader labels the cause as unconfirmed and omits the key mechanism: the server treated retries as new payments without checking for duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side fix is being targeted for today to prevent duplicate charges without customers needing to update their app. An iPhone app fix is also planned, with no date given.",
+        "correct": false,
+        "reason": "The answer makes today's shipment tentative and omits that the fix blocks repeat charges only for the same cart and amount within 24 hours."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Apologize and reassure them their duplicate charges are being investigated. Refunds still need Finance approval, so don't promise a refund date until refunds are confirmed issued.",
+        "correct": false,
+        "reason": "It mentions pending Finance approval but omits that the fix does not refund customers, that the duplicate charges must be refunded manually, and that refunds take 5–10 business days to appear on cards"
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "The fix may block customers who intentionally reorder the same cart for the same amount within 24 hours. If someone reports this, escalate to Payments for review rather than asking them to retry.",
+        "correct": false,
+        "reason": "It describes the block as possible rather than certain for qualifying reorders and omits both the customer-facing message and the estimated frequency of 0.02%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, gives the cause (the iPhone app retrying slow payments), the fix, the 19-customer guidance and the reorder caveat in plain language, with no unexplained insider terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the double-charge issue, explains the suspected cause and fix in practical terms, and gives Marcus self-contained guidance on the 19 affected customers, refunds, and the 24-hour reorder caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We suspect the latest iPhone app retried payments when processing was slow, causing some customers to be charged twice.",
+        "why": "The cause was confirmed, not suspected: logs for all 19 orders showed that iOS 7.12 retried after a timeout with a new idempotency key, causing the payment processor to treat the retry as a new charge."
+      },
+      {
+        "exact_quote": "Apologize and reassure them we’re investigating their duplicate charges.",
+        "why": "All 19 duplicate charges had already been verified, and the refund dry run had identified all 19 captures to refund. Finance sign-off was pending, not investigation of the charges."
+      },
+      {
+        "exact_quote": "If someone reports this, escalate to Payments for review rather than asking them to retry.",
+        "why": "The transcript says blocked customers will be told to contact Support, but it does not establish a Payments escalation procedure or an instruction not to retry."
+      }
+    ]
+  }
+}

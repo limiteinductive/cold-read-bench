@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C05__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Kenji, since Thursday, tickstream subscribers across the fleet were being disconnected daily at about 14:02 UTC, and streams missed roughly 3 seconds of ticks while reconnecting. A networking software upgrade last Tuesday had made routine security certificate renewals cut live connections, and every server renewed at the same minute.\n\nThis morning we rolled back that upgrade and set renewals to spread over 6 hours. At 14:02 today there were no tickstream disconnects and no forced closures on the servers we sampled, versus about 1,900 on one server before.\n\nThe main catch: tickstream still can't resume where it left off, so any future disconnect, such as during a deploy, can still lose ticks. Separately, a fix for a rare certificate-renewal glitch is written but can't ship until a change freeze ends January 4.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C22__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Elena, quick update on the Dec 1 upgrade delays.\n\n**What happened:** At midnight on the 1st, our system was processing ~310k month-end invoices, and customer upgrades got stuck in the same line behind them. Some customers waited up to 45 minutes for new seats and features (212 waited over 10 minutes). Nothing was lost. The odd AR dashboard that morning had the same cause: it was running about 45 minutes behind.\n\n**What's changing:** Starting Dec 28, upgrades, downgrades and cancellations get their own fast lane, separate from invoices.\n\n**What to expect Jan 1:** Upgrades should go through within seconds. Invoices, \"paid\" emails and the AR dashboard may still lag up to an hour that morning, but all data will catch up fully. We plan to speed that up in Q1.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1455,
+  "completion_tokens": 457,
+  "latency_s": 4.63,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

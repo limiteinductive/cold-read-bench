@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C21__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Marcus — quick update on the double charges:\n\n**What happened:** The latest iPhone app sometimes retried a payment when processing was slow, charging customers twice for the same order.\n\n**What’s changing today:** We’re rolling out a safeguard to catch duplicate payments immediately, without customers needing to update the app. An iPhone fix is also going to App Store review.\n\n**For the 19 affected customers:** Apologize and reassure them that we’re working to refund the duplicate charge. Refunds are pending Finance approval and should appear within 5–10 business days after processing.\n\n**One catch:** The safeguard may also block someone intentionally reordering the same cart for the same amount within 24 hours. If that happens, escalate to us rather than asking them to retry.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

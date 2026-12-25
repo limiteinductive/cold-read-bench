@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C12__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent software update made the automated judge read its score from filler after an answer instead of from the answer's end.",
+        "correct": false,
+        "reason": "It identifies the scoring-position bug but omits why it favored verbose answers: shorter answers were scored farther past their true end."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not mention promotion explicitly, but the stated next steps are to rescore the training examples, retrain the new model, and repeat the evaluation with a human check. The judge itself does not need retraining.",
+        "correct": false,
+        "reason": "The answer mentions rescoring, retraining, and a human check, but omits the decision to withhold promotion and set aside the 68.1% result, as well as the required fix to where the scorer reads the ans"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 test pairs, human reviewers preferred the concise answer 164 times. The judge preferred it 151 times before the update, 58 times after it, and 151 times with the fix. The new model's 68% win rate over the baseline should be disregarded.",
+        "correct": false,
+        "reason": "The answer preserves the 151→58→151 counts but adds an unsupported human preference count, omits the zero-disagreement result, and fails to say that the faulty scorer—not human reviewers—produced the "
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether the new model actually beats the baseline is unknown, and it is undecided how to score answers cut off by the length limit.",
+        "correct": false,
+        "reason": "It identifies scoring truncated answers as unresolved but omits that answers potentially missing an end token were excluded from the audit and that dropping them remains an option, while adding an uns"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing what to disregard and why, explains in plain words how the judge's misread scores corrupted both the training data and the evaluation, gives self-contained before/after/fixed numbers against a human reference, and states next steps an",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the judging bug, its effect on training and the 68% win rate, provides before/after/fix agreement counts, and states the next steps and remaining length-limit caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C17__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A move to a much lighter way of running customer webhook plugins. It rolls out in stages over 10 days to everyone except 4 enterprise customers, and a switch allows instant reversion to the old setup.",
+        "correct": false,
+        "reason": "It captures the staged migration and switch-based rollback, but does not establish the 94% coverage, specify the rollout waves, or mention per-tenant rollback without redeploying plugins."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, 95th-percentile startup fell from 1.44 seconds to 0.12 seconds, and memory per plugin fell from 92 MB to about 4 MB. Processing throughput is about 8% lower. Tests showed runaway plugins are safely cut off.",
+        "correct": false,
+        "reason": "It captures the startup and memory gains but omits that most of the $18,000-per-month warm pool can be cut, and it treats the 8% throughput margin as a confirmed slowdown."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from 4 enterprise customers use code the new system can't run (the customers and the code are not named). They stay on the old setup, so the standby servers can be shrunk but not removed yet; the savings have not been sized.",
+        "correct": false,
+        "reason": "It captures that four enterprise customers remain on the old setup, but omits both the native C extension dependency and the legacy Docker pool’s planned Q3 retirement."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the cost problem and planned change in plain words, gives self-explained before/after numbers, and states the caveat and next step with no unexplained jargon, codenames or callbacks.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin startup cost, provides before-and-after performance numbers and the throughput tradeoff, and explains the compatibility caveat, rollout, and rollback plan without relying on insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We haven't sized the savings.",
+        "why": "The transcript gives a rough estimate: shrinking the warm pool is expected to reclaim most of the $18k monthly cost. It does not give an exact dollar figure, but that does not support saying the savings have not been siz"
+      }
+    ]
+  }
+}

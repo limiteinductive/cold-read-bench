@@ -1,0 +1,86 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C13__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (640 columns, about 4% of scans) hit a file-handle limit. They use a slightly heavier fallback path that peaks at about 1.9 GiB, still under the 4 GiB container limit.",
+        "correct": false,
+        "reason": "The cold answer mentions the file-handle limit and fallback but omits that the reader opened a handle per column per partition and that the fix shares handles and automatically switches to the buffere"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "PR #4821, which replaces the copying export reader with one that streams directly from the stored files. It rolls out gradually: 10% of pods first, then full. Rollback is an instant off-switch if anything looks off.",
+        "correct": false,
+        "reason": "The answer captures the direct-read mechanism and instant rollback, but changes 10% of traffic to 10% of pods and omits the 48-hour monitoring period and 50% rollout stage."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the same 50M-row scan, peak memory drops from about 4.8 GiB to about 1.4 GiB (roughly 3.4x less), and scan time falls from 18.4s to 11.2s.",
+        "correct": true,
+        "reason": "It preserves the roughly 3.4× memory reduction and the scan-time values that imply a 39% drop, though it omits the p95 label."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables (640 columns, about 4% of scans) hit a file-handle limit and must use a slightly heavier fallback path at about 1.9 GiB instead of 1.4 GiB, still under the limit. No other trade-off is stated.",
+        "correct": false,
+        "reason": "It captures the fallback rate and higher memory use relative to the new path, but omits the key comparison that 1.9 GiB is still far below the old 4.76 GiB peak."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing export memory crashes up front, explains the PR in plain words in the same sentence, gives the 4 GiB limit that makes the 4.8 to 1.4 GiB numbers meaningful, and ties the file-handle caveat to wide tables with a clear, bounded conseq",
+      "insider_traps_in_note": [
+        "PR #4821"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the billing-export memory problem, the 4 GiB crash threshold, the streaming fix and before/after results, and the wide-table fallback caveat without requiring session context.",
+      "insider_traps_in_note": [
+        "PR #4821"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "very wide tables (640 columns, about 4% of scans) hit a file-handle limit, so they use a slightly heavier fallback path at ~1.9 GiB",
+        "why": "The roughly 4% figure covers all production scans that take the fallback, not specifically scans of 640-column tables. Concurrent scans of the 640-column table hit the file-handle limit before the fix; the new reader swi"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "key": "openai__gpt-6.3-astra__C03__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance update at 15:30 accidentally allowed personalized data to be shared between customers, so some users saw another customer's name and organization on their dashboard. The note does not explain the mechanism in more detail.",
+        "correct": false,
+        "reason": "The answer describes the data leak but omits the key mechanism: a public caching policy caused the CDN to serve one user's personalized dashboard response to others requesting the same URL."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "All cached data was cleared at 17:02, and a fix protecting the dashboard and standard signed-in requests was deployed at 17:20. Clearing the cache made server traffic jump from 1,200 to 19,000 requests per second, causing about six minutes of errors. Performance is still recovering: 87% of requests are now served without reaching the servers, versus 93% before the incident.",
+        "correct": false,
+        "reason": "The answer matches the traffic spike and error duration but omits why the purge backfired (the CDN does not merge logged-in requests), the fix’s cache-bypass behavior, and the origin revert under revi"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older mobile apps may still expose personalized data on screens other than the dashboard. Closing that gap and rolling back the original change are being prioritized but are not yet done.",
+        "correct": false,
+        "reason": "The answer notes residual exposure on older apps but omits the uncovered login header that allows cross-user caching and the fact that other API routes remain marked public until the origin revert shi"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "clearing all cached data caused server traffic to jump from 1,200 to 19,000 requests per second",
+      "failing_quote_verified": true,
+      "reason": "The note never says the performance update involved storing and reusing copies of pages, so Nina cannot tell why it shared customer data, why cached data was cleared, why that caused a traffic spike, or why older mobile apps remain exposed.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the privacy incident, the cache-clearing traffic spike and recovery numbers, and the fix’s scope and remaining older-mobile-app risk without relying on insider terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "At 17:02, clearing all cached data caused server traffic to jump from 1,200 to 19,000 requests per second",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that cached data lets requests bypass the servers, so Nina cannot understand why clearing it caused the traffic spike or how sharing cached responses exposed personalized data.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C05__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "**Subject: Daily tickstream dropouts at ~14:02 UTC — fixed, one caveat left**\n\nHi Kenji — since Thursday, live tickstream subscribers were disconnected every day around 14:02 UTC, with clients seeing an \"unavailable / connection closed\" error and losing roughly three seconds of data on reconnect.\n\nCause: a Tuesday-evening upgrade to our service mesh changed how it handles TLS certificates. The new version closes existing connections whenever a certificate rotates, rather than updating them silently. Our certificate authority renews every cert at the exact same moment daily, so all subscriptions dropped simultaneously.\n\nFix: we rolled the mesh back this morning — today's 14:02 rotation caused zero disconnects — and added randomization so renewals no longer happen in lockstep.\n\nCaveat: streams still can't resume mid-session, so any future connection drop will mean a data gap until clients reconnect. Adding replay support to tickstream would close that out.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1408,
+  "completion_tokens": 416,
+  "latency_s": 1.47,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

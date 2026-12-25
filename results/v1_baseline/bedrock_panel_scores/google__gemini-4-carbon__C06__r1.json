@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-carbon__C06__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The 31-hour Looker query on the analytics database stopped the main database from clearing old data, which forced an emergency cleanup. A routine code deploy then got stuck behind that cleanup and blocked customer traffic.",
+        "correct": false,
+        "reason": "The answer captures the delayed cleanup but replaces the schema migration with a generic deploy and does not explain that inserts queued behind the migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team cancelled the deploy and the 31-hour query, which brought writes back down to 28 milliseconds (final background cleanup finishes around 8:00 PM). To prevent repeats, they capped how long the analytics database can hold onto old data at 30 minutes, down from unlimited.",
+        "correct": false,
+        "reason": "It captures the cancellation, write recovery, and 30-minute cap, but omits the Jan 3 reschedule, the replica setting being turned off, and the cleanup progress."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Writes spiked from 12 milliseconds to 9 seconds starting at 10:47 AM, timing out checkouts. How long the slowdown lasted is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the latency spike but says the duration was not stated, omitting that writes recovered at 10:59 after about 12 minutes."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Reports running over 30 minutes will likely auto-cancel, including tonight's 6-hour cohort export. The team wants to talk with Lena about moving long exports to a dedicated snapshot so they run uninterrupted; that is proposed, not yet decided.",
+        "correct": false,
+        "reason": "The cold reader mistakes the 30-minute replica lag limit for a query timeout, whereas cancellation is triggered by conflicts with updates from the main database."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A 31-hour Looker query on the analytics database had prevented our main database from clearing old data",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a long query on the analytics database would stop the separate main database from clearing old data (or why a stuck deploy blocks customers), so Lena cannot follow why a 30-minute cap on \"holding old data\" cancels her reports.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout outage, explains the cause and fix in plain language, provides clear before-and-after timings, and warns which reports may auto-cancel under the new 30-minute limit.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A 31-hour Looker query on the analytics database had prevented our main database from clearing old data, forcing an emergency cleanup.",
+      "failing_quote_verified": true,
+      "reason": "Lena is not told why a report running on the analytics database requires the main database to retain old data, leaving the central cause of the outage unexplained.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We cancelled the deploy and the 31-hour query, bringing writes back down to 28 milliseconds",
+        "why": "Cancelling the deploy's ALTER at 10:58 restored writes by 10:59, when p99 was 40 milliseconds. The analytics query was killed later, at 11:20. The 28-millisecond reading came after further cleanup progress, not when writ"
+      },
+      {
+        "exact_quote": "we capped how long the analytics database can hold onto old data at 30 minutes, down from unlimited.",
+        "why": "The change disabled the replica's ability to hold back cleanup on the main database. The 30-minute setting limits how long the replica can delay replaying changes when they conflict with a query; it does not cap how long"
+      },
+      {
+        "exact_quote": "reports running over 30 minutes—including tonight's 6-hour cohort export—will likely auto-cancel.",
+        "why": "A report is not cancelled simply because it runs longer than 30 minutes. Cancellation requires a conflict with changes the replica needs to replay. The transcript predicts cancellation for tonight's export during the cle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C07__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A CPU-offload step restored the adapters from a master copy made before random initialization, wiping them to zero. Because the paired adapter matrix starts at zero, gradients stayed zero. The green sync checks only showed that rollout and trainer agreed, and the reward bump was batch noise.",
+        "correct": true,
+        "reason": "Both answers identify the stale CPU copy as the cause of zeroed adapters and vanishing gradients, and explain that the green sync checks verified agreement rather than learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from base rather than reusing the step-80 optimizer (the fix now snapshots the master after initialization and keeps offload on).",
+        "correct": true,
+        "reason": "It recommends restarting from the base model with the post-initialization snapshot fix, keeping offloading enabled, and not reusing the step-80 optimizer."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Before: adapter scale was 0 at first forward. After the fix: adapter scale is .009 at first forward; after 12 updates the second matrix is nonzero (.0013), and fixed-probe logits differ from base (max .19). The note says this shows movement, not quality.",
+        "correct": false,
+        "reason": "The answer captures movement after the fix, but a zero scale at the first forward pass does not establish that the old run stayed unchanged after 80 steps and produced identical probe outputs."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Checkpoint restore after an update is still untested.",
+        "correct": false,
+        "reason": "The cold answer reverses the sequence: what remains untested is taking a training update after restoring a checkpoint, not restoring a checkpoint after an update."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Green sync checks only showed rollout and trainer agreed, and the reward bump was batch noise",
+      "failing_quote_verified": true,
+      "reason": "A cold reader was never told about any sync checks, a reward bump, \"the adapters,\" or a step-80 optimizer, so several insider callbacks leave her wondering what they refer to.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the adapters",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces what the adapters or their paired matrices are in this run, leaving Maya unable to follow the zero-gradient mechanism and subsequent evidence without prior session context.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Before, adapter scale was 0 at first forward; now it’s .009.",
+        "why": "The numbers describe the RMS weight magnitude of the first adapter matrix, not the scale of the adapter’s contribution. The second matrix still starts at zero, so the adapter’s contribution at the first forward pass is s"
+      },
+      {
+        "exact_quote": "checkpoint restore after an update is still untested.",
+        "why": "This reverses the order of the untested steps. The missing test was taking a training update after restoring the repaired checkpoint, not restoring it after an update."
+      }
+    ]
+  }
+}

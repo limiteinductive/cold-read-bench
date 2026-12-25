@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C18__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Grace, at yesterday’s peak of 180,000 requests per second, our central rate limiter reached 84% CPU and added 3.8 milliseconds of latency to the slowest 1% of requests. We’re proposing that servers reserve small batches of requests in advance instead of checking every request centrally. The preliminary figures shared for the prototype suggest CPU could fall to 11% and added latency to 0.18 milliseconds, though those results still need verification.\n\nThe main risk is allowing customers to temporarily exceed their limits during traffic bursts. The proposed safeguard keeps customers with low limits on the existing system. Before switching over, we recommend running both approaches side by side for 24 hours and proceeding gradually only if excess traffic stays below 10%.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C24__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Sam — INC-6620 recap plus one ask.\n\nYesterday during our overnight catalog rebuild, search got overloaded. Some queries failed outright, but worse, most returned *incomplete* results — customers saw half the catalog and assumed we were out of stock.\n\nWe're shipping a fix this week: search will never hand back partial results. If it can't answer reliably, it serves slightly older cached results, or shows an error instead of misleading data.\n\nTwo things needed on the results page:\n1. Responses now carry `stale: true` plus an `as_of` timestamp → render a \"results may be out of date\" banner.\n2. A 503 with `Retry-After` → show a \"try again shortly\" state, not an empty results list.\n\nCatches: cached results can be up to an hour old, so prices/stock on the card may lag (cart still checks live before add-to-cart). Beyond page 5 it'll error. Unusual queries aren't cached, so those error too.\n\nBackend merges Thursday — yours needs to land before or alongside it. Happy to walk through it.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the incident (overnight catalog rebuild overloading search), explains the symptom (partial/misleading results), the new fallback behavior, both concrete frontend asks (`stale: true`/`as_of` banner, 503 + `Retry-After` state), and the caveats (u",
+    "insider_traps_in_note": [
+      "INC-6620"
+    ]
+  }
+}

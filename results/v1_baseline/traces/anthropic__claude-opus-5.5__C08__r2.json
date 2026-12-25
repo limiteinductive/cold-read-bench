@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C08__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Devon, quick update on the product-search retriever. Our planned recipe, which trains each query against 4,096 candidate products at once, lost to a smaller accidental run. On 12,000 held-out queries, it found the exact correct product in the top 10 71.3% of the time, versus 76.6% for the smaller run. The cause is relistings: in 29% of large batches, another listing of the same product appeared and was treated as a wrong answer, so the model learned to separate interchangeable items. Keeping the large batch but scoring within 512-item groups recovers most of the gap (76.2%). We're shipping that to the next relevance trial. Caveat: we're not yet filtering \"same product family\" items, because some families mix sizes the model must distinguish.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1453,
+  "completion_tokens": 498,
+  "latency_s": 6.34,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

@@ -1,0 +1,94 @@
+{
+  "key": "openai__gpt-6.3-astra__C23__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "There is a potential issue with how bot traffic was counted: automated visitors may have been getting through on the new page and even completing trial signups, so the lift can't yet be confidently attributed to real customers.",
+        "correct": false,
+        "reason": "The cold reader speculates that bots inflated signups but misses the key issue: bots were assigned before filtering, and uneven removal skewed the group split to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Leaving it out of Friday's board update, filtering bots before splitting traffic, rerunning the test for 14 days, and adding an early warning if the traffic split looks off, with a readout targeted for Jan 9. The new page stays live for now but isn't being called a win.",
+        "correct": true,
+        "reason": "The answer captures the same decision not to report the result as a win and the same plan to fix bot filtering, rerun the 14-day test with an imbalance alert, and aim for a Jan 9 readout."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "At current traffic volume, two weeks should pick up a meaningful win, but a smaller improvement could still leave no clear answer.",
+        "correct": false,
+        "reason": "The answer captures the general risk of an inconclusive result but omits the key quantitative distinction: a two-week test can reliably detect roughly a 7% lift, while a 1% lift would likely remain in"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "add an early warning if the traffic split looks off",
+      "failing_quote_verified": true,
+      "reason": "The note never says the traffic split was uneven or why bots would inflate the new page more than the old one, so Jordan cannot tell why the +4.2% is suspect or what the split warning guards against.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains why possible bot signups undermine the +4.2% pricing-page lift, outlines the retest plan and timing, and states the risk that a smaller improvement may remain inconclusive.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "I’d leave the +4.2% pricing win out of Friday’s board update.",
+      "failing_quote_verified": true,
+      "reason": "Jordan is never explicitly told what increased by 4.2% or what the new pricing page was compared against, leaving the central board-facing result ambiguous.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "There’s a potential issue with how bot traffic was counted: automated visitors may have been getting through on the new page and even completing trial signups. We need to verify that before we can confidently attribute the lift to real customers.",
+        "why": "The transcript already established that bots survived filtering disproportionately on the new page and that some of those bots generated trial signups. The unresolved question was the size of any lift among real customer"
+      },
+      {
+        "exact_quote": "The plan is to filter bots before splitting traffic, rerun the test for 14 days, and add an early warning if the traffic split looks off.",
+        "why": "The note presents the early warning as still to be added, but the transcript says the automated sample-ratio alert was already configured for pricing-v2b."
+      }
+    ]
+  }
+}

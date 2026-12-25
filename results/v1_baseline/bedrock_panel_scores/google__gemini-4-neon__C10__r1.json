@@ -1,0 +1,85 @@
+{
+  "key": "google__gemini-4-neon__C10__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Unevenly sized data files caused one GPU to repeat images while the others stopped early, so about 23,000 of 307,200 training images were skipped each pass.",
+        "correct": true,
+        "reason": "It captures the same mechanism and scale: uneven file sizes made one GPU repeat images while others stopped before exhausting their data, leaving about 23,000 of 307,000 images unseen."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Fix validation reporting to combine all 8,000 images, rebalance the training files so all 307,200 images are seen once per pass (verified in a dry run), then rerun both decoders head-to-head.",
+        "correct": true,
+        "reason": "It captures the core plan to aggregate accuracy across the full validation set and rerun both decoders on balanced training data that sees each image once, rather than merely fixing reporting."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Accuracy across all 8,000 validation images is 76.5%. The 78% to 84% jump isn't real; the dashboard only reported one-eighth of the validation set (1,000 easy daytime images). The decoder's true impact won't be known until the rerun finishes.",
+        "correct": true,
+        "reason": "Both answers report 76.5% accuracy across all 8,000 images and reject the six-point gain because the dashboard’s 84% came from an easier subset."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "They haven't audited for adjacent frames of the same scene across train and validation (exact duplicates were ruled out). The decoder's true impact is also unknown until the rerun finishes.",
+        "correct": false,
+        "reason": "It captures the gap in the overlap check but omits that the dry run checked coverage rather than accuracy and that claims about unseen scenes require separate validation."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains in plain words why the 84% was inflated (only 1,000 easy daytime images of 8,000 were reported) and how uneven files skipped training images, and gives the fixes, key numbers and caveats without unexplained jargon o",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "unevenly sized data files caused one GPU to repeat images while others stopped early",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain why uneven file sizes produce repetition and early stopping across GPUs, leaving a cold reader without the causal link to the skipped training images.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "unevenly sized data files caused one GPU to repeat images while others stopped early, skipping about 23,000 of 307,200 training images each pass.",
+      "failing_quote_verified": true,
+      "reason": "Chris is not told how training images are divided among GPUs or why unequal file sizes cause some images to be repeated and others skipped.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

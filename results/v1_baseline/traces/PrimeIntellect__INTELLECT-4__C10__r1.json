@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C10__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris — quick update on sail-38 before anyone credits the decoder.\n\nTwo data bugs. Validation score came from only one of eight GPUs, and validation files are sorted by camera location, so the sunny dock's easy scenes dominated the logged number. A loader change also made one GPU re-read images repeatedly, so training saw fewer distinct images than intended.\n\nCorrected: sail-38 is 76.5% top-1 after epoch three, not the logged 84%; the offline evaluator's 76-and-change confirms it. Old recipe's 78% stands — decoder didn't buy six points; call it roughly flat pending rerun.\n\nShipping: logging now sums all eight GPUs, data balanced so every GPU sees distinct images exactly once; rerunning both decoders on it.\n\nCaveat: no exact train/validation duplicates found, but near-duplicate frames of the same scene under different IDs weren't fully ruled out — hold unseen-scene claims until a capture-sequence audit.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1054,
+  "completion_tokens": 7543,
+  "latency_s": 34.36,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

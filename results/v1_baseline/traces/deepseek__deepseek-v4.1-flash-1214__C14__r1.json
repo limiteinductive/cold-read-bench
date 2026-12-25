@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C14__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on the accounts column rename for Q1 pricing. We can't do a direct rename: old checkout pods still query the old column during our 20-minute rolling deploy, and staging showed that breaks checkout for ~20 minutes. Instead we're shipping a safe two-step change: add the new column, keep old and new values synchronized, backfill existing rows, then switch reads/writes only after every pod is updated. We tuned the backfill from 25k-row batches (4.8s replica lag, breaching our 1.5s SLO) to 5k-row batches (380ms lag, ~5.2 hours total). Main caveat: we must wait 20 minutes after each deploy/flag flip and soak 72 hours before removing the old column. Rollback is just turning flags off.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1498,
+  "completion_tokens": 896,
+  "latency_s": 2.86,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

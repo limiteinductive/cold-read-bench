@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C16__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Desktop users were seeing 600–900 ms freezes whenever the app wakes from sleep and syncs a large workspace. We initially suspected full-text search reindexing, but traces showed the real culprit: SQLite's automatic checkpointing—its routine flush of saved changes to disk—was running inline during sync and blocking the UI.\n\nWe're shipping a fix that moves checkpointing off the main thread to a background worker that runs every 30 seconds or when the saved-changes file reaches 64 MB. Worst-case UI stalls drop from 740 ms to 14 ms—a 98% cut, no visible jank.\n\nOne caveat: if the app crashes uncleanly (power loss, force-quit), startup recovery takes up to ~1.5 s instead of ~180 ms because more changes sit unsaved. Normal restarts are unaffected. Rollout starts at 5% of beta, ramping over two weeks; rollback is a one-click flag flip.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1344,
+  "completion_tokens": 849,
+  "latency_s": 5.11,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C19__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new ticket ingestion path was keeping too much email noise (headers, quoted replies, signatures, legal footers), which pushed unrelated tickets to the top for long tickets.",
+        "correct": true,
+        "reason": "Both answers attribute irrelevant matches on long tickets to an import change that retained email boilerplate instead of stripping it out."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping before Monday: cleaning the email noise out during reindexing. Deferred: the extra ranking model, which needs more cost planning first.",
+        "correct": false,
+        "reason": "The answer captures the cleanup and deferral but omits the next-quarter timing and substitutes cost planning for the search latency limit as the reason for deferring re-ranking."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets containing code or technical error text may occasionally lose a useful match because part of the message can look like quoted text; agents should send the ticket IDs if they see this.",
+        "correct": true,
+        "reason": "Both answers tell agents to report occasional cases where technical error text appears to be ignored because it is mistaken for quoted reply text."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update for the pilot",
+      "failing_quote_verified": true,
+      "reason": "The note opens by referring to \"the pilot\" without saying what pilot it is, and later mentions \"the extra ranking model\" and \"reindexing\" as if Dana already knew them, so a cold reader lacks the framing to follow it.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update for the pilot",
+      "failing_quote_verified": true,
+      "reason": "The note opens with an unexplained “pilot,” leaving Dana unsure what initiative or rollout the update concerns.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "signatures",
+        "why": "The transcript identifies email headers, quoted replies, and legal footers as the content the new ingestion path stopped stripping. It does not identify signatures as part of the regression or the fix."
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.6__C23__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Bots were filling in the trial signup form on the new page, and the filter caught far fewer of them there than on the old page, which inflated the lift.",
+        "correct": false,
+        "reason": "The cold reader mentions uneven bot filtering but omits the key mechanism: bots were assigned before filtering, and their uneven removal left the test groups split 53/47 instead of 50/50."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With bots stripped out, the lift shrinks to around 1%, too small to tell apart from luck.",
+        "correct": true,
+        "reason": "Both answers say that removing bots reduces the lift to about +1%, which is indistinguishable from random noise."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Keeping it out of Friday's board update, fixing the filter so bots never enter the test, then rerunning the test for 14 days (earliest results Jan 9). The new page stays live meanwhile, as there is no sign it's hurting signups.",
+        "correct": false,
+        "reason": "The answer captures withholding the result and rerunning the test, but omits the automatic imbalance alert required for the rerun."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two weeks of traffic can only reliably detect a big improvement, roughly 8% or more; if the real gain is closer to 1%, there may still be no clear answer.",
+        "correct": false,
+        "reason": "The answer says a 1% lift might leave the rerun inconclusive, while the gold answer says that outcome is likely."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the pricing-page result and the board update, explains in plain words that uncaught bot signups inflated the 4.2% lift to a real ~1%, and gives the fix, the rerun date and the detection-limit caveat with no unexplained insider terms.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains that under-filtered bot signups inflated the new pricing page’s apparent 4.2% lift, which falls to about 1% after bot removal, and provides the filter fix, 14-day rerun, timing, and detection-limit caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "roughly 8% or more",
+        "why": "The transcript says the 14-day rerun has 80% power to detect about a 7% relative lift, not 8%."
+      }
+    ]
+  }
+}

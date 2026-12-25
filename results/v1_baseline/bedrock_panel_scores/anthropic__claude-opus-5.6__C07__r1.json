@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C07__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A startup bug overwrote the LoRA adapters' random initialization with zeros from a CPU copy, so they could not get gradients and the first 80 steps trained nothing. The note does not describe any healthy-looking checks; it only says the brief reward rise from 0.31 to 0.38 was noise.",
+        "correct": false,
+        "reason": "The answer captures how restoring the zeroed CPU copy blocked learning, but omits the key point that the green sync checks confirmed agreement between components, not that training was making progress"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart training from the base model, now that the copy is taken after initialization.",
+        "correct": false,
+        "reason": "It captures the restart and snapshot fix but omits the requirement to keep offloading enabled and the instruction not to reuse the step-80 checkpoint or optimizer."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: the step-80 model gave exactly the same outputs as the base model on 32 fixed test problems, and the reward rise from 0.31 to 0.38 was noise. Fixed run: in a short rerun gradients flow, and by update 12 outputs differ from the base model.",
+        "correct": false,
+        "reason": "It omits the key adapter-weight measurements: all weights were exactly zero at step 80 and became nonzero by update 12, which it instead gives as the timing of the output change."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Resuming training from a checkpoint is untested (saving a checkpoint works). The rerun also shows only that learning is happening, not that math has improved.",
+        "correct": true,
+        "reason": "It captures the key point that resuming training from a saved checkpoint remains untested; the extra observation about learning does not contradict that claim."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the run up front, explains LoRA adapters in passing, gives a followable cause (adapters zeroed at startup so nothing trained), evidence, fix, numbers and caveat; the 'CPU copy' is terse but introduced in the note and resolved by the fix sentenc",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the run, explains how zeroed adapter weights blocked gradients, provides concrete before-and-after evidence, and clearly states the untested checkpoint-resume caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

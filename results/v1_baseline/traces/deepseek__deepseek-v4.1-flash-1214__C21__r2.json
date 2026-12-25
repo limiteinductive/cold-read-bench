@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C21__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Marcus — here's the rundown for your 19 tickets.\n\nWhat happened: Tuesday's iOS update started sending a fresh \"request ID\" on every retry, so when the payment provider was slow, a retry looked like a brand-new order and got charged twice. Both charges really did settle.\n\nFixed today: the payment service now blocks a second charge on the same cart within 24 hours, so no new duplicates. A proper iOS fix is in app review.\n\nFor the 19 customers: the second charge is being refunded today, $3,412.87 total. Refunds take 5–10 business days to appear.\n\nThe catch: if someone genuinely re-orders the same cart at the same amount within 24 hours, they'll be blocked and told to contact support. Expect a few of those.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1026,
+  "completion_tokens": 188,
+  "latency_s": 0.88,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

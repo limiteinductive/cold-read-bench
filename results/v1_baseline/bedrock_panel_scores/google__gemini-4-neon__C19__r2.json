@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C19__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change stopped removing email headers, reply chains, and legal footers from incoming tickets. On long threads that clutter drowned out the real issue, so search matched unrelated tickets sharing the same footer.",
+        "correct": true,
+        "reason": "Both answers say that a change left email boilerplate in imported tickets, causing long tickets to match on shared boilerplate rather than the actual issue."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the cleanup is being turned back on and ticket search rebuilt Saturday night, with suggestions for long tickets expected back to normal by Monday morning. Deferred: a bigger quality upgrade, held for next quarter because it slows search down too much on current hardware.",
+        "correct": true,
+        "reason": "The answer captures that the cleanup fix ships with a weekend reindex for Monday, while the larger search-quality upgrade is deferred to next quarter because it makes search too slow."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Rare cases where a customer pastes technical error logs and the filter mistakes them for a quoted reply and trims them. Agents should flag any examples they spot.",
+        "correct": true,
+        "reason": "It captures the rare misclassification of pasted error logs as quoted replies and tells agents to flag affected tickets."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue Dana's agents flagged, explains in plain words why un-stripped footers and reply chains caused unrelated matches, and gives the fix, timing, deferred upgrade with its reason, and a clear caveat without unexplained jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the ticket-search problem, its cause, the cleanup fix and timing, the deferred upgrade, and the error-log trimming caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

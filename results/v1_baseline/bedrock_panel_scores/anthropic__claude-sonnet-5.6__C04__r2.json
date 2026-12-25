@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C04__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The internal address book briefly reported \"no such database\" whenever a single health check failed, and servers then remembered that wrong answer for up to 5 minutes, repeatedly. So checkout couldn't find the database even though the failover had worked.",
+        "correct": true,
+        "reason": "It captures the core mechanism: repeated health-check failures refreshed cached “no such database” answers, keeping checkout from finding the database after failover succeeded."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Servers now remember the wrong \"not found\" answer for only 5 seconds instead of up to 5 minutes, and it now takes three failed health checks (about 6 seconds) rather than one to remove the database.",
+        "correct": false,
+        "reason": "It captures the cache duration and health-check threshold changes but omits that the duration changed in both DNS layers, why the restart failed, and the pending last-known-good address fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't find the database until about 09:28, which was 22 minutes after the 09:02–09:06 network problem ended. The note gives no figures for lost orders, revenue or customers affected.",
+        "correct": false,
+        "reason": "The answer captures the outage timing but omits the 31 health-check flaps and the roughly 50-fold increase in cached 'not found' responses, from about 40/s to 2,100/s."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow failover could still cause roughly 20 seconds of checkout errors (an estimate). The full fix, keeping the last working address instead of saying \"not found\", is awaiting review, with merge expected mid-January.",
+        "correct": true,
+        "reason": "Both answers say that until the last-known-good fix merges, a slow failover can still cause a lookup outage lasting roughly 20 seconds."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains the cause in plain words (an \"address book\" whose wrong answer servers \"remembered\"), and gives the fix, before/after numbers and remaining caveat without unexplained jargon or insider references.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces the incident and checkout impact, then plainly explains the cached “no such database” responses, the before/after cache and health-check behavior, and the remaining failover risk and follow-up.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

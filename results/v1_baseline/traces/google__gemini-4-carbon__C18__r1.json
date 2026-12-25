@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C18__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Grace,\n\nDuring yesterday’s 180,000 requests-per-second peak, our central rate-limiting database hit 84% CPU and added 3.8 milliseconds of tail latency because our 24 edge servers checked it synchronously on every single request.\n\nBefore paying to scale out the database, we’re shipping a local batching change: for high-volume customers (600+ requests/minute), edge servers will reserve small two-second quota batches locally and refresh them in the background. Smaller accounts—under 2% of traffic—will stay on strict per-request checks to prevent quota abuse.\n\nIn load tests, database CPU dropped from 84% to ~11% and added tail latency fell 95%, from 3.8 ms to 0.18 ms. \n\nThe main tradeoff is burst accuracy: if a large customer bursts across all servers simultaneously, they may briefly exceed their limit by up to ~8.5%. We’re running a 24-hour shadow comparison to verify over-admission stays under 10% before a 48-hour gradual rollout, with instant configuration rollback available.",
+  "finish_reason": "STOP",
+  "error": ""
+}

@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C18__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Our edge proxy was checking the shared rate limiter for every request, adding 3.8 ms to worst-case latency and pushing the limiter to 84% CPU at peak. We’re shipping a safer batching approach: each proxy reserves a small local allowance and syncs with the central limiter less often. Low-volume tenants stay on the exact central path to avoid over-admission. In load tests, added latency dropped from 3.8 ms to about 0.18 ms, central limiter calls fell 94%, and CPU fell from 84% to 11%. The remaining catch is that local batching can allow modest burst overshoot, so we’ll first observe in production without enforcing, then ramp gradually with instant rollback available.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the problem (every request hitting a shared rate limiter, costing 3.8 ms and 84% CPU), explains the fix in plain terms (local allowance with less frequent syncing, low-volume tenants kept on the exact path to avoid over-admitting), gives before",
+    "insider_traps_in_note": []
+  }
+}

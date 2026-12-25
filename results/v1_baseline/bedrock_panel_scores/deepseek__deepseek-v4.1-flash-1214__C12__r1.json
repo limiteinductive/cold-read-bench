@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C12__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After a tokenizer change, padding and end-of-answer shared a token, so the scorer read the end of the padded block instead of the answer's real end. That made it prefer padded, repetitive responses.",
+        "correct": true,
+        "reason": "Both answers identify the tokenizer change that made the scorer use the final padding position instead of the true answer end, shifting its preference toward verbose responses."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 frozen finance examples, reviewers chose the concise answer 164 times. The broken scorer chose concise 58 times, versus 151 before the change. Fixing the endpoint restores 151, with zero disagreements against the old scorer. The 68.1% automatic win rate is quarantined.",
+        "correct": false,
+        "reason": "It preserves the 58-to-151 comparison and zero-disagreement fix, but does not say that the faulty scorer produced the 68.1% win rate in 1,000 comparisons against the supervised model."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Answers cut off at the token limit are currently excluded; the team still needs to decide whether to drop them or score them differently.",
+        "correct": true,
+        "reason": "Both answers say length-truncated responses are currently excluded and that the team has yet to decide whether to drop them or score them differently."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quarantining the 68.1% automatic win rate",
+      "failing_quote_verified": true,
+      "reason": "The note drops \"the 68.1% automatic win rate\" (and \"the supervised model\") as if already known, so a cold reader cannot tell what was measured, against what, or why it must be quarantined.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quarantining the 68.1% automatic win rate",
+      "failing_quote_verified": true,
+      "reason": "The note introduces the 68.1% automatic win rate without explaining what comparison it measures or explicitly linking it to the broken scorer, leaving Tessa unsure what is being quarantined and why.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

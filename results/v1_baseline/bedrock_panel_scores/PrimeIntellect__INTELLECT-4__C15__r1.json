@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C15__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Hedged requests: if a read hasn't answered within 45ms, a duplicate is sent to another replica, the first response is used and the loser is cancelled. In testing, prefix matching accidentally hit a mutating call and double-reserved inventory, so hedging is now locked to explicitly annotated read-only RPCs.",
+        "correct": false,
+        "reason": "The answer captures the 45 ms hedge and the inventory-reservation bug, but omits the 1.8% duplicate-reservation rate and substitutes read-only annotations for explicit markings that a read is safe to "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: hedged requests for explicitly annotated read-only catalog-svc RPCs, with a retry budget capping duplicates at 10%. Rollout: staged, at 25% of traffic first. How it is turned off: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer leaves the flag-based shutoff unstated, omits key rollout details, and gives a 10% duplicate budget instead of the one-backup-per-request cap."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Slowest 1% went from 312ms to 131ms (roughly 58% faster) and slowest 0.1% from 890ms to 245ms (roughly 72% faster), at a cost of about 4% extra backend load.",
+        "correct": false,
+        "reason": "It captures the latency gains and approximate load cost but omits the decision to reject the 15 ms trigger because it added 28.6% load for little further improvement."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A retry budget caps duplicates at 10%, so hedging self-throttles during outages.",
+        "correct": true,
+        "reason": "Both answers describe a 10% budget that throttles backup requests during a broad slowdown so they do not overload backends."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "after prefix matching accidentally hit a mutating call and double-reserved inventory",
+      "failing_quote_verified": true,
+      "reason": "\"Prefix matching\" refers to an earlier approach the note never introduces, so a cold reader cannot tell what was being matched or why it led to a write call being duplicated.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-latency problem, explains the GC/retry cause and hedging fix in plain terms, provides before/after latency and load numbers, and clearly states the safety and rollout caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "`catalog-svc` reads were slow at the tail",
+      "failing_quote_verified": true,
+      "reason": "The note introduces an internal service name without explaining what the service does or how its reads affect search-page speed.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "use whichever returns first, cancelling the loser",
+        "why": "The first response wins only if it is non-retriable. A retriable response does not trigger cancellation of the other attempt."
+      },
+      {
+        "exact_quote": "only slow-replica spikes",
+        "why": "The transcript identifies single-replica GC pauses as the cause of the measured latency spikes, but does not establish that hedging helps only with that type of slowdown."
+      }
+    ]
+  }
+}

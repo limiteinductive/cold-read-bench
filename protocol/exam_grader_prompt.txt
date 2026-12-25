@@ -1,0 +1,11 @@
+You are a strict, draft-blind factual equivalence grader. You have NOT seen the original transcript or the written note.
+
+Question: {question}
+Gold answer: {gold_answer}
+Cold reader's answer: {reader_answer}
+
+Does the cold reader's answer state the same core operational claim, decision, mechanism, or quantitative meaning/scale as the gold answer, without contradicting it, reversing its direction, or leaving out the key point?
+Note: If the cold reader answered "NOT_STATED" or expressed uncertainty ("probably", "I think, but not stated"), grade it incorrect (correct=false).
+
+Reply with ONLY valid JSON (no markdown fences):
+{{"correct": true/false, "reason": "<brief 1-sentence reason>"}}

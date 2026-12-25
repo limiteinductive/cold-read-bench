@@ -1,0 +1,96 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C16__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The app's database was pausing to file away recent changes while people were trying to use it. It was not search indexing, as had been suspected. The note describes these as freezes after wake and does not mention syncing.",
+        "correct": false,
+        "reason": "The answer recognizes database housekeeping as the cause but omits that synchronous write-log checkpoints blocked the UI during large wake-from-sleep syncs."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The database housekeeping is being moved into the background. It rolls out to 5% of beta users first, and it sits behind an off switch so it can be turned off.",
+        "correct": false,
+        "reason": "It identifies background housekeeping and the initial 5% beta rollout, but omits the five-day beta period, the two-week stable rollout from 25% to 100%, and that disabling the flag restores default be"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing on one MacBook, near-worst-case freezes fell from about 0.74 seconds to 0.014 seconds. The trade-offs are that reopening after a crash or power loss takes about 1.45 seconds instead of 0.18, and temporary disk use rises from about 4 MB to 64 MB or more. Disk use can keep growing if a search panel is left open, and the planned 128 MB safeguard is not a guaranteed limit, so it still needs fixing and testing.",
+        "correct": false,
+        "reason": "It matches the freeze and crash-recovery improvements and trade-offs for the chosen setting, but omits that 256 MiB was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when reopening after a crash or power loss (about 1.45 seconds instead of 0.18). Normal restarts aren't affected.",
+        "correct": false,
+        "reason": "The answer correctly exempts normal restarts but limits the slowdown to crashes and power loss, excluding other unclean exits such as force-kills and OS freezes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A search panel left open can make it keep growing.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an open search panel would make temporary disk use grow, and it follows with a \"planned 128 MB safeguard\" that is neither introduced nor explained as to why it isn't a real limit, so the closing caveat leaves this reader asking why.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly explains the app-freeze problem, the background-housekeeping fix, and the rollout, before/after measurements, and recovery and disk-use caveats without requiring debugging-session context.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A search panel left open can make it keep growing. Our planned 128 MB safeguard isn't a guaranteed limit, so that still needs fixing and testing.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an open search panel causes temporary disk use to keep growing or why the planned safeguard cannot reliably stop it.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Our planned 128 MB safeguard isn't a guaranteed limit, so that still needs fixing and testing.",
+        "why": "The transcript describes the 128 MiB threshold as a safeguard added to trigger a RESTART checkpoint and emit telemetry when readers block cleanup. The reported uncontrolled growth occurred before that safeguard was added"
+      }
+    ]
+  }
+}

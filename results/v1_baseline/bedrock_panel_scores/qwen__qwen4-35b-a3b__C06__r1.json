@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C06__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The long analytics report indirectly held back routine database cleanup, so the main events table fell too far behind on maintenance. When the PR #5120 deploy then tried a schema change, writes stalled. The note does not explain the exact mechanism (\"indirectly\") and does not mention a replica.",
+        "correct": false,
+        "reason": "The answer gives the broad sequence but omits how the replica held back cleanup and how mandatory cleanup blocked the migration, causing inserts to queue behind it."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team stopped the blocking work, changed the reporting setup so long reports cannot block cleanup, and rescheduled the risky schema change for Jan 3 with a short safety timeout. The big events cleanup is running, about 61% done, and should finish around 8pm.",
+        "correct": false,
+        "reason": "It omits the one-minute write recovery and the two completed cleanups, and replaces the replica’s specific 30-minute cap with a vague safety timeout."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write p99 jumped from ~12ms to ~9s, with checkout timeouts, and is now back to ~28ms. How long the slowdown lasted is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer matches the latency spike but says the duration was not stated, whereas the gold answer gives a 12-minute slowdown from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The reporting setup was changed so long reports cannot block cleanup, and tonight's 6-hour cohort export may be delayed or fail while the cleanup finishes. What this specifically changes for analytics users beyond that is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer says the ongoing impact is NOT_STATED and omits conflict-driven query cancellation, up to 30 minutes of replica lag, and the need for a different export setup."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "When the PR #5120 deploy tried a schema change, writes stalled and p99 jumped from ~12ms to ~9s",
+      "failing_quote_verified": true,
+      "reason": "The note drops \"pg-main\", \"PR #5120\" and \"p99\" without explanation, and never says why delayed cleanup would make a schema change stall writes, so Lena cannot follow the cause.",
+      "insider_traps_in_note": [
+        "PR #5120"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "p99 jumped from ~12ms to ~9s",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the technical metric “p99” measures, so Lena cannot fully interpret the incident’s key latency regression and subsequent recovery figure.",
+      "insider_traps_in_note": [
+        "PR #5120"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 114,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "tonight’s 6-hour cohort export may be delayed or fail",
+        "why": "The transcript supports the export being cancelled, but the delay applies to the replica replaying database changes, not to the export itself."
+      }
+    ]
+  }
+}

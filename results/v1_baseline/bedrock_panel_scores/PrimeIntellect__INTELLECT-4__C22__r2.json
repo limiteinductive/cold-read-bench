@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C22__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At midnight on the 1st, billing fired off a huge month-end invoice batch all at once, and upgrade events got stuck behind it in processing.",
+        "correct": true,
+        "reason": "Both answers identify the same cause: upgrade events were delayed behind a large month-end invoice batch in the processing queue."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Processing is being split into two lanes: plan changes (upgrades, downgrades, cancels) get a priority lane with dedicated staff, while invoices stay on the slower lane. Deploying Dec 27–28.",
+        "correct": false,
+        "reason": "The answer captures the lane split but omits the decision to defer invoice auto-scaling to Q1 and blurs the Dec 27 deployment and Dec 28 cutover."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Upgrades will go through in seconds, even mid-batch.",
+        "correct": true,
+        "reason": "The answer captures the key result that post-change upgrades take seconds, consistent with the roughly six-second delay observed in the replay."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Upgrades will be fast, but invoice emails and the AR dashboard may lag up to about an hour while the invoice batch drains, so the morning dashboard isn't final and the team should be told. Per-account ordering stays correct and revenue numbers will be right.",
+        "correct": true,
+        "reason": "Both answers say invoice processing can delay invoice emails and the receivables dashboard by about an hour."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Per-account ordering stays correct; revenue numbers will be right even if events arrive out of order.",
+      "failing_quote_verified": true,
+      "reason": "The note is clear until it drops \"per-account ordering\" and events arriving \"out of order\" with no explanation of what ordering means or why the two-lane change would reorder events, leaving a finance lead unsure why revenue stays correct.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the Dec 1 upgrade delays, why the invoice batch caused them, how the two-lane fix works, the before/after timing, and the Jan 1 invoice-email and dashboard lag caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Per-account ordering stays correct; revenue numbers will be right even if events arrive out of order.",
+      "failing_quote_verified": true,
+      "reason": "Elena is told that revenue will remain correct but not how the two processing lanes preserve the correct sequence of changes for each account when events arrive out of order.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 177,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Plan changes (upgrades, downgrades, cancels) get a priority lane with dedicated staff, so upgrades go through in seconds even mid-batch.",
+        "why": "The priority lane has dedicated software consumers, not dedicated human staff. No staffing change was described."
+      },
+      {
+        "exact_quote": "Per-account ordering stays correct; revenue numbers will be right even if events arrive out of order.",
+        "why": "The split does not preserve processing order across the two queues for the same account. The transcript verifies that a plan change can safely be processed before an older invoice event because invoice handling reads the"
+      }
+    ]
+  }
+}

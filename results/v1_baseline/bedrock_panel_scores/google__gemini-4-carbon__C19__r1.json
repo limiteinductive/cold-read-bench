@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C19__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new ticket importer stopped removing email headers, reply chains, and legal footers, so on long threads the search matched tickets on identical footers instead of the actual customer issue.",
+        "correct": true,
+        "reason": "Both answers explain that the importer stopped stripping email boilerplate, causing long tickets to match on boilerplate rather than the actual issue."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the fixed filter that strips the clutter, plus reprocessing of all 1.9 million tickets this weekend, so long-ticket suggestions are back to normal by Monday morning. Deferred: a deeper ranking upgrade, saved for next quarter once faster servers are added.",
+        "correct": false,
+        "reason": "It matches the shipping and deferral schedule but replaces the stated reason for deferral—the search speed limit—with an unsupported condition about adding faster servers."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Weird matches on technical tickets, because the filter rarely mistakes a pasted error log for a quoted email. Agents should send examples to the note's author.",
+        "correct": true,
+        "reason": "It captures the rare misclassification of pasted error logs as quoted replies and tells agents to report affected tickets."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "before Monday's expansion",
+      "failing_quote_verified": true,
+      "reason": "The note opens by referring to \"Monday's expansion\" without ever saying what is being expanded or to whom, so a cold reader cannot tell what event the deadline refers to.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "before Monday's expansion",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what is being expanded on Monday, so a cold reader encounters an unintroduced internal rollout event in the opening.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "once we add faster servers to keep searches snappy",
+        "why": "The team deferred the ranking upgrade and requested a GPU cost estimate. It did not decide to add faster servers; GPU inference and distillation were both discussed as possible ways to reduce latency."
+      }
+    ]
+  }
+}

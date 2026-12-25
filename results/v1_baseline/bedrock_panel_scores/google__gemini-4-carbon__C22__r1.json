@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C22__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Generating about 310k month-end invoices on Dec 1 created a processing bottleneck, and live customer upgrades got stuck behind those invoices, delaying seat unlocks. Nothing was lost. The note ties the ~45 minutes to the AR dashboard lag; it does not give a duration for the upgrade delay itself.",
+        "correct": false,
+        "reason": "Although both answers say upgrades waited behind invoices and nothing was lost, the cold reader assigns the 45-minute figure to dashboard lag rather than the upgrade delay."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "By Dec 28, plan changes move to a dedicated fast lane so upgrades bypass invoice traffic, while ledger accounting stays accurate.",
+        "correct": false,
+        "reason": "The answer captures the fast-lane cutover but omits that invoice-lane auto-scaling was deferred to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Upgrades will process in seconds.",
+        "correct": true,
+        "reason": "The answer captures the key post-change timescale of seconds, consistent with the roughly six-second delay observed in the replay."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Upgrades will process in seconds, but bulk invoices will still take about 55 minutes to clear after midnight UTC. Expect the AR dashboard and invoice emails to lag up to an hour before catching up. Faster invoice processing is planned for Q1.",
+        "correct": true,
+        "reason": "Both answers say invoices take about an hour to process at the Jan 1 close, so invoice emails and the receivables dashboard may lag by up to an hour."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains in plain words why upgrades were delayed (stuck behind ~310k month-end invoices), states the fix, the expected Jan 1 behaviour with numbers, and the remaining invoice-lag caveat, with no unexplained jargon or inside",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing delay, explains how invoice volume blocked upgrades, and describes the fast-lane fix, expected timings, and remaining Jan 1 dashboard and email lag in self-contained language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Bulk invoices will still take ~55 minutes to clear after midnight UTC",
+        "why": "The transcript reports a month-end invoice drain time of approximately 52 minutes, not 55 minutes."
+      }
+    ]
+  }
+}

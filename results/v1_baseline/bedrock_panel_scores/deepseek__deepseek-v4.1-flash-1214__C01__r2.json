@@ -1,0 +1,86 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C01__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A change in Tuesday's broker release made idle message partitions get reassigned far too often. Each time a partition moved, the new broker rebuilt its duplicate-detection filter too small, so it misread about 40% of new invoice events as duplicates and dropped them, with no errors and nothing sent to a dead-letter queue.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: more frequent partition moves rebuilt undersized deduplication filters, causing roughly 40% of genuine events to be silently discarded as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Reverting the reassignment timing on core-use1 at 11:52 stopped the loss: reassignments fell from ~15,000/day to near zero and the false-duplicate rate returned to normal. The proper fix ships in 3.8.1, which is already live on two clusters.",
+        "correct": false,
+        "reason": "The answer captures the rollback and two-cluster deployment but omits what the patch actually changed: sizing the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The false-duplicate rate was 41% (about 40% of new invoice events dropped), compared with a normal rate of 0.2%.",
+        "correct": true,
+        "reason": "The answer captures the key comparison: 41% of messages were dropped as duplicates versus 0.2% normally, about 200 times the normal rate."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two risks remain. The dropped messages can only be replayed until Friday because of 72-hour retention. The billing-events cluster is frozen until Jan 6 and has only a temporary setting that a broker restart would undo; an alert is in place for that.",
+        "correct": false,
+        "reason": "The answer captures the restart-sensitive override but replaces the key replay risk—that genuine duplicates require invoice consumers to deduplicate—with a retention deadline not stated in the gold an"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "rebuilt its duplicate-detection filter too small, so it misread about 40% of new invoice events as duplicates",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a too-small duplicate filter causes valid events to be misread as duplicates, and it also drops unexplained insider terms such as \"core-use1\", \"dead-letter queue\", \"3.8.1\" and a \"frozen\" billing-events cluster.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the new broker rebuilt its duplicate-detection filter too small, so it misread about 40% of new invoice events as duplicates and silently dropped them",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-detection filter causes valid events to be falsely classified as duplicates, leaving the central causal link unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the false-duplicate rate dropped from 41% to the normal 0.2%",
+        "why": "The measured rate was the share of messages flagged as duplicates on partition 17, including genuine duplicates. The transcript does not establish a 0.2% false-duplicate rate."
+      },
+      {
+        "exact_quote": "the dropped messages can be replayed, but only until Friday (72-hour retention)",
+        "why": "The 72-hour retention window applies to each message. Friday around 08:00 is when the earliest Tuesday messages begin to expire, not a single replay deadline for all affected messages."
+      }
+    ]
+  }
+}

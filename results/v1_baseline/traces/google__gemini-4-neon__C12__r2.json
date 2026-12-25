@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C12__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Tessa—we’re holding human eval on plum-22 and quarantining its 68.1% automated win rate. A recent text-formatting update broke our automated scorer, corrupting both training labels and evaluation.\n\nTrailing padding now uses the same symbol as the end-of-answer marker. Because the scorer read the last match, it graded empty padding instead of where each answer ended. On 200 pairs where reviewers preferred concise answers 164 times, the scorer’s concise picks fell from 151 to 58, favoring wordy answers instead.\n\nPointing the scorer to the true answer end restores 151/200 with zero disagreements, so no scorer retraining is needed. We’ll rescore candidates, retrain from our baseline, and re-evaluate. Caveat: this check excluded responses cut off at the length limit, which our safeguard rejects until we decide whether to drop or score them differently.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1134,
+  "completion_tokens": 5172,
+  "latency_s": 35.72,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

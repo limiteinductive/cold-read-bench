@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C11__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's change raised each server's simultaneous request limit from 24 to 64. Active requests then crowded out saved conversation history while threads waited on tools, so servers had to re-read most of the thread from scratch. Tuesday's update was not the cause.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to the increase from 24 to 64 concurrent requests, which evicted cached conversation history during tool waits and forced it to be reprocessed."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Revert the per-server simultaneous request limit to 24, keep Tuesday's update, and test the 16 requests/second burst peak before locking in latency targets or server counts.",
+        "correct": false,
+        "reason": "The cold reader agrees on restoring the limit to 24 but substitutes burst testing for the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The stall was about two seconds. In replay tests with the limit back at 24, 95th-percentile wait before a response starts drops from 1.9 seconds to 0.5 seconds, while queuing barely shifts (55 ms to 78 ms).",
+        "correct": true,
+        "reason": "It captures the roughly fourfold p95 slowdown and shows that restoring the old limit in replay brought time to first response back to about 0.5 seconds."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The test topped out at 11 requests/second, below the 16/second burst forecast, so that peak must be tested before locking in latency targets or server counts.",
+        "correct": true,
+        "reason": "Both answers say launch planning cannot rely on the fix until the forecast burst of 16 requests per second is tested, because the replay reached only 11 and cannot yet support latency or capacity comm"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tuesday’s update wasn’t the cause, so we’re keeping it.",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"Tuesday's update\" as a prior suspect without ever saying what was updated or why it was suspected, so a cold reader has to stop and wonder what it refers to, even though the rest of the note is clear.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tuesday’s update wasn’t the cause, so we’re keeping it.",
+      "failing_quote_verified": true,
+      "reason": "Tuesday’s update is never identified, and the note also omits the limited shared-memory mechanism needed to explain why higher concurrency crowds out saved history, leaving unresolved referent and causal questions.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

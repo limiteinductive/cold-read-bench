@@ -1,0 +1,96 @@
+{
+  "key": "openai__gpt-6.3-astra__C16__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The freezes after waking from sleep were traced to database housekeeping running during large syncs, not to search indexing.",
+        "correct": false,
+        "reason": "The answer identifies database housekeeping but omits the key mechanism: synchronous write-log checkpointing blocked the UI during large syncs."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The database housekeeping work is being moved into the background so the app stays responsive. Rollout is gradual, starting with 5% of beta users, while monitoring responsiveness, startup times and disk usage. It can be switched back remotely if needed, and no database migration is required.",
+        "correct": false,
+        "reason": "It captures background housekeeping and the initial 5% beta rollout but omits the five-day beta period, the 25%-to-100% stable rollout over two weeks, and rollback taking effect on the next app launch"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a 50,000-event sync benchmark, worst-case UI stalls dropped from 740 ms to 14 ms, a 98% improvement. The trade-off is that reopening the app after an unexpected crash could take around 1.45 seconds instead of 180 ms.",
+        "correct": false,
+        "reason": "It matches the latency figures but conflates p99 with the worst case and omits that the 256 MiB setting was rejected because its 6.8-second crash recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when reopening the app after an unexpected crash; normal restarts should be unaffected.",
+        "correct": false,
+        "reason": "The answer limits the slowdown to crashes, but the gold answer says other unclean exits, such as force-kills and power loss, also trigger it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "startup times, and disk usage",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why moving housekeeping to the background would slow reopening after a crash or affect disk usage, so Hannah is left wondering why those trade-offs and monitoring items are involved.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop-freezing problem, explains the cause and background-work fix in plain language, and provides understandable before/after results, the crash-recovery trade-off, and the rollout plan without insider jargon or dangling referenc",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The main trade-off is that reopening the app after an unexpected crash could take around 1.45 seconds instead of 180 milliseconds.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why moving database housekeeping into the background makes crash recovery slower while leaving normal restarts unaffected.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 114,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "worst-case UI stalls dropped from 740 milliseconds to 14 milliseconds",
+        "why": "The figures are 99th-percentile UI stall durations, not worst-case durations. The transcript does not report the maximum stall before or after the change."
+      }
+    ]
+  }
+}

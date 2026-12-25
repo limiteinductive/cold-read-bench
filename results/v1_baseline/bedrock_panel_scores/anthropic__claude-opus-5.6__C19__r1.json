@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C19__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change stopped removing email signatures, legal footers and quoted replies, so long tickets were matched on that shared boilerplate instead of the customer's actual problem.",
+        "correct": true,
+        "reason": "Both answers say a change left shared email boilerplate in long tickets, causing matches on that boilerplate rather than on the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the fix to remove the boilerplate again, plus a refresh of all existing tickets this weekend, with effect from Monday. Deferred: an extra step that improves results further but makes search too slow today; it will be revisited next quarter.",
+        "correct": true,
+        "reason": "It preserves the Monday rollout of the boilerplate-stripping fix after a weekend refresh and the decision to defer the extra ranking step to next quarter because it makes search too slow."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Suggestions on long tickets are expected to be about as good as they were before the pilot; no specific figure is given. Short tickets were barely affected.",
+        "correct": false,
+        "reason": "The answer describes expected recovery only for long tickets, omitting the measured return of overall test-set search quality to near production levels (0.58 vs. 0.585)."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets where a customer pastes in a long error log, which may occasionally be mistaken for a quoted reply and ignored. If suggestions look off on one of those, send the ticket number to the note's author.",
+        "correct": true,
+        "reason": "Both answers tell agents to report tickets where a pasted error log may have been mistaken for a quoted reply and ignored."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "about as good as they were before the pilot",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the pilot\" without ever saying what pilot it is or how it relates to the \"recent change\", so Dana cannot tell what baseline the fix restores.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "before the pilot",
+      "failing_quote_verified": true,
+      "reason": "The note clearly explains the boilerplate-matching problem and fix, but it never explains what pilot this refers to, leaving Dana without the context for the promised quality baseline.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "email signatures",
+        "why": "The transcript says the ingestion change stopped stripping email headers, not email signatures. These are different parts of an email."
+      }
+    ]
+  }
+}

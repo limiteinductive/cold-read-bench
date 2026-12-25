@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C16__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A routine database cleanup step kept running in the middle of saving the sync, blocking the interface for up to about three-quarters of a second. It was not search indexing, as first suspected.",
+        "correct": false,
+        "reason": "The answer identifies database work as the cause of the freeze but omits the key mechanism: synchronous write-log checkpoints that blocked the UI."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The cleanup is being moved to a background task so it no longer blocks the interface. Rollout is to 5% of beta first, then to stable over two weeks. It can be switched off remotely, taking effect on the next launch.",
+        "correct": false,
+        "reason": "It captures background cleanup and remote rollback on next launch, but omits the five-day beta period, the 25%-to-100% stable ramp, and the absence of schema or file-format changes."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case pauses dropped from 740 ms to 14 ms in testing, effectively invisible. The trade-off is that launch after a crash or power loss can take about 1.5 seconds instead of 0.2, and the app uses roughly 64 MB more disk, capped at 128 MB.",
+        "correct": false,
+        "reason": "The answer captures the pause reduction and slower crash recovery but omits the decision to reject the 256 MiB setting because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only on the next launch after the app crashes or the machine loses power. Normal restarts aren't affected.",
+        "correct": false,
+        "reason": "The cold answer limits slow startup to crashes and power loss, while the gold answer says it follows any unclean exit, including force-kills and OS freezes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the issue (freezes on wake-and-sync), then explains the cause, fix, 740 ms to 14 ms improvement, crash-recovery and disk caveats, and rollout in plain English with no unexplained jargon, IDs, or callbacks.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop wake-and-sync freeze, explains the cleanup cause and background-task fix, and provides understandable before/after timings, crash and disk caveats, and rollout details without insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "In testing, worst-case pauses dropped from 740 ms to 14 ms, effectively invisible.",
+        "why": "The 740 ms and 14 ms figures are 99th-percentile UI frame stalls, not the longest pauses observed. The transcript does not report worst-case values."
+      }
+    ]
+  }
+}

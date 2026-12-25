@@ -1,0 +1,86 @@
+{
+  "key": "openai__gpt-6.3-astra__C03__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance update at 15:30 accidentally allowed personalized data to be shared between users, so some customers saw someone else's name and organization on their dashboard. The note does not explain the mechanism in more detail.",
+        "correct": false,
+        "reason": "The answer describes the data leak but omits the key mechanism: the update made private responses publicly cacheable, so the CDN served one user's cached dashboard to others requesting the same URL."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "At 17:02 all cached content was cleared, which overloaded the servers: requests jumped from 1,200 to 19,000 per second and caused errors for about six minutes. At 17:20 the team stopped sharing dashboard responses and most signed-in users' data. A full rollback is still in review.",
+        "correct": false,
+        "reason": "The answer captures the traffic spike, error duration, and pending rollback, but omits both the CDN cache-bypass rule and the reason the purge backfired: the CDN does not merge logged-in requests."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Three customers reported seeing someone else's name and organization, but that is only a count of reports. The total number of affected customers is still being determined.",
+        "correct": false,
+        "reason": "The cold reader gives a count of three customer reports but omits the sampled finding of 41 wrong-user responses involving 17 users, the estimate of about 410 wrong responses, and the inability to ide"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older mobile apps may still expose personalized data outside the dashboard. The 17:20 fix covered only 'most' signed-in users' data, and the full rollback is still in review.",
+        "correct": false,
+        "reason": "It identifies residual risk for older mobile apps but omits that their login header is not covered by the bypass, allowing responses to be cached across users, and that other API routes remain public "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "clearing all cached content overloaded our servers",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that the performance update stored and reused (cached) responses, so Nina cannot tell why it shared data between users, why clearing the cache overloaded servers, or why older mobile apps remain at risk.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "At 17:02, clearing all cached content overloaded our servers.",
+      "failing_quote_verified": true,
+      "reason": "Nina is never told that cached content normally answers requests without hitting the servers, so she cannot understand why clearing it caused the request spike and overload.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 113,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Three customers reported seeing someone else’s name and organization on their dashboard.",
+        "why": "The transcript reports three support tickets, not three distinct customers. It does not establish that each ticket came from a different customer."
+      },
+      {
+        "exact_quote": "We’re still determining how many customers were affected.",
+        "why": "The transcript gives an estimate from sampled logs and says those logs cannot yield an exact victim list. It does not say that work to determine the number of affected customers is ongoing."
+      }
+    ]
+  }
+}

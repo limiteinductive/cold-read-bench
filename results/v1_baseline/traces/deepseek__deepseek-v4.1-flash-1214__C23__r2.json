@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C23__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Jordan — heads up on pricing-v2 before Friday: we can't use the +4.2% number. The test had a traffic imbalance that let automated bots into the new-pricing group, and some of them filled out the signup form, which inflated the result. Once we strip those out, the lift is close to zero and we can't tell if there's any real effect.\n\nWe're fixing the bot filtering so bots never enter the test, and rerunning a clean 14-day version. Earliest readout is Jan 9.\n\nOne caveat: even a clean run may come back inconclusive — 14 days is enough to catch a big win, but not a small one. If it's small, we'll need a longer test to know.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1016,
+  "completion_tokens": 247,
+  "latency_s": 1.14,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,106 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C09__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Longer inputs (32 thousand tokens instead of about 8 thousand) produced internal values far larger than anything seen during calibration. The scaling factor that keeps values under the reduced-precision arithmetic's hard ceiling had been saved from an earlier calibration and never refreshed, so oversized values became invalid numbers instead of being capped, corrupting whole batches. It was not the learning rate or the flaky node.",
+        "correct": false,
+        "reason": "It captures the overflow at 32k but incorrectly attributes it to a permanently frozen calibration scale rather than a scale based on older batches."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Replaying the first 64 batches at the new length, bad batches went from 7 to 0, with loss near 2.21. The cost is about 2% slower training.",
+        "correct": true,
+        "reason": "It preserves the key results: failures fell from 7 to 0 across 64 replayed batches, at a throughput cost of about 2%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Nothing beyond those first 64 batches at the new length has been tested, so safety logging stays on.",
+        "correct": false,
+        "reason": "The answer preserves the 64-batch limit but omits the key distinction that testing was at 32k and overflow monitoring should remain on at the untested 64k context length."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "It was neither the learning rate nor the flaky node.",
+      "failing_quote_verified": true,
+      "reason": "The note rules out earlier suspects that were never introduced, so a cold reader cannot tell what \"the flaky node\" is or why it was in question; \"safety logging\" is similarly unexplained at the end.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training issue, plainly explains how longer inputs and a stale scaling factor caused batch corruption, and provides the fix, before/after results, performance cost, and limited-testing caveat without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "It was neither the learning rate nor the flaky node.",
+      "failing_quote_verified": true,
+      "reason": "The note abruptly rules out two previously unmentioned suspected causes without explaining what the flaky node was or why either was under suspicion.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 144,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "far larger than anything seen during calibration",
+        "why": "The transcript shows that some values exceeded the short-context calibration bounds, not that they exceeded every value ever observed during calibration."
+      },
+      {
+        "exact_quote": "was saved from an earlier calibration and never refreshed",
+        "why": "The scale came from earlier batches and was refreshed every sixteen attempts. The saved scale history matched the live capture."
+      },
+      {
+        "exact_quote": "It was neither the learning rate nor the flaky node.",
+        "why": "The optimizer-disabled replay rules out a learning-rate change as a fix for this forward failure. Reproducing it on another host shows that the suspected node was not required for the failure, but the transcript explicit"
+      },
+      {
+        "exact_quote": "Fix shipped: refresh that factor for every block of data, and keep one small calculation per layer in full precision.",
+        "why": "No shipment or combined fix was reported. Recomputing the scale from the current block was tested on one recorded batch; the separately tested and recommended bypass kept the residual gate projections in BF16, not full p"
+      },
+      {
+        "exact_quote": "Replaying the first 64 batches at the new length: 7 bad before, 0 now, loss near 2.21, about 2% slower.",
+        "why": "The seven-to-zero result came from the BF16 bypass, as did the throughput comparison against finite default steps. The loss of 2.207 came from the separate single-batch test with current-block scaling, not from the 64-pa"
+      }
+    ]
+  }
+}

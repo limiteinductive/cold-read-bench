@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C11__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Rami,\n\nWe found why long finance threads pause for two seconds after tool calls. Tuesday’s container update is fine, so we’re keeping it. The culprit was Monday’s config change raising simultaneous requests per server from 24 to 64. That extra active traffic overwrote saved conversation histories in memory while agents waited on tools, forcing the model to re-read entire threads from scratch on every turn.\n\nWe’re reverting the per-server limit to 24. In realistic traffic replays, this restores conversation history reuse from 34% to 86% and cuts 95th-percentile response start times from 1.9s back to 0.5s, while queue wait stays low (78ms).\n\nMain catch for capacity planning: our replay peaked at 11 requests/second, below the forecasted 16 requests/second burst. Before locking in server counts or latency targets, we need to test at 16 requests/second to ensure the lower limit doesn't cause queueing.",
+  "finish_reason": "STOP",
+  "error": ""
+}

@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C02__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgraded library silently ignored one of the team's database settings, and automatic retries piled extra load on top. The note does not say which setting.",
+        "correct": false,
+        "reason": "The answer mentions the ignored setting and retry load but omits the key mechanism: statement caching stayed enabled behind an incompatible connection pooler, causing the query failures that triggered"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A configuration change fixed it. The release was kept rather than rolled back because it contained an urgent tax rounding fix. A change to stop retrying these errors has also been merged, and a library fix is in review.",
+        "correct": false,
+        "reason": "It captures why the team avoided rollback but omits the pooler cache flush and describes the retry change as merged rather than applied as part of the fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On December 18 the slowest 1% of ledger service requests went from 0.04 to 2.8 seconds, and about 6% of requests failed. By 14:15 errors had cleared and the slowest-request time was 0.045 seconds, slightly above the earlier level.",
+        "correct": false,
+        "reason": "It matches the latency spike, failure rate, and latency recovery, but omits the rise from 1.02 to 3.7 attempts per query and the roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payout sync and reporting services have the same upgrade waiting to deploy. Without the library fix or the setting change they will fail too, possibly as a missed payout run. Their owners haven't acknowledged yet.",
+        "correct": true,
+        "reason": "Both answers say two services have the same upgrade awaiting deployment and will hit the same failure unless the library is fixed or they switch to the new setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A routine library upgrade had silently ignored one of our database settings",
+      "failing_quote_verified": true,
+      "reason": "The note never says which database setting was ignored or what it controls, so a cold reader cannot tell why ignoring it caused slow and failed requests, or what the fixing \"configuration change\" actually did.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A routine library upgrade had silently ignored one of our database settings, and automatic retries piled on extra load.",
+      "failing_quote_verified": true,
+      "reason": "The note never identifies the ignored setting or explains how ignoring it caused the slowdown and failures, leaving Marco unable to understand why the unspecified configuration change fixed the incident.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

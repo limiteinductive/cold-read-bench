@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C21__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It was our fault: a new iOS release wasn't reusing its payment reference on retries, so slow checkout requests got submitted twice. This affected some iPhone customers since Tuesday; both payments went through for the same amount.",
+        "correct": true,
+        "reason": "It captures the core mechanism: slow payments prompted iOS retries with new payment references, so both submissions were processed as separate charges."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Fixed today: pay-gw now blocks duplicate charges server-side, so there are no new double charges after deploy. What follows: the iOS app fix is in App Review separately.",
+        "correct": false,
+        "reason": "It captures the rollout sequence but turns a 24-hour safeguard for the same cart and amount into an unconditional claim that no new double charges can occur."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Apologize, confirm a refund of the duplicate charge has been queued, and set expectations that it will take 5–10 business days to appear on their card statement.",
+        "correct": false,
+        "reason": "The cold answer says the refunds have already been queued, but the gold answer says the fix does not issue refunds and the manual refunds are still awaiting finance sign-off."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "For 24 hours, anyone who genuinely re-orders the same cart at the same amount may be blocked with an \"already charged\" message. If so, take details and escalate to the note's author; don't have them retry.",
+        "correct": false,
+        "reason": "The cold reader identifies the repeat-purchase block but says it may occur rather than will occur and omits its rarity (about 1 in 5,000 orders)."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "pay-gw now blocks duplicate charges server-side",
+      "failing_quote_verified": true,
+      "reason": "The internal service name \"pay-gw\" (and the jargon \"server-side\") is dropped without any plain-words explanation, so a non-engineer support lead has to stop and wonder what it refers to.",
+      "insider_traps_in_note": [
+        "pay-gw"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "pay-gw now blocks duplicate charges server-side, so no new ones after deploy.",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain what pay-gw is or unpack server-side and after deploy for a non-engineer, leaving the fix and its effective timing dependent on insider knowledge.",
+      "insider_traps_in_note": [
+        "pay-gw"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Fixed today: pay-gw now blocks duplicate charges server-side, so no new ones after deploy.",
+        "why": "The transcript confirms a decision to ship PR #2231 today, not that it is already live. The fix deduplicates matching user, cart, and amount combinations within 24 hours; it is not a blanket guarantee against all future "
+      },
+      {
+        "exact_quote": "The iOS fix is in App Review separately.",
+        "why": "The transcript says the iOS fix will go to App Review in parallel as 7.12.1, but does not confirm that it has already been submitted."
+      },
+      {
+        "exact_quote": "confirm we've queued a refund of the duplicate charge",
+        "why": "No refunds were confirmed as queued. The script had only been run in dry-run mode and still needed to be run manually after finance sign-off."
+      }
+    ]
+  }
+}

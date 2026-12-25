@@ -1,0 +1,98 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C15__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It sends a duplicate request to another server after 45 ms, keeps whichever answer arrives first, and cancels the other. In testing, an early version guessed eligible calls by name and nearly double-booked inventory; now every eligible call must opt in explicitly.",
+        "correct": false,
+        "reason": "The answer captures the 45 ms hedge and first-response rule, but it turns an observed 1.8% duplicate-reservation rate into a near miss and omits that opt-in is limited to reads safe to repeat."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that sends a duplicate (backup) request to another server after 45 ms, restricted to calls that explicitly opt in. Rollout is gradual, with an instant off switch.",
+        "correct": false,
+        "reason": "The answer captures opt-in backup requests but omits the read-only scope, the one-backup limit, the rollout schedule and alert threshold, and the roughly 10-second, no-deploy shutdown via live config."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case reads drop from ~310 ms to ~130 ms and the extreme tail from ~890 ms to ~245 ms, at a cost of about 4% more backend load.",
+        "correct": true,
+        "reason": "The answer matches the scale of both tail-latency reductions and the roughly 4% backend-load cost; the rejected 15 ms trigger is not needed to answer the question."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (search missing its 250 ms target), explains the cause (server pauses, a retry that waited 500 ms), the fix in plain words (duplicate request after 45 ms, first answer wins), the before/after numbers, the load cost, and why state-chan",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains why the old retry was too slow and how the duplicate-request fix works, and quantifies the improvements, added load, state-changing-call risk, and rollout safeguard.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "to another server",
+        "why": "The transcript confirms that the middleware sends a second attempt, but does not establish that it routes that attempt to a different server."
+      },
+      {
+        "exact_quote": "keeps whichever answer lands first, cancelling the other",
+        "why": "The first non-retriable response wins and triggers cancellation, not necessarily the first response to arrive."
+      },
+      {
+        "exact_quote": "Worst-case reads drop from ~310 ms to ~130 ms",
+        "why": "These are rounded p99 measurements, not worst-case latencies. The transcript does not report maximum latency."
+      },
+      {
+        "exact_quote": "nearly double-booked inventory",
+        "why": "This describes a near miss, but the staging test actually produced duplicate stock reservations at a rate of 1.8%."
+      },
+      {
+        "exact_quote": "an instant off switch",
+        "why": "Turning off the feature requires a configuration change that takes up to 10 seconds to reach all clients; it is not instantaneous."
+      }
+    ]
+  }
+}

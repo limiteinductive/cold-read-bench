@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C16__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Hannah, quick update on the freezes desktop users see when the app wakes from sleep and syncs. The cause wasn't search indexing, as we first suspected. It was a routine database cleanup step that kept running in the middle of saving the sync, blocking the interface for up to about three-quarters of a second.\n\nWe're moving that cleanup to a background task, so it no longer blocks what users see. In testing, worst-case pauses dropped from 740 ms to 14 ms, effectively invisible.\n\n**The catch:** if the app crashes or the machine loses power, the next launch can take about 1.5 seconds instead of 0.2. Normal restarts aren't affected. The app also uses roughly 64 MB more disk, capped at 128 MB.\n\n**Rollout:** 5% of beta first, then stable over two weeks. We can switch it off remotely, effective next launch.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2072,
+  "completion_tokens": 583,
+  "latency_s": 6.21,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

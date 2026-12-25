@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C05__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A networking software upgrade last Tuesday made routine security certificate renewals cut live connections, and every server renewed at the same minute (about 14:02 UTC).",
+        "correct": true,
+        "reason": "It captures the core mechanism: after the upgrade, synchronized certificate renewals around 14:02 UTC cut live connections across the fleet."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "This morning the networking upgrade was rolled back and certificate renewals were set to spread over 6 hours.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the rollback kept renewals from disturbing open connections and that client-side retries helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Since Thursday, tickstream subscribers fleet-wide were disconnected daily at about 14:02 UTC and streams missed roughly 3 seconds of ticks while reconnecting. The fix appears to have worked: at 14:02 today there were no tickstream disconnects and no forced closures on the sampled servers, versus about 1,900 on one server before.",
+        "correct": false,
+        "reason": "The cold reader reports the daily disconnects, three-second data loss, and zero disconnects at the next renewal, but hedges the conclusion by saying the fix only 'appears to have worked.'"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickstream still can't resume where it left off, so any future disconnect (e.g., during a deploy) can still lose ticks. Separately, a fix for a rare certificate-renewal glitch is written but can't ship until the change freeze ends January 4.",
+        "correct": false,
+        "reason": "The answer notes the delayed fix but omits the key risk: two consecutive renewal failures on one server could let its certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the tickstream disconnect problem, explains the cause (an upgrade made certificate renewals cut connections, with all servers renewing at once), the fix, the before/after numbers and the caveats in plain English, with no unexplained IDs or jarg",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the tickstream disconnections, explains how the upgrade and synchronized certificate renewals caused them, and provides the fix, before/after results, and remaining caveats in self-contained plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

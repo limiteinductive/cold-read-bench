@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C11__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Rami — we traced the two-second pauses after tool calls to Monday’s increase in simultaneous requests per server, not Tuesday’s software update. At the higher limit, servers ran out of room to retain long conversation histories and had to reprocess them when users returned from tool calls.\n\nWe recommend restoring the previous limit of 24 simultaneous requests, down from 64, and keeping Tuesday’s update. In a replay of production traffic, that brought the wait for the first response token from 1.9 seconds to 0.5 seconds for 95% of returning requests, with little increase in queueing.\n\nThe remaining launch risk is capacity. We tested up to 11 requests per second, but expect 16 during the afternoon peak. We need to test that load before confirming server counts.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

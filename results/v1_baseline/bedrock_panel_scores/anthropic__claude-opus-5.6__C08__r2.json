@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C08__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "In large batches, the other products a query was compared against often included another listing of the same part, which got marked as wrong. That trained the model to push apart listings it should treat as equivalent.",
+        "correct": true,
+        "reason": "The answer captures the key mechanism: larger candidate pools more often included equivalent listings that training mislabeled as negatives and pushed apart."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Train with comparisons against 512 products at a time instead of 4,096, with everything else unchanged, and take that into a relevance trial.",
+        "correct": false,
+        "reason": "The answer captures the 512-candidate comparison size but does not specify retaining the 4,096-candidate update as eight independent pools or deferring permanent adoption of the same-product sibling e"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In offline tests on 12,000 held-out queries, the right product made the top 10 for 76.2% of queries with 512 products, up from 71.3% with 4,096. Keeping the large batch but excluding same-family listings gave 76.0%.",
+        "correct": false,
+        "reason": "It omits the 76.6% small-pool baseline and fails to identify 76.2% as the equal-update result, obscuring the evidence that sibling listings, not extra training steps, explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Size-specific searches have not been checked separately, and those are where telling similar products apart really matters.",
+        "correct": false,
+        "reason": "The answer captures the missing size-specific evaluation but omits the risk that a blanket sibling exemption could hide distinctions between incompatible variants."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product-search training problem up front, explains why large batches penalise duplicate listings of the same part, gives the 512 vs 4,096 fix with clear before/after numbers (71.3% to 76.2% on 12,000 queries), and states an understandable c",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the product-search training problem, explains how same-part listings in large batches were mislabeled, and provides the smaller-batch fix, supporting before/after results and ablation, plus the size-specific-search caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

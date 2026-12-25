@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C22__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The month-end invoice processing surge on Dec 1 delayed customer upgrades by up to 45 minutes.",
+        "correct": false,
+        "reason": "The answer identifies the invoice surge as the cause but omits the key mechanism: upgrade notifications shared a queue with invoice messages and had to wait behind them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Customer upgrades are being separated from bulk invoice processing.",
+        "correct": false,
+        "reason": "The answer captures the separation for upgrades but omits that downgrades and cancellations also move to the fast lane, the December deployment and cutover dates, and the deferral of invoice auto-scal"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Customers should get their new seats and features within seconds, even during month-end close.",
+        "correct": true,
+        "reason": "The cold reader captures the key post-change timing: upgrades take seconds rather than minutes, consistent with the roughly six-second replay result."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The AR dashboard and payment confirmation emails may still lag by up to an hour after midnight UTC; allow for that delay before reconciling balances or investigating apparent discrepancies.",
+        "correct": true,
+        "reason": "Both answers say that invoice payment emails and the receivables dashboard may lag by up to an hour at the Jan 1 close."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Jan 1 close up front, explains in plain language that the month-end invoice surge delayed upgrades and the AR dashboard by up to 45 minutes, states the fix (separating upgrades from bulk invoicing so they land within seconds), and gives a c",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the Dec 1 delays, the separation fix and expected upgrade speed, and the Jan 1 dashboard and email lag with a practical reconciliation caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

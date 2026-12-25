@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C04__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tomás, quick summary of checkout incident INC-3307. During a brief AWS network outage around 09:02, our orders database correctly switched to a backup server. But the system that tells checkout where the database lives repeatedly answered \"doesn't exist\" for a few seconds at a time, and our lookup layer remembered each wrong answer for five minutes. Checkout couldn't reach the database until about 09:28, roughly 22 minutes after AWS recovered.\n\nFixes made: wrong \"doesn't exist\" answers are now remembered for 5 seconds instead of 5 minutes, and the database must fail three checks in a row, not one, before being marked down. A similar event should now cost about 20 seconds, not 20+ minutes.\n\nCatch: the full fix, which keeps the last known address instead of answering \"doesn't exist,\" is still in review, expected mid-January. Until then, a database switchover can still cause a ~20-second checkout outage.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2113,
+  "completion_tokens": 692,
+  "latency_s": 7.7,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C02__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Marco, from about 13:20 to 14:15 today, our ledger service was slow and about 6% of requests failed. The slowest 1% of requests went from 40 milliseconds to 2.8 seconds or more. A routine library upgrade silently ignored one of our existing database settings, causing queries to fail, and automatic retries piled on more load.\n\nWe switched to the new setting, keeping today's tax rounding fix live. Errors have stopped and that figure is back to 45 milliseconds. We've also merged a change to stop those pointless retries, and a library fix is in review.\n\nThe main catch: the payout sync and reporting services have the same upgrade waiting and will likely break on their next deploy unless they add the new setting or pick up the library fix first. We've flagged both owners, but neither had confirmed at last check.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

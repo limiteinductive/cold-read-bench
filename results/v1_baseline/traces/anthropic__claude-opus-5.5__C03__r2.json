@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C03__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "**Update on today's dashboard data issue (SEC-0912)**\n\nAt 15:30 we shipped a speed improvement that made our servers save and reuse responses. It accidentally reused personal data, so some customers saw another user's name and organization on their dashboard summary. We estimate this happened about 410 times. We can't produce an exact list of affected users.\n\nAt 17:02 an emergency reset of the saved data overloaded our servers. Traffic jumped about 16x, and users saw errors for roughly 6 minutes.\n\nAt 17:20 we stopped reusing any logged-in user's data. The dashboard leak is closed, and performance is nearly back to normal.\n\n**Remaining catch:** the older mobile app (4.x, about 3% of mobile sessions) can still see other users' team-member details. A fix is in review.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1875,
+  "completion_tokens": 629,
+  "latency_s": 7.64,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

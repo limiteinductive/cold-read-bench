@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C09__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Sora — status on the long-context training run:\n\nWe were increasing how much text the model sees per training step, from about 8 thousand tokens to 32 thousand. Longer inputs produced some internal values far larger than anything seen during calibration, and our reduced-precision arithmetic has a hard ceiling. The scaling factor that keeps values under that ceiling was saved from an earlier calibration and never refreshed, so oversized values became invalid numbers instead of being capped, corrupting whole batches. It was neither the learning rate nor the flaky node.\n\nFix shipped: refresh that factor for every block of data, and keep one small calculation per layer in full precision. Replaying the first 64 batches at the new length: 7 bad before, 0 now, loss near 2.21, about 2% slower. Caveat: nothing beyond those 64 batches is tested, so safety logging stays on.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "refresh scaling values per block and keep only the small residual-gate calculations in higher precision",
+    "failing_quote_verified": true,
+    "reason": "The note never frames what the \"8k-to-32k switch\" is, and drops unexplained low-precision internals (\"saved scaling history,\" \"per block,\" \"residual-gate\") without saying what they are or why exceeding them corrupts math, so a reader unfamiliar with these kern",
+    "insider_traps_in_note": []
+  }
+}

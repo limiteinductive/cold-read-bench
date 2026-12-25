@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C12__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tessa — quick update: the recent DPO checkpoint looked strong automatically because the reward scorer was reading the wrong place in padded sequences. It effectively scored trailing padding instead of the end of the real answer, which made long boilerplate look better than concise correct answers. We fixed the scorer to pool at the true final answer token and ignore padding; no reward-model retraining is needed based on current checks. On the frozen 200-prompt set, humans preferred concise answers 164/200. The buggy scorer preferred verbose 142/200; with the fix it returns to the prior behavior, preferring concise 151/200. We’re quarantining the 68% auto-win result, rescoring/rebuilding pairs, and rerunning DPO. Main caveat: examples missing a clean end-of-answer marker still need policy.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1122,
+  "completion_tokens": 647,
+  "latency_s": 2.54,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

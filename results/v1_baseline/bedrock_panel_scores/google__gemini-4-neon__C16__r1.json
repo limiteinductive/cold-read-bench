@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C16__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The local database was pausing to save large sync batches directly in the path of the UI (when waking from sleep). It was not search indexing.",
+        "correct": false,
+        "reason": "It identifies database work blocking the UI but describes saving sync batches rather than the key mechanism: synchronous checkpoints that fold the write log into the main database file."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the database save work to the background. It rolls out behind a feature flag to 5% of beta users for five days, then ramps to everyone over two weeks. It can be turned off remotely if needed.",
+        "correct": false,
+        "reason": "It describes background saves rather than database housekeeping, omits the stable rollout’s 25% starting point and the absence of schema or file-format changes, and does not say that disabling the fla"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, heavy wake-sync UI freezes dropped 98%, from 740 ms to 14 ms, making the lag unnoticeable. Trade-off: reopening after an unexpected crash or power loss takes about 1.5 seconds instead of 0.2 seconds, and temporary disk usage rises from 4 MB to 64 MB (capped at 128 MB).",
+        "correct": false,
+        "reason": "The freeze reduction and approximate crash recovery times match, but the answer omits that the 256 MiB setting was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when reopening the app after an unexpected crash or power loss; normal restarts aren't affected.",
+        "correct": true,
+        "reason": "It preserves the key distinction that slower startup follows an unclean exit, while normal restarts are unaffected."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the issue (desktop freezes on wake), explains the cause and fix in plain words without database jargon or IDs, and gives self-contained before/after numbers, rollout plan, and tradeoffs that a product lead can follow in one read.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the wake-from-sleep freeze issue, explains why database saving blocked the UI and how moving it to the background helps, and provides self-contained rollout details, before/after metrics, and crash-recovery and disk-usage caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

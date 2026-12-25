@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C24__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Sam, during yesterday's search outage (INC-6620), about 25% of searches errored for ~38 min, and the rest quietly showed incomplete results, so in-stock products looked missing. We're shipping a fix that shows recent saved results instead of partial ones.\n\nI need two things on the results page, live before or with our backend merge, targeted for Thursday:\n1. If the response has `stale: true`, show a \"Results may be out of date\" banner with the `as_of` time.\n2. On a 503 with `Retry-After`, show \"try again shortly\", never an empty results page.\n\nThe catch: in fallback mode, results can be about an hour old, so price/stock may be wrong (add-to-cart still checks live stock). Pages past 5 and rare searches will get the 503. Does Thursday work? Details in PR #3318.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

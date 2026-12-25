@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C19__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Dana — quick update on the \"similar tickets\" issue before Monday's expansion.\n\nWe found the problem: our new ticket importer stopped removing email headers, reply chains, and legal footers. On long threads, the search tool was matching tickets on identical footers instead of the actual customer issue.\n\nWe fixed the filter to strip that clutter and are reprocessing all 1.9 million tickets this weekend. By Monday morning, suggestions on long tickets will be back to normal. We also tested a deeper ranking upgrade, which we're saving for next quarter once we add faster servers to keep searches snappy.\n\nOne catch to watch for: rarely, our filter mistakes a pasted error log for a quoted email. If agents spot weird matches on technical tickets, please send examples my way!",
+  "finish_reason": "STOP",
+  "error": ""
+}

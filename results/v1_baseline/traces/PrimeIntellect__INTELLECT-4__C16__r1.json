@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C16__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on the desktop UI freezes during wake sync. Last sprint we suspected search-index reindexing—it wasn't. Traces show the stalls came from the database flushing pending changes to disk mid-sync, blocking the app's main thread for up to ~740 ms at worst.\n\nWe're shipping a fix that moves those disk flushes to a background thread instead. Worst-case UI stalls drop from ~740 ms to ~14 ms—a 98% cut—so the jank should disappear.\n\nTwo caveats: if the app crashes uncleanly (killed process, power loss), startup recovery now takes up to ~1.5 s instead of ~180 ms; normal restarts are unaffected. And a long-lived read (like leaving search open) can let the pending-changes file grow unbounded, so we added a hard ceiling that forces flushing to keep disk use in check. Rolling out behind a feature flag with easy rollback.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1344,
+  "completion_tokens": 1450,
+  "latency_s": 7.07,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

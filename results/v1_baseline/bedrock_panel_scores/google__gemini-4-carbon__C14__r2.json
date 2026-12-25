@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C14__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "In staging, a direct rename broke checkout for nearly 20 minutes. App rollouts take 18–20 minutes, so older servers still running during the rollout crashed looking for the old field name.",
+        "correct": true,
+        "reason": "Both answers explain that a direct rename would break old code still running during the 18–20-minute rollout because it expects the old column name."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Run the old and new fields side-by-side with automatic two-way syncing, and shift reads and writes gradually via feature flags. This gives zero downtime and instant rollback. The old field is deleted only after a 72-hour safety window.",
+        "correct": false,
+        "reason": "The answer captures two-way syncing, instant rollback, and the 72-hour window, but omits the data backfill and the required writes-before-reads sequence with two 20-minute waits."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The background data copy was slowed from 1.9 hours to 5.2 hours. This cut database read delay from 4.8 seconds (which caused stale checkout data) to 0.38 seconds, under the 1.5-second limit.",
+        "correct": true,
+        "reason": "It captures the core trade-off: the copy takes 5.2 rather than 1.9 hours, but replica delay falls from 4.8 seconds to about 0.38 seconds, below the 1.5-second limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The strict 20-minute waits between deploys and flag flips must be kept, because old servers need time to drain. The 72-hour safety window before deleting the old field must also be kept; the note does not give a specific reason for that window beyond safety.",
+        "correct": false,
+        "reason": "The answer preserves both waiting periods but omits the key reason for not rushing: old servers could fail when the column is removed or write stale data."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the field rename and its purpose up front, explains why the direct rename broke checkout (slow rollouts left older servers looking for the old name), describes the side-by-side fix in plain words, and gives before/after numbers with the 1.5-sec",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-field rename, explains why the direct rename broke checkout and how the side-by-side rollout prevents downtime, and provides clear before/after numbers, the delay limit, and the operational caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "older servers crashed looking for the old field name",
+        "why": "The transcript says queries from old pods failed because the column no longer existed. It does not say the pods or servers crashed."
+      },
+      {
+        "exact_quote": "which caused stale checkout data",
+        "why": "The transcript says the replica lag breached the SLO and triggered stale-read alerts in checkout. It does not confirm that checkout actually received stale data."
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C07__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick status for Maya: the math-tool-use MoE run looked healthy in W&B, but the LoRA adapters were effectively dead. The “expert” adapters were initialized correctly on GPU, then an offload/master-state copy made before initialization restored them back to zeros, so the model could not learn through those parameters. That explains why the minute-conversion errors stayed the same despite green syncs and a brief reward blip.\n\nWe’re shipping a small fix: create the CPU/offload snapshot after adapter initialization, while keeping memory offload enabled. On a fresh rerun, the adapter weight RMS is now ~0.009 at start instead of 0, and after 12 updates one matrix reaches ~0.0013 with measurable output changes. Caveat: this proves training can move, not that accuracy is fixed; we need a clean rerun from base.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the run and problem up front, plainly explains the causal chain (pre-initialization offload snapshot overwrote freshly initialized LoRA expert adapters with zeros, so no learning occurred and the task errors didn't move), gives concrete before/",
+    "insider_traps_in_note": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C18__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Grace, a quick update on rate limiting, the system that caps how many requests each customer can send. Every request currently checks one shared database. At yesterday's peak, that database reached 84% CPU, and the checks added up to 3.8 milliseconds to 99% of requests.\n\nWe've built a fix that gives each edge server a small allowance to spend locally. In load tests at the same traffic level, the delay fell to about 0.2 milliseconds and database CPU to about 11%, which could spare us a paid expansion.\n\nThe catch is that customers can briefly exceed their limits, by up to 8.5% in testing. Customers with small limits will keep the exact check. It isn't live yet: we'll measure overruns in production for 24 hours without enforcing it, then roll out over 48 hours if they stay within 10%. We can switch back without a restart.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

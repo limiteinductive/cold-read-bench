@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C01__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "On Tuesday's broker release, a change made idle message partitions get reassigned far too often. Each time a partition moved, the new broker rebuilt its duplicate-detection filter too small, so it misread about 40% of new invoice events as duplicates and silently dropped them — no errors, no dead-letter queue. We reverted the reassignment timing on core-use1 at 11:52; reassignments fell from ~15,000/day to near zero, and the false-duplicate rate dropped from 41% to the normal 0.2%. A proper fix ships in 3.8.1, already live on two clusters. Two caveats: the dropped messages can be replayed, but only until Friday (72-hour retention), and the billing-events cluster is frozen until Jan 6 with only a temporary setting that a broker restart would undo — we have an alert on it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1617,
+  "completion_tokens": 810,
+  "latency_s": 2.71,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

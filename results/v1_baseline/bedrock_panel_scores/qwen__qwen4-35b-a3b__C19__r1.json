@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C19__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After the switch in ticket ingestion paths this month, the raw text was no longer cleaned up. Long tickets kept email headers, quoted reply chains, and the confidentiality footer, which crowded out the real problem description, so long tickets matched other long tickets with the same boilerplate.",
+        "correct": true,
+        "reason": "Both answers say the import change stopped stripping email boilerplate, causing long tickets to match on that boilerplate rather than the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Now: re-cleaning the ticket text and rebuilding the index over the weekend; Monday should look right for long tickets. Deferred: a bigger accuracy upgrade, scoped for next quarter because it needs extra hardware.",
+        "correct": false,
+        "reason": "The shipping plan matches in broad terms, but the answer omits that the deferred upgrade is a re-ranking step and cites extra hardware instead of the search speed limit."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Rarely, a customer's pasted error output gets mistaken for a quoted reply and removed. If an agent notices their own error text missing from a ticket, send it to the note's author.",
+        "correct": false,
+        "reason": "It captures the rare stripping error but tells agents to report missing text they wrote themselves rather than tickets where a customer's pasted error log appears to have been ignored."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the similar-ticket search Dana's agents are testing, explains in plain words why uncleaned boilerplate made long tickets match each other, and states the weekend fix, the deferred upgrade and the caveat without unexplained referents; \"",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the feature, plainly explains how leftover boilerplate caused long-ticket mismatches, and makes the weekend fix, Monday timing, deferred upgrade, and rare error-text-removal caveat understandable without hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "this month",
+        "why": "The transcript identifies PR #4417 as the cause but does not say when the ingestion path changed."
+      },
+      {
+        "exact_quote": "which is why it felt random.",
+        "why": "The transcript says agents noticed poor results for long tickets. It does not say the problem felt random to them or attribute that perception to short tickets being mostly unaffected."
+      },
+      {
+        "exact_quote": "If an agent notices their own error text missing from a ticket, send it to me.",
+        "why": "The known issue is that the search ingestion process can strip customer-pasted stack traces from the text used for search. The transcript does not establish that agents' own error text disappears from the ticket they see"
+      }
+    ]
+  }
+}

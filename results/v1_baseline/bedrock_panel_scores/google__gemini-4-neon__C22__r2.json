@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-neon__C22__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At midnight UTC on Dec 1, the month-end batch of ~310k invoices flooded the same processing lane used for live plan changes, so upgrades waited behind it.",
+        "correct": true,
+        "reason": "Both answers identify the same cause: upgrade notifications waited behind roughly 310,000 month-end invoice messages in a shared processing lane."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "By Dec 28, upgrades will be moved into a dedicated fast lane, separate from the month-end invoice batch.",
+        "correct": false,
+        "reason": "The answer captures the fast lane for upgrades but omits downgrades and cancellations, the Dec 27 deployment, and the deferral of invoice-lane auto-scaling to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Upgrades will unlock in seconds, even during peak billing.",
+        "correct": true,
+        "reason": "It captures the key post-change scale of seconds, though it omits the 43-minute baseline and presents the replay result as a prediction."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Customer upgrades will unlock in seconds, but month-end invoices, receipt emails, and the AR dashboard will still take up to an hour after midnight UTC to fully catch up. Speeding that up is planned for Q1.",
+        "correct": true,
+        "reason": "Both answers say invoice processing can take about an hour at the Jan 1 close, delaying payment emails and the receivables dashboard."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 incident up front, explains in plain words that the ~310k month-end invoice batch clogged the lane shared with live upgrades, and gives the dedicated-lane fix, the 45 minutes to seconds improvement, and the remaining up-to-an-hour inv",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the shared-lane congestion, the separation fix, the improvement from 45-minute delays to seconds, and the remaining one-hour month-end caveat in language Elena can follow.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "No payments or data were lost",
+        "why": "The transcript confirms that no webhook events were dropped. It does not establish that no payments were lost or that no other data was lost."
+      }
+    ]
+  }
+}

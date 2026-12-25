@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C23__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Jordan — before Friday's board update: we can't announce pricing-v2 as a win. The +4.2% looked great, but the traffic split wasn't actually 50/50 — bots ended up in the new-pricing group far more than the old one, and some of those bots auto-filled the trial signup form, inflating conversions. Once cleaned up, the effect shrinks to roughly nothing. We fixed the root cause (bots now get filtered before assignment) and are rerunning a clean 14-day test starting today — earliest readout Jan 9. Fair warning: even the clean test might come back inconclusive. If the real effect is small, 14 days may not be enough to prove it; we'd extend it or accept it's not a big win. The new page can stay live either way — we just can't make claims yet.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1024,
+  "completion_tokens": 858,
+  "latency_s": 4.31,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C23__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Jordan, we can't announce the +4.2% on pricing-v2. The test was broken: automated bots were filtered out of the old page's numbers much better than the new page's. Some bots even filled in the signup form on the new page and counted as trials. When we try removing them after the fact, the lift shrinks to about 1%, which could easily be random luck. So please leave it out of Friday's board update.\n\nThe new page can stay live, since we've seen no sign it hurts. We're fixing the bot filtering and rerunning a clean 14-day test, with results January 9 at the earliest.\n\nOne catch: that test can reliably spot an improvement of around 7%. If the real gain is nearer 1%, we'll probably still be unable to tell.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

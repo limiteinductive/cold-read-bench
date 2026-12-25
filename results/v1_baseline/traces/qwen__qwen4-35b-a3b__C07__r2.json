@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C07__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Maya — quick status: the run looked healthy in W&B, but the actual LoRA adapters on the MoE expert down-projections were being silently zeroed during startup. The CPU-offload “master copy” was created from empty adapter slots, then restored over the initialized weights, so updates could not move those adapters. The apparent reward bump was just noise.\n\nFix: we now snapshot the initialized adapter weights after random init and before any offload restore, while keeping CPU offload enabled. In the fresh rerun, the important projection stayed at RMS 0.00902 instead of dropping to 0, produced gradients, and reached RMS 0.0013 by update 12; the fixed probe logits moved up to 0.19 from base.\n\nCaveat: this proves movement, not final quality; we still need a clean eval before trusting the next long run.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1178,
+  "completion_tokens": 476,
+  "latency_s": 1.63,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

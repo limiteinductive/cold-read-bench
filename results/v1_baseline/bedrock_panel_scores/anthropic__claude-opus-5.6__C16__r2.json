@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C16__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Routine database housekeeping ran in the middle of the sync (when the app wakes from sleep and syncs a large workspace) and blocked the screen from updating. It was not search indexing, as first suspected.",
+        "correct": false,
+        "reason": "It identifies database housekeeping as the cause of the freeze but omits the key mechanism: the write log was folded into the main database file synchronously, blocking the UI."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the database housekeeping work to the background. The plan is to start with 5% of beta users for five days, then expand to everyone over two weeks. It can be switched off remotely, taking effect at the next app launch.",
+        "correct": false,
+        "reason": "It captures the beta trial and remote rollback timing but omits the stable rollout’s 25% starting point and the absence of schema or file-format changes."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In tests on an M2 MacBook Pro, worst-case freezes dropped from about 740 milliseconds to 14, too short to notice. The trade-off is that reopening after a crash or power loss could take up to about 1.5 seconds, versus 0.2 today.",
+        "correct": false,
+        "reason": "It captures the freeze reduction and recovery slowdown but omits that the 256 MiB setting was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when reopening the app after a crash or power loss. Normal restarts aren't affected.",
+        "correct": false,
+        "reason": "By saying 'only' after a crash or power loss, the answer excludes other unclean exits, such as force-kills and OS freezes, that also trigger the slower startup."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product issue up front, explains the cause and fix in plain words with no unexplained jargon or IDs, and gives clear before/after numbers, a concrete caveat, and a rollout plan that a product lead can follow in one read.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop freeze problem, explains the housekeeping cause and background fix in plain language, and provides understandable before/after numbers, a recovery trade-off, and a rollout and rollback plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "worst-case freezes dropped from about 740 milliseconds to 14",
+        "why": "The figures are 99th-percentile UI stall durations, not maximum freeze durations. The transcript does not report worst-case values."
+      }
+    ]
+  }
+}

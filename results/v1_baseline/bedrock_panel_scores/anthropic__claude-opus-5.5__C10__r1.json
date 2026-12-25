@@ -1,0 +1,104 @@
+{
+  "key": "anthropic__claude-opus-5.5__C10__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The data was unevenly split across GPUs: one GPU kept recycling its small share while the others stopped early, so about 23,000 of 307,000 images were skipped each epoch. This has now been rebalanced so every image is seen once per epoch.",
+        "correct": true,
+        "reason": "It preserves the core mechanism and scale: one GPU recycled its smaller share while the others stopped early, leaving about 23,000 of 307,000 images unseen, though the claimed fix is not in the gold a"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders under identical conditions, with the fixed metric and rebalanced data. Treat the current checkpoint as diagnostic only.",
+        "correct": true,
+        "reason": "It preserves the core plan to use the current checkpoint only for diagnosis and rerun both decoders on rebalanced data with corrected accuracy measurement."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The real accuracy is 76.5% across all eight cameras, matching the offline evaluator. The gain does not hold up: the 84% reflected only one GPU's share of validation (the easiest camera), and 76.5% is below the old recipe's 78%, so there is no evidence yet that the new decoder helps.",
+        "correct": true,
+        "reason": "Both answers identify 76.5% as the full-set accuracy and reject the six-point gain because 84% came from one easy camera and the full-set result is below the old recipe’s 78%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical frames of the same scene appear in both training and validation still needs checking. No exact duplicates were found.",
+        "correct": false,
+        "reason": "It captures the unchecked near-duplicate overlap but omits that the dry run checked coverage rather than accuracy and that claims about unseen scenes require a separate check."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "In plain language the note explains why the 84% was misleading (one GPU's easiest camera slice), gives the true 76.5% against the old 78%, and states the training imbalance, the fixes, the next step and the caveat without shard jargon; \"sail-38\" is clear from ",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "sail-38",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the unexplained internal identifier \"sail-38,\" so Chris cannot tell what run, model, or experiment the 84% score refers to.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Chris, the 84% on sail-38 wasn't real.",
+      "failing_quote_verified": true,
+      "reason": "The opening introduces sail-38 without explaining what it is or what the 84% measures, leaving Chris to infer the context of the evaluation.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the easiest slice",
+        "why": "Sunny-dock accuracy was 84%, above the overall 76.5%, but the transcript does not establish that sunny dock was the easiest validation slice."
+      },
+      {
+        "exact_quote": "Across all eight cameras",
+        "why": "The transcript establishes eight validation archives, not eight distinct cameras. The 76.5% score covers all 8,000 validation records."
+      },
+      {
+        "exact_quote": "We've fixed the metric to combine all GPUs and rebalanced the data so every image is seen once per epoch.",
+        "why": "The team recomputed the global metric for the current weights and verified complete one-pass coverage in a dry run. The transcript does not confirm that the dashboard fix or balanced data layout was deployed to a trainin"
+      }
+    ]
+  }
+}

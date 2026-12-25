@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C11__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Rami, agent users have been waiting about two seconds for a reply to start after each tool call. On Monday we raised how many requests each model server handles at once from 24 to 64. That crowds out saved conversation history, so the server has to reprocess it. Our offline speed test missed this because it skipped tool pauses.\n\nI recommend returning to 24 and keeping Tuesday's software update; this isn't applied yet. In a replay of Monday's traffic, 95% of follow-up replies started within 0.5 seconds, versus 1.9 at 64. Reused input rose from 34% to 86%, with slightly more queueing.\n\nThe catch: we tested up to 11 requests per second, but launch bursts are forecast at 16. We need to test that before committing to latency or capacity.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

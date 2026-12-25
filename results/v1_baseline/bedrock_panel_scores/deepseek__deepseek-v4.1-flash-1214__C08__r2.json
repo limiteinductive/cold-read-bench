@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C08__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The large batch's loss treated relisted near-duplicates from the same product family as hard negatives, so the model was penalized for separating interchangeable listings. It was not simply that more negatives hurt.",
+        "correct": false,
+        "reason": "It correctly identifies near-duplicate listings as false negatives but reverses the training incentive: the loss pushed those listings apart rather than penalizing their separation."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the 512-pool recipe: keep the large optimizer batch but split the comparison into smaller 512-item candidate pools. Do not globally mask product families yet.",
+        "correct": true,
+        "reason": "It preserves the large training batch, the split into 512-candidate pools, and the decision not to broadly exempt same-product siblings yet, though it leaves the pool count implicit."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The note does not label any figure as recall. It reports exact top-10 accuracy on 12,000 held-out queries rising from 71.3% to 76.2% with 512-item candidate pools, at the same training budget and update count.",
+        "correct": false,
+        "reason": "It reports the 71.3% to 76.2% comparison but omits the 76.6% small-pool result and the 76.0% same-product exemption result that supports the conclusion that sibling listings explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The gain comes largely from removing same-family competition, and size-specific queries have not been checked. Some sibling products are valid negatives, so product families should not be globally masked yet.",
+        "correct": true,
+        "reason": "Both answers say that some same-family variants are valid negatives, so masking all siblings could hide important distinctions, and performance on size-specific queries remains untested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The cheap small-batch retriever was winning",
+      "failing_quote_verified": true,
+      "reason": "The note opens mid-story on an unintroduced comparison (which retriever, winning against what, in which experiment or product), then rebuts a hypothesis it never set up (\"It wasn't simply that more negatives hurt\"), so a cold reader has no framing for the prob",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the retriever-training problem and its cause, gives controlled before/after accuracy results for the 512-item pool fix, and clearly states the size-query caveat and why globally masking product families would be premature.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The cheap small-batch retriever was winning because the large batch’s loss included relisted near-duplicates from the same product family as hard negatives, so the model was penalized for separating interchangeable listings.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes familiarity with the retrieval experiment and reverses the causal mechanism: treating interchangeable listings as negatives penalizes the model for keeping them similar, not for separating them.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 113,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the model was penalized for separating interchangeable listings",
+        "why": "The loss did the opposite: it penalized the model when an interchangeable listing scored highly, pushing that listing down relative to the designated positive."
+      }
+    ]
+  }
+}

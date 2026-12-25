@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C22__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At midnight on Dec 1 the month-end run created ~310k invoices, which waited in the same line as customer upgrades, so upgrades got stuck behind them.",
+        "correct": true,
+        "reason": "It preserves the core mechanism and scale: roughly 310,000 month-end invoices shared a queue with upgrades, delaying the upgrades behind them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "By Dec 28, upgrades, downgrades and cancellations get their own fast lane, separate from the month-end invoice run.",
+        "correct": true,
+        "reason": "It captures the core change: upgrades, downgrades, and cancellations move to a separate fast lane by the Dec 28 cutover."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "They will go through in seconds, even during the month-end run.",
+        "correct": true,
+        "reason": "The answer preserves the key operational takeaway that upgrades will take seconds after the change, though it omits the exact replay figures."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Upgrades will unlock right away. Invoices will still take up to ~1 hour to process, so the AR dashboard and \"invoice paid\" emails will lag until roughly 01:00 UTC. Totals will be complete once caught up. A Q1 fix will speed this up.",
+        "correct": true,
+        "reason": "The answer preserves the key point that invoice processing can take about an hour at the Jan 1 close, delaying both invoice-paid emails and the receivables dashboard."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 upgrade delays up front, explains the cause in plain terms (310k month-end invoices sharing one line with upgrades), and gives the fix, key numbers and the Jan 1 caveat without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains that a large invoice batch shared a processing line with upgrades, causing the delays, and provides the separate-lane fix, before/after timing, and remaining Jan 1 reporting lag without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "212 customers waited over 10 min",
+        "why": "The transcript counts 212 upgrade events delayed more than 10 minutes, not 212 distinct customers."
+      },
+      {
+        "exact_quote": "A Q1 fix will speed this up.",
+        "why": "The transcript says the change that sped up invoice processing in replay was deferred to the Q1 backlog, not that it would ship in Q1."
+      }
+    ]
+  }
+}

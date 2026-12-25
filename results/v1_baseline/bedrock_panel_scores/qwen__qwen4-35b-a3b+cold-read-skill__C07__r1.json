@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C07__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The LoRA \"expert\" adapters were effectively dead. They were initialized correctly on GPU, but an offload/master-state copy made before initialization restored them to zeros, so the model could not learn through those parameters, even though W&B looked healthy (green syncs, a brief reward blip).",
+        "correct": true,
+        "reason": "Both answers explain that restoring a pre-initialization copy zeroed the adapters and prevented learning despite green sync checks."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the small fix (create the CPU/offload snapshot after adapter initialization, keeping memory offload enabled) and do a clean rerun from base.",
+        "correct": true,
+        "reason": "A clean rerun from the base model implies not reusing the checkpoint or optimizer, and the answer preserves both the snapshot timing fix and the decision to keep offloading enabled."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: adapter weight RMS was 0 at start (adapters restored to zeros). Fixed fresh rerun: adapter weight RMS is ~0.009 at start, and after 12 updates one matrix reaches ~0.0013 with measurable output changes.",
+        "correct": false,
+        "reason": "The cold answer reports zero weights only at initialization, missing the key evidence that the old run still had exactly zero weights after 80 steps and produced outputs identical to the base model on"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether accuracy is actually fixed. The results only prove training can move; a clean rerun from base is needed.",
+        "correct": false,
+        "reason": "The cold reader discusses unverified accuracy after a clean rerun, not whether training can resume and take an update after reloading a checkpoint."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the minute-conversion errors stayed the same despite green syncs and a brief reward blip",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the minute-conversion errors\", \"green syncs\" and a \"reward blip\" as if Maya already knew them, and never explains what the run is or what the \"offload/master-state copy\" does, so a cold reader cannot follow the problem.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "green syncs",
+      "failing_quote_verified": true,
+      "reason": "“Green syncs” is unexplained insider monitoring jargon, leaving Maya unable to tell what was synchronized or why those checks made the run appear healthy.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

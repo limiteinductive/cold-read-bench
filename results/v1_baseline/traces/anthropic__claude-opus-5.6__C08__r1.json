@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C08__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Devon, our planned product-search model was being trained to push apart listings that were really the same part. Each search is compared with a large pool of products, and only one is marked correct. In the full pool of 4,096, 29% of searches also had another listing from the correct product's family, wrongly treated as a mistake in most cases we checked.\n\nWe're taking a version with pools of 512 into the next relevance trial. On 12,000 held-out searches, the exact labeled product made the top 10 76% of the time, up from 71%. Excluding only same-family listings from the full pool did about as well, which points to those as the main cause.\n\nThe main catch: we haven't checked size-specific searches separately, where similar listings may be genuinely wrong answers.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

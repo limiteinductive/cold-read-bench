@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C09__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Sora, our two-week training run broke when we moved to longer text inputs. To save computing cost, we use very compact numbers. Their scaling was based on recent shorter inputs, so some new values exceeded the limit and became invalid. Automatically skipping failed steps partly hid this.\n\nI recommend restarting from a verified save made before the change, keeping the affected small calculation in higher precision, and stopping immediately if invalid values appear. This is not a full switch to the costlier format.\n\nIn replay, failures fell from 7 of 64 batches to none. Processing speed was about 2% lower, comparing only successful steps.\n\nMain caveat: this was a short test. The next increase in input length remains untested and needs close monitoring.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

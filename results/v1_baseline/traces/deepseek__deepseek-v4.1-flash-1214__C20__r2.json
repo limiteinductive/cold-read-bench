@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C20__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Priya — here's the short version. The page was jumping because the new brand font loaded late and the promo banner dropped in above the Pay button, pushing Pay down onto Apply Coupon — that's your mis-tap tickets. Tomorrow we ship three fixes: a better-matched placeholder font, reserved space for the promo banner, and sized card logos. On typical connections the jumping drops from 0.31 to about 0.02, and Pay lands correctly 50/50 test runs instead of 31/50. One leftover: on slow connections (~6% of sessions), a late or taller holiday banner can still nudge things slightly. Marketing is being asked to cap banner height.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1016,
+  "completion_tokens": 282,
+  "latency_s": 1.26,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

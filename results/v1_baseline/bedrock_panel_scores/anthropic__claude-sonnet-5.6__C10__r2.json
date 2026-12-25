@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C10__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The changed data loading repeated some images and missed others, so a one-epoch replay covered only 92.5% of the collection. The note does not state a deeper cause.",
+        "correct": false,
+        "reason": "The coverage figure matches, but the answer omits the cause: splitting files evenly by count gave GPUs unequal numbers of records, so one GPU repeated data while others stopped before exhausting their"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders on the rebalanced data, which covers every image exactly once, and score all validation images.",
+        "correct": true,
+        "reason": "It captures the core comparison plan: rerun both decoders on rebalanced data that includes each image once and score them across the full validation set."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The new model scores 76.5% on all 8,000 validation images. The six-point gain (84% versus 78%) isn't real: the dashboard scored only one-eighth of the validation images, an unusually favorable slice. Whether the new decoder helps or hurts is not yet known.",
+        "correct": true,
+        "reason": "Both answers report 76.5% accuracy across all 8,000 images and reject the six-point gain because the dashboard’s 84% came from a favorable subset rather than the full validation set."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical frames of the same scene are shared between training and validation (no identical images were found). Accuracy on the rebalanced data has also not been measured.",
+        "correct": true,
+        "reason": "The answer captures both unchecked items: accuracy after rebalancing and possible same-scene overlap that an exact-duplicate check cannot rule out."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front (the apparent boat-accuracy gain is an artifact of scoring one-eighth of the validation images), gives the key numbers in plain words (84% vs 78%, 76.5% on all 8,000, 92.5% training coverage), and states the status, next step",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the misleading validation subset, the uneven training coverage, the planned balanced comparison, and the remaining near-duplicate caveat with self-contained numbers and plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

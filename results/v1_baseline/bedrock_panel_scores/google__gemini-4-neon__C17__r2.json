@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-neon__C17__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each plugin runs in an isolated environment with strict caps on CPU and memory usage.",
+        "correct": true,
+        "reason": "It captures the core mechanism of isolating plugins and enforcing strict CPU and memory limits so one plugin cannot harm others."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lightweight, isolated plugin environment that starts on demand is shipping. It is being rolled out gradually to 94% of plugins over 10 days, with instant rollback if needed. The rollback mechanism itself is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer applies 94% to plugins rather than tenants, omits the 10%, 50%, and 100% rollout waves, and does not state that disabling the feature flag returns traffic to the old Docker pool without red"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, startup was 12x faster (1.44 seconds down to 120 milliseconds), memory per plugin fell from 92 MB to about 4 MB, and processing speed was within 8% of before. It should also reclaim most of the $18k/month spent keeping servers warm.",
+        "correct": true,
+        "reason": "The answer preserves the roughly 12× faster starts, 22× lower memory use, performance within 8% of the old setup, and potential savings on most of the $18k/month warm pool."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Python plugins with incompatible native libraries, used by 4 enterprise customers, can't move. They stay on a small fallback pool until a Q3 migration.",
+        "correct": false,
+        "reason": "The cold answer narrows the affected plugins to Python and describes a Q3 migration rather than stating that the four tenants remain on the legacy Docker pool until its Q3 retirement."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (customer webhook plugins), explains in plain language why warm servers cost $18k/month, describes the fix without jargon or codenames, and gives clear before/after numbers plus an understandable caveat and rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin cost and startup problem, explains the fix and Python compatibility caveat in self-contained terms, and provides understandable before/after metrics and a rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "until a Q3 migration",
+        "why": "The transcript says the fallback pool will remain until Q3 deprecation of the legacy runtime. It does not say the four customers are scheduled to migrate in Q3."
+      }
+    ]
+  }
+}

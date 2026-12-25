@@ -1,0 +1,100 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C16__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database was pausing to tidy its temporary change log while the app was busy syncing after wake. Search indexing, the earlier suspect, was not the cause.",
+        "correct": true,
+        "reason": "It identifies database write-log cleanup during wake-from-sleep syncing as the cause of the freeze, though it omits the thresholds and background-thread fix."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the change-log cleanup into the background. The plan is a gradual release starting with 5% of beta users, with an off switch that takes effect at next launch.",
+        "correct": false,
+        "reason": "It captures background cleanup and rollback at the next launch but omits the five-day beta period, the 25%-to-100% stable rollout over two weeks, and the absence of schema or file-format changes."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing on an M2 MacBook Pro, slow-case freezes fell from 740 ms to 14 ms. Trade-offs: the launch after a crash or power loss could take about 1.45 s to recover instead of 0.18 s, and the temporary file can use more disk space. A search screen left open could keep it growing, and the planned 128 MB safeguard can't guarantee a limit, so that still needs verifying.",
+        "correct": false,
+        "reason": "It matches the freeze and crash-recovery timings but omits the decision to reject the 256 MiB setting because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only on the next launch after a crash or power loss. Normal restarts are unaffected.",
+        "correct": false,
+        "reason": "The cold answer limits slower startup to crashes and power loss, but the gold answer applies it after any unclean exit, including force-kills and OS freezes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A search screen left open could make it keep growing; our planned 128 MB safeguard can't guarantee a limit",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an open search screen would make the temporary file grow, nor what the 128 MB safeguard is or why it can't enforce a limit, so the closing caveat leaves this cold reader guessing.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly explains the post-wake freeze, its database-cleanup cause, the background fix, before/after timings, rollout plan, and recovery and disk-growth caveats without requiring SQLite internals.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A search screen left open could make it keep growing; our planned 128 MB safeguard can't guarantee a limit, so we need to verify that.",
+      "failing_quote_verified": true,
+      "reason": "Hannah cannot tell why leaving the search screen open prevents the temporary file from shrinking or why the 128 MB safeguard might fail to limit its growth.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "128 MB safeguard",
+        "why": "The threshold is 128 MiB (32,768 pages of 4 KiB each), not 128 MB."
+      },
+      {
+        "exact_quote": "can't guarantee a limit, so we need to verify that",
+        "why": "The transcript describes the safeguard as a hard ceiling that escalates to a RESTART checkpoint when readers block cleanup. It does not state that the safeguard cannot enforce a limit or that further verification is plan"
+      }
+    ]
+  }
+}

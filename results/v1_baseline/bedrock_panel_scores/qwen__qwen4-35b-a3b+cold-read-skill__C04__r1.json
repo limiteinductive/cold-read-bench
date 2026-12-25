@@ -1,0 +1,108 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C04__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When the orders database moved to a backup zone, it briefly failed a health check, and the name service marks it \"gone\" after a single failure. Checkout was also set to remember \"not found\" answers for five minutes, and every new failure restarted that timer, so checkout couldn't find the database by name for 22 minutes.",
+        "correct": true,
+        "reason": "Both answers explain that repeated health-check failures refreshed five-minute DNS 'not found' caches, keeping checkout from locating the database for over 20 minutes."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The time \"not found\" answers are remembered was cut from five minutes to five seconds, and health checks were made stricter.",
+        "correct": false,
+        "reason": "It gets the cache duration right but omits that the change applied to both DNS layers and that the health-check threshold rose from one failure to three."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't find the database by name for 22 minutes, and bad lookups reached about 2,100/sec against a normal of about 40/sec. After the fix, worst-case impact drops from ten minutes to about twenty seconds. Customer or order impact is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer matches the lookup rates but treats the 22-minute post-blip failure window as the total duration and omits the four-minute blip and 31 health-check flaps."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow failover could still cost about 20 seconds, until a pending change lands in mid-January.",
+        "correct": false,
+        "reason": "It preserves the roughly 20-second duration but omits that this is a database-name lookup blackout per flap and asserts a mid-January landing date that the gold answer does not establish."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "until a pending change lands mid-January",
+      "failing_quote_verified": true,
+      "reason": "The caveat depends on a \"pending change\" that is never explained (what it is or what it fixes), and the \"ten minutes\" worst case is never reconciled with the 22-minute outage or the five-minute timer, so Tomás is left wondering what both refer to.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout/orders-database outage, explains in plain language how failed health checks and repeatedly restarted 'not found' caching prolonged it, and gives the fix, before/after numbers, and remaining failover caveat.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we cut that memory to five seconds and made health checks stricter.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what stricter health checks mean or why they prevent a single brief failure from making the database appear gone.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Tuesday's AWS network blip",
+        "why": "The transcript gives the time of the blip but does not establish that it happened on a Tuesday."
+      },
+      {
+        "exact_quote": "every new failure restarted that timer",
+        "why": "A health-check failure could lead to a new cached negative answer if a lookup received one during the flap. The transcript does not say every failure reset the timer."
+      },
+      {
+        "exact_quote": "Bad lookups fell from ~2,100/sec back to a normal ~40/sec",
+        "why": "These figures are denial-cache hit rates during the incident and at baseline, not a measured post-fix decline. Most baseline hits were expected search-path responses, not lookup errors."
+      },
+      {
+        "exact_quote": "worst-case impact drops from ten minutes to about twenty seconds",
+        "why": "The transcript estimates these durations for a single flap. It does not establish a twenty-second upper bound on the overall impact of an incident with repeated flaps."
+      }
+    ]
+  }
+}

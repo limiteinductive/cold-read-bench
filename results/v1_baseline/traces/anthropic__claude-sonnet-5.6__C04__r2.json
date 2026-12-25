@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C04__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tomás, on incident INC-3307: a brief AWS network problem (09:02–09:06) triggered a database failover, which worked. But checkout couldn't find the database until about 09:28, 22 minutes after the network recovered.\n\nWhy: our internal address book briefly reported \"no such database\" whenever a single health check failed. Servers then remembered that wrong answer for up to 5 minutes, repeatedly.\n\nFixed: they now remember it for only 5 seconds, and it takes three failed checks (about 6 seconds), not one, to remove the database.\n\nRemaining catch: a slow failover could still cause roughly 20 seconds of checkout errors (estimated). The full fix, keeping the last working address instead of saying \"not found\", is awaiting review, with merge expected mid-January.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

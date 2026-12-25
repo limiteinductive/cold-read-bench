@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C10__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Chris—quick update on the boats eval curves. The jump from 78% to 84% with the new JPEG decoder isn't real. Our dashboard only reported one-eighth of the validation set (1,000 easy daytime images) instead of all 8,000, which include night scenes. Across all 8,000 images, accuracy is 76.5%.\n\nWe also found unevenly sized data files caused one GPU to repeat images while others stopped early, skipping about 23,000 of 307,200 training images each pass.\n\nWe're fixing validation reporting to combine all 8,000 images, rebalancing the training files so all 307,200 are seen once per pass (verified in a dry run), and rerunning both decoders head-to-head.\n\nCaveats: we won't know the decoder's true impact until that rerun finishes, and while we ruled out exact train/validation duplicates, we haven't audited for adjacent frames of the same scene.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1163,
+  "completion_tokens": 7362,
+  "latency_s": 55.57,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

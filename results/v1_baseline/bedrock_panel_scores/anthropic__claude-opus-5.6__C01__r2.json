@@ -1,0 +1,94 @@
+{
+  "key": "anthropic__claude-opus-5.6__C01__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A message broker release on Tuesday at 08:00 made the system mistake new messages for duplicates and silently drop them.",
+        "correct": false,
+        "reason": "It identifies the false duplicate drops but omits how frequent partition hops rebuilt undersized filters and why acknowledging the discarded messages prevented errors."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A settings change on Thursday stopped the loss, with wrongful drops back to normal by 12:10. A permanent fix is now live on the two core clusters.",
+        "correct": false,
+        "reason": "The answer omits that restoring the old 5-minute idle setting stopped the loss, that the shipped patch sizes the rebuilt filter to the actual data, and that dropped messages are being replayed from th"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 8% of invoice-created events never arrived. On the worst-hit stream, wrongful drops were about 41% against a normal 0.2%.",
+        "correct": true,
+        "reason": "The cold reader preserves the key comparison of about 41% wrongful drops versus 0.2% normally, or roughly 200 times the normal rate."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing cluster is frozen until January 6 and has only the temporary setting, so a restart there could bring the problem back. Also, about 61,000 dropped messages are recoverable but not yet resent; the oldest start expiring Friday around 08:00, and the invoice systems must safely ignore repeats before the replay.",
+        "correct": false,
+        "reason": "The answer captures the restart risk and the need to deduplicate, but omits the duplicate-rate alert that serves as the operational guard."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A restart there could bring the problem back.",
+      "failing_quote_verified": true,
+      "reason": "The note never says why a restart would undo the temporary setting (or what \"frozen\" means), nor why replaying never-delivered messages would create repeats, so Alex cannot follow the causal links behind the main caveat and the ask.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the invoice-event problem, explains the cause and mitigation with before/after numbers, and states the recovery deadline, replay prerequisite, and billing-cluster restart caveat in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A settings change on Thursday stopped it:",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what setting changed, why the release caused new messages to be mistaken for duplicates, or why a restart could undo the temporary fix.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "wrongful drops on the worst-hit stream fell from about 41% to the normal 0.2% by 12:10",
+        "why": "The measured rate was the share of messages flagged as duplicates, including genuine retries. The normal 0.2% was the baseline duplicate rate, not a measured rate of wrongful drops."
+      },
+      {
+        "exact_quote": "but not yet resent",
+        "why": "The ground-truth facts say replay is underway. They do not establish that none of the messages have been resent."
+      }
+    ]
+  }
+}

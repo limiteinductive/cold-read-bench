@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C23__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "**For Jordan:**\n\nQuick update on pricing-v2 before Friday's board deck. The +4.2% number turned out not to be real. A chunk of the extra trial signups came from automated web crawlers, not customers — and they landed unevenly between the two versions, which made the new page look better than it was.\n\nSo we're not announcing it. The new page stays live since it isn't hurting anything, just with no claims attached. We've fixed the filtering bug so bots never get counted, and a clean test is running now. Readout January 9.\n\nOne caveat: if the real lift is small, this test may come back \"no difference\" rather than a win. Better to know that in January than to tell the board something that doesn't hold up.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "Jordan can follow the whole story cold — the new pricing page test showed a +4.2% lift in trial signups that turned out to be inflated by bots landing unevenly across the two versions, so the claim is pulled, the page stays live, bot filtering is fixed, and a ",
+    "insider_traps_in_note": [
+      "pricing-v2"
+    ]
+  }
+}

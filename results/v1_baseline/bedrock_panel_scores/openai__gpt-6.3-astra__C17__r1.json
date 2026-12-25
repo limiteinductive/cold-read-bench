@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C17__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The plan is to replace most of the always-ready containers that run customer webhook plugins with a lightweight, isolated execution environment. The other 94% of customers are migrated gradually, while four enterprise customers stay on the existing system. There is a quick rollback option if errors rise, but the note does not say how the rollback works.",
+        "correct": false,
+        "reason": "The answer captures the sandbox migration and its approximate scale but omits the 10%, 50%, and 100% rollout waves over 10 days and the global or per-tenant flag rollback to the old Docker pool withou"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In preliminary benchmarks, startup drops from 1.44 seconds to 120 milliseconds (12× faster) and memory falls from 92 MB to about 4 MB per plugin, with an 8% throughput trade-off. Substantial savings are expected against the current $18,000 a month, but the exact amount and production capacity are still to be validated.",
+        "correct": false,
+        "reason": "The answer captures the startup and memory improvements but omits that most of the $18,000-per-month warm pool can be removed and turns a within-8% throughput comparison into a definite 8% penalty."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The plugins of four enterprise customers can't move, because they rely on software libraries the new environment doesn't support. They will stay on the existing container system.",
+        "correct": false,
+        "reason": "The answer captures the four-tenant legacy-container fallback but omits both the specific native C extension dependency and the Q3 retirement deadline."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the cost problem and its cause (slow plugin startup forces always-ready containers), describes the replacement in plain words without codenames, and gives self-contained before/after numbers, the unsupported-library caveat, and the rollout plan",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the cost problem, explains the planned replacement and its measured trade-offs, and states the compatibility exception, migration safeguards, and remaining savings caveat in self-contained language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we still need to validate production capacity",
+        "why": "The transcript describes staging verification and a monitored production rollout, but does not identify production capacity validation as an outstanding requirement."
+      }
+    ]
+  }
+}

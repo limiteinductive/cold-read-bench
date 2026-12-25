@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C05__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A Tuesday-evening service mesh upgrade made the mesh close existing connections whenever a TLS certificate rotates, instead of updating them silently. The certificate authority renews every cert at the same moment each day, so all subscriptions dropped at once around 14:02 UTC.",
+        "correct": true,
+        "reason": "Both answers explain that the mesh upgrade made certificate renewals close active streams and that synchronized renewals caused the fleet-wide disconnects around 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The service mesh was rolled back this morning, and randomization was added so certificate renewals no longer all happen at the same moment.",
+        "correct": false,
+        "reason": "It captures the rollback and renewal staggering but omits that the previous version preserved open connections, the staggering used a six-hour window, and the retry fix helped only one-off requests, n"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Since Thursday, live tickstream subscribers were disconnected daily around 14:02 UTC, saw an \"unavailable / connection closed\" error, and lost roughly three seconds of data on reconnect. The fix worked: after the rollback, today's 14:02 rotation caused zero disconnects.",
+        "correct": true,
+        "reason": "Both answers report daily subscriber disconnects with roughly three seconds of data loss and zero disconnects at the next 14:02 renewal after the rollback."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Streams still can't resume mid-session, so any future connection drop will cause a data gap until clients reconnect. Adding replay support to tickstream would close that out.",
+        "correct": false,
+        "reason": "The cold answer describes stream resumption and data gaps, not the risk that repeated certificate renewal failures could let a certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product and symptom up front, explains in plain words why the mesh upgrade plus simultaneous certificate renewals dropped every connection at once, and states the fix, the zero-disconnect result and the remaining caveat without unexplained ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the tickstream outage and impact, explains how synchronized certificate renewals triggered the disconnects, and clearly states the rollback and staggered-renewal fix, today's zero-disconnect result, and the remaining reconnect/data-gap caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 145,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Our certificate authority renews every cert at the exact same moment daily, so all subscriptions dropped simultaneously.",
+        "why": "The CA re-key reissued the leaf certificates together once, on Wednesday. Keymint's 24-hour renewal interval and zero jitter kept subsequent rotations synchronized. The transcript places them in the same minute, not at a"
+      }
+    ]
+  }
+}

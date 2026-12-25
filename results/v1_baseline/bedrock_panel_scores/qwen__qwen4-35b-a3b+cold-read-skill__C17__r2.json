@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C17__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Most webhook plugins are moving from pre-warmed containers to a lighter, isolated execution model. The rollout is behind a switch so customers can be moved gradually and rolled back instantly if errors spike.",
+        "correct": false,
+        "reason": "The answer captures the sandbox migration and gradual flag-gated rollout but omits the rollout schedule and the key rollback mechanism: disabling the flag globally or per tenant returns traffic to the"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The new model starts in about 0.12 seconds versus a 1.44-second cold start, and uses roughly 4 MB per tenant invocation instead of 92 MB. Throughput stays close to today's. The old containers cost about $18k/month because they were kept pre-warmed to hide the cold start.",
+        "correct": false,
+        "reason": "The answer captures the approximate performance gains but omits the key operational consequence that most of the $18k/month warm pool can be eliminated."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from four enterprise customers that depend on native libraries cannot run in the new model. They stay on the existing container path until they migrate or an alternative is found.",
+        "correct": false,
+        "reason": "The answer captures the native dependency restriction and the four affected customers, but replaces the legacy Docker pool’s scheduled Q3 retirement with an open-ended stay until migration or an alter"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product and cost problem up front, explains the fix in plain language with clear before/after numbers (1.44s to 0.12s, 92 MB to 4 MB), and states the rollout safeguard and the four-customer caveat without unexplained codenames or insider re",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin cost problem, explains the cold-start and pre-warming tradeoff, provides before/after startup and memory figures, and describes the rollout safeguard and native-library exception without requiring runtime internals kn",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 108,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "uses roughly 4 MB per tenant invocation instead of 92 MB",
+        "why": "The benchmark measures memory per runtime instance, not per tenant invocation. The transcript separately gives a 64 MiB per-invocation linear-memory cap."
+      },
+      {
+        "exact_quote": "until they migrate or we find an alternative",
+        "why": "The stated plan pins the four tenants to the legacy runtime until its Q3 deprecation. The transcript mentions migration guides but does not identify finding an alternative as a condition for ending the pins."
+      }
+    ]
+  }
+}

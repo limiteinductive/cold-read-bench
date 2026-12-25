@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C07__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Maya, quick update on our reinforcement learning run teaching a mixture-of-experts model to use tools for math. The first 80 steps trained nothing. We train small add-on weights (LoRA adapters) on a frozen model, but a startup bug overwrote their random initialization with zeros from a CPU copy, so they couldn't get gradients. The step-80 model gave exactly the same outputs as the base model on 32 fixed test problems; the brief reward rise from 0.31 to 0.38 was noise.\n\nWe now take that copy after initialization. In a short rerun, gradients flow, and by update 12 outputs differ from the base model. That shows learning is happening, not that math has improved. We recommend restarting from the base model. Main catch: saving a checkpoint works, but resuming training from one is untested.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

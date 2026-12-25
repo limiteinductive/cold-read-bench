@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C06__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena,\n\nQuick update on today’s checkout outage and its impact on analytics.\n\nAt 10:47 AM, a deploy collided with forced database cleanup, spiking response times from 12ms to 9 seconds and timing out checkout for 12 minutes. This happened because a 31-hour Looker export on the analytics server had blocked routine maintenance on our main database.\n\nWe stopped that export, moved the deploy to Jan 3 with a safety timeout, and updated the analytics server so long reports can't block main database upkeep again. Response times are down to 28ms and should normalize around 8 PM.\n\nThe catch: reports running over 30 minutes now risk cancellation. Tonight’s 6-hour cohort export will almost certainly fail, so let’s set up a dedicated reporting server or snapshot for long runs.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1646,
+  "completion_tokens": 2605,
+  "latency_s": 24.12,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

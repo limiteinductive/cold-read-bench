@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-neon__C21__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's iOS update, combined with slow payment processing, caused automatic retries to go through as brand-new orders, so those customers were charged twice.",
+        "correct": true,
+        "reason": "Both answers explain that slow payment processing triggered iOS retries that were treated as new transactions, resulting in duplicate charges."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side safeguard ships today to stop any new duplicates immediately. An iOS app fix is also headed to Apple (no date given for its release).",
+        "correct": false,
+        "reason": "The answer captures the rollout sequence but overstates the server-side fix as stopping all duplicates, omitting that it blocks repeat charges for the same cart and amount within 24 hours regardless o"
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "All 19 duplicate charges are confirmed and ready to refund once Finance signs off. Support should tell them the extra charge is being refunded and will appear on their card in 5–10 business days.",
+        "correct": false,
+        "reason": "The answer preserves Finance sign-off and the 5–10 business-day timeline but omits that the fix does not issue refunds, which must be processed manually and total about $3.4k."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "The safeguard blocks buying the exact same cart for the exact same amount twice within 24 hours (e.g., canceling and immediately re-ordering). It's rare, but anyone who hits it will see an \"already charged, contact support\" message.",
+        "correct": true,
+        "reason": "The answer captures the same rare block on a genuine repurchase of the same cart for the same amount within 24 hours and the same support message, though it omits the exact rate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the 19 double-charge tickets, then explains the cause (app update plus slow payments made retries count as new orders), the fix, the refund timeline and the 24-hour same-cart caveat in plain language, with no unexplained insider refer",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "Marcus can understand what caused the double charges, what is being fixed, how the 19 customers will be refunded, and the safeguard’s 24-hour limitation without needing prior debugging context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "caused automatic retries to go through as brand-new orders",
+        "why": "The payment processor treated the retries as new charges on the same orders. The transcript does not say that the retries created new orders."
+      },
+      {
+        "exact_quote": "Let them know the extra charge is being refunded and will appear on their card in 5–10 business days.",
+        "why": "The refunds are not yet underway. Finance must sign off and someone must run the refund script manually. The 5–10 business days is the time for a refund to appear after it is issued."
+      }
+    ]
+  }
+}

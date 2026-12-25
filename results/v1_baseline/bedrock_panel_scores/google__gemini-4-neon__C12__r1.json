@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C12__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent formatting change reused the \"end-of-answer\" marker as blank padding. The automated scorer grades at the last marker, so it was reading empty padding instead of the actual response, which biased training data and evaluations toward bloated answers.",
+        "correct": true,
+        "reason": "It identifies the same core mechanism: padding reused the end-of-answer marker, so the scorer read from padding rather than the true answer end and favored verbose responses."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not explicitly state promotion criteria. It says plum-22 is held from human evaluation and its 68.1% automated win rate is quarantined while the team rescores the training data, retrains, and re-evaluates; no new scorer is needed.",
+        "correct": false,
+        "reason": "The answer hedges on promotion and omits key requirements: fixing where the scorer reads the answer, rebuilding training pairs, retraining from the supervised checkpoint, and including a human check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 prompts, humans preferred the concise answer 164 times. The broken scorer picked concise answers only 58 times. The fixed scorer picked them 151 of 200 times, matching the prior baseline exactly. plum-22's 68.1% automated win rate is quarantined.",
+        "correct": false,
+        "reason": "The answer matches the scorer counts, but it adds an unsupported human-preference count and does not identify the faulty scorer as the source of the 68.1% win rate against the supervised model."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether to drop or score answers cut off at the length limit. The check excluded them and the fix currently rejects them until that is decided.",
+        "correct": true,
+        "reason": "Both answers say that length-truncated answers were excluded from the audit and that the team has yet to decide whether to drop them or score them differently."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "it was reading empty padding instead of the actual response, biasing training data and evaluations toward bloated answers",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why reading padding would favour longer answers, and it also drops \"plum-22\", a \"prior baseline\" and \"no new scorer needed\" without introducing what any of them refer to.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "holding plum-22 from human evaluation",
+      "failing_quote_verified": true,
+      "reason": "The note never identifies plum-22 as a model candidate or otherwise explains what it is, leaving Tessa without the basic referent for the opening decision and its win rate.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we’re holding plum-22 from human evaluation",
+        "why": "The transcript calls for quarantining the automated result and rerunning evaluation with a human check. It does not establish that plum-22 was held back from human evaluation."
+      },
+      {
+        "exact_quote": "answers cut off at the length limit, which this fix currently rejects",
+        "why": "The fix rejects cut-off answers only if they lack an end-of-answer marker. The note states that it rejects all cut-off answers."
+      }
+    ]
+  }
+}

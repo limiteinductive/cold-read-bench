@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C21__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Marcus, we found the cause of the double charges. When payments ran slow, the new iOS app (7.12, out Tuesday) retried checkout in a way that looked like a second purchase, so 19 orders were charged twice.\n\n**Today:** we're shipping a fix on our side that blocks these repeat charges, even on the current app. An app update will follow.\n\n**Tell the 19 customers:** \"You were charged twice by mistake. We're refunding the duplicate, and your order isn't affected. Once issued, refunds take 5-10 business days to show on your card.\" Refunds are ready but awaiting finance sign-off, so please don't promise a date yet.\n\n**The catch:** anyone rebuying the same cart for the same amount within 24 hours, such as after cancelling, will see \"already charged, contact support.\" It should be rare (~0.02% of orders). Please send those to us.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

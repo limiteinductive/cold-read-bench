@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C12__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A tokenizer update made padding tokens identical to the end-of-answer marker, so the automated judge read scores from padded positions instead of each answer's real end. Short correct answers were scored on garbage and long padded essays looked artificially good. It was a scoring bug, not a model problem.",
+        "correct": true,
+        "reason": "Both answers identify the tokenizer change that made padding indistinguishable from the end marker, causing the scorer to read padded positions and favor verbose answers over short ones."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not mention promotion explicitly. The work it lists before final numbers is: rescore stored candidates with the fixed judge, rebuild the training labels (they came from the broken judge), rerun preference training from its starting checkpoint, quarantine the old 68% result, and decide how to handle answers cut off by the length budget.",
+        "correct": false,
+        "reason": "The cold reader captures rescoring, rebuilding, retraining, and setting aside the old result, but omits the explicit decision not to promote and the required re-evaluation with the corrected scorer an"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the frozen 200-pair set, corrected scoring gives 151 concise wins vs 49 verbose, matching the original bundle exactly. The broken setup gave 58 concise vs 142 verbose. Reviewers preferred concise on 164 of 200. The broken 68% auto-win rate did not match reviewer preferences.",
+        "correct": true,
+        "reason": "It preserves the drop from 151 to 58 concise wins out of 200, the exact restoration to 151, and the distinction between the faulty scorer’s roughly 68% win rate and human judgment."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Answers cut off by the length budget have no end marker and are rejected by the fix. The team has not decided whether to drop them or score a different endpoint before final numbers.",
+        "correct": false,
+        "reason": "The cold answer preserves the unresolved scoring decision but says all cut-off answers lack an end marker and are rejected by the fix, whereas the gold says they may lack an end token and were exclude"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "corrected scores match the original bundle exactly",
+      "failing_quote_verified": true,
+      "reason": "\"The original bundle\" is never introduced, so a cold reader cannot tell what the corrected scores are being matched against, and \"the 68% auto-win rate\" is likewise dropped in without saying what was winning against what.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "corrected scores match the original bundle exactly",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the 'original bundle' is, so Tessa cannot tell what reference the corrected scores match or why that match validates the fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 173,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "that explains the 68% auto-win rate that didn't match reviewer preferences.",
+        "why": "The audit showed that the bug changed preferences on the frozen pairs, but evaluation against the supervised policy had not been rerun. The transcript does not establish that the bug explains the reported win rate or its"
+      },
+      {
+        "exact_quote": "corrected scores match the original bundle exactly",
+        "why": "The transcript establishes that all 200 pairwise decisions matched, not that the numerical scores were identical."
+      },
+      {
+        "exact_quote": "answers cut off by the length budget have no end marker and get rejected by the fix",
+        "why": "The audit excluded truncated answers. The transcript says the assertion rejects them if they lack an end marker, not that every truncated answer lacks one and is rejected."
+      }
+    ]
+  }
+}

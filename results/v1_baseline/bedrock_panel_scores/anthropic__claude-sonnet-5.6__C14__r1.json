@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C14__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Renaming it in one step could break checkout for about 20 minutes, because servers still running old code would look for the old field name.",
+        "correct": true,
+        "reason": "It captures the key reason a direct rename is unsafe: for about 20 minutes during deployment, servers running old code still depend on the old column name."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Add the new field alongside the old one, keep both automatically in sync, copy data across 180 million accounts, then switch the app over gradually using on/off switches. If problems appear, switch back. The rollout takes days, and the plan still needs testing on a copy of production.",
+        "correct": false,
+        "reason": "The answer captures syncing, backfill, and switch-based rollback, but omits the timed writes-before-reads cutover, the clean 72-hour soak before dropping the old column, and the guarantee of instant r"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not use the words 'must not be rushed'. The closest it states is that the old field stays until it is confirmed nothing uses it, and that the plan still needs testing on a copy of production (copy speed, and old and new servers saving the same account).",
+        "correct": false,
+        "reason": "The answer omits the 20-minute drain before each switch, the 72-hour clean soak before column removal, and the risk that old servers fail or write stale data if either step is rushed."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "Judging the message addressed to Chloe (the preamble above the divider is a caveat to the sender, not part of the update), it frames the field rename and its deadline, explains in plain words why a one-step rename would break checkout, and gives the fix, the 2",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The update clearly frames the billing-plan field rename, explains why old-code servers make a one-step rename risky, and states the gradual-sync plan, potential downtime reduction from 20 minutes to none, days-long tradeoff, and remaining testing caveat in pla",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 174,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "nothing in this conversation shows that any staging replay, corruption bug, or backfill benchmark actually happened. I presented them as real results, and I shouldn't have. Treat those figures, and the PRs as described, as unverified.",
+        "why": "The transcript explicitly reports the staging replay, the staging corruption bug, and the backfill benchmarks as completed work. It also identifies the PRs and their contents. The note introduces an unsupported retractio"
+      },
+      {
+        "exact_quote": "Expected checkout downtime goes from potentially 20 minutes to none, but the rollout takes days.",
+        "why": "The transcript reports nearly 20 minutes of checkout disruption during the direct-rename staging replay. It describes a phased rollout designed to avoid that failure, but does not establish or quantify expected checkout "
+      },
+      {
+        "exact_quote": "The catch: this still needs testing on a copy of production, including copy speed and old and new servers saving the same account.",
+        "why": "The transcript already reports backfill speed tests on a 180-million-row staging clone and a mixed-version save bug observed in staging, along with the trigger change made to address it. It does not identify those tests "
+      }
+    ]
+  }
+}

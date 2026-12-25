@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C23__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A setup bug: bots were filtered out of the old page but not the new one, and some bots filled in the trial signup form, making the new page look better than it is.",
+        "correct": false,
+        "reason": "The gold answer attributes the skew to uneven bot removal after assignment, which produced a 53/47 split, while the cold answer attributes it to bots remaining only on the new page and inflating signu"
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "Without the bots, the lift is about 1%, which is too small to tell apart from no change.",
+        "correct": true,
+        "reason": "Both answers say that removing bots leaves roughly a 1% lift that cannot be distinguished from no effect."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Leaving the +4.2% out of the board update; the bot filtering has been fixed and a clean 14-day test is being rerun, with the new page staying live. Earliest answer is Jan 9.",
+        "correct": false,
+        "reason": "It captures the decision to omit +4.2% and rerun the 14-day test, but omits the automatic imbalance alert and says the bot-filter fix is already complete rather than planned."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A 14-day test can only reliably detect a big jump (around 7%). If the real effect is closer to 1%, it may come back \"can't tell\" again.",
+        "correct": true,
+        "reason": "The answer preserves the 14-day test’s roughly 7% detection threshold and the risk of another inconclusive result if the true lift is around 1%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "Jordan can follow it in one read: the +4.2% was inflated because bots were only filtered from the old page, the real lift is about 1%, a clean 14-day rerun reports Jan 9, and it may still be inconclusive; \"pricing-v2\" is clear from the old/new page wording.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how bot-filled trial signups inflated the apparent +4.2% lift to roughly 1% without bots, describes the filtering fix and clean 14-day rerun, and gives the Jan 9 timing and 7% detectability caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we've fixed the bot filtering and are rerunning a clean 14-day test.",
+        "why": "The transcript identifies the fix in PR #771 and records the instruction to merge it and rerun the test. It confirms that the rerun's alert was configured, but not that the PR was merged or that the rerun had started."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C08__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Devon—quick update on why our smaller retriever was beating the large-batch production candidate.\n\nOur pipeline deduplicates listing IDs, not separate listings of the same product. With 4,096 in-batch negatives, 29% of training queries collided with a same-family relisting—usually a valid answer—forcing the model to penalize good matches (versus 4% in a 512-item pool).\n\nFor the next relevance trial, we’re keeping the 4,096 global batch size but splitting the contrastive loss into 512-item pools. On our exact 12,000-query May catalog benchmark, this lifts top-10 recall from 71.3% to 76.2%.\n\nOne caveat: masking same-family items in the full 4,096 pool recovered almost the same gain (76.0%), but we’re holding off on shipping that mask because some product families mix incompatible sizes, and we haven’t evaluated size-specific queries yet.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1179,
+  "completion_tokens": 3762,
+  "latency_s": 37.02,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C07__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "The math tool-use MoE run (run-7c) had a real bug: the LoRA adapters were training as zeros. The pinned CPU master snapshot predated adapter init, so every offload restore wiped the random init—A and B both zero. With both zero, gradients can't escape—B's gradient needs Ax, A's needs B—so the model was effectively the frozen base model the whole run. That explains the minute-conversion mistakes never improving and probe logits matching base exactly. Fix: snapshot the master after adapter init; offload stays on—turning it off busts 80GB. Rerun: A nonzero at first forward, B RMS .0013 by update 12, probe logits moved max abs .19 vs base—movement, not quality yet. Caveat: restore-after-reload untested—no update taken after reloading a checkpoint; restart from base, don't reuse step-80 state. Queue closes at six.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1100,
+  "completion_tokens": 7310,
+  "latency_s": 33.29,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

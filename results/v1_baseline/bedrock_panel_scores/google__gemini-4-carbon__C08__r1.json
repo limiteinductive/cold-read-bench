@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C08__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The feed removes duplicate IDs but not relisted products, so with a 4,096-item comparison pool, 29% of training queries penalized interchangeable relisted matches as wrong answers (false negatives).",
+        "correct": true,
+        "reason": "It captures the key mechanism and large-pool rate: valid relisted matches were penalized as false negatives in 29% of training queries, though it omits the 4% small-pool baseline."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the fast 4,096-item training batch but split comparisons into independent 512-item pools, which cuts relisting collisions to 4%.",
+        "correct": false,
+        "reason": "The answer captures the eight 512-item pools implicitly but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the 12,000-query May evaluation, top-10 recall rose from 71.3% (8,556 hits) to 76.2% (9,144 hits) with 512-item pools; masking same-family products at full pool size reached 76.0%.",
+        "correct": false,
+        "reason": "It reports the intervention recalls but omits the 76.6% small-pool baseline and the equal-update control that supports attributing most of the gap to same-product siblings rather than extra training s"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Directly masking same-family products gave similar gains (76.0%) at full pool size, but the team is holding off on that rule until they verify it won't hurt size-specific queries where sibling items really are incompatible.",
+        "correct": true,
+        "reason": "Both answers identify the unchecked risk that a blanket same-family exemption could hide genuine incompatibilities on size-specific queries."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (search retriever), explains why 4,096-item comparisons penalised relisted products (29%), gives the 512-item pool fix (4%) with before/after recall, and introduces the same-family masking alternative before explaining why it is on ho",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-retriever problem, explains how relisted products caused false negatives and how smaller comparison pools reduced collisions, and provides clear before/after metrics and a well-explained caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "29% of training queries penalized interchangeable matches as wrong answers.",
+        "why": "The 29% figure measured rows with at least one same-family negative, not rows with a verified interchangeable match. Only 43 of 50 sampled collisions had both listings answer the query, and some families contain incompat"
+      },
+      {
+        "exact_quote": "(cutting relisting collisions to 4%)",
+        "why": "The 4% figure measured same-family collisions in random 512-item slices, not confirmed relistings or interchangeable matches."
+      }
+    ]
+  }
+}

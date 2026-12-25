@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C18__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Grace — quick update on the edge rate-limiting latency issue. At yesterday’s 180k requests/sec peak, every request made a synchronous call to our central rate-limit store, adding 3.8 ms to p99 and driving that store to 84% CPU. We’re shipping local quota leasing: each edge server reserves a small batch of quota, serves most checks locally, and refreshes asynchronously. In load tests, added p99 fell from 3.8 ms to 0.18 ms, central-store calls dropped from 180k/sec to 10.8k/sec, and CPU fell from 84% to 11%. The catch: bursty traffic can over-admit by up to ~8.5% in the worst case for high-volume tenants, so low-limit tenants stay on central checks. We’ll run in shadow mode first and can roll back instantly.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1333,
+  "completion_tokens": 1109,
+  "latency_s": 3.84,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

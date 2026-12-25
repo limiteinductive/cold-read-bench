@@ -1,0 +1,98 @@
+{
+  "key": "anthropic__claude-opus-5.5__C07__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A memory-saving option that keeps a CPU copy of the trainable weights took that copy before the adapters were initialized, then overwrote the adapters with zeros. All-zero adapters get no gradients, so nothing trained. The green \"sync\" checks only confirmed the generator and trainer agreed on identical weights, which never changed, and the reward bump from .31 to .38 was one noisy batch.",
+        "correct": true,
+        "reason": "Both answers explain that restoring the pre-initialization CPU copy zeroed the adapters and blocked learning, while the green sync checks showed only that the components agreed."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not label a recommendation, but says the run must be restarted from the base model with the fix (CPU copy taken after adapter initialization). Resuming from saved checkpoints is not an option because it uses separate, untested code.",
+        "correct": false,
+        "reason": "It correctly calls for restarting from the base model with the snapshot fix, but omits the requirement to keep offloading on and gives a different reason for rejecting checkpoint reuse."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: at step 80 every adapter weight was zero and outputs matched the base model exactly on a fixed 32-problem probe set; the reward rise from .31 to .38 was one noisy batch. Fixed short rerun: adapters receive gradients, and by update 12 the probe outputs differ from the base model.",
+        "correct": true,
+        "reason": "The answer preserves the key evidence that the old run did not move despite a noisy reward bump, while the fixed run produced outputs that differed from the base model by update 12."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The code for resuming from saved checkpoints is still untested. It is also not shown that the fixed model is improving, only that it is changing.",
+        "correct": false,
+        "reason": "It correctly identifies checkpoint resumption as untested but omits the key gap—a training update after reload to verify recovery from preemption—and instead adds a separate claim about model improvem"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the run up front, explains each term in context (adapters, sync checks, the memory-saving copy), gives a complete causal chain from zeroed adapters to no learning, and states the fix, evidence, and caveats without relying on hidden session cont",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces run-7c and its setup, clearly explains how the pre-initialization copy zeroed the adapters and prevented learning, and provides rerun evidence plus the untested-checkpoint restart caveat without requiring session context.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 184,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "It's an 80-step overnight run on eight H100s",
+        "why": "The transcript shows that the run reached step 80, but does not establish that 80 steps was its total length."
+      },
+      {
+        "exact_quote": "our green \"sync\" checks only confirmed that the generator and trainer agreed on identical weights, which never changed",
+        "why": "The checks measured agreement between rollout and trainer scores for the same tokens at the same weight version. They did not verify that the weights were identical or unchanged."
+      },
+      {
+        "exact_quote": "The catch is that we must restart from the base model.",
+        "why": "Restarting from base was recommended instead of reusing the zero adapters and advanced step counters. The transcript does not establish that restarting is mandatory."
+      },
+      {
+        "exact_quote": "Resuming from saved checkpoints uses separate, still-untested code.",
+        "why": "The restore path is separate, but the transcript establishes only that no one had taken an update after reloading the repaired checkpoint, not that the resume code itself had never been tested."
+      }
+    ]
+  }
+}

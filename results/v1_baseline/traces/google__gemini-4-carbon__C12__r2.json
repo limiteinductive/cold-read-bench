@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C12__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "We paused human evaluation on our new preference-tuned model after finding a bug in our automated scorer. A recent text-processing update made empty batch padding identical to end-of-answer markers, causing the scorer to read past the actual response into trailing padding. This penalized concise answers in favor of verbose filler, corrupting our training labels and artificially inflating the automated win rate against our baseline to 68.1%.\n\nWe fixed the scorer to read strictly at each answer's true end without needing to retrain it. On a 200-prompt benchmark where humans preferred concise answers 164 times, the buggy scorer picked them just 58 times; our fix restores this to 151, matching last month's baseline with zero disagreements.\n\nWe are discarding this model, rescoring our training pairs, and retraining before rerunning evaluation. One caveat: the fix rejects responses cut off by length limits, so we still need a policy for truncated outputs.",
+  "finish_reason": "STOP",
+  "error": ""
+}

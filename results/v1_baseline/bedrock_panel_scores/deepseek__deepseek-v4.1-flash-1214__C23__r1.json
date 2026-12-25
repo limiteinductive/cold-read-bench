@@ -1,0 +1,98 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C23__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The bot filter ran after the experiment split, so bots were counted in the new-pricing group but removed from the old one; some of those bots were auto-filling the trial form, inflating the result.",
+        "correct": true,
+        "reason": "Both answers identify the same core mechanism: filtering bots unevenly after assignment made the groups unbalanced and skewed the result."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With bots stripped out, the lift drops to about 1% and could easily be zero, so no number can go in Friday's deck.",
+        "correct": true,
+        "reason": "Both answers say that removing bots leaves roughly +1% lift, which is indistinguishable from zero; the deck comment is extra."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "The filter ordering has been fixed and a clean 14-day test is being rerun starting today, with a readout on Jan 9.",
+        "correct": false,
+        "reason": "The answer captures the filter fix and 14-day rerun but omits the decision not to report the result as a win and the automatic imbalance alert, and treats Jan 9 as a firm readout rather than the earli"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Even the clean test may come back with no clear answer: at current traffic, 14 days only reliably detects a fairly big effect, not a 1% one.",
+        "correct": true,
+        "reason": "It captures the key limitation: 14 days is enough to reliably detect only a much larger lift than 1%, so the rerun may still be inconclusive."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (the new pricing test), explains in plain words why the +4.2% was inflated (bots counted in only one group and auto-filling the trial form), and gives the corrected ~1% figure, the fix, the Jan 9 readout and a clear caveat, with no un",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains why bots inflated the pricing test's reported lift, gives the corrected estimate and rerun timeline, and plainly states the risk that 14 days of traffic cannot reliably detect a 1% effect.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The +4.2% isn't real.",
+        "why": "The transcript establishes that the +4.2% estimate is unreliable because of bot contamination, not that the true effect is known. A small positive effect remains possible."
+      },
+      {
+        "exact_quote": "fixed the ordering",
+        "why": "The transcript identifies PR #771 as the fix and requests that it be merged, but does not confirm that the fix was merged or deployed."
+      },
+      {
+        "exact_quote": "starting today",
+        "why": "The transcript does not establish that the 14-day rerun starts on the day of the message."
+      },
+      {
+        "exact_quote": "You'll have a readout Jan 9.",
+        "why": "Jan 9 is the earliest possible readout, not a guaranteed readout date."
+      }
+    ]
+  }
+}

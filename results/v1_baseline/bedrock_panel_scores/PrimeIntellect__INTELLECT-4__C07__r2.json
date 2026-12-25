@@ -1,0 +1,86 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C07__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The LoRA adapters on the experts' down projections were zero. The pinned-CPU master offload snapshot was taken before adapter init, so each restore wiped the init and the model stayed identical to base. The .31→.38 reward blip was noise.",
+        "correct": true,
+        "reason": "The answer captures the core failure: restoring the CPU snapshot taken before initialization zeroed the adapters and left the model unchanged, though it does not explain the green sync checks."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship a fresh restart from base (not from the zero adapters) with the fix: snapshot masters after device init, keep offload on to stay under 80 GB, and use the same seed.",
+        "correct": true,
+        "reason": "It gives the same core recommendation: restart from the base model rather than the zeroed-adapter checkpoint, take the snapshot after initialization, and keep offloading enabled to stay within GPU mem"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Before: adapter weights were exactly zero at step 80 and the merged checkpoint was logit-identical to base. After: the init survives the first forward (A RMS .009), B gets gradients on the first backward, and by update 12 B RMS is .0013 and probe logits differ from base by max .19. The note calls this real movement, not a result yet.",
+        "correct": true,
+        "reason": "Both answers show no movement at step 80 in the old run and measurable movement by update 12 in the fixed run, without claiming a quality gain."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The smoke-checkpoint restore path is untested after an update: nobody has reloaded a checkpoint and continued training yet, and the queue closes at six.",
+        "correct": true,
+        "reason": "Both answers say the checkpoint restore path remains unverified because no one has resumed training and taken an update after reloading a checkpoint."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the minutes-conversion mistakes persisted",
+      "failing_quote_verified": true,
+      "reason": "The note opens cold on \"Run 7c\" without saying what model or task is being trained, and it leans on unintroduced insider referents (the minutes-conversion mistakes, the reward blip, \"the experts\", the pinned-CPU master offload snapshot, \"the queue closes at si",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "After: init survives first forward (A RMS .009), B gets gradients on first backward;",
+      "failing_quote_verified": true,
+      "reason": "The post-fix evidence relies on A and B without defining what they are, so Maya cannot tell which components the RMS and gradient checks describe.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 150,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "pinned-CPU master offload snapshot",
+        "why": "The transcript confirms that the master copy was on the CPU, but not that it was in pinned memory. The user mentioned pinned memory only when describing what they thought the flag did to optimizer state."
+      },
+      {
+        "exact_quote": "Shipping a fresh restart from base, not the zero adapters.",
+        "why": "The assistant recommended restarting from base, but the transcript does not establish that the team committed to or launched that restart."
+      }
+    ]
+  }
+}

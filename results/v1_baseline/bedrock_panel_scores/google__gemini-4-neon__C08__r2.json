@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C08__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "With 4,096 comparison items, only exact duplicate IDs were removed, not relistings. So 29% of training queries collided with a same-family listing that was usually another valid match, forcing the model to penalize interchangeable products.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: the larger pool exposed more valid relistings that training treated as negatives, with a 29% collision rate."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the pooled setup: keep the 4,096 batch but split comparisons into 512-item pools.",
+        "correct": false,
+        "reason": "The answer captures the pooled batch setup but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the 12,000-query May evaluation, exact top-10 recall rose from 71.3% to 76.2% (588 more hits). Collisions dropped from 29% to 4%.",
+        "correct": false,
+        "reason": "The answer captures the 71.3% baseline and 76.2% split-pool result but omits the 76.6% small-pool comparison and the 76.0% same-product exemption result that supports attributing most of the gap to si"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Product families are not directly masked yet, because some families group incompatible sizes and size-specific queries have not been tested.",
+        "correct": true,
+        "reason": "The answer captures why blanket family masking is premature: some siblings differ in incompatible sizes, and performance on size-specific queries has not been tested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain terms why 4,096-item comparisons collide with relisted valid matches, and gives the 512-pool fix, the before/after numbers and a self-explained caveat with no unexplained IDs or callbacks.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the retriever comparison, explains how relistings cause training collisions, describes the pooled fix with clear before/after results, and states the size-related caveat in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 111,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

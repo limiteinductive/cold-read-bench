@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C06__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A 31-hour Looker export on the analytics server blocked routine maintenance on the main database. At 10:47 AM a deploy then collided with forced database cleanup, which spiked response times. The note gives no further detail on the mechanism.",
+        "correct": false,
+        "reason": "The answer mentions blocked maintenance and forced cleanup but omits the replica setting and the lock queue in which the migration waited behind cleanup and inserts waited behind the migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The export was stopped, the deploy was moved to Jan 3 with a safety timeout, and the analytics server was updated so long reports can't block main database upkeep again.",
+        "correct": false,
+        "reason": "It preserves the Jan 3 rescheduling but misidentifies the cancelled migration as an export, fails to state the replica setting change and its 30-minute cap, and omits the one-minute write recovery and"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Response times spiked from 12ms to 9 seconds and checkout timed out for 12 minutes. Response times are now down to 28ms and should normalize around 8 PM.",
+        "correct": false,
+        "reason": "It matches the latency spike and 12-minute duration but conflates write p99 with checkout timeouts and omits the insert backlog, migration cancellation, and cleanup blockage."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Reports running over 30 minutes now risk cancellation, and tonight's 6-hour cohort export will almost certainly fail. The note proposes setting up a dedicated reporting server or snapshot for long runs.",
+        "correct": false,
+        "reason": "It mistakes the 30-minute replica lag limit for a query runtime threshold, omits that cancellation is triggered by conflicts with main-database updates, and overstates the nightly export risk as near-"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a deploy collided with forced database cleanup",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what \"forced database cleanup\" is, why blocked routine maintenance triggered it, why a deploy colliding with it slowed checkout, or how an export on the analytics server could block the main database, so Lena cannot follow the causal ch",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout outage, explains the long Looker export’s role in delaying database maintenance, and provides the fixes, before/after response times, and the 30-minute report-cancellation caveat in accessible language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "This happened because a 31-hour Looker export on the analytics server had blocked routine maintenance on our main database.",
+      "failing_quote_verified": true,
+      "reason": "Lena is not told why a report on a separate analytics server could block main database maintenance or why that blockage led to forced cleanup during the deploy.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "timing out checkout for 12 minutes",
+        "why": "Twelve minutes elapsed between the write-latency spike and write recovery, but the transcript does not establish that checkout timeouts lasted for that entire interval."
+      },
+      {
+        "exact_quote": "should normalize around 8 PM",
+        "why": "Around 8 PM was the estimated completion time for the events cleanup, not a forecast for when write latency would return to its 12 ms baseline."
+      }
+    ]
+  }
+}

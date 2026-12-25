@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C15__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Omar, quick update on search latency. Search pages were missing their 250 ms target because the catalog service stalls whenever one server briefly pauses for memory cleanup. Our existing retries kicked in too late to help. Our fix: if a read takes over 45 ms, the client sends a backup request to another server and uses whichever answers first. In testing, the slowest 1% of requests dropped from 312 ms to 131 ms, and the slowest 0.1% from 890 ms to 245 ms, for about 4% extra backend traffic. An early version accidentally double-reserved inventory, so it now applies only to calls explicitly marked safe to repeat. Caveat: results are from staging only, and a safety cap disables it during broad outages. We're rolling out gradually and can switch it off instantly.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2072,
+  "completion_tokens": 706,
+  "latency_s": 7.71,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

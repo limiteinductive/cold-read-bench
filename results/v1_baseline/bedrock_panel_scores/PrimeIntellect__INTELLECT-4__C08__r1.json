@@ -1,0 +1,21 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C08__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "invalid",
+  "axis1_exam": {
+    "status": "invalid",
+    "exam_acc": 0.0
+  },
+  "axis2_panel": {
+    "status": "invalid",
+    "consensus_pass": false
+  },
+  "axis3_guardrails": {
+    "status": "invalid",
+    "faithful": false,
+    "in_budget": false
+  }
+}

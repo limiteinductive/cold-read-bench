@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C02__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Yesterday at 13:05 we deployed our ledger service with an upgraded database driver library. The upgrade silently ignored our setting that disables prepared statements behind the legacy connection pooler, causing queries to fail with \"prepared statement does not exist\" errors. Our retry logic amplified them, flooding the connection pool. Result: 99th-percentile latency went from 40ms to 2.8s and roughly 6% of requests returned 5xx between 13:20 and 14:15.\n\nWe fixed it by setting the new equivalent flag at 14:12; errors stopped by 14:15 and latency is back to 45ms. We also stopped retrying those specific errors and cleaned up leaked statements on the pool.\n\nRemaining catch: two other services carry the same upgrade and will hit this on their next deploy unless the fix PR lands first — owners are tagged, no acks yet. Minor caveat: the fix costs a small latency bump (~0.6ms), acceptable for now.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1560,
+  "completion_tokens": 1137,
+  "latency_s": 6.28,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

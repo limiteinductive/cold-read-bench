@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C04__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "On Sep 3, a network blip in one AWS zone triggered a database failover. During the failover, a health check briefly marked the database unhealthy, and service discovery answered \"does not exist\" for its address. Caches held onto that wrong answer for up to five minutes, and repeated flapping stretched checkout pods' connection failures to about 25 minutes.\n\nWe lowered the cache timeout from five minutes to five seconds, made the health check require three consecutive failures instead of one, and restarted the local DNS cache pods so the new settings take effect. Worst-case lookup failures during a failover drop from minutes to roughly twenty seconds. The remaining catch: until mid-January, service discovery still answers \"not found\" instead of the last known address when the database is briefly empty, so a very slow failover can still cause a short blip.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1485,
+  "completion_tokens": 427,
+  "latency_s": 2.62,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

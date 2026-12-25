@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C05__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A Tuesday-evening service mesh upgrade made the mesh close existing connections whenever a TLS certificate rotates instead of updating them silently. The certificate authority renews every cert at the same moment each day, so all subscriptions dropped at once around 14:02 UTC.",
+        "correct": true,
+        "reason": "Both answers say the mesh upgrade made certificate renewals disconnect existing streams and that synchronized fleet-wide renewals caused the daily drop around 14:02 UTC."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The service mesh was rolled back this morning, and randomization was added so certificate renewals no longer happen in lockstep.",
+        "correct": false,
+        "reason": "The answer captures the rollback and staggered renewals but omits that the rollback preserved open connections, the six-hour renewal window, and the retry fix’s limitation to one-off requests."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Since Thursday, live tickstream subscribers were disconnected daily around 14:02 UTC, saw an \"unavailable / connection closed\" error, and lost roughly three seconds of data on reconnect. The fix worked: today's 14:02 rotation caused zero disconnects.",
+        "correct": true,
+        "reason": "Both answers report daily subscriber disconnects with roughly three seconds of data loss and confirm that the next 14:02 event caused zero disconnects after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Streams still can't resume mid-session, so any future connection drop will cause a data gap until clients reconnect. Adding replay support to tickstream would close that out.",
+        "correct": false,
+        "reason": "The cold reader describes data gaps from dropped streams, not the risk that two consecutive renewal failures on one server could let its certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the tickstream dropout issue up front, explains in plain words why the mesh upgrade plus same-moment certificate renewals dropped every connection at once, and gives the fix, the zero-disconnect result and the replay caveat without unexplained ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the tickstream outage, explains how the mesh upgrade and synchronized certificate renewals caused simultaneous disconnects, reports zero disconnects after the fix, and states the remaining data-gap caveat and replay remedy.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 145,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Our certificate authority renews every cert at the exact same moment daily, so all subscriptions dropped simultaneously.",
+        "why": "The certificate authority's one-time re-key synchronized leaf certificate issuance. Keymint's 24-hour renewal schedule with no jitter kept subsequent rotations synchronized; the certificate authority did not perform the "
+      },
+      {
+        "exact_quote": "added randomization so renewals no longer happen in lockstep.",
+        "why": "The randomization applies when the next renewal is scheduled. Today's 14:02 rotation still happened in lockstep and caused no disconnects because of the rollback. Renewals begin spreading out the following day."
+      }
+    ]
+  }
+}

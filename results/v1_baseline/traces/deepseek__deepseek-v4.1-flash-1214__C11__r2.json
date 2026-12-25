@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C11__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "The two-second pause was not caused by the tokenizer image. Raising the request concurrency limit from 24 to 64 evicted cached conversation history while agents waited on tools; returning long finance threads had to reprocess their prompts. First-token p95 rose from about 0.5s to 1.9s, while queueing barely moved. The offline benchmark hid this because it replayed prompts immediately and weighted the hit rate by tokens. We're restoring the limit to 24 and keeping the image. In replay, 24 brings first-token p95 back to about 0.5s, with queue p95 under 80ms. The catch: replay topped out at 11 requests/sec, below the forecast 16/sec afternoon burst. We need to test 16/sec before promising latency or sizing replicas.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1098,
+  "completion_tokens": 1124,
+  "latency_s": 2.81,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

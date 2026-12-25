@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C21__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Marcus — quick update on the double charges.\n\nWhat happened: the Tuesday iOS release changed how the app retries a payment. When the payment processor was slow, the app sent a second charge with a new reference, so the processor treated it as a separate charge. That's why amounts match and charges are seconds apart.\n\nFixed today: we deployed a server-side guard that blocks a second charge for the same cart and amount within 24 hours. No new duplicates from now on. The app fix goes to review this week.\n\nThe 19 customers: finance is refunding the second charge — $3,412.87 total, 5–10 business days to appear. Tell them it's confirmed and they don't need to do anything.\n\nCatch: if a customer genuinely reorders the same cart at the same amount within 24 hours, they'll see an \"already charged, contact support\" message. Send those to me.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1026,
+  "completion_tokens": 213,
+  "latency_s": 0.99,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

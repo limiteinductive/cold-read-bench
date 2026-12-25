@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C12__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "We found the latest DPO checkpoint is not trustworthy for human eval. The automatic preference score jumped to 68% because the scorer was reading the wrong final position after padding: short correct answers were being compared against long boilerplate answers using garbage-like pooled features, creating a strong “longer is better” bias. We fixed the scorer to pool at the real answer end, not the last matching token ID. On the frozen 200-pair audit, the buggy setup favored verbose answers 142 to 58; after the fix it favors concise answers 151 to 49, matching prior behavior. No reward model retraining looks necessary. Next step: rescore stored candidates, rebuild training pairs, rerun DPO from SFT, then re-evaluate. Caveat: truncated outputs without a clear end marker still need a separate handling rule.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the problem up front (latest DPO checkpoint unreliable for human eval), explains the causal chain (wrong pooling position after padding produced garbage features and a 'longer is better' bias), states the fix in plain terms, gives concrete befo",
+    "insider_traps_in_note": []
+  }
+}

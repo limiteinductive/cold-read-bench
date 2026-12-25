@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C16__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hannah — quick update on the wake-from-sleep UI freezes.\n\nThe culprit wasn't search reindexing. It was the database's routine disk-flush housekeeping running on the main thread during big syncs, which blocked the UI.\n\nWe're moving that housekeeping to a background thread and letting it batch more work before flushing. In testing, worst-case UI stalls dropped from about 740 ms to 14 ms — the freezes should be gone. Normal restarts are unchanged.\n\nThe catch: after a crash or power loss, the next launch could take up to ~1.5 s longer to recover, versus ~180 ms today. Still inside our 3-second startup target.\n\nRolling out gradually behind a flag, and we can turn it off instantly if anything looks off.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1336,
+  "completion_tokens": 563,
+  "latency_s": 1.7,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

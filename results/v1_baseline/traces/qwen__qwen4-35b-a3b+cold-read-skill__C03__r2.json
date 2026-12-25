@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C03__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "A performance change at 15:30 accidentally let the web caching layer store personalized dashboard summaries as if they were public. As a result, some logged-in users could briefly see another user’s name and organization on the dashboard summary card.\n\nWe fixed this by stopping caching for signed-in/personalized traffic. During cleanup, there was also an overly broad cache clear that overloaded the application for about 6 minutes, causing errors. Traffic rose from roughly 1,200 to 19,000 requests per second, and cache effectiveness dropped from 93% to 11%, now recovering around 87%.\n\nMain caveat: logs are sampled, so the impact estimate is approximate—about 410 mismatched responses involving about 17 users. A full rollback is still being finalized.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note opens by framing the incident plainly (a performance change caused the web cache to store personalized dashboards as public, leaking another user's name/org), states the fix, gives before/after numbers with the mechanism visible (cache effectiveness c",
+    "insider_traps_in_note": []
+  }
+}

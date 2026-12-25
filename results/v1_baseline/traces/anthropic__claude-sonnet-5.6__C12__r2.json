@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C12__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tessa, the new model's reported 68.1% win rate over its predecessor isn't trustworthy, so please disregard it. After a text-processing update, our automated judge often scored the wrong position in an answer, rewarding padded responses. That judge both selected training examples and graded the resulting model.\n\nOn 200 finance questions, human reviewers preferred the concise answer 164 times. The judge preferred it 151 times before the update, 58 with the bug, and 151 again with our fix.\n\nThe judge itself doesn't need retraining on this evidence. Next, we'll rescore the training examples, retrain the model from its earlier starting point, and evaluate again, including human review.\n\nOne open issue: answers cut off by the length limit were excluded from this check. We still need to decide whether to drop or score them differently.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

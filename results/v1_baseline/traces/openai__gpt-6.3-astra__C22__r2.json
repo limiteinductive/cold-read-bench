@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C22__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Elena — quick heads-up ahead of January close.\n\nOn Dec 1, the monthly invoice run held up customer upgrades because both were processed in the same line. Some customers waited up to 45 minutes for seats and features they’d purchased. That’s also why the AR dashboard looked off that morning — it was showing stale data. No billing events were lost.\n\nBefore Jan 1, we’re giving subscription changes a dedicated processing lane. In testing, that brought upgrade delays down to seconds, even during the monthly invoice run.\n\n**For Jan 1 close:** expect the AR dashboard and payment confirmation emails to lag by up to an hour after midnight UTC. Please wait until 01:00 UTC and confirm the dashboard is current before pulling close figures.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C16__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Hannah, quick update on the freezes desktop users see when the app wakes from sleep and syncs a large workspace. The cause was routine database housekeeping running in the middle of the sync and blocking the screen from updating, not search indexing as we first suspected.\n\nWe've built a fix that moves that work to the background. In tests on an M2 MacBook Pro, worst-case freezes dropped from about 740 milliseconds to 14, which is too short to notice.\n\nThe main catch is that reopening after a crash or power loss could take up to about 1.5 seconds, versus 0.2 today. Normal restarts aren't affected.\n\nWe plan to start with 5% of beta users for five days, then expand to everyone over two weeks. If problems appear, we can switch it off remotely, effective at the next app launch.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

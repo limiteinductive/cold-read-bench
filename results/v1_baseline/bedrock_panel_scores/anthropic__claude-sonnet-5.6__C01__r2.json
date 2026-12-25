@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C01__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After Tuesday's 08:00 upgrade of the messaging system, a bug made it wrongly treat some new invoice events as repeats and silently discard them. The note does not explain the bug in more detail.",
+        "correct": false,
+        "reason": "The answer captures the false duplicate drops but omits the key mechanism: more frequent partition hops rebuilt an undersized filter, causing about 41% of genuine messages to be acknowledged and disca"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A settings change stopped the loss, and things were back to normal by 12:10 today. A permanent fix is now live in the US and Europe core systems. The note does not say what the settings change or the fix actually was.",
+        "correct": false,
+        "reason": "The answer omits both the 5-minute idle override that stopped the loss and the broker patch that sizes the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 40% of messages on the two affected slices of traffic were discarded, versus a normal 0.2%. About 61,000 messages can be re-sent, a few hundred of which are true repeats.",
+        "correct": false,
+        "reason": "The answer captures the roughly 200-fold increase but changes the scope from one affected partition to two slices and recasts the 61,000 flagged messages as resendable."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing system is frozen until January 6 without the permanent fix, so if any of its servers restarts the problem returns. Also, the roughly 61,000 messages have not been re-sent yet and the oldest expire Friday 08:00 UTC. Before the re-send, Payments must ensure repeats can't cause double-processing.",
+        "correct": false,
+        "reason": "The answer captures the freeze and restart risk but omits the live override and duplicate-rate alert and treats replay duplicates as merely possible rather than known."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "If any of its servers restarts, the problem returns.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a restart would bring the bug back when a settings change already stopped it (nor what \"frozen\" means), so Alex cannot follow the cause behind the key caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "If any of its servers restarts, the problem returns.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that the temporary settings workaround is lost or reset on restart, leaving Alex unable to tell why restarting a billing server would reactivate the discarding bug.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "This hasn't been done yet",
+        "why": "The transcript explains how to replay the messages but does not establish that replay has not started. The supplied ground-truth summary says the messages are being replayed."
+      }
+    ]
+  }
+}

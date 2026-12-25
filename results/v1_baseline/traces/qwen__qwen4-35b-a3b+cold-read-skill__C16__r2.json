@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C16__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Hannah — quick update: the desktop freeze after waking from sleep was caused by database cleanup work running on the UI thread while syncing large workspace updates. That made the interface stop responding for roughly 600–900 ms. We’re shipping a change that moves this cleanup to a background task and runs it less aggressively. In testing, the worst UI pause dropped from about 740 ms to 14 ms, so the freeze should disappear in normal use. The tradeoff is that after an abnormal crash, startup may take longer because there’s more recent work to replay: about 1.45 seconds instead of 180 ms, still within our target. Normal restarts stay fast. We’ll roll it out gradually and monitor crashes, startup time, and disk usage.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note opens by naming the product symptom (desktop freeze after waking from sleep), plainly explains the cause (cleanup work blocking the interface during sync), gives the fix, before/after numbers (740 ms -> 14 ms), and states the crash-recovery startup tr",
+    "insider_traps_in_note": [
+      "1.45 s"
+    ]
+  }
+}

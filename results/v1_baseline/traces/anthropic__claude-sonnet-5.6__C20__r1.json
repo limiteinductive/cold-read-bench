@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C20__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Priya, after the brand refresh, the promo banner and new font loaded late on checkout, pushing Pay down as people reached for it. Some hit Apply Coupon instead.\n\nTomorrow's release holds space for the banner and card logos and stops the font swap from moving text much. In our fast-mobile test, taps on Pay landed correctly 50/50 times, up from 31/50.\n\nOne catch: on slow connections (about 6% of mobile checkouts), the taller holiday banner can still cause a small jump. We've asked marketing to limit its height.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

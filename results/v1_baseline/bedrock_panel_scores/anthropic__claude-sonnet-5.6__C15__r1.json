@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C15__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read is slow, a second copy of the request is sent and whichever answers first is used. In staging, an early version duplicated some stock reservations; now only operations explicitly marked as safe reads qualify, and a replay showed no duplicates.",
+        "correct": false,
+        "reason": "It captures the hedging mechanism and the safe-read fix, but omits the 45 ms trigger, the name-matching bug, and the 1.8% duplicate rate while adding an unsupported replay result."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The backup-request fix for slow catalog reads (limited to operations marked as safe reads, with extra requests capped). It is not yet in production; it will ship switched off, be enabled gradually, and has a quick off switch.",
+        "correct": false,
+        "reason": "The answer captures the general idea but omits the one-backup-per-request limit, the regional rollout schedule, the 8% alert threshold, and the roughly 10-second live-config shutoff without a deploy."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, the slowest 1% of catalog reads improved from over 312 ms to over 131 ms, and the slowest 0.1% from 890 ms to 245 ms, at a cost of about 4% more load.",
+        "correct": true,
+        "reason": "The answer preserves both tail-latency improvements and the approximate backend load cost; the rejected 15 ms trigger is secondary to the question asked."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Extra requests are capped. The cap also limits how much the fix helps during a widespread slowdown; it won't fix an outage.",
+        "correct": false,
+        "reason": "It mentions a cap but omits the per-client 10% budget and the key mechanism: backup requests stop once that budget is exhausted."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (search missing its 250 ms target because catalog replicas pause), explains the fix, before/after numbers, the duplicate-reservation risk and safeguard, rollout and caveat in plain words, with no unexplained IDs, flags or jargon.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search latency problem, explains the duplicate-request fix and read-only safeguard in plain language, and provides before/after metrics, load cost, rollout plan, and the widespread-slowdown caveat.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

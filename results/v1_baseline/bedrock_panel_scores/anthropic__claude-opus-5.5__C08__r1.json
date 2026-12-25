@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C08__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The catalog has many relistings of the same product under different IDs, and deduplication only catches identical IDs. In large batches the model was therefore often penalized for ranking a near-identical listing above the \"correct\" one. This happened for about 29% of queries in big batches versus 4% in small ones.",
+        "correct": true,
+        "reason": "Both answers explain that larger candidate pools more often caused training to penalize valid near-duplicate listings as negatives, at about 29% versus 4%."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the large batch but score each query against smaller groups of 512 candidates. This is being shipped into the next relevance trial.",
+        "correct": false,
+        "reason": "The answer preserves the large batch and 512-candidate pool size but omits that there are eight independent pools and that the same-product sibling exemption should not yet be adopted permanently."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Exact-item top-10 hit rate went from 71% to 76% on 12,000 held-out searches, after keeping the large batch but scoring each query against groups of 512 candidates.",
+        "correct": false,
+        "reason": "The answer captures the rough recall increase but omits the matched-update and same-product exemption results that show the gap came mainly from sibling listings rather than extra training steps."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Some product families mix sizes, and the team has not yet confirmed that the change isn't losing size distinctions.",
+        "correct": true,
+        "reason": "The answer captures the key caveat that families can contain different sizes and that the change has not been verified to preserve those distinctions."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product-search retriever up front, explains in plain words why relisted products penalized big batches (29% vs 4%), gives the 512-candidate fix with the 71% to 76% result on 12,000 searches, and states a size caveat an ML lead can follow wi",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how relisted products cause false training penalties in large batches, describes the 512-candidate fix with before/after results, and states the size-related caveat without relying on hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "That happened for about 29% of queries in big batches, versus 4% in small ones.",
+        "why": "The 29% and 4% figures measure training rows containing at least one same-family listing in the negative pool. They do not measure how often a near-identical listing ranked above the labeled item."
+      }
+    ]
+  }
+}

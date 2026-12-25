@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C19__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Dana — quick update on the similar tickets issue your agents flagged. A recent change stopped removing email headers, quoted reply chains, and legal footers from incoming tickets. On long threads, that clutter drowned out the real problem, causing unrelated tickets with matching signatures to surface together.\n\nWe are rolling out a fix and refreshing our ticket history over the weekend. By Monday morning, similar tickets on long threads should be accurate again with no slowdown. We also tested a bigger quality upgrade, but we are saving that for next quarter since it requires extra server hardware to stay fast.\n\nOne thing to watch for: rarely, pasted error logs look like quoted emails and get trimmed out. Let us know if agents spot poor matches on technical tickets.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1198,
+  "completion_tokens": 2592,
+  "latency_s": 29.0,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

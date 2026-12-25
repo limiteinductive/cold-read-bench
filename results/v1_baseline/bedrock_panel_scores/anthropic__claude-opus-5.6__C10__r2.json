@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-opus-5.6__C10__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A data-loading problem made one of eight GPUs repeat images, so training missed about 23,000 of 307,200 images per pass.",
+        "correct": false,
+        "reason": "It captures the repeated images and the scale of the omission, but leaves out the key cause: splitting files evenly by count gave GPUs unequal numbers of records, so some could not finish their assign"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders on the corrected data layout (which covers every image once) with full validation scoring. Until then, they can't say which decoder is better.",
+        "correct": true,
+        "reason": "Both answers call for rerunning both decoders on a corrected layout that sees each image once and scoring across the full validation set before drawing a comparison."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On all 8,000 validation images the model scores 76.5%, versus 78% for the old recipe. The six-point gain does not hold up: the 84% covered only the first 1,000 images, all from one easy, sunny camera. The comparison is still not a fair verdict on the decoder because of the data-loading problem.",
+        "correct": true,
+        "reason": "It gives the same full-set accuracy of 76.5% versus the old recipe’s 78% and explains that the claimed six-point gain came from comparing the full-set baseline with an 84% score from one easy camera."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical boat scenes in training and validation are inflating scores, which needs a separate check. Also, the model has not yet been retrained on the corrected data layout.",
+        "correct": false,
+        "reason": "It identifies the risk of near-duplicate leakage but omits that the dry run checked coverage rather than accuracy and that the overlap check ruled out only exact duplicates, while adding an unsupporte"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the model and dashboard number up front, explains in plain words why 84% was misleading (an easy 1,000-image subset versus 76.5% on all 8,000, against 78% for the old recipe), describes the data-loading flaw without jargon, and states the next ",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the misleading subset score, the full-validation comparison, why repeated images left training incomplete, and the remaining retraining and near-duplicate-validation caveats without requiring session-specific knowledge.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

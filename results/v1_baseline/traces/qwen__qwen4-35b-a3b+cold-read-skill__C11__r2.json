@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C11__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Rami — quick update on Birch-9: the slowdown was not the new tokenizer image. The issue came from raising the serving admission limit from 24 to 64. With long finance conversations, that let too many active requests compete for cached context, so after a tool call the model often had to reread most of the conversation instead of reusing it. In replay, the old limit of 24 kept first response time around 0.5 seconds at p95; the new limit pushed it to about 1.9 seconds. We’re shipping the return to 24 now while keeping the current image. Remaining caveat: our replay covered up to 11 requests/sec, but launch may hit 16, so we still need a burst test before promising latency.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the subject (a slowdown on the Birch-9 serving setup), explains in plain terms why raising the admission limit from 24 to 64 caused cache contention and forced the model to reread conversations, gives the before/after p95 numbers (0.5s to 1.9s)",
+    "insider_traps_in_note": [
+      "birch-9"
+    ]
+  }
+}

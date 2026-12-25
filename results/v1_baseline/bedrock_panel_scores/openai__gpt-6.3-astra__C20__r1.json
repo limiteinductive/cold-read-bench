@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C20__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After the brand refresh, the new font and promo banner loaded late on mobile checkout, shifting the Pay button out from under customers' fingers so they tapped Apply Coupon instead.",
+        "correct": true,
+        "reason": "It identifies both late-loading elements as the cause of the layout shift that made users tap Apply Coupon instead of Pay."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow, a fix ships that keeps the brand font and banner but reserves space for them upfront so the page stays put as they load.",
+        "correct": false,
+        "reason": "The timing matches, but the cold answer describes reserving space for the brand font rather than shipping a size-matched fallback font, and omits image sizing and the decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The jumping is expected to be almost entirely gone, making Pay much easier to tap reliably. No specific numbers are given.",
+        "correct": false,
+        "reason": "It captures the direction of improvement but replaces measured results with an expectation and omits the scale: Pay taps improved from 31/50 to 50/50, and page jumpiness dropped roughly 90%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Customers on very slow connections may still see a small jump with taller holiday banners; the team will ask Marketing to cap banner height.",
+        "correct": true,
+        "reason": "It captures the remaining small jump from taller holiday banners on very slow connections and the plan to ask Marketing for a height cap, though it omits the late arrival, 6% estimate, and 72px target"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming mobile checkout and the jumping problem, explains in plain words why late-loading font and banner caused mis-taps on Apply Coupon, and states the reserved-space fix and the slow-connection/tall-banner caveat without unexplained jargon;",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the mobile checkout issue, explains how late-loading elements caused mistaps and how reserving space fixes it, and states the slow-connection caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 98,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The new font and promo banner were loading late, moving Pay out from under customers’ fingers and causing them to tap Apply Coupon instead.",
+        "why": "Both the font swap and the late banner moved Pay, but the transcript attributes the Apply Coupon mis-taps specifically to the banner insertion, not to both changes."
+      }
+    ]
+  }
+}

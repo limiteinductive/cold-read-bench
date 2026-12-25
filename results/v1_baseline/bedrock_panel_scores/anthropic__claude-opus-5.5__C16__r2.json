@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C16__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A routine database cleanup step ran in the middle of syncing and briefly locked out the UI. It was not search indexing, as first suspected.",
+        "correct": false,
+        "reason": "The answer identifies database work as the cause of the UI freeze but omits the key mechanism: the write log was folded into the main database file synchronously about every 4 MB."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The cleanup has been moved to a background task that runs less often. It rolls out to 5% of beta first, then to all users over two weeks, and it can be switched off remotely at any time.",
+        "correct": false,
+        "reason": "It captures background cleanup and remote shutoff but omits the lack of schema or file-format changes, the five-day beta period, the 25% starting point for stable rollout, and the fact that rollback t"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case freezes drop from about 0.75 seconds to 0.014 seconds, effectively invisible. Trade-off: after a crash or power loss the next launch takes about 1.5 seconds to recover instead of 0.2, and the app may temporarily use up to 64–128 MB of extra disk space.",
+        "correct": false,
+        "reason": "The answer gives roughly the right latency figures but mislabels p99 as worst-case, omits that 256 MiB was rejected because 6.8-second recovery exceeded the 3-second startup limit, and adds an unsuppo"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only on the next launch after the app crashes or the machine loses power. Normal restarts are unaffected.",
+        "correct": false,
+        "reason": "The cold reader correctly excludes normal restarts but limits the slowdown to crashes and power loss, omitting other unclean exits such as force-kills and OS freezes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the issue (desktop freezes after waking from sleep), explains cause and fix in plain words with no jargon or IDs, and gives clear before/after numbers, caveats and rollout plan; the crash-recovery and disk-space trade-offs are reasonab",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop freeze issue, explains the cleanup-related cause and background-task fix in plain language, and provides understandable before/after numbers, tradeoffs, and rollout details.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Result: worst-case freezes drop from about 0.75 seconds to 0.014 seconds, effectively invisible.",
+        "why": "The benchmark measured 99th-percentile UI frame stalls, not the longest freezes. The figures are supported as p99 values, but the transcript does not establish a worst-case duration."
+      }
+    ]
+  }
+}

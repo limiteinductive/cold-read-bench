@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C09__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Training restart update: the crash at the longer sequence length was a numeric overflow, not hardware or the learning rate. A few channels ran hotter than our short-sequence calibration expected, and the low-precision conversion turned them into NaN instead of clipping. The zoomed-out loss chart (2.2 → 2.1) hid it; 19 alerts didn't, and one save never committed.\n\nFix: rolling back to the last good save and keeping low-precision math everywhere except the small gating layers feeding the residual path — attention and the big feed-forward layers untouched, no blanket precision downgrade for the two-week run. Replaying the failing batch: 7 of 64 runs broke before, zero after; loss 2.207 clean; throughput within ~2% (3180 → 3110 tokens/s/GPU).\n\nCatch: only the first 64 packs at the new length are validated — the later 64k transition is untested, so per-block overflow logging stays on there with a hard stop on bad values.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1095,
+  "completion_tokens": 3144,
+  "latency_s": 14.62,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

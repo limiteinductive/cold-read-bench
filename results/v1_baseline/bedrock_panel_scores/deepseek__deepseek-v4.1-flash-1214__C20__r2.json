@@ -1,0 +1,104 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C20__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new brand font loaded late and the promo banner dropped in above the Pay button, pushing Pay down onto Apply Coupon, which caused the mis-taps.",
+        "correct": false,
+        "reason": "The answer identifies the late font and banner but reverses the key positional change: Apply Coupon moved into Pay’s former spot, not Pay onto Apply Coupon."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Three fixes ship tomorrow: a better-matched placeholder font, reserved space for the promo banner, and sized card logos.",
+        "correct": false,
+        "reason": "The answer captures tomorrow’s release and its layout fixes but omits the explicit decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On typical connections the jumping drops from 0.31 to about 0.02, and Pay lands correctly in 50 of 50 test runs instead of 31 of 50.",
+        "correct": true,
+        "reason": "The Pay results match exactly, and the drop from 0.31 to about 0.02 is roughly a 90% reduction in jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (~6% of sessions), a late or taller holiday banner can still nudge things slightly; Marketing is being asked to cap banner height.",
+        "correct": false,
+        "reason": "It captures the residual banner shift and the proposed height cap, but omits the 72px target and fails to specify that the 6% refers to mobile checkout sessions."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the jumping drops from 0.31 to about 0.02",
+      "failing_quote_verified": true,
+      "reason": "The 0.31 and 0.02 figures are an unexplained, unitless score that a PM who doesn't track web performance metrics can't interpret, and the note also opens on \"The page was jumping\" without saying which page or flow.",
+      "insider_traps_in_note": [
+        "0.31"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "A cold checkout PM can understand the Pay-button mis-tap problem, its late-font and promo-banner cause, the three fixes, the before/after results, and the remaining slow-connection caveat without hidden session context.",
+      "insider_traps_in_note": [
+        "0.31"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "On typical connections the jumping drops from 0.31 to about 0.02",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what 0.31 and 0.02 measure, leaving Priya unable to interpret the improvement without prior knowledge of web performance metrics.",
+      "insider_traps_in_note": [
+        "0.31"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 105,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "pushing Pay down onto Apply Coupon",
+        "why": "The banner pushed Pay down from its original position. Apply Coupon was where users expected Pay to be, not where Pay moved."
+      },
+      {
+        "exact_quote": "On typical connections the jumping drops from 0.31 to about 0.02",
+        "why": "This combines a field p75 reading of 0.31 with a post-fix 4G lab result of 0.02. The comparable 4G lab result dropped from 0.29 to 0.02; no post-fix field p75 was reported."
+      },
+      {
+        "exact_quote": "a late or taller holiday banner can still nudge things slightly",
+        "why": "The transcript attributes the residual shift to a late-arriving 96px holiday banner overflowing the reserved 72px slot. It does not identify late arrival alone as a cause once space is reserved."
+      }
+    ]
+  }
+}

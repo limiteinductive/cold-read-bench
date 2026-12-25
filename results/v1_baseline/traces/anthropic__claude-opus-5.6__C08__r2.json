@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C08__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Devon, our planned product-search model was being trained to push apart listings it should treat as equivalent. Training compares each query's correct product against others in the batch, and in large batches those often included another listing of the same part, which got marked wrong.\n\nI recommend comparing against 512 products at a time instead of 4,096, with everything else unchanged. In offline tests on 12,000 held-out queries, the right product made the top 10 for 76.2% of them, up from 71.3%. Excluding only same-family listings from the large batch gave nearly the same gain (76.0%), which points to those listings as the main cause.\n\nThe next step is a relevance trial. The main catch is that we haven't checked size-specific searches separately, where telling similar products apart really matters.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

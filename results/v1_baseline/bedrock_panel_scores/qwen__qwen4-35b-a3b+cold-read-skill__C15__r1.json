@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C15__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It sends a duplicate request to another server after 45 ms, keeps whichever answer arrives first, and cancels the other. In testing, an early version guessed eligible calls by name and nearly double-booked inventory; now each eligible call must opt in explicitly.",
+        "correct": false,
+        "reason": "It captures the 45 ms hedge and first-response rule, but replaces the observed 1.8% duplicate reservations with a near miss and omits that only explicitly repeat-safe reads are eligible."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that sends a duplicate request to another server after 45 ms and keeps the first answer, cancelling the other. It never applies to state-changing calls, and eligible calls must opt in explicitly. Rollout is gradual, with an instant off switch.",
+        "correct": false,
+        "reason": "It captures the opt-in backup mechanism for read calls but omits the regional rollout schedule and 8% alert threshold and calls the shutoff instant rather than about 10 seconds via live config without"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case reads drop from ~310 ms to ~130 ms and the extreme tail from ~890 ms to ~245 ms, at a cost of about 4% more backend load.",
+        "correct": true,
+        "reason": "The answer captures both tail-latency improvements and the roughly 4% backend load increase; the rejected 15 ms trigger is not essential to the question."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (search latency against a 250 ms target), explains the cause (server pauses plus a 500 ms retry), describes the fix in plain words with before/after numbers and cost, and makes the state-change caveat understandable without insider te",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains the duplicate-request fix and state-changing-call risk in plain language, and provides understandable before/after metrics, load cost, and rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "keeps whichever answer lands first, cancelling the other",
+        "why": "The first non-retriable response wins and triggers cancellation. The first response to arrive does not necessarily win if it is retriable."
+      },
+      {
+        "exact_quote": "Worst-case reads drop from ~310 ms to ~130 ms",
+        "why": "These are rounded p99 figures, not worst-case latencies. The transcript reports higher latencies at p99.9 and does not give a maximum."
+      },
+      {
+        "exact_quote": "nearly double-booked inventory",
+        "why": "The staging bug actually caused duplicate stock reservations at a reported rate of 1.8%; it was not just a near miss."
+      },
+      {
+        "exact_quote": "an instant off switch",
+        "why": "The rollback needs no deploy, but the configuration change can take up to 10 seconds to reach all clients."
+      }
+    ]
+  }
+}

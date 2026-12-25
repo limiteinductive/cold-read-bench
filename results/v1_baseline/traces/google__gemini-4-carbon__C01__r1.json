@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C01__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Alex — update on the missing invoice events since Tuesday morning. A messaging upgrade began moving bursty queues between servers every 30 seconds instead of 5 minutes. Each handoff triggered a sizing bug in our duplicate-checker, mistakenly dropping ~40% of traffic on affected queues (~8% of total invoices) as duplicates.\n\nToday we reverted that timer live—bringing the drop rate straight back to the normal 0.2% baseline—and shipped a permanent fix to our core clusters.\n\nTwo caveats: First, all ~61,400 dropped messages can be replayed from disk before they expire Friday at 08:00 UTC, though this includes ~300 genuine retries, so payment consumers must safely ignore duplicate invoice IDs. Second, the billing cluster is under change freeze until Jan 6; its live workaround resets if a server restarts, so we’re adding alerts to watch it.",
+  "finish_reason": "STOP",
+  "error": ""
+}

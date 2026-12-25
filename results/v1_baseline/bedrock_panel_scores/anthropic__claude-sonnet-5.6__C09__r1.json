@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C09__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A speed-saving, low-precision calculation relied on outdated estimates of how large its values would be, so it overflowed numerically once the text examples got longer. The run skipped the failed updates, which made the progress chart look healthier than it was.",
+        "correct": true,
+        "reason": "It captures the core mechanism: longer inputs exceeded the range set by stale low-precision scaling estimates, causing overflow and silently skipped updates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from a verified save taken before the switch to longer examples, run only the affected small calculation at higher precision, and stop immediately if invalid numbers reappear.",
+        "correct": true,
+        "reason": "It preserves the verified pre-switch rollback, limits higher precision to the affected computation, and stops on invalid values rather than skipping them."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay test, failures fell from 7 of 64 batches to 0 of 64. The cost was about 2% lower processing speed (3,110 versus 3,180 text units per second per processor).",
+        "correct": true,
+        "reason": "It reports the same drop from 7 failures to 0 across 64 replayed batches and the same roughly 2% throughput cost, with less precise unit labels."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The replay was only a short test, and the next increase in text length has not been tested. The team will monitor it closely.",
+        "correct": true,
+        "reason": "The answer captures the core point that the replay covered only a limited run and the next context-length increase remains untested and should be monitored."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training-run problem, explains in plain words why the low-precision calculation overflowed and why the chart misled, and gives the fix, before/after numbers and caveat without unexplained acronyms, IDs or checkpoint names.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the training problem, its cause and misleading progress chart, the planned fix, before/after failure and speed numbers, and the remaining test limitation without insider jargon or unexplained references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

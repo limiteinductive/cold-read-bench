@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C20__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "**For #checkout** — @Priya the jumping page had two causes: our new brand font swapped in mid-load and reflowed the text, and the promo banner loaded late and pushed the Pay button down. That's why some taps hit Apply Coupon instead. Shipping tomorrow: a stand-in font matched closely enough to the new one that nothing moves, plus reserved space where the banner will land. In testing, tapping Pay landed correctly 50 of 50 times, up from 31 of 50. Remaining risk: on slow connections (~6% of sessions) a tall holiday banner can still nudge things. Asked marketing to cap its height.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1097,
+  "completion_tokens": 248,
+  "latency_s": 0.89,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

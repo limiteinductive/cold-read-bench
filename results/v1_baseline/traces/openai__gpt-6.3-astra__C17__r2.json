@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C17__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Victor, we’re spending $18,000 a month keeping containers on standby because starting one from scratch takes 1.44 seconds. We’re rolling out a lighter way to run customer webhook plugins that cuts startup time to 120 milliseconds and memory use from 92 MB to about 4 MB per plugin in benchmarks.\n\nThe catch: four enterprise customers rely on software libraries the new system doesn’t support. We’ll keep them on the existing system and gradually move the other 94% of customers over. If failures rise, we can switch customers back without requiring them to redeploy anything.\n\nWe expect to recover most of the $18,000 monthly cost, but actual savings depend on how much standby capacity those four customers and our rollback plan require.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

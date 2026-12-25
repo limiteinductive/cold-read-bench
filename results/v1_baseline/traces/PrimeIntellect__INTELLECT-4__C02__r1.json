@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C02__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Yesterday's 13:05 deploy of the ledger service included a database library upgrade that silently ignored our connection setting, so queries started failing with prepared-statement errors across pooled connections. Latency (p99) spiked from 40ms to 2.8s around 13:20 with ~6% 5xx errors, and retries multiplied each failure nearly 4x, backing up the pool queue with 900+ waiting clients.\n\nWe fixed it by setting the upgrade's new equivalent flag and redeploying at 14:12; errors cleared by 14:15 and p99 is back to 45ms. We also stopped retrying those errors and cleaned leaked statements off the pooler nodes.\n\nRemaining catch: two other services—the payout batch and reporting—carry the same upgrade and will fail the same way on their next deploy unless they set the flag first; a patch honoring the old setting is in review. The fix itself costs a tiny bit of latency, which we're accepting.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1560,
+  "completion_tokens": 1262,
+  "latency_s": 6.73,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

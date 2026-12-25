@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C07__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Maya — quick update on the math tool-use run. The adapters on the experts' down projections were being zeroed when their full-precision master copy was restored from CPU offload, so training made no real progress; the .31–.38 reward bump was one-batch noise, and green sync checks only showed rollout/trainer agreement. We fixed the initialization order and kept offload enabled. After the fix, adapter initialization is nonzero (RMS .009 vs 0), gradients flow, and by update 12 the second adapter weight is nonzero (RMS .0013) with a fixed probe changing by up to .19 logits versus 0 before. Caveat: we haven't validated checkpoint reload after an update yet, so restart from base rather than reusing step 80.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1092,
+  "completion_tokens": 885,
+  "latency_s": 3.46,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

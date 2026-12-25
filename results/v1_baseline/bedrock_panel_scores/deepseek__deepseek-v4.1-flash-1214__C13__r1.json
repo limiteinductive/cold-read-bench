@@ -1,0 +1,86 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C13__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (many columns) exhaust file handles. Those queries, roughly 4% of production and mostly wide ledger and audit exports, fall back to a slower path using about 1.9 GiB, still well under the limit.",
+        "correct": false,
+        "reason": "The answer mentions file-handle exhaustion and a slower fallback but omits the per-column, per-partition cause and the fix: shared handles plus an automatic switch to buffered reading above a threshol"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader that reads the Parquet files in place instead of copying every row into memory. Rollout is a 10% canary for 48 hours, then full, with a one-switch rollback.",
+        "correct": false,
+        "reason": "It captures the in-place reader and switch-based rollback, but describes a direct jump from 10% to full rollout, omitting the 50% stage and monitoring of open files and memory."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On staging, peak memory drops from 4.76 GiB (on 50M-row scans) to about 1.4 GiB, and scan time falls from 18.4s to 11.2s.",
+        "correct": true,
+        "reason": "The answer gives the same before-and-after memory and scan-time figures, preserving both the direction and magnitude of the improvements."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables exhaust file handles, so roughly 4% of production queries (mostly wide ledger and audit exports) fall back to a slower path using about 1.9 GiB, which is still well under the limit.",
+        "correct": false,
+        "reason": "The answer captures the fallback rate and approximate memory use but omits the key trade-off: the fallback uses more memory than the new path and far less than the old path’s 4.76 GiB."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Still well under the limit.",
+      "failing_quote_verified": true,
+      "reason": "The note never states the memory limit (e.g., the 4 GB container cap), so Liam cannot tell why 4.76 GiB crashed queries or why 1.4/1.9 GiB is safe, and it also never explains why the in-place reader would exhaust file handles on wide tables.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Still well under the limit.",
+      "failing_quote_verified": true,
+      "reason": "No memory/container limit is ever stated, so Liam cannot tell why the 4.76 GiB peak was fatal or what limit the 1.9 GiB fallback is being compared against.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "a slower path",
+        "why": "The transcript reports the buffered fallback's memory and file-descriptor usage, but gives no scan-time comparison establishing that it is slower."
+      },
+      {
+        "exact_quote": "Rollout is a 10% canary for 48 hours, then full",
+        "why": "The transcript specifies a ramp from 10% to 50% to 100%, conditional on p95 scan time staying at or below 12 seconds and no EMFILE errors. The note presents full rollout as the next step after the canary."
+      }
+    ]
+  }
+}

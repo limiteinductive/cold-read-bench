@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C04__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tomás — quick summary of INC-3307. During a brief network outage, the checkout service's database address lookup started failing, and that failure got remembered by the cluster's lookup system for five minutes at a time. Health checks briefly failed over and over, so each blip re-remembered the failure, and checkouts couldn't find the database for ~25 minutes even after the network recovered.\n\nWe've cut the memory window from 5 minutes to 5 seconds and made health checks less twitchy, so a repeat blip should cause ~20 seconds of errors instead of half an hour. A permanent fix that keeps serving the last known good address is in review, expected mid-January. Until then, a slow failover can still cause a short outage.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1477,
+  "completion_tokens": 1435,
+  "latency_s": 4.03,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

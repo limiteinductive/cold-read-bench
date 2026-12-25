@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C22__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Elena — quick note on the upgrade delays you heard about on the 1st.\n\nAt midnight on the 1st, our billing provider sent a large batch of month-end invoices all at once. Customer upgrades got queued behind them, so some people waited up to 45 minutes for their new seats and features. Nothing was lost or charged incorrectly — everything arrived, just late. The odd-looking AR dashboard that morning was the same backlog showing up in reporting.\n\nBefore Jan 1 we're splitting the two streams so upgrades are handled first. From then on, upgrades should go through within seconds.\n\nWhat to expect on the Jan 1 close: invoice records will still take up to about an hour to catch up, so the AR dashboard may look behind early that morning. It will reconcile itself — no action needed from you.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the issue (upgrade delays reported on the 1st), explains the cause plainly (a midnight batch of month-end invoices from the billing provider queued ahead of customer upgrades, causing up to 45-minute waits and a temporarily odd-looking AR dashb",
+    "insider_traps_in_note": []
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C18__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each edge pod leases a small local allowance, enforces it in-process, and only refills from the shared service periodically. Small tenants with low limits bypass this and keep exact per-request checks; the note does not explicitly state why they are excluded.",
+        "correct": false,
+        "reason": "It captures the local leasing mechanism but omits why small tenants are excluded: leases across 24 proxies could let them exceed their limits many times over."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It is validated in shadow mode first, then ramped gradually, with immediate rollback available. The specific rollout and rollback mechanism is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer says the mechanism is NOT_STATED and omits the shadow-mode duration and threshold, the staged rollout schedule, and the live-config rollback to the old per-request check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, shared-service traffic dropped about 94%, CPU fell from 84% to about 11%, and added p99 latency dropped from 3.8 ms to about 0.18 ms.",
+        "correct": true,
+        "reason": "The answer preserves the 94% traffic reduction and the CPU and p99 latency changes, even without the Redis operation counts or the explicit 95% latency reduction."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Batching can let bursty traffic exceed the intended limit by up to about 8.5% for eligible high-volume tenants. Small low-limit tenants keep exact per-request checks.",
+        "correct": true,
+        "reason": "It preserves the core claim that batching can let tenants exceed their limits by up to about 8.5%, even though it omits the all-24-proxy scenario and the rejected 34% setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (edge rate limiter overloading the shared Redis service at peak), explains the fix in plain words (pods lease a local allowance and refill periodically), and gives clear before/after numbers and a quantified caveat with a rollout pl",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the rate-limiter overload, explains how locally enforced allowances reduce synchronous shared-service checks, and provides clear before/after metrics plus the overshoot caveat and guarded rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

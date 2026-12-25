@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C15__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Omar, quick update on search latency. Search pages were missing their 250 ms target because a single catalog server sometimes pauses briefly. That pushed our slowest 1% of requests to 312 ms and the rarest to nearly 900 ms. Our existing retries fire at 500 ms, far too late.\n\nThe fix: if a read takes over 45 ms, we send a backup request to another server, use whichever answers first, and cancel the other. In testing, slow requests dropped from 312 ms to 131 ms, and worst cases from 890 ms to 245 ms. The cost is about 4% extra backend traffic.\n\nThe catch is that duplicating is only safe for pure reads. An early version double-reserved inventory in staging. Now only explicitly marked read-only calls qualify, and backups are capped at 10% of traffic. Rollout is gradual, with an instant off-switch.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2072,
+  "completion_tokens": 806,
+  "latency_s": 8.9,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

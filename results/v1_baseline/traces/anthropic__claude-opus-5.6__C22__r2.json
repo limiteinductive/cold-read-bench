@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C22__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Elena, on Dec 1 some customers who upgraded waited up to 45 minutes for their new seats and features. Our month-end invoice run starts at midnight UTC, and upgrades got stuck in line behind it. The AR dashboard looked odd that morning for the same reason: it was running about 45 minutes behind. No billing events were lost.\n\nOn Dec 28, we're giving plan changes their own lane, so upgrades should unlock within seconds, even during the invoice run.\n\n**For the Jan 1 close:** invoices will still take time to process. Expect the AR dashboard and invoice-paid emails to lag by up to about an hour after midnight UTC. Please hold off on pulling AR numbers until it has caught up. We plan to look at speeding that up in Q1.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C02__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on this afternoon's ledger outage.\n\nAt 13:20 our ledger service slowed from 40ms to 2.8 seconds per request and started failing about 6% of calls. Cause: a routine dependency update quietly stopped honoring a config flag that told the database client not to cache prepared statements. Our connection pooler is older and can't support that caching, so nearly every query failed and then retried three times, which piled up traffic behind a 100-connection limit. We turned the setting back on via config at 14:12; errors cleared by 14:15 and latency is now 45ms, slightly above the original 40ms.\n\nTwo other services use the same library and will break the same way when they next deploy. One runs an hourly batch, so it needs fixing first.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1598,
+  "completion_tokens": 365,
+  "latency_s": 1.24,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

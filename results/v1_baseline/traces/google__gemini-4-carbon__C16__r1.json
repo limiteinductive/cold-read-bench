@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C16__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Hannah — quick update on the desktop UI freezes when waking from sleep.\n\nProfiling showed search indexing wasn’t the culprit. Instead, during large wake-up syncs, our local database was pausing UI queries every few megabytes to flush buffered updates to disk.\n\nWe’re shipping a fix behind a remote feature flag (starting with 5% of beta) that moves this database cleanup into the background. In benchmarks, worst-case UI stalls during heavy syncs dropped 98%, from 740 ms down to 14 ms—eliminating visible stutter.\n\nThe main trade-offs: temporary disk usage during big syncs rises from ~4 MB to 64 MB (capped at 128 MB), and startup after an unexpected crash or power loss takes ~1.5 seconds instead of 0.2 seconds while unfinished updates replay. Normal app restarts stay fast.",
+  "finish_reason": "STOP",
+  "error": ""
+}

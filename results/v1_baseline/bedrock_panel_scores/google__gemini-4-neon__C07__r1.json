@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C07__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A CPU offloading option copied the LoRA adapters before random initialization and immediately overwrote the GPU weights with zeros. With both adapter matrices at zero, gradients stayed dead, so outputs matched the base model exactly. The note does not mention any healthy-looking checks.",
+        "correct": false,
+        "reason": "It captures why the zeroed adapters could not learn, but omits that the green sync checks measured agreement between components, not learning progress."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Relaunch the overnight math-tool run fresh from base, with the copy order fixed and CPU offloading still on. The note presents this as the team's plan rather than an explicit recommendation.",
+        "correct": true,
+        "reason": "It states the same core decision: restart from the base model with the initialization order fixed and CPU offloading enabled, which rules out resuming from the failed checkpoint."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: after 80 steps, max logit difference was 0.0 against the base model on a fixed 32-problem check. Fixed run: in a 12-step smoke test, max logit difference reached 0.19, gradients flowed immediately and adapter weights moved off zero.",
+        "correct": true,
+        "reason": "Both answers report no probe change after 80 steps in the old run and nonzero adapter weights with changed probe outputs by step 12 in the fixed run, without claiming a quality gain."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two things: the smoke test shows movement but not accuracy gains yet, and checkpoint resuming uses a separate path that is untested post-reload.",
+        "correct": true,
+        "reason": "The answer preserves the key claim that the separate checkpoint-resume path remains untested after reload, so training recovery is unverified."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "checkpoint resuming uses a separate path untested post-reload",
+      "failing_quote_verified": true,
+      "reason": "The closing caveat refers to a \"reload\" and a \"separate path\" that the note never introduces, and it never explains why a CPU copy would overwrite the GPU weights, so a cold reader cannot tell what is untested or why it matters.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training-run problem, explains how the copy-order bug zeroed both LoRA matrices and blocked gradients, then provides the fix, clear before/after evidence, and explicit limitations.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "With both adapter matrices at zero, gradients stayed dead",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain that each LoRA matrix’s gradient depends on the other matrix, so initializing both to zero prevents either from learning.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "copied our LoRA adapters before random initialization and immediately overwrote the GPU weights with zeros",
+        "why": "The overwrite did not immediately follow the CPU snapshot. Random initialization and base-model loading happened in between; the first restore from the CPU copy then zeroed A before the first forward pass."
+      }
+    ]
+  }
+}

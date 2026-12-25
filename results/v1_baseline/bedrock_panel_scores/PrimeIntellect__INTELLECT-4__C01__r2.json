@@ -1,0 +1,86 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C01__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A config change in the message broker (hopper 3.8.0) made it rebalance partitions too aggressively. A filter it rebuilds during rebalancing was sized too small, so it wrongly treated ~40% of messages on two partitions as duplicates. Those messages were acknowledged to producers but never delivered, so no errors appeared.",
+        "correct": true,
+        "reason": "Both answers explain that excessive partition moves rebuilt an undersized duplicate-detection filter, causing the broker to acknowledge and silently discard about 40% of genuine messages as duplicates"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restoring the old rebalance timing at 11:52 stopped the loss, and a fix (3.8.1) shipped at 15:30. The ~61,000 dropped events are being replayed.",
+        "correct": false,
+        "reason": "The answer mentions a rollback, a patch, and replay, but does not identify the live 5-minute idle override or explain that the patch sizes the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Roughly 8% of invoice.created events were dropped overall (~61,000 events, Tuesday through Thursday morning). On the two affected partitions the dropped-message rate was ~40%, against a normal rate of ~0.2%.",
+        "correct": false,
+        "reason": "The answer preserves the roughly 200-fold increase but attributes it to two affected partitions rather than the single affected partition in the gold answer."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "billing-events is frozen on the old version until Jan 6, and the timing fix there is runtime-only and lost on restart. Any broker restart re-exposes the bug; an alert has been added to catch it. Replayed events also include a few hundred genuine retries, so consumers should dedupe on invoice_id.",
+        "correct": true,
+        "reason": "Both answers identify the freeze until Jan 6, the runtime override lost on broker restart, the alert as a safeguard, and the need for invoice consumers to deduplicate replayed events."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a filter it rebuilds during rebalancing was sized too small, so it wrongly treated ~40% of messages on two partitions as duplicates",
+      "failing_quote_verified": true,
+      "reason": "A reader unfamiliar with broker internals cannot tell why an undersized filter would misflag valid messages as duplicates, and \"partitions\", \"rebalanced\" and the \"frozen\" old version are never explained.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a filter it rebuilds during rebalancing was sized too small, so it wrongly treated ~40% of messages on two partitions as duplicates",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized filter produces false duplicate matches, leaving the central dropping mechanism causally unclear to a reader without message-broker internals knowledge.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 149,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Dropped-message rate on those partitions fell from ~40% to ~0.2%, matching normal.",
+        "why": "The measured rate was the share of messages flagged as duplicates, including genuine retries, not the rate of erroneous drops. The transcript confirms the return to about 0.2% only for partition 17, not for both partitio"
+      },
+      {
+        "exact_quote": "we've added an alert to catch it.",
+        "why": "The transcript recommends adding an alert but does not confirm that it was added."
+      }
+    ]
+  }
+}

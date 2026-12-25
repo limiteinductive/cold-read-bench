@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C17__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Victor,\n\nOur webhook plugin cold starts were costing $18k/month in idle containers just to mask 1.44-second startup delays. We tested a lightweight sandboxed plugin runtime that starts plugins in ~120 milliseconds instead of ~1.44 seconds, uses ~22x less memory per plugin (92 MB down to ~4 MB), and keeps throughput within 8% of the old containers. It also caps runaway plugins so bad code fails cleanly in under 2 milliseconds without hurting neighbors.\n\nWe're rolling it out to 94% of tenants in waves starting next week, with one catch: 4 enterprise tenants ship plugins with native C extensions that can't run in the new sandbox, so they stay on old containers for now. We can roll back instantly per tenant if anything spikes in production.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1358,
+  "completion_tokens": 1300,
+  "latency_s": 5.48,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

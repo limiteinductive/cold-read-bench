@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-carbon__C10__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent timeout fix combined with uneven file sizes made one GPU repeat images while others were cut short, so the model saw 284,160 unique images per pass instead of all 307,200.",
+        "correct": true,
+        "reason": "Both answers attribute the missed data to an uneven record load across GPUs, causing one GPU to repeat images while others stopped early, leaving about 23,000 images unseen."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Set sail-38 aside, ship rebalanced files for full single-pass coverage and a fix to score all 8,000 validation images live, then rerun both decoders head-to-head.",
+        "correct": true,
+        "reason": "Setting sail-38 aside and rerunning both decoders with rebalanced single-pass coverage and scoring across the full validation set captures the core plan."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "True accuracy is 76.5% across all 8,000 validation images, versus a 78% baseline. The six-point gain does not hold up; the 84% curve was a logging bug that scored only 1,000 easier sunny-dock images and omitted harder night cameras.",
+        "correct": true,
+        "reason": "Both answers give 76.5% on all 8,000 images versus a 78% full-set baseline and reject the six-point gain because the 84% figure came from an easier subset, though the cold reader adds unverified detai"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A separate audit for near-identical consecutive boat frames across the train and validation splits is still needed; only zero exact image duplicates has been confirmed.",
+        "correct": false,
+        "reason": "The answer captures the need to check for near-identical frames across splits, but omits that the dry run checked coverage rather than accuracy and that claims about unseen scenes need separate valida"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our recent timeout fix also skewed training",
+      "failing_quote_verified": true,
+      "reason": "The note refers to a \"recent timeout fix\" Chris was never told about and does not explain how it led to uneven file sizes or why those make one GPU repeat images; `sail-38` is also never stated in plain words to be the training run in question.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our recent timeout fix also skewed training: uneven file sizes made one GPU repeat images while cutting others short",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain what the timeout fix changed or why uneven file sizes would cause repetition on one GPU and truncation elsewhere, leaving the training-skew mechanism opaque to a non-specialist cold reader.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the new JPEG decoder didn't gain six points.",
+        "why": "The corrected evaluation shows that the dashboard does not support a six-point gain. It does not establish the decoder's effect; that requires the proposed controlled rerun."
+      },
+      {
+        "exact_quote": "live validation only scored 1,000 sunny-dock images, omitting harder night cameras.",
+        "why": "The bug was that the dashboard reported only the sunny-dock results without combining them with the other validation results. The transcript does not say the other images went unscored or establish that the night cameras"
+      },
+      {
+        "exact_quote": "Our recent timeout fix also skewed training:",
+        "why": "The replay traced the skew to uneven record counts combined with repetition and a fixed batch cap. The transcript does not establish that the tar-timeout fix itself introduced those conditions."
+      },
+      {
+        "exact_quote": "We're shipping rebalanced files for full single-pass coverage and a fix to score all 8,000 validation images live, setting `sail-38` aside, and rerunning both decoders head-to-head.",
+        "why": "The transcript reports a dry run of the repacking and validation aggregation, and recommends keeping the checkpoint for diagnosis and rerunning both decoders. It does not confirm that the fixes are shipping or that the r"
+      }
+    ]
+  }
+}

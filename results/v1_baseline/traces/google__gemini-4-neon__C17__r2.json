@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C17__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Victor—quick update on customer webhook plugins. We’ve been spending $18k/month keeping servers warm just to mask 1.44-second startup delays, and trimming our old container setup barely helped. We’re now shipping a lightweight, isolated plugin environment that starts on demand while strictly capping CPU and memory usage. In testing, startup times dropped 12x—from 1.44 seconds to 120 milliseconds—and memory per plugin fell from 92 MB to about 4 MB, with processing speed within 8% of before. The main catch: 4 enterprise customers use Python plugins with incompatible native libraries. We’re keeping a small fallback pool for them until a Q3 migration, while gradually rolling out to the other 94% over 10 days—reclaiming most of that $18k/month with instant rollback if needed.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1474,
+  "completion_tokens": 3804,
+  "latency_s": 38.7,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

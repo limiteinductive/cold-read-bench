@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C15__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It duplicates certain search calls; the note does not explain how duplication lowers latency. In testing, the first prototype picked calls to duplicate by method name, so a misnamed inventory call that actually reserves stock got duplicated, causing rare double reservations in staging.",
+        "correct": false,
+        "reason": "It captures the staging bug but omits the 45 ms backup trigger, the first-response-wins mechanism, the 1.8% duplicate reservation rate, and the new restriction to reads explicitly marked safe to repea"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Call duplication restricted to calls explicitly marked safe to repeat, with a budget capping duplicate traffic at 10%. It ships behind a staged rollout with an instant off switch.",
+        "correct": false,
+        "reason": "The answer substitutes a 10% traffic cap for the 8% alert threshold, omits the rollout schedule and one-backup-per-request limit, and describes the roughly 10-second shutdown as instant."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, search read p99 drops from 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, at a cost of about 4% extra backend load.",
+        "correct": true,
+        "reason": "The answer gives the same latency reductions and approximately the same backend load cost; omitting the rejected 15 ms trigger does not change that core trade-off."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A budget caps duplicate traffic at 10%, so a real outage can't become a retry storm.",
+        "correct": false,
+        "reason": "It captures the 10% cap but omits the key behavior: during a broad slowdown, each client exhausts its budget and stops sending backup requests."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our first prototype chose which calls to duplicate by method name.",
+      "failing_quote_verified": true,
+      "reason": "The note jumps into \"duplicating calls\" without ever saying what the prototype is or why sending duplicate requests would cut search latency, so Omar cannot connect the mechanism to the fix or the p99 gains.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our first prototype chose which calls to duplicate by method name.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that duplication means sending a backup request and using the faster response, so Omar cannot tell why calls are being duplicated or how that reduces search latency.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "so a real outage can't become a retry storm",
+        "why": "The budget limits traffic from hedged attempts during an outage. It does not guarantee that an outage cannot trigger a retry storm through other mechanisms."
+      },
+      {
+        "exact_quote": "an instant off switch",
+        "why": "The transcript says the rollback takes effect across all clients within 10 seconds, not instantly."
+      }
+    ]
+  }
+}

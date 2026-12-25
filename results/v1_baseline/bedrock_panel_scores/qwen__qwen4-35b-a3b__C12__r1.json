@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C12__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The scorer was reading the wrong position in padded sequences. It effectively scored trailing padding instead of the end of the real answer, which made long boilerplate look better than concise correct answers. The note does not say what caused it to start doing this.",
+        "correct": false,
+        "reason": "The answer identifies scoring at a padding position but omits the tokenizer change that made the padding and end-of-answer tokens identical and triggered the bug."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the frozen 200-prompt set, humans preferred concise answers 164/200. The buggy scorer preferred verbose answers 142/200. The fixed scorer prefers concise answers 151/200, matching its prior behavior. The 68% auto-win result is being quarantined.",
+        "correct": false,
+        "reason": "The answer captures the frozen-set reversal and recovery but leaves out that the faulty scorer itself produced the 68.1% win rate against the supervised model, not a human correctness judgment."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A policy is still needed for examples that are missing a clean end-of-answer marker.",
+        "correct": false,
+        "reason": "It identifies the need for a policy but omits that length-truncated answers were excluded from the audit and that the unresolved choice is whether to drop them or score them differently."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We’re quarantining the 68% auto-win result, rescoring/rebuilding pairs",
+      "failing_quote_verified": true,
+      "reason": "The \"68% auto-win result\" and \"pairs\" are dropped cold without saying what was won against what or which pairs, and \"the prior behavior\" and the closing \"still need policy\" are similarly unexplained, so Tessa must guess at the referents.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the 68% auto-win result",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the 68% auto-win result measured or what the checkpoint was compared against, leaving a cold reader unable to interpret that key quarantined result.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

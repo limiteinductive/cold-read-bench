@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C22__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Elena — quick heads-up on Dec 1 and what's changing before Jan 1.\n\nOn the 1st, our billing system processed a huge month-end batch of invoices starting at midnight, and customer upgrades got stuck behind it — some waited up to ~45 minutes for new seats/features. The AR dashboard lagged about an hour for the same reason. Nothing was lost; everything caught up.\n\nBefore Jan 1 we're putting upgrades on a fast lane so they process in seconds even during month-end batches. Invoice processing will still take up to ~an hour on the 1st, so the AR dashboard may lag again that morning — expected, not a problem. Upgrade revenue shouldn't be affected; upgrades will show up promptly.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1006,
+  "completion_tokens": 1406,
+  "latency_s": 5.85,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

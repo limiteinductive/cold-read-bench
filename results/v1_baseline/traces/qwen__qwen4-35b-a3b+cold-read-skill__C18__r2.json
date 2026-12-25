@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C18__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "At yesterday’s peak, our edge rate limiter was using the shared Redis service too heavily: about 180k requests/sec drove it to 84% CPU, and checking every request synchronously added roughly 3.8 ms to customer-facing p99 latency.\n\nWe’re shipping a safer batching approach: each edge pod leases a small local allowance, enforces it in-process, and only refills from the shared service periodically. Small tenants with low limits bypass this and keep exact per-request checks.\n\nIn load tests, shared-service traffic dropped about 94%, CPU fell from 84% to about 11%, and added latency dropped from 3.8 ms to about 0.18 ms.\n\nMain caveat: batching can let bursty traffic exceed the intended limit by up to about 8.5% for eligible high-volume tenants, so we’ll validate in shadow mode first, then ramp gradually with immediate rollback available.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the problem (per-request checks against a shared Redis-backed rate limiter driving 84% CPU and adding 3.8 ms to p99), explains the fix in plain terms (each edge pod leases a local allowance and refills periodically, while small tenants keep exa",
+    "insider_traps_in_note": []
+  }
+}

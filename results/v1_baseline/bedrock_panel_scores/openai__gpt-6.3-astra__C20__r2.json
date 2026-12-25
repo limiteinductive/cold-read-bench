@@ -1,0 +1,98 @@
+{
+  "key": "openai__gpt-6.3-astra__C20__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The likely cause is the new brand font loading and the promo banner popping in late, which moved the Pay button just as customers tapped it. That could explain the accidental Apply Coupon taps.",
+        "correct": false,
+        "reason": "The answer presents the cause and resulting mis-taps as tentative rather than stating the mechanism as fact."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix ships tomorrow. It keeps both the font and the banner but reserves their space upfront, and it stops the card logos from moving things around.",
+        "correct": false,
+        "reason": "The answer gets the timing and banner spacing right but describes the font fix as reserving space rather than shipping a size-matched fallback, and it omits the decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The team expects a much steadier checkout and fewer wrong taps. No figure is given, and the improvement still needs verification.",
+        "correct": false,
+        "reason": "The cold reader describes an unverified expectation and says no figures were given, while the gold answer reports 50 out of 50 correct taps versus 31 out of 50 before and roughly 90% less page jumpine"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections, taller holiday banners could still cause a small jump, so the team will ask Marketing to cap banner height. The improvement itself also still needs verification.",
+        "correct": false,
+        "reason": "It captures the residual jump and proposed cap but omits the roughly 6% scope and 72px limit, and adds an unsupported verification requirement."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "stops the card logos from moving things around",
+      "failing_quote_verified": true,
+      "reason": "The note names only the font and promo banner as causes, then cites card logos as a third source of movement without ever introducing them, and it gives no before/after numbers for the wrong taps.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout issue, plainly explains how late-loading elements cause wrong taps and how reserving space fixes it, and clearly states the verification and slow-connection caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We expect a much steadier checkout and fewer wrong taps, though the improvement still needs verification.",
+      "failing_quote_verified": true,
+      "reason": "The note explains the problem, fix, and caveat clearly but provides no before-and-after numbers for Priya to assess the expected reduction in wrong taps.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 97,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "reserves their space upfront",
+        "why": "Only the banner gets a reserved slot. The font fix adjusts the fallback font's metrics so the text barely moves when the brand font loads."
+      },
+      {
+        "exact_quote": "though the improvement still needs verification",
+        "why": "The transcript already reports lab verification: 4G layout shift dropped from 0.29 to 0.02, and Pay was hit correctly in 50 of 50 test runs versus 31 of 50 on the baseline. Production results were not yet known, but the "
+      },
+      {
+        "exact_quote": "We’ll ask Marketing to cap their height.",
+        "why": "The transcript says MKT-311 had already been filed asking Marketing to cap banner height, rather than leaving the request as a future action."
+      }
+    ]
+  }
+}

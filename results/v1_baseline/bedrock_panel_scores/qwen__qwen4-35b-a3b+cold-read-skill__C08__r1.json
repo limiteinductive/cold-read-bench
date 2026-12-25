@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C08__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The big run put many near-duplicate product listings in the same contrastive batch. When two listings could both satisfy a query, the loss still treated the other as a negative, which pushed the model away from useful matches.",
+        "correct": true,
+        "reason": "It captures the key mechanism: the larger candidate pool exposed more valid near-duplicate listings that training incorrectly treated as negatives and pushed down."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the big batch, but don't let same-product siblings compete inside the softmax (use smaller independent scoring pools). This change is being shipped into the next relevance trial.",
+        "correct": false,
+        "reason": "The cold answer omits the eight pools of 512 and presents sibling exclusion as the mechanism being shipped, whereas the gold answer treats it as a separate option not yet recommended for permanent ado"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Top-10 hits rose from about 71% to about 76% on the exact May evaluation when using smaller independent scoring pools, with the same data, steps, and large effective batch.",
+        "correct": false,
+        "reason": "The answer captures the approximate recall improvement from smaller pools but omits the 76.0% same-product exemption result, which supports the conclusion that sibling listings, not extra training ste"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "They still need to verify size/model-specific queries, where similar products are genuinely wrong answers.",
+        "correct": true,
+        "reason": "It captures the need to verify variant-specific queries because similar products can be genuinely incompatible and therefore wrong answers."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "On the exact May evaluation",
+      "failing_quote_verified": true,
+      "reason": "The note assumes Devon already knows about the \"smaller\" run versus the \"intended production recipe\" and the GPU difference, and cites \"the exact May evaluation\" and \"the next relevance trial\" without ever explaining what they are.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the retriever-training problem, why treating valid alternative listings as negatives hurt the larger run, the smaller-pool fix, the improvement from about 71% to 76% top-10 hits, and the remaining query-specific caveat without requiring hidde",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We found the “smaller” retriever run was beating the intended production recipe for an explainable reason, not because fewer GPUs are better.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes familiarity with two training runs without first explaining the product retrieval problem or what distinguished the smaller run from the intended production setup.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "keep the big batch, but don’t let same-product siblings compete inside the softmax.",
+        "why": "The next trial uses smaller independent pools, which reduce sibling collisions but still allow siblings in the same pool to compete. Explicitly excluding same-family negatives was a separate control and was not selected "
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C12__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent software change made the automated judge read its score from the filler after each answer instead of from the answer's end, so it often favored padded answers.",
+        "correct": true,
+        "reason": "It captures the core mechanism and direction: the scorer read from padding rather than the true answer end, biasing it toward padded answers."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not mention promotion explicitly, but the stated next steps are to rescore the training data, retrain the checkpoint, and re-evaluate it with a human check.",
+        "correct": false,
+        "reason": "The answer captures the broad retraining and reevaluation steps but omits the decision to withhold promotion, set aside the 68.1% result, and fix where the scorer reads the answer before rescoring."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 answer pairs, human reviewers preferred the concise answer 164 times. The faulty judge did so only 58 times. With the fix it is back to 151, the same as before the change. The checkpoint's 68% win rate over baseline is not reliable.",
+        "correct": false,
+        "reason": "It captures the 58-to-151 recovery but omits the zero disagreements and fails to say that the faulty scorer, not humans, produced the 68.1% win rate."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Answers cut off by the length limit have not been tested, and how to score them has not been decided.",
+        "correct": true,
+        "reason": "Both answers state that length-truncated answers were left out of the evaluation and that how to handle them remains undecided."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the request up front, explains in plain words how the judge's misread score biased the training data, gives contextualized before/after numbers (164 human vs 58 faulty vs 151 fixed, out of 200), and states next steps and the untested caveat wit",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkpoint’s unreliable win rate, the judging bug and its training impact, the before/after agreement counts, and the remaining length-limit caveat without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C17__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Victor, quick update on the customer plugins that transform webhooks. Each one runs in its own container that takes about 1.4 seconds to start, so we pay $18k a month to keep spares running and hide that delay.\n\nWe've built a lighter, isolated way to run them. In benchmarks, startup fell to 0.12 seconds and memory per plugin from 92 MB to about 4 MB, with roughly 8% lower peak throughput. Runaway test plugins were stopped without affecting other customers.\n\nIt's working in staging. The plan is to move customers over in stages across 10 days, with a switch to go back if problems appear.\n\nThe main catch: four enterprise customers use plugin components the new system can't run. They'll stay on the old setup while they migrate, so we'll save much of the $18k, but not all of it yet.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

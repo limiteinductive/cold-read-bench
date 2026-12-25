@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C05__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent networking upgrade caused routine security certificate renewals to interrupt live connections, and all servers were renewing at the same time (14:02 UTC daily).",
+        "correct": true,
+        "reason": "The answer captures the core causal chain: after the networking upgrade, synchronized certificate renewals disconnected live streams across the fleet at 14:02 UTC daily."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The networking upgrade was rolled back this morning, and certificate renewals were configured to spread out over six hours.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that renewals no longer disrupt open connections and that client-side retries helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Since Thursday, market-data subscribers disconnected fleet-wide at 14:02 UTC each day, missing about three seconds of ticks each time. The fix worked: today's 14:02 window passed with zero subscriber disconnects.",
+        "correct": true,
+        "reason": "Both answers report daily fleet-wide disconnects that cost subscribers about three seconds of data and confirm that the next 14:02 renewal caused no disconnects after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Subscribers reconnect automatically but still cannot recover missed ticks, so future interruptions could cause data gaps until that capability is added. A permanent networking fix and a certificate reliability improvement (after January 4) are also still pending.",
+        "correct": false,
+        "reason": "The cold reader focuses on missed data and mentions a pending certificate fix but omits the core risk: two consecutive renewal failures on one server could let its certificate expire and break secure "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product and symptom up front, explains in plain words why the upgrade plus simultaneous certificate renewals caused the daily fleet-wide disconnect, and gives the fix, the before/after result and the remaining caveat without unexplained jar",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the market-data disconnect issue, explains the simultaneous certificate-renewal cause, describes the rollback and staggered-renewal fix with a zero-disconnect result, and states the unrecoverable-tick caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

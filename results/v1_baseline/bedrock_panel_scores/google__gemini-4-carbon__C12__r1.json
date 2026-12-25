@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-carbon__C12__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent update made the automated judge mistake empty padding for the end of an answer. Shorter answers had more padding, which lowered their scores, so the judge favored wordy boilerplate.",
+        "correct": true,
+        "reason": "The cold answer captures that the update caused the scorer to treat padding as the answer end, penalizing shorter answers with more padding and favoring verbose ones."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "This model is not being promoted: it is being scrapped and held from human review. The team will keep the existing judge weights, rescore the training data with the fixed judge, retrain, and re-evaluate. A rule for truncated outputs is also still needed.",
+        "correct": false,
+        "reason": "The gold answer calls for withholding promotion pending a corrected evaluation with a human check, not scrapping the model or withholding it from human review, and the cold answer omits rebuilding the"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 benchmark prompts, humans preferred the concise answer 164 times. The bugged judge picked concise only 58 times; the fixed judge picked it 151 times, exactly matching the prior baseline. The bug also inflated the automated win rate to 68.1%.",
+        "correct": false,
+        "reason": "The answer matches the 58 and 151 counts but does not establish zero pairwise disagreements, adds an unsupported human-preference count, and claims inflation where the gold only attributes the 68.1% r"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A rule for handling truncated outputs, because the fix rejects answers cut off by length limits.",
+        "correct": false,
+        "reason": "It identifies truncated outputs as the issue, but claims the fix rejects them rather than stating that they were excluded from the audit and the team has yet to decide whether to drop them or score th"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front (new model held from human review over a scoring bug), explains in plain words why padding penalised short answers and skewed the judge, gives clear numbers (58 vs 151 of 200, against 164 human), and states the next steps and",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the model-review hold, explains the padding-related scoring bias, quantifies the judge’s improvement from 58 to 151 concise picks against 164 human preferences, and states the retraining plan and truncated-output caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we’re holding the new model from human review",
+        "why": "The transcript recommends quarantining the automated result and rerunning evaluation with a human check. It does not establish that human review was put on hold."
+      },
+      {
+        "exact_quote": "Shorter answers had more padding, hurting their scores",
+        "why": "The audit showed that faulty pooling made the judge choose concise answers less often. It did not establish that extra padding lowered shorter answers’ scores across the audited pairs."
+      },
+      {
+        "exact_quote": "inflating the automated win rate to 68.1%",
+        "why": "The faulty judge reported a 68.1% win rate against the supervised policy, but no corrected win rate was measured. The transcript establishes that the result is unreliable, not that the bug inflated it."
+      },
+      {
+        "exact_quote": "we’re scrapping this model",
+        "why": "The transcript recommends rescoring the stored candidates, rebuilding the labels, and rerunning DPO from the supervised checkpoint. It does not record a decision to discard the current model."
+      },
+      {
+        "exact_quote": "the fix rejects answers cut off by length limits",
+        "why": "The endpoint assertion rejects truncated answers only if they lack an end-of-answer token. The audit excluded truncated answers and did not establish that the fix rejects all of them."
+      }
+    ]
+  }
+}

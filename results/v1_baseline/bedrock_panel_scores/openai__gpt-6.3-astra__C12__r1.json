@@ -1,0 +1,81 @@
+{
+  "key": "openai__gpt-6.3-astra__C12__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After a tokenizer update, the automated judge was reading the padding after answers instead of the answers' actual endpoints, which favored longer, padded-out responses.",
+        "correct": true,
+        "reason": "It captures the core mechanism and direction: after the tokenizer update, the scorer read from padding rather than the true answer endpoint, favoring longer answers."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not mention promotion explicitly. The planned steps are to rescore the saved answers with the fixed (existing) judge, rebuild the training preferences, retrain plum-22, and repeat evaluation with human review, since the 68.1% automated win rate is unreliable. Scoring of answers cut off by the length limit also still needs validating.",
+        "correct": false,
+        "reason": "The answer captures the unreliable score and most remediation steps, but omits the explicit decision not to promote and the requirement to retrain from the supervised checkpoint."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 previously reviewed examples, the judge preferred the concise answer 58 times before the fix and 151 times after it, which exactly matches its behavior before the tokenizer update. Human reviewers preferred the concise answer 164 times. The reported 68.1% automated win rate is unreliable.",
+        "correct": false,
+        "reason": "The answer matches the 58-to-151 counts but does not establish zero pairwise disagreements or attribute the 68.1% rate to the faulty scorer’s 681 wins in 1,000 comparisons against the supervised model"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "How answers cut off by the length limit are scored still needs to be validated.",
+        "correct": false,
+        "reason": "The cold answer frames the issue as validating scoring, but the unresolved decision is whether to exclude truncated answers or score them differently."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front (a scoring bug in plum-22's training and evaluation), explains the cause and its effect in plain words without tokenizer jargon, gives self-contained before/after numbers against a human baseline, and states the next steps an",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the plum-22 scoring bug, explains the tokenizer-related cause and resulting length bias, quantifies the judge’s before/after behavior against human reviewers, and clearly states the remediation, unreliable evaluation metric, and remaining trunc",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

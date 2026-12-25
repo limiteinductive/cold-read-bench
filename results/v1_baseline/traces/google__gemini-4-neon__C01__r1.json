@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C01__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Alex — update on the missing invoice events since Tuesday 8 AM.\n\nTuesday’s messaging upgrade made quiet invoice queues move between servers every 30 seconds instead of 5 minutes. Each move triggered a bug that undersized our duplicate-checker, falsely dropping ~40% of traffic on two queues (~8% of all invoices).\n\nAround noon, we restored the 5-minute timing—cutting false drops from ~40% back to the normal 0.2%—and shipped a permanent fix to our main clusters at 3:30 PM.\n\nTwo catches: we can replay the ~61,000 missed messages before they expire Friday 8 AM, but ~300 genuine duplicates will come too, so consumers must ignore duplicate invoice IDs. Also, the billing cluster is frozen until Jan 6; its workaround won't survive a restart, so we're adding alerts until we patch it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1889,
+  "completion_tokens": 3523,
+  "latency_s": 36.7,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

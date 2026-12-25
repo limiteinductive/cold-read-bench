@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C09__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Training update: lengthening sequences from 8k to 32k pushed some late-layer channels past what our low-precision format can hold, and a stale scaling factor turned the overflow into invalid values instead of clipping them. Skipped updates made the loss chart look fine (2.2 → 2.1) while alerts piled up and one checkpoint never saved. Hardware, network, and learning rate are ruled out — it reproduced on another machine with the optimizer off.\n\nShipping a narrow fix: everything stays low-precision except the residual gate projections in late layers, which move to higher precision. Fresh per-block scales replay the failing batch cleanly — loss 2.207 instead of invalid values, 0 of 64 test packs errored versus 7 before. Cost is ~2% slower: 3110 vs 3180 tokens/s/GPU. Rolled back to the verified pre-ramp save; no blanket precision downgrade for the two-week run.\n\nCaveat: only the first 64 packs at 32k are tested. The next jump to 64k is untested, so overflow logging stays on through it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1095,
+  "completion_tokens": 3614,
+  "latency_s": 16.82,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

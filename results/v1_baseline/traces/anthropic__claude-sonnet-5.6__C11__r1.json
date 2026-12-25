@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C11__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Rami, agent conversations on birch-9 are slow to start responding after each tool call. Monday's increase in simultaneous requests, from 24 to 64, leaves too little room to keep conversation history between calls, so the server reprocesses it. Our standard benchmark missed this because it skips the pauses.\n\nI recommend returning to 24 and keeping Tuesday's software update. This isn't shipped yet. In a replay of Monday's traffic on that update, the wait for first output (95% of follow-up turns were faster) fell from 1.9 to 0.5 seconds. Reused history rose from 34% to 86%, with only slightly longer queuing.\n\nThe catch: we tested up to 11 requests per second, but the forecast burst is 16. Test that before committing launch capacity or replica counts.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

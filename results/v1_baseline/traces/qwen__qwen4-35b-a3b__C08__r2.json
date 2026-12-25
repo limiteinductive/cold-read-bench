@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C08__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Quick update: the “smaller” retrieval setup looked better because the big-batch recipe was too aggressive about negatives. It used every other item in a 4,096-item batch as a negative, including relistings or close variants of the same product family that can legitimately answer the query. On the fixed May exact eval, the better setup raised top-10 hit rate from about 71% to 77%. A control confirmed the main issue was negative-pool width, not just extra training steps. We’re moving to the version that keeps the large optimizer batch but splits the contrastive loss into 512-item pools, while keeping unrelated hard negatives and using the standard eval. Caveat: we should still check size/spec-sensitive queries before treating this as fully safe.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1172,
+  "completion_tokens": 767,
+  "latency_s": 4.01,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

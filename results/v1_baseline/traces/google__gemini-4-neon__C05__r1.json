@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C05__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Kenji — quick update on the daily 14:02 UTC tickstream disconnects (INC-3412).\n\nA Tuesday networking update changed how security certificates refresh, accidentally forcing active connections to close during renewals. Because Wednesday's system-wide security reset aligned every server's daily renewal to 14:02 UTC, all subscribers disconnected simultaneously and lost ~3 seconds of market data each day.\n\nToday we rolled back that networking update and staggered renewals across a 6-hour window. At 14:02 UTC, forced connection drops fell from ~1,870 per server to zero, with no tickstream disconnects.\n\nTwo caveats: the rollback brings back a rare certificate-renewal glitch (we're alerting early until a permanent fix ships after the Jan 4 freeze), and tickstream still can't resume mid-stream—so future deploys or restarts will still cause brief gaps.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1452,
+  "completion_tokens": 3107,
+  "latency_s": 28.7,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

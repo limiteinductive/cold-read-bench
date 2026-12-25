@@ -1,0 +1,94 @@
+{
+  "key": "anthropic__claude-opus-5.5__C15__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a read takes over 45 ms, the client sends a backup request to another server and uses whichever answers first. In testing, an early version accidentally double-reserved inventory, so it now applies only to calls explicitly marked safe to repeat.",
+        "correct": true,
+        "reason": "It captures the 45 ms backup-read mechanism, the first-response rule, and the duplicate reservations that led to restricting hedging to reads explicitly marked safe to repeat."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping is a backup-request mechanism for slow reads (over 45 ms), limited to calls marked safe to repeat. It is being rolled out gradually and can be switched off instantly. Specific rollout stages and the switch-off mechanism are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the one-backup limit, rollout schedule, and alert threshold, and calls shutoff instant instead of specifying that the live-config flag disables it within about 10 seconds without a de"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging only, the slowest 1% of requests dropped from 312 ms to 131 ms and the slowest 0.1% from 890 ms to 245 ms, at a cost of about 4% extra backend traffic.",
+        "correct": false,
+        "reason": "The latency figures and approximate load cost match, but the answer omits the decision to reject the 15 ms trigger because it added about 28.6% load for little extra improvement."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A safety cap disables the backup requests during broad outages. Details of the cap are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer mentions a safety cap but leaves out the per-client 10% traffic budget and the fact that exhausting it shuts off backup requests."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (search latency against a 250 ms target), explains the cause, the backup-request fix, the before/after numbers, the traffic cost, and the staging-only caveat in plain words, with no unexplained jargon, IDs, or callbacks.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains the delayed-retry cause and backup-request fix in plain language, and provides understandable before/after metrics, safety restrictions, and staging caveats.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "uses whichever answers first",
+        "why": "The first non-retriable response wins. An earlier retriable response does not end the race."
+      },
+      {
+        "exact_quote": "results are from staging only",
+        "why": "The transcript confirms staging load testing and a staging replay, but does not establish that all benchmark results came exclusively from staging."
+      },
+      {
+        "exact_quote": "can switch it off instantly",
+        "why": "Rollback requires no deploy, but the configuration change can take up to 10 seconds to reach all clients."
+      }
+    ]
+  }
+}

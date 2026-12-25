@@ -1,0 +1,85 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C12__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After a text-processing update, the automated judge often scored the wrong position in an answer, which rewarded padded responses.",
+        "correct": false,
+        "reason": "It mentions scoring the wrong position but omits that the tokenizer made padding indistinguishable from the end token, causing the scorer to read farther past the real end for shorter answers."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not mention promotion explicitly. The stated next steps are to rescore the training examples, retrain the model from its earlier starting point, and evaluate again, including human review. The reported 68.1% win rate should be disregarded.",
+        "correct": false,
+        "reason": "The answer captures the need to discard the 68.1% result, retrain, and re-evaluate, but omits the decision not to promote, the key fix to where the scorer reads the answer, and the need to rebuild the"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 finance questions, human reviewers preferred the concise answer 164 times. The judge preferred it 151 times before the update, 58 times with the bug, and 151 times again with the fix. The reported 68.1% win rate over the predecessor is not trustworthy.",
+        "correct": false,
+        "reason": "It matches the 151→58→151 counts but omits zero disagreements and does not state the key point that the 68.1% was measured by the faulty scorer, not by humans."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Answers cut off by the length limit were excluded from the check. The team still needs to decide whether to drop them or score them differently.",
+        "correct": true,
+        "reason": "Both answers say length-truncated responses were excluded from the audit and that the team has yet to decide whether to drop them or score them differently."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by saying which number to disregard and why, explains in plain words that the judge misread answers and was used for both training selection and grading, and gives clear before/bug/fix numbers against a human baseline, next steps and an understa",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "After a text-processing update, our automated judge often scored the wrong position in an answer, rewarding padded responses.",
+      "failing_quote_verified": true,
+      "reason": "The central bug is not self-contained: Tessa cannot tell what “scored the wrong position” means or why that text-processing error would reward padded responses.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "After a text-processing update, our automated judge often scored the wrong position in an answer, rewarding padded responses.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what position the judge should score, why scoring the wrong position favored padded answers, or how the fix corrected that behavior.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

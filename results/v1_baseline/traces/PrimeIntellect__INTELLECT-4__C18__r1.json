@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C18__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "At yesterday's peak traffic, our edge proxies' per-request rate-limit checks were pushing Redis to 84% CPU and adding 3.8 ms delay to every request. We built a prototype that lets each proxy borrow a chunk of quota locally instead of consulting Redis on every request. Load tests at peak traffic: Redis CPU down from 84% to 11%, added delay down from 3.8 ms to under 0.2 ms per request. One caveat: small free-tier tenants (under 600 requests per minute) could be over-admitted up to 12x because every proxy borrows quota at once, so those tenants keep the old direct-to-Redis path. Rollout: shadow mode for 24 hours to verify real-world behavior, then gradual enforcement with instant rollback if over-admission exceeds 10%.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1341,
+  "completion_tokens": 1325,
+  "latency_s": 5.8,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

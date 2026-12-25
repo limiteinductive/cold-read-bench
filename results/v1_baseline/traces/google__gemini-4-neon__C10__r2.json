@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C10__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Chris—quick update on the boat model's 84% accuracy jump with the new JPEG decoder: it was a reporting bug, not a real gain.\n\nOur dashboard only logged one-eighth of the validation set—the sunny dock cameras—excluding harder night scenes. Across all 8,000 validation images, true accuracy is 76.5%, versus our 78% baseline. Meanwhile, uneven training files caused one GPU to repeat photos while skipping ~23,000 of 307,200 training images each pass.\n\nWe're shipping a fix to report full validation scores, rebalancing the files so every training image is seen once, and rerunning both decoders cleanly.\n\nOne caveat: exact duplicate images aren't leaking between training and validation, but we still need to check for near-identical frames from the same boat sequences.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1163,
+  "completion_tokens": 2777,
+  "latency_s": 23.47,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

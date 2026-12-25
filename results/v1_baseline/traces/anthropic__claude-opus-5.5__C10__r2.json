@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C10__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chris, the 84% on the dashboard for the new JPEG decoder run isn't a real gain. That number came from only one-eighth of the validation set, the sunny-dock camera, which is the easiest. Scored on all 8,000 validation images, the run gets 76.5%, versus 78% for the old recipe on the same full check.\n\nTraining was also uneven. One GPU kept re-reading a small slice of data while about 23,000 training images went unseen each epoch.\n\nWe've changed the logging so it combines results from all eight GPUs, and we've repacked the training data so every image is seen exactly once per epoch.\n\nNext, we'll rerun both decoders on this setup for a fair comparison. One caveat is that near-identical boat frames could still be split across training and validation, which needs a separate check.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1483,
+  "completion_tokens": 657,
+  "latency_s": 8.32,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

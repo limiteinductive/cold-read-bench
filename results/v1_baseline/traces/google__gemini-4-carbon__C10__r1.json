@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C10__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Chris — quick update on `sail-38`: the new JPEG decoder didn't gain six points. The 84% curve was a logging bug: live validation only scored 1,000 sunny-dock images, omitting harder night cameras. Across all 8,000 validation images, true accuracy is 76.5% versus our 78% baseline.\n\nOur recent timeout fix also skewed training: uneven file sizes made one GPU repeat images while cutting others short, showing the model 284,160 unique images per pass instead of all 307,200.\n\nWe're shipping rebalanced files for full single-pass coverage and a fix to score all 8,000 validation images live, setting `sail-38` aside, and rerunning both decoders head-to-head. Main caveat: we confirmed zero exact image duplicates between train and validation, but still need a separate audit for near-identical consecutive boat frames across splits.",
+  "finish_reason": "STOP",
+  "error": ""
+}

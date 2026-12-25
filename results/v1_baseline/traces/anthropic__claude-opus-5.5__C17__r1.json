@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C17__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Victor, a quick update on webhook plugins. Customer plugins currently run in containers that take about 1.4 seconds to start, so we pay roughly $18k/month to keep spare containers running just to hide that delay. We tested a lighter sandbox that runs plugins directly inside our service. Startup dropped from 1.4 seconds to about 0.12 seconds, memory per plugin fell from about 92 MB to 4 MB, and throughput stays within 8% of today. Runaway plugins are stopped in under 2 ms without affecting other customers. The catch is that 4 enterprise customers use add-ons the new sandbox can't run, so they stay on a small container pool until a Q3 migration. Everyone else moves over in stages across 10 days, with one-switch rollback.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2064,
+  "completion_tokens": 868,
+  "latency_s": 9.13,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

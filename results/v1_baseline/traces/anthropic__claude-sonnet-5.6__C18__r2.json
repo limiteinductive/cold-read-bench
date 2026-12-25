@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C18__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Grace, at yesterday's traffic peak, our central rate-limit database hit 84% processor load, and checking it on every request added 3.8 milliseconds of delay for the slowest 1%.\n\nWe plan to let each front-end server reserve small batches of a customer's allowance and count them locally. In load tests, database load fell to about 11%, and added delay fell to 0.18 milliseconds.\n\nThe catch: during bursts, some customers can exceed their limits, by about 8.5% in testing. Testing also showed small customers could get nearly 12 times their limit, so those under 600 requests per minute will keep the exact, slower check.\n\nThis isn't enforced in production yet. We'll first observe it for 24 hours, then expand gradually if excess stays within 10%. We can switch it off instantly.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

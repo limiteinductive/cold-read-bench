@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C11__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Rami — quick update on Birch-9: the slowdown was not the new tokenizer image. The issue came from raising the serving admission limit from 24 to 64. With long finance conversations, that let too many active requests compete for cached context, so after a tool call the model often had to reread most of the conversation instead of reusing it. In replay, the old limit of 24 kept first response time around 0.5 seconds at p95; the new limit pushed it to about 1.9 seconds. We’re shipping the return to 24 now while keeping the current image. Remaining caveat: our replay covered up to 11 requests/sec, but launch may hit 16, so we still need a burst test before promising latency.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1239,
+  "completion_tokens": 439,
+  "latency_s": 1.44,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

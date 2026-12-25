@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C06__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Lena, quick update on this morning's checkout slowdown.\n\n**What happened:** A report query ran for 31 hours on the analytics replica (ana-ro-2). That stopped the main database from doing its routine cleanup, which fell weeks behind. This morning the database forced an emergency cleanup, it collided with a deploy, and checkout slowed from 12 milliseconds to 9 seconds.\n\n**What we changed:** The analytics replica can no longer hold up cleanup on the main database. Checkout is back to 28ms, and should return to normal around 8pm when cleanup finishes.\n\n**The catch:** Report queries on ana-ro-2 can now be cancelled after about 30 minutes, so your 6-hour nightly export will likely fail, especially tonight. Can we talk about a dedicated replica or snapshot-based export for it?",
+  "finish_reason": "stop",
+  "prompt_tokens": 2099,
+  "completion_tokens": 522,
+  "latency_s": 5.79,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

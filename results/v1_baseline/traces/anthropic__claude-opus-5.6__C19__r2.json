@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C19__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana, your agents were right: \"similar tickets\" has been surfacing junk on long tickets. A recent change stopped removing email headers, quoted replies and legal footers, so the search was matching tickets on that boilerplate instead of the customer's actual problem.\n\nWe have a fix, and we're refreshing all 1.9 million tickets with it this weekend. From Monday, long tickets should bring up relevant matches again, about as good as before the pilot. Agents don't need to do anything differently.\n\nWe also tested an extra step that improves results further, but it's too slow for now, so we'll revisit it next quarter.\n\nOne thing to watch for: if a customer pastes in a long error log, we may occasionally mistake it for a quoted reply and ignore it. If matches look off on one of those, please send me the ticket number.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

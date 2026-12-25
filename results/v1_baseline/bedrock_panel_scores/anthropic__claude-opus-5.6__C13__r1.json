@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C13__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (about 4% of production queries) can open too many files at once with the new method. Those queries automatically use a backup method that needs about 1.9 GB, still under the 4 GB limit.",
+        "correct": false,
+        "reason": "It captures the open-file problem and automatic fallback, but omits the per-column, per-partition handle allocation and the fix that shares file handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new way of reading files for the query service that avoids most of the memory copying. It is not live yet; once merged it goes to 10% of analytics servers for 48 hours before expanding, and it can be switched off quickly if needed.",
+        "correct": false,
+        "reason": "The answer changes the canary from 10% of traffic to 10% of servers and omits the monitoring, the 50% and 100% rollout stages, and instant rollback via the feature flag without restarts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging, peak memory fell from about 4.8 GB to about 1.4 GB, and 95th-percentile scan time dropped from about 18 seconds to 11 seconds.",
+        "correct": true,
+        "reason": "The rounded before-and-after figures preserve the core result: roughly 3.4× lower peak memory and a 39% reduction in p95 scan time, despite omitting the workload and using GB instead of GiB."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables (about 4% of production queries) can open too many files at once with the new method, so they fall back to a backup method that uses about 1.9 GB instead of about 1.4 GB, still well under the limit.",
+        "correct": false,
+        "reason": "The answer captures the fallback rate and higher memory use versus the new path, but being under the limit does not establish that the fallback uses far less memory than the old 4.76 GiB path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the crashing billing exports up front, gives the 4.8 GB vs 4 GB limit that explains the crash, and states the fix, before/after numbers, wide-table fallback and rollout plan in plain English with no unexplained IDs or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-export crashes, explains the memory-limit cause and copying fix, and provides clear before/after results, a wide-table fallback, and rollout caveats without requiring session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The main catch is that very wide tables, about 4% of production queries, can open too many files at once this way. Those will automatically use a backup method that needs about 1.9 GB, still well under the limit.",
+        "why": "The transcript says about 4% of production scans use the backup reader, not that about 4% query very wide tables. The backup is triggered when the number of columns requested times the number of partition files exceeds 2"
+      }
+    ]
+  }
+}

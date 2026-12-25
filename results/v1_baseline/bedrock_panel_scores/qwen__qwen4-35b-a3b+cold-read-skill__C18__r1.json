@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C18__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each proxy reserves a small local allowance and syncs with the central limiter less often, instead of checking it on every request. Low-volume tenants stay on the exact central path to avoid over-admission.",
+        "correct": true,
+        "reason": "It captures both the use of proxy-local allowances to avoid per-request central checks and the decision to keep low-volume tenants on the central path to prevent over-admission."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "First observed in production without enforcing, then ramped gradually, with instant rollback available. The specific rollback mechanism and ramp stages are not stated.",
+        "correct": false,
+        "reason": "It captures the general rollout sequence and instant rollback but omits the 24-hour shadow period, the 10% over-admission threshold, the staged 48-hour ramp, and the live config change that restores t"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added latency dropped from 3.8 ms to about 0.18 ms, central limiter calls fell 94%, and limiter CPU fell from 84% to 11%.",
+        "correct": true,
+        "reason": "The answer preserves the latency endpoints, the 94% reduction in central limiter load, and the CPU drop, despite omitting the p99 label and absolute operation rates."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes, local batching can allow modest burst overshoot, but the exact amount is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer acknowledges modest overshoot but says the amount is NOT_STATED, omitting the 8.5% worst-case figure and the rejected setting's 34% overshoot."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (a per-request rate limiter check costing latency and CPU), explains the fix in plain words, gives self-contained before/after numbers, and states the burst-overshoot caveat and rollout plan without unexplained IDs, flag names, or j",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the proxy rate-limiter latency and CPU problem, explains how local allowances reduce central checks, and provides before/after metrics plus the burst-overshoot caveat and cautious rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 111,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "adding 3.8 ms to worst-case latency",
+        "why": "The transcript reports 3.8 ms of added p99 latency, not worst-case (maximum) latency."
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C23__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The traffic split wasn't really 50/50: far more bots ended up in the new-pricing group than the old one, and some of them auto-filled the trial signup form, inflating conversions.",
+        "correct": false,
+        "reason": "The cold answer blames inflated conversions on bot signups, whereas the gold answer says uneven bot removal after assignment skewed the group split to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "Once cleaned up, the effect shrinks to roughly nothing.",
+        "correct": true,
+        "reason": "The answer captures the corrected result: the lift shrinks to a level effectively indistinguishable from zero."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "The root cause was fixed (bots are now filtered before assignment) and a clean 14-day test is being rerun starting today, with the earliest readout Jan 9. The new page can stay live, but no claims can be made yet.",
+        "correct": true,
+        "reason": "It captures the core decision to withhold the win claim, filter bots before assignment, and rerun a clean 14-day test with Jan 9 as the earliest readout, though it omits the automatic imbalance alert."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Even the clean test might come back inconclusive. If the real effect is small, 14 days may not be enough to prove it, so the team would either extend the test or accept it's not a big win.",
+        "correct": false,
+        "reason": "The answer captures the risk of an inconclusive rerun but omits the key quantitative contrast: a 14-day test can reliably detect about a 7% lift, not a lift of about 1%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the purpose up front (the pricing result can't be announced at Friday's board update), explains in plain words how bots skewed the split and inflated signups, gives the before/after (+4.2% to roughly nothing), the fix, the rerun timeline, and a",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the pricing-page test, how bot-skewed assignment inflated the apparent +4.2% conversion result, the near-zero cleaned result, the retest plan and timeline, and why the clean test could still be inconclusive.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We fixed the root cause (bots now get filtered before assignment)",
+        "why": "The transcript identifies PR #771 as the fix and records a request to merge it, but does not confirm that it was merged or deployed."
+      },
+      {
+        "exact_quote": "starting today",
+        "why": "The transcript gives Jan 9 as the earliest readout but does not say the rerun starts today."
+      },
+      {
+        "exact_quote": "we'd extend it or accept it's not a big win",
+        "why": "The transcript warns that the rerun may be inconclusive but does not establish a plan to extend it or draw that conclusion."
+      }
+    ]
+  }
+}

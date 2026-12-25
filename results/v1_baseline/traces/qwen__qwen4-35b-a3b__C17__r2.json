@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C17__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Our webhook plugin runners were costing about $18k/month because we kept containers pre-warmed just to hide a 1.44-second cold start. We’re moving most plugins to a lighter, isolated execution model that starts in about 0.12 seconds and uses roughly 4 MB per tenant invocation instead of 92 MB, while keeping throughput close to today’s performance. The rollout is behind a switch so we can move customers gradually and roll back instantly if errors spike. The main catch: four enterprise customers still depend on native libraries that cannot run in the new model, so they stay on the existing container path until they migrate or we find an alternative.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1403,
+  "completion_tokens": 419,
+  "latency_s": 1.54,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

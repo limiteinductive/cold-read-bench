@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C11__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "birch-9 update: the agent's two-second tool pause isn't the bug — it exposes one. Monday's raise of the concurrent-request limit from 24 to 64 lets other requests evict the long finance threads' cached history during tool calls. When the agent returns, the engine re-reads the whole thread before the first token — that's Support's delay. The Tuesday tokenizer image is fine; no rollback needed.\n\nBefore/after: at limit 24, 86% of each thread's history was reused from memory and slowest time-to-first-token was ~500ms. At 64, reuse fell to 34%, ~8,200 tokens re-read per turn, slowest first token ~1.9s. Queue time barely moved — it's re-reading, not waiting.\n\nShipping limit 24, image unchanged. Catch: our replay only proves the fix to 11 requests/sec; the afternoon burst is forecast at 16. Test at 16 before promising launch latency or sizing servers.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1106,
+  "completion_tokens": 7833,
+  "latency_s": 36.86,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

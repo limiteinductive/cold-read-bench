@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C09__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When training length increased from 8,000 to 32,000 tokens, some values exceeded the range the low-precision calculations could handle. Training silently skipped those batches, which made the loss chart look healthier than the run really was.",
+        "correct": true,
+        "reason": "The answer captures the core failure: the 8k-to-32k switch pushed values beyond the low-precision range, and the run silently skipped the affected batches."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from just before the switch (the saved training state was verified intact), using higher precision only for the affected calculations and leaving the most expensive operations unchanged. Keep monitoring and stop on invalid results instead of silently skipping batches.",
+        "correct": true,
+        "reason": "Both specify restarting from the verified pre-switch checkpoint, raising precision only for the affected work, and stopping on invalid values rather than silently skipping data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of the same 64 batches, failures dropped from 7 to zero, at a cost of about a 2% speed penalty compared with previously successful batches.",
+        "correct": true,
+        "reason": "It preserves the drop from 7 failures to zero on the same 64 batches and the roughly 2% throughput cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The jump to 64,000 tokens has not been tested yet.",
+        "correct": true,
+        "reason": "It identifies the jump to a 64,000-token context as untested, which is the key point the question asks for."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (longer 32,000-token training overflowed low-precision math and silently skipped batches), the targeted fix, the 7-to-0 result with its 2% cost, and the untested 64,000-token caveat in plain words, with no unexplained acronyms or in",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note self-containedly explains why longer training caused skipped batches and a misleading loss chart, the selective higher-precision fix, the 7-to-zero replay improvement and 2% speed cost, and the untested 64,000-token caveat without insider jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C10__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Chris — before we credit the decoder team: the 84% number is wrong. Validation files are sorted by camera location, and the training job logged only the first chunk — the sunny dock, about 7.5 points easier than average — before combining results across machines. Offline check on exported weights: 76.5% vs 78% old recipe. No six-point win; roughly flat.\n\nWe also found our loader change let one machine see repeated training images. We've repacked the data so every machine reads each image exactly once, and fixed the logging to combine all validation results before reporting.\n\nCaveats: current weights trained with repeats, so we're rerunning both decoders clean before any claim. No exact train/validation overlap found, but boats with ~100 near-identical frames mean similar-frame leakage isn't ruled out; a separate split audit is needed for unseen-scene claims.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1054,
+  "completion_tokens": 4227,
+  "latency_s": 20.05,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

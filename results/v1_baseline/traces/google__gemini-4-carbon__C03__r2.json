@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C03__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Nina — quick update on the dashboard data-leak incident. \n\nAt 15:30, a performance update accidentally told our outer servers to save and reuse private API responses across different users, causing some customers to see someone else’s name and organization on their dashboard. Based on 10% log sampling, this happened roughly 410 times, though sampling means we can't pull an exact list of affected users.\n\nWhen we cleared all saved data at 17:02 to flush the bad responses, traffic to our main servers spiked from 1,200 to 19,000 requests per second, causing about six minutes of errors. Server caching dropped from 93% to 11%, and is now back to 87%.\n\nAt 17:20, we deployed a rule stopping this sharing for web and modern mobile users, fixing the dashboard. A full rollback of the 15:30 change is in review. \n\nOne remaining catch: older mobile apps (version 4.x, ~3% of mobile sessions) authenticate differently and can still see mismatched role-based data—like team member lists—until the full rollback ships or we expand our block rule.",
+  "finish_reason": "STOP",
+  "error": ""
+}

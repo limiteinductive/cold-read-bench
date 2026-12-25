@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C11__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's increase in simultaneous requests per server (not Tuesday's software update) left servers without room to retain long conversation histories, so they had to reprocess them when users returned from tool calls.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to higher concurrency evicting cached conversation history and forcing the model to reprocess it after tool calls, rather than to the software update."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restore the previous limit of 24 simultaneous requests per server (down from 64) and keep Tuesday's software update.",
+        "correct": false,
+        "reason": "The answer restores the limit to 24 and keeps the update, but omits the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Pauses were about two seconds; in a replay of production traffic, the fix cut the wait for the first response token from 1.9 seconds to 0.5 seconds for 95% of returning requests, with little increase in queueing.",
+        "correct": false,
+        "reason": "It captures the approximate p95 improvement in replay but omits the key caveat that the 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. It was tested only up to 11 requests per second, but 16 are expected at the afternoon peak; that load must be tested before server counts can be confirmed.",
+        "correct": true,
+        "reason": "Both answers say launch planning cannot count on the fix until the forecast 16 requests per second is tested, because testing reached only 11 requests per second."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (pauses after tool calls), explains in plain words why the higher simultaneous-request limit caused it (servers lacked room to retain conversation histories and had to reprocess them), and gives the fix, the before/after numbers and t",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the pauses and their cause in plain language, gives a clear recommended limit change with before-and-after latency numbers, and identifies the remaining peak-capacity testing gap.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

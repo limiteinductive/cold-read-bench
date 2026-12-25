@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C24__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "For about 38 minutes, some searches returned incomplete results with no error shown, so customers could have seen a partial catalog and assumed items were out of stock. The underlying cause is not stated.",
+        "correct": false,
+        "reason": "The answer captures the duration and silent incomplete results but omits that the nightly index rebuild overloaded part of the search cluster, causing about a quarter of searches to error and most of "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this sprint (backend merges Thursday): a safety switch so that when results might be incomplete, the API either serves a cached copy marked `stale: true` with an `as_of` timestamp, or returns an error with `Retry-After`. Sam is asked to build a stale-results banner and a \"try again shortly\" error state. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures what ships this sprint but says NOT_STATED for what waits, omitting that the rebuild on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Cached data can be up to an hour old, deep pages (beyond about page 5) will error, and rare queries will error rather than show partial results.",
+        "correct": true,
+        "reason": "It captures all three core limitations: cached data can be up to an hour old, deep pages fail, and rare searches return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage in plain words (38 minutes of silently incomplete results), explains the fix and its API fields, says exactly what Sam must build, and gives clear caveats and a deadline without any unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the outage and customer impact, explains the new API responses and required results-page behavior, and states the cache-age, deep-page, rare-query, and timing caveats without relying on hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 146,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

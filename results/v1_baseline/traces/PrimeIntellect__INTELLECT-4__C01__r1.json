@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C01__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "**INC-2291: invoice.created message loss, Dec 22–24**\n\nTuesday's broker upgrade reassigned idle partitions between brokers far more often than before. Each reassignment rebuilt the duplicate-check filter too small, so ~8% of invoice.created messages were wrongly flagged as duplicates and silently dropped — producers got successful acks, consumers never saw them, no errors anywhere.\n\nThursday 11:52 we restored the old reassignment behavior via a config change; the false-duplicate rate on the worst partition fell from 41% to the normal 0.2% by 12:10. A fixed broker version shipped to the core clusters at 15:30.\n\n~61,000 messages were flagged as duplicates across Tue–Thu versus ~300 normally expected. We'll replay them; consumers must dedupe on invoice_id or genuine retries could double-process.\n\nCaveat: billing-events is under change freeze until Jan 6 and still runs the old version with only a runtime config override — any broker restart there before then could bring the bug back. Alert set.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1625,
+  "completion_tokens": 4714,
+  "latency_s": 21.83,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

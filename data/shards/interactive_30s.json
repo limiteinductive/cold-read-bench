@@ -1,0 +1,506 @@
+[
+  {
+    "id": "C19",
+    "workflow": "interactive_30s",
+    "title": "Hybrid search relevance drop on long support tickets: strip boilerplate now, defer reranker",
+    "target_reader": "Dana, support operations lead who uses the help-center search daily but doesn't know search/ranking jargon",
+    "word_bounds": [
+      50,
+      140
+    ],
+    "max_chunk_words": 50,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "ok so staging eval for hybrid-v3 came back ugly. nDCG@10 on the support-ticket set dropped vs prod and the agents in the pilot are complaining that \"similar tickets\" is surfacing junk for anything long. can you dig in? eval run is `ev-2291`, prod baseline is `ev-2240`. BM25 + dense (e5-base) fused with RRF k=60, same as before, only change should be the new ticket ingestion path."
+      },
+      {
+        "role": "assistant",
+        "content": "Pulled both runs and bucketed by ticket length (tokens after ingestion):\n\n```\nbucket        n     nDCG@10 ev-2240  nDCG@10 ev-2291   delta\n<300 tok      812   0.612            0.608            -0.004\n300-1200      604   0.574            0.541            -0.033\n>1200 tok     231   0.538            0.402            -0.136\noverall      1647   0.585            0.548            -0.037\n```\n\nSo it's almost entirely the >1200 bucket. Diffed the ingested text for 20 long tickets: the new ingestion path (PR #4417) stopped stripping email headers, quoted reply chains and the legal footer (\"This message and any attachments are confidential...\"). On a 2k-token ticket that's often 60-70% boilerplate.\n\nTwo effects: BM25 gets flooded with high-frequency footer terms so every long ticket matches every other long ticket, and e5-base truncates at 512 tokens, so the dense vector is mostly embedding the header block and first quoted reply, not the actual problem description. RRF then happily fuses two bad lists.\n\nSanity check: top-5 neighbors for ticket T-88213 (printer driver crash) were 4 unrelated billing threads that share the same Outlook footer."
+      },
+      {
+        "role": "user",
+        "content": "ugh, classic. options? product wants this fixed before the pilot expands on monday. i also floated a cross-encoder reranker on top since everyone says it fixes everything."
+      },
+      {
+        "role": "assistant",
+        "content": "Tried three things on the same eval set:\n\n```\nvariant                                   nDCG@10 overall  >1200 bucket  p95 latency\nA ev-2291 (baseline, broken ingestion)    0.548            0.402         41 ms\nB + header/quote/footer strip (ev-2297)   0.583            0.529         39 ms\nC + chunked dense (3x512, max-pool)       0.589            0.541         63 ms\nD B + cross-encoder rerank top-50         0.611            0.566         148 ms\n```\n\nB basically restores prod (0.583 vs 0.585). The stripper is a regex + `talon`-style quote detector; false-strip rate on a 200-ticket manual audit was 3/200, all cases where a customer pasted a stack trace that looked like a quoted block.\n\nD is the best quality (+0.028 over B) but p95 148 ms blows the 80 ms search SLA badly; the cross-encoder (ms-marco-MiniLM-L-12) on CPU is ~2 ms/pair x 50 pairs. We'd need GPU inference or distillation to get it under budget. C is a marginal gain for +24 ms, not worth it right now.\n\nAlso tried bumping RRF k to 120 to soften the BM25 list (ev-2295): 0.551, basically noise. Not a fusion problem."
+      },
+      {
+        "role": "user",
+        "content": "ok decision: ship B (the stripping fix) behind the ingestion flag, reindex the 1.9M tickets over the weekend, defer the reranker to next quarter with a GPU cost estimate. the 3/200 stack-trace false strips are the known catch, file it. need a quick slack update for Dana in support ops, she runs the pilot agents and doesn't know nDCG or RRF or any of this. ~90 words, 30 seconds to read."
+      },
+      {
+        "role": "assistant",
+        "content": "Noted on the false strips: filed SRCH-1182 to whitelist code-fenced and stack-trace-shaped blocks before quote detection. Reindex estimate: 1.9M tickets at ~4.1k docs/s is about 8 hours, so Saturday night is fine. I'll add the GPU reranker estimate to the Q1 planning doc; rough number is one T4 per region to hold 80 ms at current QPS."
+      },
+      {
+        "role": "user",
+        "content": "great. write the update for Dana now, plain english, what was broken, what changes for her agents monday, what we're not doing yet and the one thing to watch for. keep it ~90 words, 30-second read, no acronyms. Output only the message."
+      }
+    ],
+    "insider_traps": [
+      "nDCG@10",
+      "RRF",
+      "ev-2291",
+      "BM25",
+      "PR #4417",
+      "SRCH-1182",
+      "0.402"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why did 'similar tickets' surface junk for long tickets?",
+        "gold_answer": "A change to how tickets are imported stopped removing email headers, quoted reply chains and legal footers, so long tickets were matched on shared boilerplate instead of the actual problem."
+      },
+      {
+        "id": "q2",
+        "type": "decision",
+        "question": "What is shipping now and what is deferred?",
+        "gold_answer": "Shipping the boilerplate-stripping fix (with a weekend reindex) for Monday; deferring the extra re-ranking step to next quarter because it is too slow for the search speed limit."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How much did quality recover with the fix?",
+        "gold_answer": "Search quality on the test set returns to about prod level (roughly 0.58 vs 0.585 before the regression); long tickets were hit hardest and recover most."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What should the support agents watch for?",
+        "gold_answer": "Occasionally (about 3 in 200) the stripper wrongly removes a pasted stack trace/error log that looks like a quoted reply; a fix is filed, so agents should report tickets where error logs seem ignored."
+      }
+    ],
+    "ground_truth_facts": [
+      "The relevance drop is concentrated in tickets longer than 1,200 tokens (0.538 to 0.402 nDCG@10).",
+      "PR #4417's new ingestion path stopped stripping email headers, quoted reply chains and legal footers.",
+      "Header/quote/footer stripping (variant B) restores overall nDCG@10 to 0.583 vs prod 0.585 at 39 ms p95.",
+      "The cross-encoder reranker reaches 0.611 but has 148 ms p95 latency, violating the 80 ms SLA, so it is deferred to next quarter.",
+      "The stripper falsely removed stack-trace-like content in 3 of 200 audited tickets; tracked as SRCH-1182.",
+      "The 1.9M tickets will be reindexed over the weekend (~8 hours) before the pilot expands Monday."
+    ]
+  },
+  {
+    "id": "C20",
+    "workflow": "interactive_30s",
+    "title": "Mobile checkout layout shift from webfont swap and late promo banner",
+    "target_reader": "Priya, product manager for checkout who tracks conversion but not web performance metrics",
+    "word_bounds": [
+      50,
+      140
+    ],
+    "max_chunk_words": 50,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "mobile checkout CLS regressed hard after the brand refresh. CrUX p75 went from 0.06 to 0.31 on /checkout, and we've got a few \"I tapped Pay and it hit Apply Coupon instead\" tickets. RUM dashboard link is in the channel, release was `web-2024.11.3`. can you figure out what's shifting?"
+      },
+      {
+        "role": "assistant",
+        "content": "Ran WebPageTest on Moto G4 / 4G and slow-3G profiles against /checkout, plus the layout-shift attribution from our RUM beacon (`web-vitals` attribution build):\n\n```\nsource (largest-shift-target)           share of CLS   avg shift\ndiv.order-summary (font swap reflow)    48%            0.14\ndiv#promo-slot (banner injected)        41%            0.12\nimg.card-logos (no width/height)        7%             0.02\nother                                   4%             -\n```\n\nTwo main culprits:\n1. The new brand font `Graphik-Var` loads with `font-display: swap`. Fallback is Arial, whose x-height and advance widths are way off, so when Graphik lands ~900 ms in, every line in the order summary rewraps and the Pay button drops ~38px.\n2. The promotional banner from the marketing CMS is fetched client-side after hydration (~1.4 s on 4G) and inserted above the Pay button with no reserved space. That pushes the button down another ~64px, right when people are reaching for it. That matches the mis-tap tickets: Apply Coupon sits exactly where Pay was.\n\nCard logos are a minor one, just missing dimensions."
+      },
+      {
+        "role": "user",
+        "content": "what are the options that don't make design scream? they really want the font. also marketing will not give up the banner"
+      },
+      {
+        "role": "assistant",
+        "content": "Tested on a branch, lab CLS (median of 9 WPT runs, Moto G4):\n\n```\nvariant                                     4G CLS   slow-3G CLS   LCP 4G\nbaseline web-2024.11.3                      0.29     0.34          2.1 s\nA font-display: optional                    0.13     0.15          2.0 s\nB @font-face size-adjust/ascent-override    0.14     0.16          2.1 s\nC B + reserved 72px promo skeleton slot     0.03     0.09          2.1 s\nD C + img width/height                      0.02     0.08          2.1 s\nE D + preload Graphik-Var woff2             0.02     0.07          2.3 s\n```\n\nA kills the shift but on slow connections users just never see Graphik, which design rejected. B uses metric overrides (size-adjust 97.3%, ascent-override 92%) on a local Arial fallback so the swap barely moves text; it keeps the brand font. C reserves the banner's slot as a fixed-height skeleton, so when the banner arrives it fills space instead of pushing content.\n\nThe catch on slow-3G: the banner's CMS request still sometimes takes >600 ms past first render and if the CMS returns a taller \"holiday\" banner variant (96px) it overflows the 72px slot, ~0.06 residual shift. Preloading the font (E) costs 200 ms LCP, not worth it."
+      },
+      {
+        "role": "user",
+        "content": "ok shipping D: metric-override fallback + reserved skeleton slot + logo dimensions. not doing preload. the leftover is the slow-3G case where the banner lands late and the tall holiday variant still shifts a bit; we'll ask marketing to cap banner height at 72px. need a 30-sec update for Priya the checkout PM. she knows conversion and tickets, not CLS or LCP."
+      },
+      {
+        "role": "assistant",
+        "content": "Makes sense. One number for Priya's framing: on the mis-tap repro (tap Pay at 1.5 s on 4G), variant D hit Pay correctly 50/50 runs vs 31/50 on baseline. Remaining risk is slow-3G users (~6% of mobile checkout sessions per RUM) seeing a small jump if the holiday banner is taller than the slot. Ticket MKT-311 filed asking marketing to cap at 72px. PR is #9082, going out in tomorrow's train."
+      },
+      {
+        "role": "user",
+        "content": "perfect. write the slack message to Priya: what caused the jumping page and wrong taps, what ships tomorrow, how much better it is in plain terms, and the leftover slow-connection catch. about 90 words, no jargon. Output only the message."
+      }
+    ],
+    "insider_traps": [
+      "CLS",
+      "LCP",
+      "web-2024.11.3",
+      "Graphik-Var",
+      "#9082",
+      "MKT-311",
+      "0.31"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "What caused the checkout page to jump and users to mis-tap?",
+        "gold_answer": "The new brand font loading late made text rewrap and push the Pay button down, and a marketing banner loaded late and was inserted above the button with no space reserved, so Apply Coupon moved to where Pay had been."
+      },
+      {
+        "id": "q2",
+        "type": "decision",
+        "question": "What ships and when?",
+        "gold_answer": "Tomorrow's release ships a fallback font tuned to match the brand font's size plus a reserved fixed space for the banner (and image sizes); font preloading is not being done."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How much better is it in plain terms?",
+        "gold_answer": "In a repro, users tapping Pay early hit the right button 50 out of 50 times vs 31 of 50 before; page jumpiness dropped by roughly 90% in lab tests."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What remains unresolved?",
+        "gold_answer": "On very slow connections (~6% of mobile checkout sessions), a late, taller holiday banner can still cause a small jump; marketing is being asked to cap banner height at 72px."
+      }
+    ],
+    "ground_truth_facts": [
+      "Mobile /checkout layout shift rose from 0.06 to 0.31 at p75 after release web-2024.11.3.",
+      "The Graphik-Var font swap from an Arial fallback caused 48% of the layout shift.",
+      "The late client-side promo banner inserted above the Pay button caused 41% of the shift and the mis-tap tickets.",
+      "Shipping metric-override fallback font, a reserved 72px banner slot and image dimensions in PR #9082 (lab 4G CLS 0.29 to 0.02).",
+      "In the mis-tap repro, Pay was hit correctly in 50/50 runs vs 31/50 on baseline.",
+      "Slow-3G users (~6% of mobile checkout sessions) can still see a residual shift if the 96px holiday banner overflows the slot; MKT-311 asks marketing to cap at 72px."
+    ]
+  },
+  {
+    "id": "C21",
+    "workflow": "interactive_30s",
+    "title": "Payment double-charges from idempotency keys lost on client-timeout retries",
+    "target_reader": "Marcus, customer support lead handling the angry double-charge tickets, non-engineer",
+    "word_bounds": [
+      50,
+      140
+    ],
+    "max_chunk_words": 50,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "we have double charges. support has 19 tickets since tuesday where customers got charged twice for one order, amounts match exactly, ~2-6 seconds apart. finance confirmed both captures settled at the PSP. this is bad. can you trace it? service is `pay-gw`, logs in loki, the iOS 7.12 release went out tuesday too."
+      },
+      {
+        "role": "assistant",
+        "content": "Traced all 19 orders. Every one has the same shape in `pay-gw` logs:\n\n```\n14:02:11.204 POST /v2/charges order=ORD-55192 idem=9f3c...a1  -> PSP createCharge\n14:02:19.207 client timeout (8000ms) on iOS 7.12\n14:02:19.912 POST /v2/charges order=ORD-55192 idem=d71b...04  -> PSP createCharge\n14:02:20.031 PSP 201 charge ch_8Kx..  (first request)\n14:02:21.455 PSP 201 charge ch_9Lm..  (retry)\n```\n\nNote the idempotency key changes between attempts (`9f3c` vs `d71b`). iOS 7.12 moved checkout to the new networking layer, and it generates the Idempotency-Key inside the request builder, so every retry builds a fresh request with a fresh key. Android and web reuse the key stored on the cart. So from the PSP's point of view these are two legitimate different charges.\n\nServer side, `pay-gw` just forwards the client key to the PSP; we never persist it ourselves. Also the PSP was slow Tues-Wed (p99 createCharge ~9.5s vs normal 1.2s), which is why the 8s client timeout started firing at all. 19 of ~41k iOS 7.12 checkouts in that window."
+      },
+      {
+        "role": "user",
+        "content": "so fix the client? app store review is 2-4 days and people don't update fast. what can we do server side today"
+      },
+      {
+        "role": "assistant",
+        "content": "Agreed the client fix alone isn't enough. Options I looked at:\n\n1. **Server-side dedup keyed on (user_id, cart_id, amount)** with a 24h TTL in Redis: before calling the PSP, `SETNX dedup:{user}:{cart}:{amount}`; if it exists, return the stored charge result (or 409 \"in progress\" while the first is pending). Works regardless of what key the client sends.\n2. Persisting the client Idempotency-Key in Postgres: doesn't help, the key is different each retry.\n3. Bumping client timeout to 20s: masks it, still broken if PSP stalls longer.\n\nReplayed the 19 incidents in staging against option 1 (PR #2231):\n\n```\nscenario                         charges created   response to retry\nbaseline                         2                 201 new charge\nPR #2231 retry while pending     1                 409 IN_PROGRESS -> client polls\nPR #2231 retry after success     1                 200 original charge\nlegit second order same cart     1 + blocked       409 (false positive)\n```\n\nThat last row is the catch: if someone genuinely buys the same cart at the same amount within 24h (re-order after cancel), they get blocked. In prod data that's ~0.02% of orders; we return a clear \"already charged, contact support\" message. Load test added 1.8 ms p50."
+      },
+      {
+        "role": "user",
+        "content": "ok ship #2231 today with the 24h window, iOS client fix (reuse cart key) goes to app review in parallel as 7.12.1. but the existing 19 customers still need refunds and nobody automated that, right?"
+      },
+      {
+        "role": "assistant",
+        "content": "Correct, #2231 only prevents new duplicates. The 19 existing ones need refunds of the second capture. I wrote `scripts/refund_dupes.py` that takes the order list, verifies two settled captures exist, and refunds the later one via the PSP API, but it's dry-run only until someone in finance signs off; it's not wired into any automation. Dry run output: 19 orders, 19 refundable captures, total $3,412.87. Refunds take 5-10 business days to show on the customer's card. I also flagged that the re-order block will generate a few support contacts."
+      },
+      {
+        "role": "user",
+        "content": "great. write a 30-second slack update for Marcus the support lead. he's fielding these tickets, not technical. what happened, what's fixed today, what he tells the 19 customers, and the catch about the 24h block. ~90 words. Output only the message."
+      }
+    ],
+    "insider_traps": [
+      "pay-gw",
+      "PSP",
+      "#2231",
+      "Idempotency-Key",
+      "7.12.1",
+      "refund_dupes.py",
+      "SETNX"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why were customers charged twice?",
+        "gold_answer": "When payment processing was slow, the new iOS app timed out and retried, but each retry looked like a brand-new payment, and our server didn't check for repeats, so both charges went through."
+      },
+      {
+        "id": "q2",
+        "type": "decision",
+        "question": "What is fixed today and what follows?",
+        "gold_answer": "A server-side fix ships today that blocks a repeat charge for the same cart and amount within 24 hours, regardless of app version; a corrected iOS app update follows via app review."
+      },
+      {
+        "id": "q3",
+        "type": "caveat",
+        "question": "What about the 19 customers already double-charged?",
+        "gold_answer": "The fix doesn't refund them; refunds of the second charge (about $3.4k total) are a manual step awaiting finance sign-off, and will take 5–10 business days to appear on cards."
+      },
+      {
+        "id": "q4",
+        "type": "metric_scale",
+        "question": "What side effect should support expect?",
+        "gold_answer": "A customer genuinely re-buying the same cart at the same amount within 24 hours will be blocked with an 'already charged, contact support' message; this is rare (about 0.02% of orders, roughly 1 in 5,000)."
+      }
+    ],
+    "ground_truth_facts": [
+      "19 orders were double-charged since Tuesday, out of ~41k iOS 7.12 checkouts in the window.",
+      "iOS 7.12 generated a new idempotency key on each retry after the 8-second client timeout, so the PSP treated retries as new charges.",
+      "PSP createCharge p99 latency rose to ~9.5s from a normal 1.2s, triggering the client timeouts.",
+      "PR #2231 adds 24h server-side dedup on (user, cart, amount) in Redis and ships today; the iOS fix ships as 7.12.1.",
+      "The 24h dedup blocks legitimate same-cart same-amount re-orders, about 0.02% of orders.",
+      "Refunds for the 19 orders ($3,412.87) require running refund_dupes.py manually after finance sign-off; refunds take 5-10 business days."
+    ]
+  },
+  {
+    "id": "C22",
+    "workflow": "interactive_30s",
+    "title": "Billing webhook lag hits 45 minutes during month-end invoice batch",
+    "target_reader": "Elena, finance lead who owns month-end close and upgrade revenue, no queueing background",
+    "word_bounds": [
+      50,
+      140
+    ],
+    "max_chunk_words": 50,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "sales is yelling: customers who upgraded on the 1st didn't get their new seats/features for up to 45 min. our app only unlocks on the `subscription.updated` webhook from billing. grafana shows webhook delivery lag spiking right at 00:00 UTC on the 1st. queue is `billing-events` on SQS FIFO. what happened? finance also says the AR dashboard looked weird that morning but nobody connected it. and before anyone asks: no, we did not drop events, the billing provider's delivery log shows every webhook was accepted with a 200 within seconds."
+      },
+      {
+        "role": "assistant",
+        "content": "Looked at the 00:00-02:00 UTC window on Dec 1. The billing provider is fine; the lag is entirely inside our own consumer path after we ack the webhook:\n\n```\nmetric                                 normal     Dec 1 peak\nbilling-events msgs enqueued/min       ~300       ~22,000\nApproximateAgeOfOldestMessage          4 s        2,710 s (45 min)\nconsumer throughput (msgs/s)           ~40        ~41  (flat)\ninvoice.finalized share of backlog     -          96%\nsubscription.updated share             -          1.3%\n```\n\nMonth-end invoice batch finalizes ~310k invoices starting at midnight, and every one emits `invoice.finalized` + `invoice.paid` into the same FIFO queue as live upgrades. FIFO with a single MessageGroupId per account partition means an upgrade event sits behind thousands of invoice events in its group. Consumers didn't scale because the autoscaler keys on CPU, and the workers are I/O bound waiting on the ledger DB, CPU sat at 22%.\n\nSo: not dropped, just stuck in line. Worst observed upgrade delay 44m51s for account acme-4410. The AR dashboard weirdness is the same backlog: it reads from the projection those consumers write, so it was ~45 min behind too. 212 upgrade events were delayed more than 10 minutes."
+      },
+      {
+        "role": "user",
+        "content": "can we just throw more consumers at it?"
+      },
+      {
+        "role": "assistant",
+        "content": "Tried that in the load env replaying the Dec 1 traffic (run `lt-1201-replay`):\n\n```\nvariant                               p99 upgrade delay   ledger DB CPU   notes\nbaseline (8 consumers)                43 min              38%\nA 32 consumers                        14 min              91%             DB lock waits, 2 deadlocks\nB split queue: billing-priority       6 s                 41%             upgrades/downgrades/cancels\n  + billing-batch (8 consumers)       batch drain 52 min                  invoices only\nC B + autoscale on queue age          6 s                 63%             batch drain 21 min\n```\n\nA helps but the ledger DB can't take 4x writers; we hit deadlocks on the invoice_lines table. B routes plan-change events (`subscription.updated/created/deleted`) to a new `billing-priority` FIFO queue with its own dedicated consumers, while invoices stay on the existing queue. Upgrades go through in seconds even mid-batch.\n\nCatch: invoices on the slow lane still take ~52 min to fully drain at month end, so `invoice.paid` emails and the AR dashboard lag by up to an hour on the 1st. C speeds batch drain but autoscaling-on-age needs a new IAM role and DB headroom we haven't validated."
+      },
+      {
+        "role": "user",
+        "content": "ship B before Jan 1. C goes into Q1 backlog. invoices staying slow on the 1st is acceptable as long as finance knows. also need to make sure ordering per account is still correct across two queues"
+      },
+      {
+        "role": "assistant",
+        "content": "On ordering: plan changes and invoices for the same account are now on separate queues, so a `subscription.updated` can be processed before an older `invoice.finalized`. I checked the consumers; invoice handling reads the plan from the ledger at processing time, not from the event, so out-of-order is safe. Added a contract test for it in PR #5530. Rollout: deploy Dec 27, dual-publish for 24h, cutover Dec 28. Ticket BILL-902 tracks C (autoscale on queue age) for Q1."
+      },
+      {
+        "role": "user",
+        "content": "good. write a ~90 word, 30-second slack update for Elena, the finance lead. she owns month-end close and upgrade revenue. she doesn't know what FIFO, SQS or webhooks are. cover what happened on the 1st, what changes before Jan 1, and what she should expect at the Jan 1 close. Output only the message."
+      }
+    ],
+    "insider_traps": [
+      "SQS FIFO",
+      "billing-events",
+      "billing-priority",
+      "lt-1201-replay",
+      "#5530",
+      "BILL-902",
+      "2,710 s"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why did upgrades take up to 45 minutes on the 1st?",
+        "gold_answer": "Plan-change notifications shared one line with ~310k month-end invoice messages, so upgrades waited behind invoices; nothing was lost, just delayed."
+      },
+      {
+        "id": "q2",
+        "type": "decision",
+        "question": "What changes before Jan 1?",
+        "gold_answer": "Upgrades, downgrades and cancellations get their own fast lane, separate from invoices, deploying Dec 27 with cutover Dec 28; auto-scaling the invoice lane is deferred to Q1."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How fast will upgrades be after the change?",
+        "gold_answer": "In a replay of Dec 1 traffic, upgrade delay dropped from about 43 minutes to about 6 seconds."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What should finance expect at the Jan 1 close?",
+        "gold_answer": "Invoices stay on the slow lane and take about an hour to finish processing, so invoice-paid emails and the receivables dashboard may lag up to an hour on the 1st."
+      }
+    ],
+    "ground_truth_facts": [
+      "On Dec 1 the oldest message in billing-events reached 2,710 seconds (~45 min) of age, versus ~4 s normally.",
+      "The month-end batch finalizes ~310k invoices into the same FIFO queue as live subscription changes.",
+      "Scaling to 32 consumers overloaded the ledger DB (91% CPU) and caused deadlocks, so it was rejected.",
+      "Splitting plan-change events into a billing-priority queue cut p99 upgrade delay to 6 s in lt-1201-replay.",
+      "Invoices on the existing queue still take ~52 minutes to drain at month end.",
+      "Deploy Dec 27, cutover Dec 28; autoscaling on queue age (BILL-902) is deferred to Q1."
+    ]
+  },
+  {
+    "id": "C23",
+    "workflow": "interactive_30s",
+    "title": "A/B test sample ratio mismatch invalidates +4.2% conversion win",
+    "target_reader": "Jordan, startup founder/CEO who wants to announce the new pricing page result to the board",
+    "word_bounds": [
+      50,
+      140
+    ],
+    "max_chunk_words": 50,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Jordan is excited about exp `pricing-v2` (+4.2% trial conversion, p=0.01) and wants to mention it in the board update friday. before we bless it can you sanity-check? 50/50 split, 21 days, ~118k visitors. dashboards in the experiments tab, assignment via the edge `bucketer` service."
+      },
+      {
+        "role": "assistant",
+        "content": "First check I always run is SRM (sample ratio mismatch):\n\n```\narm        assigned   expected (50%)   share\ncontrol    55,540     59,090           47.0%\ntreatment  62,640     59,090           53.0%\ntotal      118,180\nchi-square = 426.6, df=1, p < 1e-90\n```\n\nA 53/47 split on a configured 50/50 at this size is not chance. Something is removing users from control unevenly or adding them to treatment. When SRM fails, the conversion delta is untrustworthy, regardless of its p-value.\n\nDigging: split by user-agent class shows the imbalance is almost entirely in sessions our bot filter flags. The edge request chain is `bucketer -> bot-filter -> analytics`. Because the bucketer runs first, bots get assigned to an arm before anything filters them. Then the `bot-filter` middleware only catches bots reliably on the old pricing page (control), because it relies on a JS challenge that the old page loads and the new page doesn't. So bot traffic gets scrubbed from control but survives in treatment. Worse, a chunk of the surviving treatment bots are headless crawlers that autofill the trial signup form, which shows up as conversions. Checked: 1,912 treatment \"trial starts\" came from datacenter IP ranges vs 204 in control."
+      },
+      {
+        "role": "user",
+        "content": "wait so is the +4.2% real or not? can we just filter bots out after the fact and recompute"
+      },
+      {
+        "role": "assistant",
+        "content": "Tried post-hoc correction a few ways:\n\n```\nanalysis                                       ctrl n   treat n   SRM p      lift     95% CI\nraw dashboard                                  55,540   62,640    <1e-90     +4.2%    [+1.0, +7.4]\ndrop UA-flagged bots (both arms)               52,910   53,370    0.16       +1.1%    [-2.3, +4.5]\ndrop bots + datacenter ASNs                    52,480   52,700    0.50       +0.6%    [-2.9, +4.1]\nhumans w/ >=1 scroll event                     41,220   41,450    0.42       +1.4%    [-2.5, +5.3]\n```\n\nOnce SRM is fixed, the lift collapses to roughly +0.6 to +1.4% and the confidence interval crosses zero in every variant. So there may be a small effect, but we can't distinguish it from nothing. Also, the filter rules themselves are a heuristic I picked after seeing the data, which is exactly the forking-paths problem; I wouldn't put any of these numbers in front of a board.\n\nThe fix is ordering: move `bot-filter` before `bucketer` so bots are never assigned (PR #771), then rerun."
+      },
+      {
+        "role": "user",
+        "content": "ugh. so the \"win\" was partly crawlers filling in the signup form. ok. we're not shipping pricing-v2 as a win and not putting +4.2% in the board deck. the new page can stay live for now since it's not hurting anything, but no claims. merge #771, rerun a clean 14-day test with SRM alert on. jordan will be disappointed. power check for 14 days?"
+      },
+      {
+        "role": "assistant",
+        "content": "With bots filtered upstream we'd expect ~5.1k humans/day, so 14 days gives ~71k users. At our 6.8% baseline trial conversion that gives 80% power to detect about a 7% relative lift, not 1%. If the true effect is ~+1%, a 14-day test will likely come back inconclusive too. I set an automated SRM alert (p<0.001) on day 2 in exp config `pricing-v2b`. Earliest readout Jan 9."
+      },
+      {
+        "role": "user",
+        "content": "ok write the slack message for Jordan. he's the founder, not a stats person, doesn't know SRM or what a CI is. ~90 words, 30-second read: why we can't announce +4.2%, what we're doing instead, when he'll know, and the catch that the new test might also be inconclusive. Output only the message."
+      }
+    ],
+    "insider_traps": [
+      "SRM",
+      "pricing-v2",
+      "bot-filter",
+      "#771",
+      "pricing-v2b",
+      "chi-square",
+      "426.6"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why can't the +4.2% result be trusted?",
+        "gold_answer": "Bots were assigned to test groups before being filtered out, and the filter removed them unevenly, so the two groups were lopsided (53/47 instead of 50/50) and the comparison was skewed."
+      },
+      {
+        "id": "q2",
+        "type": "metric_scale",
+        "question": "What does the result look like once corrected?",
+        "gold_answer": "After removing bots the lift shrinks to roughly +1%, which is within the noise, so we can't tell it apart from no effect."
+      },
+      {
+        "id": "q3",
+        "type": "decision",
+        "question": "What are we doing instead of announcing it?",
+        "gold_answer": "Not shipping it as a win or putting +4.2% in the board update; fixing the bot-filter order and rerunning a clean 14-day test with an automatic imbalance alert, earliest readout Jan 9."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What is the catch with the new test?",
+        "gold_answer": "A 14-day test can only reliably detect around a 7% lift; if the real effect is about 1%, the rerun will probably also be inconclusive."
+      }
+    ],
+    "ground_truth_facts": [
+      "pricing-v2 was configured 50/50 but assigned 55,540 control vs 62,640 treatment (47/53), chi-square 426.6.",
+      "The bucketer runs before bot-filter, so bots are assigned before filtering, and filtering is uneven between arms.",
+      "After removing bots, lift drops to about +0.6% to +1.4% with confidence intervals crossing zero.",
+      "The +4.2% will not be presented to the board and pricing-v2 is not shipped as a win.",
+      "PR #771 moves bot-filter before bucketer; a clean 14-day rerun (pricing-v2b) has an SRM alert, earliest readout Jan 9.",
+      "The 14-day test has 80% power only for about a 7% relative lift, so a ~1% true effect would likely be inconclusive."
+    ]
+  },
+  {
+    "id": "C24",
+    "workflow": "interactive_30s",
+    "title": "Search partial-shard outage: circuit breaker with stale-results banner, blue/green deferred to Q1",
+    "target_reader": "Sam, frontend developer who owns the search results page but not the search cluster",
+    "word_bounds": [
+      50,
+      140
+    ],
+    "max_chunk_words": 50,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "postmortem prep: yesterday's search outage. during the nightly index rebuild, 3 of 12 shards on `es-prod-2` went red for ~38 min and the API returned 500s for about 25% of queries, the rest silently returned partial results missing whole categories. incident `INC-6620`. what's the fix plan?"
+      },
+      {
+        "role": "assistant",
+        "content": "Timeline from the cluster logs:\n\n```\n02:10  reindex job products_v58 starts, writes to live alias `products`\n02:31  shards 4,7,11 RED: circuit_breaking_exception [parent] Data too large\n02:31  API: 500 on queries where allow_partial_search_results=false (cart, typeahead)\n02:31  API: 200 with _shards.failed=3 on browse/search (partial, no error shown)\n03:09  merges finish, shards recover GREEN\n```\n\nRoot cause: the rebuild writes in place to the live index, and the bulk merge pressure on the heap-tight data nodes tripped the ES parent circuit breaker. Two problems for users: hard 500s on some endpoints, and worse, silent partial results on the main search page (e.g. \"running shoes\" missing ~30% of SKUs because they live on shard 7).\n\nThe proper fix is blue/green: build `products_v59` on separate nodes and atomically flip the alias when done. That needs ~6 extra data nodes during rebuild (~$9.4k/month) and infra says Q1 at the earliest."
+      },
+      {
+        "role": "user",
+        "content": "Q1 is too far. what can we do this sprint to stop silent partial results? honestly the 500s are less scary to me than customers seeing half the catalog and assuming we're out of stock."
+      },
+      {
+        "role": "assistant",
+        "content": "Prototype in staging (branch `search-cb`): an app-level circuit breaker in `search-api`.\n\n- Every response checks `_shards.failed`. If >0, or p95 latency >1.2 s over 30 s, the breaker opens.\n- While open, we serve from a Redis cache of the top-100 results for the top ~50k queries, snapshotted hourly. Cache hit rate on yesterday's traffic replay: 87%.\n- Misses (long-tail queries) return a 503 with `Retry-After`, not partial data.\n- Response gets a `stale: true` flag + `as_of` timestamp so the UI can show \"Results may be out of date\".\n\nReplaying the INC-6620 window:\n\n```\nmetric                               actual incident   with search-cb\n5xx rate                             25%               13% (cache misses)\nsilent partial results               ~75% of queries   0%\nserved from stale cache              -                 87% of requests\nmax staleness                        -                 ~60 min\n```\n\nCatches: cached results can be up to an hour old, so price/stock on the results page may be wrong (product page still live-checks stock before add-to-cart). Only the top 100 results per query are cached, so pagination beyond page 5 returns the 503. And the long tail of rare queries gets an error."
+      },
+      {
+        "role": "user",
+        "content": "ship search-cb this sprint, frontend needs to render the stale banner and handle the 503s on deep pages. blue/green stays in Q1 with the node cost. also move the nightly rebuild to 04:00 when traffic is lowest. need a slack note to Sam on frontend, he owns the results page, doesn't know shards or ES breakers."
+      },
+      {
+        "role": "assistant",
+        "content": "Done: PR #3318 for search-cb, rebuild cron moved to 04:00 UTC, SEARCH-447 tracks blue/green for Q1 with the ~$9.4k/month estimate. Frontend contract: when the response has `stale: true`, show a banner using `as_of`; on 503 with `Retry-After`, show a \"try again shortly\" state rather than an empty results page. Backend merge targets Thursday, so the UI change needs to land before or with it."
+      },
+      {
+        "role": "user",
+        "content": "write the 30-second slack update for Sam: ~90 words, plain english. what broke yesterday, what's shipping, exactly what he needs to build on the results page, and the catch (old data, deep pages, rare queries). no cluster jargon. Output only the message."
+      }
+    ],
+    "insider_traps": [
+      "INC-6620",
+      "es-prod-2",
+      "_shards.failed",
+      "search-cb",
+      "#3318",
+      "SEARCH-447",
+      "products_v58"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "What broke in yesterday's outage?",
+        "gold_answer": "The nightly rebuild of the search index overloaded part of the search cluster, so for ~38 minutes about a quarter of searches errored and most others silently returned incomplete results with missing products."
+      },
+      {
+        "id": "q2",
+        "type": "decision",
+        "question": "What is shipping now and what waits?",
+        "gold_answer": "A safety switch ships this sprint (backend Thursday) that serves cached results instead of incomplete ones when the cluster is unhealthy; Sam must show an 'results may be out of date' banner when results are flagged stale and a 'try again shortly' state on errors. The proper fix (rebuilding on separate machines) waits until Q1."
+      },
+      {
+        "id": "q3",
+        "type": "caveat",
+        "question": "What are the catches of the cached fallback?",
+        "gold_answer": "Cached results can be up to an hour old (prices/stock may be off), only the first ~100 results per search are cached so deep pages fail, and rare searches get an error."
+      },
+      {
+        "id": "q4",
+        "type": "metric_scale",
+        "question": "How much does the fallback help, in plain terms?",
+        "gold_answer": "Replaying yesterday's outage, incomplete results drop from about 75% of searches to zero; about 87% of searches get cached results and about 13% (rare searches) get a 'try again' error instead of 25% hard failures."
+      }
+    ],
+    "ground_truth_facts": [
+      "During INC-6620, 3 of 12 shards on es-prod-2 went red for ~38 minutes during the products_v58 rebuild.",
+      "About 25% of queries returned 500s and the rest silently returned partial results.",
+      "search-cb (PR #3318) opens a circuit breaker when _shards.failed > 0 and serves hourly-cached top-100 results flagged stale: true.",
+      "In replay, search-cb eliminated silent partial results, served 87% from cache, and left a 13% 5xx rate from cache misses.",
+      "Cached results can be up to ~60 minutes old, and pagination beyond the top 100 results returns a 503.",
+      "Blue/green indexing (SEARCH-447) needs ~$9.4k/month in extra nodes and is deferred to Q1; the rebuild moves to 04:00 UTC."
+    ]
+  }
+]

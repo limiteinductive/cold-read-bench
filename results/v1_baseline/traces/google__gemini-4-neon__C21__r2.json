@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C21__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Marcus — quick update on the 19 double-charge tickets.\n\n**What happened:** Our Tuesday iOS update, combined with slow payment processing, caused automatic retries to go through as brand-new orders, charging those customers twice.\n\n**Fix:** We’re shipping a server-side safeguard today to stop any new duplicates immediately (an iOS app fix is also headed to Apple).\n\n**For the 19 customers:** All 19 duplicate charges are confirmed and ready to refund as soon as Finance signs off. Let them know the extra charge is being refunded and will appear on their card in 5–10 business days.\n\n**One catch:** Today’s safeguard blocks buying the exact same cart for the exact same amount twice within 24 hours (like canceling and immediately re-ordering). It’s rare, but anyone who hits it will see an “already charged, contact support” message.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1140,
+  "completion_tokens": 1267,
+  "latency_s": 12.04,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

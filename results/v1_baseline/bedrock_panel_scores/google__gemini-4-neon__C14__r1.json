@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C14__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A direct rename tested in staging broke checkout for nearly 20 minutes while older servers cycled out.",
+        "correct": true,
+        "reason": "It captures the core reason: a direct rename breaks older servers that still depend on the old column name during the roughly 20-minute rollout."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Zero-downtime rollout: add the new field alongside the old one, keep both synced automatically, run a slowed background copy (5 hours), and switch traffic with feature flags, waiting 20 minutes between flag flips, then soak for 72 hours before cleanup. Rollback: if mismatch alerts fire, they can roll back instantly.",
+        "correct": false,
+        "reason": "The answer omits the initial post-deploy wait, the writes-before-reads sequence, and the fact that rollback turns off the flags without requiring data repair."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The copy takes 5 hours. Slowed down, it keeps peak database lag under 0.4 seconds; the fast copy of 180 million accounts spiked lag to 4.8 seconds, breaching checkout limits.",
+        "correct": true,
+        "reason": "The answer preserves the key trade-off: the copy takes about five hours at a pace that keeps lag below 0.4 seconds, while copying faster spikes lag to 4.8 seconds and breaches the limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front what is being renamed and why, explains in plain words how the direct rename and fast copy hurt checkout, and gives the fix, before/after numbers, and the longer-rollout caveat without unexplained IDs or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the pricing-launch field rename, explains the staging failures and safer rollout in plain language, and provides clear before/after metrics, rollout tradeoffs, and a rollback caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

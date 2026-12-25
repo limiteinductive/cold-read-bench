@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C12__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The scorer was reading the wrong final position after padding. It pooled at the last matching token ID instead of the real answer end, so short correct answers were compared against long boilerplate answers using garbage-like pooled features. This created a strong \"longer is better\" bias.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the scorer used a matching padding position instead of the true answer end, disproportionately mis-scoring short answers and favoring verbose ones."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not state promotion criteria explicitly. It says the current DPO checkpoint is not trustworthy for human eval, and lists the next steps as: rescore stored candidates, rebuild training pairs, rerun DPO from SFT, then re-evaluate. It adds that no reward model retraining looks necessary.",
+        "correct": false,
+        "reason": "It lists several retraining steps but omits the explicit decision not to promote, setting aside the 68.1% result, fixing where the scorer reads the answer, and requiring a human check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the frozen 200-pair audit, the buggy scorer favored verbose answers 142 to 58. After the fix it favors concise answers 151 to 49, matching prior behavior. The automatic preference score had jumped to 68% under the bug; its earlier or corrected value is not stated.",
+        "correct": false,
+        "reason": "It matches the audit counts but omits the zero-disagreement result and fails to identify the 68.1% as 681 of 1,000 comparisons against the supervised model rather than a measure of human correctness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Truncated outputs without a clear end marker still need a separate handling rule.",
+        "correct": true,
+        "reason": "Both answers say the team still needs to decide how to handle truncated outputs that lack an end marker."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "not the last matching token ID",
+      "failing_quote_verified": true,
+      "reason": "The note never says what token ID is being matched or why padding makes that position wrong, so the core mechanism is opaque to a cold reader, and it also leaves \"jumped to 68%\" without a baseline and drops \"reward model\", \"prior behavior\" and \"rerun DPO from ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "latest DPO checkpoint",
+      "failing_quote_verified": true,
+      "reason": "The note never identifies the model or pipeline behind the latest DPO checkpoint and leaves DPO/SFT undefined, so Tessa cannot tell what is being evaluated or rerun.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The automatic preference score jumped to 68% because the scorer was reading the wrong final position after padding",
+        "why": "The transcript reports a 68.1% automated win rate against the supervised policy using the faulty scorer. It gives neither a prior win rate showing a jump nor a corrected rerun showing how the pooling bug affected that ra"
+      }
+    ]
+  }
+}

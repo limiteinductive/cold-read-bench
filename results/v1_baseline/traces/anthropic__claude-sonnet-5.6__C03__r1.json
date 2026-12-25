@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C03__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Nina, a speed change released at 15:30 let our content delivery network save one logged-in user's data and show it to others. Some customers saw someone else's name and organisation on the dashboard summary.\n\nThat was stopped at 17:20 by no longer sharing saved copies of logged-in web requests. On that summary alone, we estimate about 410 wrong views (based on a 1-in-10 sample), exposing at least 17 people's details.\n\nSeparately, clearing all saved copies at 17:02 overloaded our servers, causing about 6 minutes of errors. The share of requests served from saved copies fell from 93% to 11%, and was back to 87% at last check.\n\n**Still open:** users of the old 4.x mobile app (about 3% of mobile sessions) may still see data meant for others, such as team member details. A fix is pending.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

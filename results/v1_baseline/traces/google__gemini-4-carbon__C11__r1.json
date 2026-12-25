@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C11__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Rami, quick update on the two-second agent delays in long finance threads.\n\nTuesday’s container update is fine—no rollback needed. The culprit was Monday’s setting change raising concurrent requests per server from 24 to 64. Running that many at once crowded server memory, wiping out saved conversation histories while agents waited on external tools. When tools finished, the model had to re-read entire threads from scratch, pushing 95th-percentile response start times from ~0.5s to ~1.9s.\n\nWe’re reverting the concurrency limit to 24, which restores ~0.5s response times while keeping queue waits under 80ms.\n\nOne catch for launch capacity: our replay topped out at 11 requests/sec, below the forecasted 16 requests/sec burst. We need to test at 16 requests/sec before locking server counts to ensure the lower limit doesn’t create a queue backlog.",
+  "finish_reason": "STOP",
+  "error": ""
+}

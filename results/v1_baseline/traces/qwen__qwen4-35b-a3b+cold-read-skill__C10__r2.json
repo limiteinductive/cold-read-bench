@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C10__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Update: the apparent jump to 84% was not a real improvement from the new JPEG decoder. The earlier configuration had been reported at 78%, but the new 84% dashboard value was measuring only the sunny-dock validation group, not all eight groups. On the same exported model, the correct overall boat accuracy is 76.5%: 6,120 correct out of 8,000 images. We also found that training data was distributed unevenly, causing part of the run to see fewer unique images and repeat some. We are shipping corrected validation averaging and a balanced, non-repeating data layout; a dry run now covers all expected training images evenly. Caveat: rerun both configurations under this corrected setup before claiming a decoder win. Near-duplicate frames may still need stricter splitting.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "the old recipe's 78% came from the same faulty measurement",
+    "failing_quote_verified": true,
+    "reason": "The caveat hinges on comparing against an \"old recipe\" that is never defined or set up — the note never says what a recipe is, that a new training configuration exists, or which configuration produced the 76.5%, leaving a cold reader unable to tell what the 78",
+    "insider_traps_in_note": []
+  }
+}

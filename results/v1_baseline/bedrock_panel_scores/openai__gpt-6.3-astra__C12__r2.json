@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C12__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent update introduced a scoring bug: the scorer read padding instead of the end of each answer, which favored longer, repetitive responses. The reward model itself did not change. The bug affected both training and evaluation.",
+        "correct": true,
+        "reason": "The answer captures the core mechanism and direction: the scorer read from padding instead of the true answer end, biasing it toward longer responses."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 previously reviewed examples, the buggy scorer preferred concise answers 58 times. The corrected scorer preferred them 151 times, exactly matching the previous scorer. Human reviewers preferred concise answers 164 times. The reported 68.1% win rate is unreliable.",
+        "correct": false,
+        "reason": "The answer matches the 58-to-151 comparison but calls the 68.1% win rate unreliable without stating the key point that it came from the faulty scorer’s comparisons against the supervised model, not fr"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The fix still needs to be validated on answers cut short by length limits.",
+        "correct": false,
+        "reason": "The gold answer identifies an unresolved choice between excluding truncated answers and scoring them differently, while the cold reader describes an unvalidated fix."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "caused the scorer to read padding instead of the end of each answer, favoring longer, repetitive responses",
+      "failing_quote_verified": true,
+      "reason": "\"Padding\" is never defined and the note doesn't explain why reading it would favor longer, repetitive answers, and \"the reported 68.1% win rate\" and \"the policy\" are also dropped without saying what they refer to.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A recent update caused the scorer to read padding instead of the end of each answer, favoring longer, repetitive responses.",
+      "failing_quote_verified": true,
+      "reason": "The note neither defines padding nor explains why reading it would bias scores toward longer, repetitive answers, leaving the central causal mechanism unclear to Tessa.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

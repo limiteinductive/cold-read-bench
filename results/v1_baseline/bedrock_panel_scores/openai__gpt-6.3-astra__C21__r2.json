@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C21__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The latest iPhone app sometimes retried a payment when processing was slow, so customers were charged twice for the same order.",
+        "correct": false,
+        "reason": "The answer identifies the retry but omits the key mechanism: the server treated it as a new payment instead of detecting it as a duplicate."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a safeguard is rolling out that catches duplicate payments immediately, without customers needing to update the app. An iPhone app fix is also going to App Store review.",
+        "correct": false,
+        "reason": "The answer captures the app-independent rollout and iOS review but omits the same-cart, same-amount criteria and the 24-hour window for blocking repeat charges."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Apologize and reassure them that we're working to refund the duplicate charge. Refunds are pending Finance approval and should appear within 5-10 business days after processing.",
+        "correct": false,
+        "reason": "It gives the approval status and timing but omits that the fix does not issue refunds and that Finance must sign off on a separate manual refund totaling about $3.4k."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "The safeguard may also block a customer who intentionally reorders the same cart for the same amount within 24 hours. If that happens, escalate to the team rather than asking the customer to retry.",
+        "correct": false,
+        "reason": "It identifies the legitimate reorder block but omits both the customer-facing message and the expected frequency of about 1 in 5,000 orders."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause (the iPhone app retrying slow payments), the fix, the 19 affected customers and refund timing, and a caveat with clear instructions, all in plain language with no unexplained insider terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge cause, the safeguard and app fix, the 19 affected customers, refund timing, and the 24-hour reorder caveat with a clear support action.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

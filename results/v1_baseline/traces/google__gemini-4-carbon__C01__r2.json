@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C01__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Alex — Update on the missing `invoice.created` events since Tuesday at 08:00.\n\nTuesday’s messaging upgrade began shifting quiet queues between servers every 30 seconds instead of 5 minutes, spiking server handoffs from ~40/day to ~15,000/day. On each handoff, a sizing bug overloaded the system's duplicate-checker, silently dropping ~40% of events on affected queues—roughly 8% of all `invoice.created` volume (~61,400 events).\n\nAt 12:10 today, we restored the 5-minute handoff timer—bringing duplicate-drop rates from ~40% back to the normal 0.2% baseline—and deployed a permanent software fix to our core clusters.\n\nTwo caveats: First, replaying those ~61,400 saved events from logs before they expire Friday at 08:00 UTC will include ~300 genuine duplicates, so downstream consumers must safely ignore repeat invoice IDs. Second, the billing cluster is under change freeze until Jan 6, meaning its temporary live setting will reset if a server restarts; we are adding alerts to catch that immediately.",
+  "finish_reason": "STOP",
+  "error": ""
+}

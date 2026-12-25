@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C24__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Sam, search broke for ~38 min yesterday during our nightly rebuild (INC-6620). About 25% of searches errored; the rest quietly showed incomplete results, so items looked out of stock.\n\nWe're shipping a fallback (PR #3318): when search is struggling, we'll serve saved results or a clear error, never a partial list.\n\nI need two things on the results page, live by Thursday's backend merge:\n1. If the response has `stale: true`, show a banner: \"Results may be out of date\", with the `as_of` time.\n2. On a 503, show \"Try again shortly\", not an empty page. Use `Retry-After` for retry timing.\n\nThe catch: during an incident, saved results can be about an hour old, so prices/stock may be off. Pages past 5 and rare searches will get the 503.\n\nDoes Thursday work?",
+  "finish_reason": "end_turn",
+  "error": ""
+}

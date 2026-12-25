@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C24__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During yesterday's nightly search update, part of search broke for about 38 minutes. Some searches errored, and others silently showed only part of the catalog, so items looked like they didn't exist.",
+        "correct": false,
+        "reason": "It captures the duration and failure modes but omits that the index rebuild overloaded part of the search cluster, that about a quarter of searches errored, and that most remaining searches returned i"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping, with merge targeted for Thursday: when search is unhealthy, it shows saved results instead of partial ones. Sam is asked to have two results-page changes ready by then: a \"Results may be out of date\" message using the `as_of` time when the response has `stale: true`, and a \"Please try again shortly\" message on a 503 with `Retry-After`. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures what ships now but says what waits is not stated, omitting that rebuilding on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Saved results can be up to an hour old, including price and stock. Pages past 5 and most rare searches will get a 503 instead of saved results.",
+        "correct": true,
+        "reason": "Both answers identify the same three catches: price and stock data can be up to an hour stale, deep pages are not cached, and rare searches can return errors."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage, explains the fix in plain words, gives concrete frontend asks with fields Sam would know, and states the staleness and 503 caveat without unexplained insider references; that the 503 covers searches with no saved copy is left implie",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the 38-minute search incident, explains the saved-results fallback and Sam’s two UI changes, and states the one-hour staleness caveat and which requests will instead return a 503.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

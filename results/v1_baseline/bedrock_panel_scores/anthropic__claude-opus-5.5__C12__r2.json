@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C12__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A tokenizer update made \"padding\" and \"end of answer\" the same token, so the reward model began reading past the real end of each answer and ended up favoring padded, boilerplate-heavy responses.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the tokenizer made padding and end-of-answer the same token, causing the scorer to read past the real ending and favor padded, verbose responses."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rescore, retrain from the supervised checkpoint, and re-evaluate with a human check. No reward model retraining is needed.",
+        "correct": false,
+        "reason": "It omits the key fix to where the scorer reads the answer, as well as rebuilding the training pairs and setting aside the 68.1% result."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 finance prompts where reviewers preferred the concise answer 164 times, the scorer chose concise 151 times before the update, 58 after the update, and 151 again with the fix, matching the original pair for pair. plum-22's 68.1% automated win rate is not trustworthy and was pulled.",
+        "correct": false,
+        "reason": "It matches the 151→58→151 counts and exact restoration, but does not say that the faulty scorer produced the 68.1% win rate in 1,000 comparisons against the supervised model, rather than from human co"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "How to score answers that are cut off at the length limit has not been decided.",
+        "correct": true,
+        "reason": "Both answers identify the unresolved decision as how to handle length-truncated answers in scoring, though the cold answer omits the audit exclusion and the option to drop them."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "our fix",
+      "failing_quote_verified": true,
+      "reason": "The note cites \"our fix\" without ever saying what the fix is, and it also drops \"the supervised checkpoint\" and the length-limit caveat without explaining what they are or why they relate to the token problem.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "before plum-22 goes to human eval",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the unexplained internal identifier plum-22 and never plainly states that it is the model candidate being evaluated, leaving a cold reader unsure what was pulled.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "and we've pulled it.",
+        "why": "The transcript recommends quarantining the 68.1% result but does not confirm that it was pulled."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C11__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's change raised the number of requests each server handles at once from 24 to 64. The extra requests pushed paused conversations out of memory, so the server had to reread their history when they resumed.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to the increase from 24 to 64 concurrent requests, which evicted cached conversation history and forced it to be reprocessed when the conversation resumed."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Go back to 24 requests at once per server and keep Tuesday's software image, which isn't the cause.",
+        "correct": false,
+        "reason": "The answer restores the limit to 24 and keeps the new image, but omits the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of Monday's traffic on Tuesday's image, the slowest 5% of returning turns waited at least 1.9 seconds for a reply to start at 64, versus 0.5 seconds at 24. Queuing time barely rose.",
+        "correct": false,
+        "reason": "It captures the roughly fourfold p95 slowdown and the old-limit replay recovery, but omits that the 92% cache-hit figure counted tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. Testing has only gone up to 11 requests per second and the afternoon burst is forecast at 16, so don't commit to launch capacity until that is tested.",
+        "correct": true,
+        "reason": "Both answers say not to count on the fix for launch capacity until the forecast 16 requests per second is tested, because testing has only reached 11."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the product and symptom up front, explains in plain words why raising per-server requests from 24 to 64 caused the pauses, gives clear before/after numbers (1.9s vs 0.5s), and states an untested-load caveat, with no unexplained IDs or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the support-agent delay, explains why higher concurrency forces conversation histories to be reread, and provides clear before/after latency numbers plus the 11-versus-16-requests-per-second launch-capacity caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C03__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "**Incident update: customers briefly saw someone else's name and org on the dashboard summary card.**\n\n**What happened:** A caching rollout at 15:30 accidentally made logged-in dashboard responses shareable between users. Anyone hitting the same server cache in the next minute could see another customer's name and organization. Three support tickets came in.\n\n**What we did:** We stopped the affected requests from being cached at 17:20, and we're reverting the original rollout (in review, touching a few extra performance settings). A full cache wipe at 17:02 briefly overloaded the origin servers — about six minutes of errors while everything refetched.\n\n**Numbers:** Server cache hit rate went 93% → 11% during the wipe, now recovering at 87%.\n\n**Main catch:** Our legacy mobile app (4.x) sends its session a different way, so a few per-user pages could still briefly bleed for those users until the revert ships. We estimate roughly 400 mismatched responses total, mostly within the first window.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1336,
+  "completion_tokens": 392,
+  "latency_s": 2.98,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

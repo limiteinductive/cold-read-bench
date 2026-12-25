@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C07__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Enabling CPU offloading snapshotted the LoRA master weights before random initialization, so the GPU adapters were overwritten with zeros before step one. With both adapter matrices zeroed, gradients stayed dead. The note does not mention any healthy-looking checks.",
+        "correct": false,
+        "reason": "The answer matches the zero-gradient mechanism but omits why the checks looked healthy: they verified agreement between components, not whether learning occurred."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note gives no explicit recommendation; the stated plan is to restart training from base with the reordered startup (CPU weights copied after initialization) and offloading still enabled.",
+        "correct": true,
+        "reason": "The answer states the same operational plan: restart from the base model, copy the initial weights after initialization, and keep offloading enabled."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: after 80 steps every adapter weight was still zero, and a 32-problem test set showed zero logit difference from the base model. Fixed run: in a 12-step test, gradients flow immediately and test-set logits shift by up to 0.19.",
+        "correct": false,
+        "reason": "It captures the old run’s lack of movement but replaces the key fixed-run evidence—nonzero adapter weights by update 12 and changed probe outputs—with claims about gradient flow and a 0.19 logit shift"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether math quality actually improves (the test only confirms movement), and whether resuming training from a saved checkpoint works (untested).",
+        "correct": true,
+        "reason": "The answer preserves the key claim that resuming training from a saved checkpoint remains untested, though it adds a separate point about math quality."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Enabling CPU offloading snapshotted the LoRA master weights before random initialization, overwriting the GPU adapters with zeros before step one",
+      "failing_quote_verified": true,
+      "reason": "The note drops codebase-specific concepts (\"CPU offloading\", \"LoRA master weights\", \"the GPU adapters\") without saying what they are, so a reader new to this codebase cannot tell why a CPU snapshot would overwrite the GPU weights with zeros.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training run, explains how pre-initialization CPU snapshots zeroed both LoRA matrices and blocked gradients, and provides the startup-order fix, before/after measurements, and remaining caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Enabling CPU offloading snapshotted the LoRA master weights before random initialization, overwriting the GPU adapters with zeros before step one.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains the relationship between the CPU master weights and GPU adapters or why taking an early snapshot caused the initialized GPU weights to be overwritten.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Enabling CPU offloading snapshotted the LoRA master weights before random initialization, overwriting the GPU adapters with zeros before step one.",
+        "why": "The transcript attributes the bug to the retained CPU master being captured before initialization and then restored, not to enabling CPU offloading itself. Offloading stayed enabled in the repaired run."
+      },
+      {
+        "exact_quote": "and are restarting from base.",
+        "why": "Restarting from base was recommended, but the transcript does not confirm that the team committed to or began the restart."
+      }
+    ]
+  }
+}

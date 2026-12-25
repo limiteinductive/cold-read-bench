@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C04__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Tomás—summary of this morning's checkout outage (INC-3307, 09:03–09:28). A 4-minute cloud network blip triggered an orders-database failover. The database switched over within a minute, but hair-trigger health checks briefly marked it down 31 times while replicas resynced. Each time, our internal service directory reported the database address as \"not found,\" and two layers of address caches held onto that error for 5 minutes—turning brief hiccups into 25 minutes of failed checkout connections (cached \"not found\" responses jumped ~50x, from 40/sec to 2,100/sec).\n\nWe've cut that error-cache time from 5 minutes to 5 seconds and required 3 consecutive failed checks (6s) instead of 1 (2s), shrinking worst-case blackouts from 5–10 minutes to ~20 seconds. Caveat: until a mid-January update keeps serving the last-known-good address during failovers, a slow database switchover (>6s) can still cause a ~20-second checkout blip.",
+  "finish_reason": "STOP",
+  "error": ""
+}

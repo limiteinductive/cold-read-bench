@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C01__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A change released Tuesday made the event system move quiet streams between servers more aggressively. During those moves the duplicate-protection cache was rebuilt too small, so new invoices were wrongly treated as repeats and silently skipped.",
+        "correct": true,
+        "reason": "It captures the core mechanism: more frequent moves rebuilt an undersized deduplication filter, causing genuine invoice events to be silently discarded as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team slowed the stream moves and shipped a permanent fix everywhere except the frozen billing cluster. The note does not say what the permanent fix consists of.",
+        "correct": false,
+        "reason": "The cold answer credits slower stream moves instead of the restored 5-minute idle setting and claims a broader rollout while omitting the filter-sizing fix shipped to the two main clusters."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the worst streams about 41% of events were misclassified as duplicates, against a normal rate of about 0.2%. Roughly 61,000 events were affected.",
+        "correct": true,
+        "reason": "It captures the core scale of the loss: about 41% versus 0.2% normally (roughly 200 times higher), with about 61,000 events affected."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Billing is still only temporarily protected, not fully upgraded. Replay may also resend some true retries, so payment consumers must safely ignore duplicate invoice IDs.",
+        "correct": false,
+        "reason": "The answer captures the need to deduplicate replayed events but omits the key operational risk: a broker restart removes the live override while the buggy version remains frozen until Jan 6, with only"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "its duplicate-protection cache was rebuilt too small, so new invoices were wrongly treated as repeats and silently skipped",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a too-small duplicate cache makes new invoices look like repeats, and it also drops \"the frozen billing cluster\" and \"replay\" without introducing them.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "its duplicate-protection cache was rebuilt too small, so new invoices were wrongly treated as repeats and silently skipped",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-protection cache would make new invoices look like repeats, leaving the central causal mechanism unclear to a reader without message-broker expertise.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C04__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tomás — quick context on this morning's checkout issue.\n\nWhen our database moved to a different data centre, the health check that decides whether it's reachable was tuned to give up after a single failure. It flipped unhealthy 31 times over 15 minutes, and each flip briefly answered \"this name doesn't exist.\" Our DNS caches remember such answers for five minutes, so checkout kept failing well after the database was healthy — about 25 minutes end to end.\n\nWe've cut that memory to five seconds and made the health check need three consecutive failures before acting. Failed lookups should now be roughly 20 seconds per blip instead of up to ten minutes.\n\nCatch: a cleaner fix ships mid-January, so short outages remain possible.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1551,
+  "completion_tokens": 590,
+  "latency_s": 1.38,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

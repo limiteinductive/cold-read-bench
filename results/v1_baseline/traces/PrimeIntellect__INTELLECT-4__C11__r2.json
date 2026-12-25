@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C11__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Rami — quick birch-9 update.\n\nWhat went wrong: raising the concurrent-request cap from 24 to 64 on Monday let too many conversations crowd memory. Long agent threads lose their saved history while waiting on tool calls, so on return the model re-reads the whole conversation instead of resuming. Time to first token jumped ~4x, from ~0.5s to ~1.9s at the 95th percentile. The tokenizer image rolled Tuesday is fine — prompts are byte-identical.\n\nWhat we're shipping: roll the cap back to 24, keep the image. History reuse recovers from ~34% to ~86%; the re-read per turn drops from ~8,200 tokens to ~1,400; first-token p95 back to ~0.5s.\n\nMain catch: replay only proves this up to 11 requests/sec; the afternoon burst forecast is 16. Queue wait and first token are untested at that rate — test before promising latency or sizing replicas.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1106,
+  "completion_tokens": 4537,
+  "latency_s": 21.2,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

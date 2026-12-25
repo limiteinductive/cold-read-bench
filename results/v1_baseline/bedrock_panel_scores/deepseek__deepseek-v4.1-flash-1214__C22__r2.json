@@ -1,0 +1,82 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C22__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The overnight invoice run flooded the same processing line that handles customer upgrades, so upgrades queued behind about 300k invoices.",
+        "correct": true,
+        "reason": "Both answers identify the same cause: upgrades shared a processing line with roughly 300,000 invoice messages and were delayed waiting behind them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Upgrades are being moved onto their own dedicated processing line, separate from the invoice run.",
+        "correct": false,
+        "reason": "It captures the separation from invoices for upgrades but omits downgrades and cancellations, the December rollout dates, and the deferral of invoice auto-scaling to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "They will process in seconds, even during the overnight invoice run.",
+        "correct": true,
+        "reason": "“In seconds” captures the gold answer’s core claim that post-change upgrades take about six seconds."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Upgrades will activate promptly and the AR dashboard will be current for them. Invoices will still take up to about an hour to process, so the AR dashboard will lag roughly an hour on the morning of the 1st, then catch up fully. Nothing will be missing, only delayed.",
+        "correct": false,
+        "reason": "The answer captures the hour-long invoice processing delay and receivables dashboard lag but omits that invoice-paid emails may also be delayed."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 close issue up front, explains in plain terms why invoices delayed upgrades and the AR dashboard, and states the fix, the numbers and the Jan 1 caveat without unexplained jargon or references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the shared invoice-and-upgrade processing bottleneck, the dedicated-line fix, the before-and-after delays, and the Jan 1 dashboard-lag caveat in language Elena can follow.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 156,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the AR dashboard will be current for them",
+        "why": "The replay showed that the dedicated queue reduced upgrade processing delay, but it did not establish that the AR dashboard would show upgrades promptly. The transcript only forecasts that the dashboard will continue to "
+      }
+    ]
+  }
+}

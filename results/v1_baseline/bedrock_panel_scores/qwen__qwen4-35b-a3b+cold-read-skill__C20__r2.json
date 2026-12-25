@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C20__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Content arrived after the page first appeared: the new brand font changed text spacing and the promo banner was added late. This pushed the Pay button down, sometimes onto Apply Coupon, causing wrong taps.",
+        "correct": false,
+        "reason": "It identifies both late-loading elements but reverses the key movement: Apply Coupon moved into Pay’s former position, not Pay onto Apply Coupon."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow, a fix ships that keeps the brand font but makes the page settle sooner: placeholder text matches the final spacing, the banner has reserved space, and card logos are sized upfront.",
+        "correct": false,
+        "reason": "The cold answer captures tomorrow’s timing and the layout fixes but omits the explicit decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In the team's tap test, Pay was hit correctly 100% of the time, versus 62% before.",
+        "correct": false,
+        "reason": "The tap success rates match, but the answer omits the roughly 90% reduction in page jumpiness measured in lab tests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections, a tall holiday banner can still cause a small bump unless marketing caps its height.",
+        "correct": true,
+        "reason": "It captures the unresolved layout jump on very slow connections and the proposed banner height cap, though it omits the 6% estimate and the 72px target."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the checkout page, explains in plain words why late-loading font and banner content moved the Pay button and caused wrong taps, and gives the fix, the 62% to 100% result and the slow-connection caveat without unexplained jargon or insider refere",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout jumping issue, explains its causes and fixes in plain language, provides before/after tap-test results, and states the slow-connection caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 104,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "That pushed Pay down, sometimes onto Apply Coupon, causing wrong taps.",
+        "why": "The late banner pushed Pay down and left Apply Coupon where Pay had been, so taps aimed at Pay landed on Apply Coupon. Pay did not move onto Apply Coupon."
+      }
+    ]
+  }
+}

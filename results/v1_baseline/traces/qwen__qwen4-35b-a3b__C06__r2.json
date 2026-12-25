@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C06__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "**Lena — quick note on this morning's slowdown.**\n\nThe reporting database hadn't been tidied up properly for weeks, so it kicked off a large housekeeping job on the main server right as our deploy tried to change one of its tables. That blocked all new writes to event data, and checkout response times jumped from about 12 milliseconds to 9 seconds. We cleared it by 11am; checkout is back to roughly 28ms, still slightly above normal. Housekeeping on the biggest table runs until around 8pm.\n\nMain catch: we've stopped allowing any single query to hold the system back, so your six-hour nightly cohort export will likely be cut short tonight while that runs. We're arranging a dedicated reporting copy plus a snapshot-based alternative for it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1591,
+  "completion_tokens": 646,
+  "latency_s": 1.92,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

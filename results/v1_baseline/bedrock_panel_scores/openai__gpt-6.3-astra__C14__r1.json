@@ -1,0 +1,90 @@
+{
+  "key": "openai__gpt-6.3-astra__C14__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A direct rename could break checkout for up to 20 minutes while older application versions are still running.",
+        "correct": true,
+        "reason": "It captures the key reason a direct rename is unsafe: older application versions still rely on the old column name during the rollout, so checkout could break for up to 20 minutes."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: a phased approach that keeps both field names available and synchronized, migrates all 180 million accounts gradually, then switches checkout traffic over in stages. Rollback: no specific plan is stated; the note only says rollback safety must be verified before launch.",
+        "correct": false,
+        "reason": "The answer omits the timed write-then-read cutover and 72-hour soak, and incorrectly says no rollback plan was stated when rollback is immediate by turning off the switches without data repair."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Duration: NOT_STATED. Impact: the target is to keep data delays below 1.5 seconds throughout the migration, but earlier performance figures were unverified and still need validating.",
+        "correct": false,
+        "reason": "The answer gives no copy duration and cites only the 1.5-second limit, omitting the measured trade-off between small and large batches."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The earlier performance figures and staging outage were unverified, so we still need to validate them.",
+      "failing_quote_verified": true,
+      "reason": "The note refers back to \"earlier performance figures\" and a \"staging outage\" that were never introduced, so a cold reader cannot tell what figures or outage are meant or how they relate to the plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The earlier performance figures and staging outage were unverified, so we still need to validate them.",
+      "failing_quote_verified": true,
+      "reason": "The note refers to earlier performance figures and a staging outage without introducing what they were or how they relate to the migration, leaving Chloe missing essential context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The earlier performance figures and staging outage were unverified, so we still need to validate them.",
+        "why": "The transcript reports measured backfill benchmarks on a staging clone and a staging replay that broke checkout for nearly 20 minutes. It does not characterize either result as unverified or say that validation is still "
+      },
+      {
+        "exact_quote": "The main remaining risk is older application versions accidentally overwriting newer plan changes.",
+        "why": "The transcript presents this as a bug already reproduced in staging and addressed by changing how updates are synchronized. The remaining rollout caveat is to observe the cutover waits and complete a clean soak before re"
+      },
+      {
+        "exact_quote": "We need to test that scenario and verify rollback safety before launch.",
+        "why": "The overwrite scenario was already reproduced in staging, and the transcript describes rollback as immediate and requiring no data repair because the old field stays synchronized. It does not identify either check as a p"
+      }
+    ]
+  }
+}

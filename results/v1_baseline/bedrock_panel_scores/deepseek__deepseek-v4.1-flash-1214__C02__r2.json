@@ -1,0 +1,82 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C02__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgrade on the ledger service silently dropped a setting that told the database driver not to cache prepared statements. Those caches break behind the connection pooler, so queries failed and retries piled up.",
+        "correct": true,
+        "reason": "It captures the core causal chain: the upgrade silently ignored the setting that disabled statement caching, caching caused queries to fail behind the pooler, and retries amplified the load."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restoring the dropped setting fixed it. Why they did not simply roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the cache flush and retry change and says the rollback reason was not stated, though rollback would have removed an urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "p99 latency rose from 40ms to 2.8s and about 6% of requests errored. After the fix, latency is back to 45ms with no errors.",
+        "correct": false,
+        "reason": "It captures the latency spike and recovery but omits the retry amplification and roughly 900 clients waiting for connections, and adds an unsupported claim of zero errors after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services run the same version and will hit this on their next deploy unless they apply the setting first. A library fix is also being shipped so the setting can't be silently ignored again, and a retry fix so this class of error isn't retried.",
+        "correct": true,
+        "reason": "Both answers say the two services will hit the same failure on their next deploy unless they adopt the new setting or the library compatibility fix lands."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Behind our connection pooler those caches break",
+      "failing_quote_verified": true,
+      "reason": "The note asserts that prepared-statement caches break behind a connection pooler without saying why (or what either is), so a reader who doesn't know pooler internals cannot follow the root cause, or why a newer pooler would remove the workaround.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Behind our connection pooler those caches break",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the connection pooler does or why prepared-statement caches break behind it, leaving Marco unable to follow the central causal link from the dropped setting to the query failures.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "two other services run the same version",
+        "why": "The two services merged the upgrade to pgkit v2.3.0 but had not deployed it, so they were not yet running that version."
+      }
+    ]
+  }
+}

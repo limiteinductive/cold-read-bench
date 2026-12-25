@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C08__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Devon—quick update on the search retriever. Our planned large-batch model underperformed because comparing queries against 4,096 items at once created frequent false negatives: 29% of training queries hit an interchangeable relisting from the same product family (versus 4% at 512), heavily penalizing the model for scoring valid alternatives well.\n\nKeeping our 4,096-example optimizer step—but splitting each batch into eight independent 512-item comparison pools—lifted exact top-10 recall on our 12,000-query May benchmark from 71.3% (8,556 hits) to 76.2% (9,144 hits). We’re shipping this split-pool recipe into the next relevance trial.\n\nExplicitly masking same-family items at 4,096 reached 76.0%, confirming unrelated hard negatives aren't the issue. The catch: we’re holding off on family masking because some families group incompatible sizes, and masking them could hurt size-specific queries until we evaluate those separately.",
+  "finish_reason": "STOP",
+  "error": ""
+}

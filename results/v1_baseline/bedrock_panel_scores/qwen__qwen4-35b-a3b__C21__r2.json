@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C21__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug in the iOS app caused some checkout payments to be submitted twice when the payment service was slow. The order went through once but the card was charged two times (identical amounts, seconds apart).",
+        "correct": false,
+        "reason": "It captures the duplicate submissions during slow processing but omits that the app retried after timing out and the server treated the retry as a new payment without checking for duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side fix shipped today that blocks duplicate charges from going through. The app fix follows and is in review next week.",
+        "correct": false,
+        "reason": "The answer omits that the server fix blocks repeat charges only for the same cart and amount within 24 hours regardless of app version, and adds unsupported timing for app review."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Apologize and confirm the duplicate charge has been refunded; refunds take 5-10 business days to appear depending on their bank. Do not refund the original charge, since it is valid.",
+        "correct": false,
+        "reason": "The cold reader says the duplicate charge has already been refunded, but the gold answer says the fix does not issue refunds and manual refunds are still awaiting finance sign-off."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "A customer who tries to reorder the same cart today may get blocked because the new safeguard is over-cautious. Have them contact support and the order will be processed manually.",
+        "correct": false,
+        "reason": "The answer captures the possibility of a blocked reorder but omits the same-amount condition, the rolling 24-hour window, and the roughly 1-in-5,000 frequency, while adding an unsupported claim that s"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue around tickets Marcus already knows, explains the cause, the fix, the 19 affected orders, the refund timing and the reorder-block caveat in plain words, with \"the new safeguard\" clearly pointing back to the duplicate-charge fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the iOS checkout double-charging issue, explains the slow-payment trigger and duplicate-blocking fix, and gives Marcus the affected count, refund instructions and timing, and the legitimate-reorder caveat with a support action.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we shipped a server-side fix today",
+        "why": "The transcript says PR #2231 is to ship today, but does not confirm that it has already shipped."
+      },
+      {
+        "exact_quote": "The app fix is in review next week.",
+        "why": "The transcript says iOS 7.12.1 is going to app review in parallel with today's server-side rollout, not next week."
+      },
+      {
+        "exact_quote": "confirm we've refunded the duplicate",
+        "why": "The refunds have not been confirmed. The script was only dry-run, and someone must run it manually after finance signs off."
+      },
+      {
+        "exact_quote": "we'll process manually.",
+        "why": "The transcript says blocked customers are directed to support, but does not establish a manual process for completing blocked reorders."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C14__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on the billing plan column rename, since it affects checkout.\n\nWhat went wrong: renaming the column directly would break old app versions mid-deploy for about 20 minutes while pods roll over—checkout queries would fail with missing-column errors. Our first attempt at keeping both columns in sync also overwrote newer data with stale values during mixed versions.\n\nWhat we're shipping: a safe two-step rename. We add the new column alongside the old one, keep both automatically in sync, backfill the 180M rows gradually, then switch reads and writes over behind feature flags, and drop the old column later.\n\nNumbers: backfilling 5,000 rows per batch with pauses keeps replica lag under half a second—a faster pace caused 4.8-second lag and stale-read alerts—and finishes in about five hours.\n\nMain catch: rollback is instant—just flip flags off—since both columns stay synced, but only if we respect the full 20-minute drain waits before switching.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1506,
+  "completion_tokens": 1294,
+  "latency_s": 6.52,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

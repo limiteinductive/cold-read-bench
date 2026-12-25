@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C05__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Kenji,\n\nSince Thursday, tickstream subscribers fleet-wide were getting dropped every day at 14:02 UTC. Root cause: a mesh upgrade (meshd 1.14.0) changed how TLS certificates are wired into listeners, so every daily certificate rotation forced connections closed instead of renewing them in place. Clients saw \"EOF\" errors and lost ~3 seconds of ticks on reconnect; retries didn't help streams.\n\nFixed today: rolled the mesh back to 1.13.4 fleet-wide at 11:00 UTC and added jitter to certificate renewals at 11:30 so rotations no longer sync to one minute. After 14:02 today: zero drain-closed connections on sampled sidecars (was ~1,900 per sidecar), zero tickstream disconnects.\n\nRemaining catch: cert renewal writes aren't atomic until keymint PR #219 ships Jan 4. If a pod misses two renewals in a row its cert expires — we're paging on cert-expiry alerts until then.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1372,
+  "completion_tokens": 217,
+  "latency_s": 1.73,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

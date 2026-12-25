@@ -1,0 +1,81 @@
+{
+  "key": "google__gemini-4-neon__C15__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It sends a backup read if the first read takes over 45 ms and cancels the slower response. In staging, guessing which endpoints were read-only by name accidentally duplicated stock reservations, so the team switched to a strict opt-in list of safe reads.",
+        "correct": true,
+        "reason": "It captures the 45 ms backup-read trigger, the first-response-wins behavior, and the staging error that led to explicit opt-in for safe reads, despite omitting the 1.8% rate and the garbage-collection"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A change that sends a backup read when the first takes over 45 ms, limited to explicitly opted-in safe read endpoints with backup calls capped at 10%. It is being rolled out gradually and has a 10-second off-switch.",
+        "correct": false,
+        "reason": "The answer omits the one-backup-per-request limit and the specific rollout schedule, gives a 10% cap instead of the 8% alert threshold, and does not explain that a live-config flag disables the featur"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The slowest 1% of reads dropped from 312 ms to 131 ms (goal was 250 ms), and the slowest 0.1% dropped from 890 ms to 245 ms. The cost is 4.2% extra traffic (~4% baseline load), plus explicit opt-in required per endpoint.",
+        "correct": false,
+        "reason": "The answer matches the latency improvements and 4.2% overhead but omits the decision to reject the 15 ms trigger because it added 28.6% load for little additional improvement."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Backup calls are capped at 10% to prevent outage storms.",
+        "correct": true,
+        "reason": "It captures the core mechanism: a 10% cap on backup requests prevents them from piling on during a slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search latency issue, explains the cause, the backup-read fix, before/after numbers against the 250 ms goal, and the caveats in plain language without unexplained jargon, IDs, or flag names.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the catalog-search latency problem, explains the backup-read fix and duplicate-reservation risk, and provides self-contained before/after metrics and rollout caveats.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

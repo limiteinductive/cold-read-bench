@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C22__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Month-end invoicing ran overnight at the same time as customer upgrades, and upgrades got stuck in the same processing line behind the invoices. Nothing was lost, only delayed.",
+        "correct": true,
+        "reason": "Both answers say upgrades were delayed because they queued behind month-end invoices on the same processing line, and nothing was lost."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Upgrades are being split onto their own processing line, separate from invoices, which will stay on the slower line.",
+        "correct": false,
+        "reason": "It captures the separation of upgrades from invoices but omits that downgrades and cancellations also move to the fast lane, the Dec 27 deployment and Dec 28 cutover, and the deferral of invoice auto-"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "They will go through in seconds, even during month-end.",
+        "correct": true,
+        "reason": "It captures the key post-change speed of seconds, consistent with the roughly six-second delay observed in the replay."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The AR dashboard and invoice-paid emails may lag by up to an hour on Jan 1; the numbers will be correct, just later. Finance should plan for that in close timing.",
+        "correct": true,
+        "reason": "Both answers say the receivables dashboard and invoice-paid emails may lag by up to an hour on Jan 1, which is the key expectation for finance at close."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 close up front, explains in plain words that upgrades waited in the same processing line behind invoices, and gives the fix, the before/after (45 minutes to seconds) and the Jan 1 lag caveat without unexplained jargon or insider refer",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the close issue, explains why invoicing delayed upgrades, provides the 45-minute impact and seconds target, and states the January 1 dashboard and email lag caveat in plain terms Elena can follow.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

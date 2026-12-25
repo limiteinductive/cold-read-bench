@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C10__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris — the reported six-point gain on boats was not real. The 84% came from one GPU scoring only the sunny-dock images, not the full validation set; the correct overall score is 76.5%, below the old recipe’s 78%. Training also repeated some images while skipping others, so neither result is a fair decoder comparison. We’re fixing validation to report one score across all cameras and repacking training so every image is used once, then rerunning both decoders. Treat the new weights as diagnostic only until that finishes. We found no exact train/validation duplicates, but near-identical frames from the same boat scenes remain possible, so we’ll need a scene-level check before claiming gains on unseen scenes.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1046,
+  "completion_tokens": 1481,
+  "latency_s": 4.92,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

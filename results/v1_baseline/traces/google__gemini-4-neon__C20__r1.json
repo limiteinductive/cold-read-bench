@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C20__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Priya — update on the checkout mis-tap tickets. Pay was jumping down right as shoppers tapped it because the new font loaded late and the promo banner popped in without reserved space, putting Apply Coupon under their thumb.\n\nTomorrow's release (PR #9082) keeps the font and banner, but matches backup font sizing, holds banner space, and locks card logo sizes. In testing, Pay taps landed 50/50 times, up from 31/50.\n\nOne catch: ~6% of mobile shoppers on slow connections may still see a small jump on taller holiday banners (MKT-311 is with marketing to cap height).",
+  "finish_reason": "stop",
+  "prompt_tokens": 1079,
+  "completion_tokens": 4832,
+  "latency_s": 41.41,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

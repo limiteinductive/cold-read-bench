@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C08__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Our retriever was learning to push down relevant products because different listings for the same item were being treated as wrong answers. Larger training batches made those conflicts much more frequent.\n\nFor the next relevance trial, we’re keeping the large training batch but reducing the number of products each query competes against from 4,096 to 512. On 12,000 held-out searches against the same catalog, the exact requested product appeared in the top 10 **76.2% of the time, up from 71.3%** — 588 more successful searches.\n\nA separate test confirmed that removing only same-family competitors recovered nearly all the gain. We’re not adopting that rule broadly yet: some product families include incompatible sizes, and the retriever still needs to distinguish those.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

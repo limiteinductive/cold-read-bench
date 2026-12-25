@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C08__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "With the full pool of 4,096 products, 29% of searches had another listing from the correct product's family in the pool. Only one product is marked correct, so these same-part listings were wrongly treated as mistakes (in most cases checked), and the model was trained to push apart listings that were really the same part.",
+        "correct": true,
+        "reason": "It captures the core mechanism and the 29% large-pool rate: valid alternative listings were treated as negatives and pushed down, though it omits the 4% small-pool comparison."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Take the version trained with pools of 512 into the next relevance trial.",
+        "correct": false,
+        "reason": "The answer identifies the 512-candidate pool size but omits keeping the large batch split into eight independent pools and deferring permanent adoption of the same-product sibling exemption."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 12,000 held-out searches, the exact labeled product made the top 10 76% of the time with pools of 512, up from 71%. Excluding only same-family listings from the full pool did about as well (no exact figure given).",
+        "correct": false,
+        "reason": "The answer captures the rough recall gap and the effect of excluding sibling listings, but omits the matched-update results that show extra training steps were not the main cause."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Size-specific searches have not been checked separately; in those, similar listings may be genuinely wrong answers.",
+        "correct": true,
+        "reason": "It captures the core caveat that size-specific queries remain untested and that similar variants can be genuinely wrong matches."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product-search training problem in plain words, explains why same-family listings were wrongly penalised in large pools, and gives the 512-pool fix, the 71% to 76% top-10 result on 12,000 searches, and the size-specific caveat without relyi",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the product-search training problem and pool setup, gives the 512-pool fix with top-10 accuracy improving from 71% to 76% on 12,000 held-out searches, supports the causal diagnosis, and states the size-specific caveat clearly.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C15__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Omar, slow catalog responses during garbage collection were pushing search pages past our 250 ms latency target. We’re rolling out a change that sends a second request to another server if the first takes longer than 45 ms, then cancels the slower request.\n\nIn staging, latency at the 99th percentile dropped from 312 ms to 131 ms, and at the 99.9th percentile from 890 ms to 245 ms, with just 4.2% more backend traffic.\n\nAn early version accidentally duplicated inventory reservations. We’ve fixed that by restricting the feature to explicitly approved read-only operations, with zero duplicates in staging retests.\n\nThe main remaining risk is extra load during outages. We’ve capped duplicate traffic at 10% and will roll out gradually with an immediate rollback option.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

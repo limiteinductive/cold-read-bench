@@ -1,0 +1,86 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C15__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It sends duplicate attempts of explicitly approved read-only calls and cancels the slower copy once a response arrives. In testing, the first prototype identified read-only calls by name, which accidentally included a stock-reserving write and caused duplicate reservations in staging.",
+        "correct": false,
+        "reason": "The answer captures the accidental hedging of an inventory write but omits the 45 ms trigger for a single backup and the 1.8% duplicate reservation rate."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: duplicate attempts for explicitly approved read-only calls, capped at 10% of traffic, with the slower copy canceled once a response arrives. It is being rolled out gradually for the catalog service. How it is turned off: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer substitutes a 10% traffic cap for the one-backup-per-request limit and 8% alert threshold, omits the us-east-1 rollout schedule, and marks the live-config shutoff as NOT_STATED."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, p99 dropped from 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, at a cost of 4.2% extra backend load.",
+        "correct": true,
+        "reason": "The answer gives the same p99 and p99.9 improvements and 4.2% load cost; the omitted 15 ms alternative is not needed to answer the question."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Duplicate attempts are capped at 10% of traffic. The note says this cap will throttle the protection during a broad outage.",
+        "correct": true,
+        "reason": "The answer preserves the core mechanism: a 10% cap on backup attempts throttles them during a widespread slowdown, preventing extra load from piling up."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "more aggressive timing adds 28.6% load for little gain",
+      "failing_quote_verified": true,
+      "reason": "The note never says the fix works by sending a duplicate copy of slow requests, so Omar cannot tell why misidentifying read-only calls caused duplicate reservations, and \"duplicate attempts\", \"the slower copy\", \"more aggressive timing\" and \"the protection\" all",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "capping duplicate attempts at 10% of traffic, and canceling the slower copy once a response arrives",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that slow read-only requests trigger a backup copy or why racing the copies reduces latency, leaving the duplicate-attempt mechanism and later 'more aggressive timing' caveat without a clear causal frame.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "canceling the slower copy once a response arrives",
+        "why": "The slower attempt is canceled only when either attempt returns a non-retriable response, not when just any response arrives."
+      }
+    ]
+  }
+}

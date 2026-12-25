@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C13__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED. The note does not say the new reader failed on wide tables or why. It only says very wide exports may use a safer fallback path with higher memory usage.",
+        "correct": false,
+        "reason": "The cold reader answered NOT_STATED and omitted both the file-handle exhaustion that caused the failure and the fix that shares handles and automatically uses a buffered fallback above a threshold."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader is shipping that maps the Parquet files more efficiently instead of copying everything into memory first. It will be rolled out gradually with monitoring, and a simple off-switch is kept in case anything regresses.",
+        "correct": false,
+        "reason": "It captures the in-place reader and general rollout plan but omits the 10% for 48 hours, 50%, and 100% stages, the specific metrics monitored, and the instant rollback without restarts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the 50M-row billing export, peak memory drops from about 4.8 GiB to 1.4 GiB, under the 4 GiB limit, and scan time improves from about 18 seconds to 11 seconds.",
+        "correct": true,
+        "reason": "The rounded memory and scan-time figures preserve the scale and direction of both improvements, even though the answer omits the p95 label."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide exports may use a safer fallback path with higher memory usage.",
+        "correct": false,
+        "reason": "The answer captures the higher-memory fallback for wide workloads but omits that it affects about 4% of queries and still uses far less memory than the old path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why exports crashed and how the new reader fixes it, gives before/after numbers against the 4 GiB limit, and states an understandable caveat and rollout plan without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export memory crashes, explains the reader change, provides before/after memory and timing with the 4 GiB limit, and states the wide-export fallback and gradual-rollout caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

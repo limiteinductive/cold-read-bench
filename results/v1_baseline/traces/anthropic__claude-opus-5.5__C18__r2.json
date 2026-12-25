@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C18__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Grace, quick update on our rate limiter. At yesterday's peak of 180,000 requests per second, the shared quota database hit 84% CPU because every request checked it individually, adding about 3.8 ms to our slowest requests. Instead of paying to split the database, we're shipping a change where each of our 24 proxy servers reserves small blocks of quota and counts locally. In load tests, added delay dropped from 3.8 ms to 0.18 ms, and database load fell from 84% to about 11%. The catch is that reserved blocks can briefly let customers exceed their limits. Low-volume customers stay on the old exact path, and we'll measure real overages in shadow mode before enforcing, with instant rollback available.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1996,
+  "completion_tokens": 1280,
+  "latency_s": 14.58,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

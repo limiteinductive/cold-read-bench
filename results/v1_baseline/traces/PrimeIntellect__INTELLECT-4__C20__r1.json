@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C20__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Priya — quick update on the checkout page jumping issue. Two things were causing it: the new brand font loaded late and pushed everything down, and the promo banner appeared after the page loaded, shoving the Pay button out from under people's fingers right as they tapped. That's what caused the Apply Coupon mis-taps.\n\nTomorrow's release fixes both: the font now swaps in without moving text, the banner gets a reserved slot so it fills space instead of pushing things, and images have proper sizes. Lab tests show the page jumping drops from bad to nearly nothing, and in our tap tests Pay hit correctly almost every time vs. about half before.\n\nOne catch: on very slow connections (~6% of mobile checkout users), if marketing sends a taller holiday banner than the 72px slot we reserved, the button can still nudge a little. We've asked them to cap banner height at 72px.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1024,
+  "completion_tokens": 242,
+  "latency_s": 1.7,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

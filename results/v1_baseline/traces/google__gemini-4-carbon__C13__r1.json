@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C13__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Liam—quick update on the 50M-row billing export crashes. Our query containers were running out of memory (peaking at 4.8 GiB past our 4 GiB limit) because the old file scanner made redundant copies of data in memory while reading.\n\nWe’re rolling out an updated scanner that reads data directly without extra copying. On billing exports, peak memory drops from 4.8 GiB to 1.4 GiB, and scan times drop 39% (from 18.4 seconds to 11.2 seconds).\n\nOne caveat: on very wide tables with hundreds of columns (~4% of queries, mostly wide ledger and audit exports), the faster method opens too many files at once. Those queries automatically switch to a buffered fallback using ~1.9 GiB—slightly more memory, but still safely under the 4 GiB limit. We’re starting at 10% of traffic for 48 hours and can toggle back instantly if needed.",
+  "finish_reason": "STOP",
+  "error": ""
+}

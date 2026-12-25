@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C21__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "**Heads up on the double charges — support context**\n\nSince Tuesday, some iPhone customers were charged twice for one order. Both payments went through; amounts match exactly. It was our fault — a new iOS release wasn't reusing its payment reference on retries, so slow checkout requests got submitted twice.\n\nFixed today: pay-gw now blocks duplicate charges server-side, so no new ones after deploy. The iOS fix is in App Review separately.\n\nFor the 19 affected customers: apologize, confirm we've queued a refund of the duplicate charge, and set expectations — 5–10 business days to appear on their card statement.\n\nThe catch: for 24 hours, anyone who genuinely re-orders the same cart at the same amount may get blocked with an \"already charged\" message. If that happens, take details and escalate to me — don't have them retry.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1127,
+  "completion_tokens": 248,
+  "latency_s": 0.96,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

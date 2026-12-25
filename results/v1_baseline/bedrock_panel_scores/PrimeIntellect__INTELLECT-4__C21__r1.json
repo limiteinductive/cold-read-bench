@@ -1,0 +1,98 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C21__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The iOS 7.12 release (out Tuesday) retried checkout with a fresh request each time, so some customers were charged twice for one order.",
+        "correct": true,
+        "reason": "The answer captures the core mechanism: the iOS app retried checkout as a new payment request, causing duplicate charges for the same order."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a server-side guard was shipped that prevents new duplicate charges. The iOS fix (7.12.1) is in app review in parallel.",
+        "correct": false,
+        "reason": "The answer identifies the server-side guard and iOS review but omits the same-cart, same-amount rule, its 24-hour window, and its application regardless of app version."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "19 orders (~$3,400 total) are confirmed affected. Tell those customers the issue was found, it's fixed going forward, and refunds of the duplicate charge are being processed, taking 5–10 business days to appear on their card. Finance is signing off on the refund list today.",
+        "correct": false,
+        "reason": "The cold answer says refunds are already being processed and finance will sign off today, whereas the gold answer says manual refunds are still awaiting finance sign-off."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "If someone re-orders the exact same cart within 24 hours, they may see an \"already charged\" message. It's rare (~0.02%); route those cases to the note's author.",
+        "correct": false,
+        "reason": "The answer captures the timing and rarity but says customers may see a message rather than stating that genuine repeat purchases at the same amount will be blocked and customers told to contact suppor"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause (the iOS app retrying checkout) and the fix in plain words, and gives the numbers, customer messaging, refund timeline and a caveat that follows naturally from the duplicate guard, with no un",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge problem, its retry-related cause, the fix, affected-order and refund details, and the rare re-order caveat in terms Marcus can act on.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We shipped a server-side guard that prevents new duplicates.",
+        "why": "The transcript records a decision to ship PR #2231 that day, not confirmation that it had already shipped."
+      },
+      {
+        "exact_quote": "The iOS fix (7.12.1) is in app review in parallel.",
+        "why": "The transcript says 7.12.1 is to go to app review in parallel, but does not confirm that it was submitted or is under review."
+      },
+      {
+        "exact_quote": "refunds of the duplicate charge are being processed",
+        "why": "Only a dry run had been performed. The refunds still required finance sign-off and a manual run of the refund script."
+      },
+      {
+        "exact_quote": "Finance is signing off on the refund list today.",
+        "why": "Finance sign-off was required, but the transcript does not say it was underway or scheduled for that day."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C19__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Dana, here's why \"similar tickets\" has been showing junk on long tickets.\n\n**What broke:** a change to how we load tickets stopped removing email signatures, legal disclaimers and copied earlier replies. Long tickets got matched on that repeated text instead of the actual problem.\n\n**For Monday:** we're removing that clutter again and plan to reprocess all tickets over the weekend. In testing, results were back to roughly the level of the current live system.\n\n**Not yet:** an extra step to make matches even better is waiting until next quarter, because it's currently too slow.\n\n**Please watch for:** occasionally, error text pasted by a customer gets mistaken for a copied reply and removed. If matches look odd on a ticket with a long error message, please send me the ticket number.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

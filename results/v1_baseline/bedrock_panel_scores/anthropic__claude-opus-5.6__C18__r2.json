@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C18__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each edge server gets a small allowance it can spend locally, instead of every request checking the one shared database. Customers with small limits keep the exact check, but the reason they are excluded is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the local allowance but omits why small tenants are excluded: batches leased across 24 proxies could let them far exceed their limits."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It is not live yet. Overruns will first be measured in production for 24 hours without enforcing the new method. If overruns stay within 10%, it rolls out over 48 hours. It can be switched back without a restart.",
+        "correct": false,
+        "reason": "It captures the shadow period and rollout window but omits the 10%/50%/100% ramp and does not specify that a live config change instantly restores the old per-request check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests at yesterday's peak traffic level, the delay added to 99% of requests fell from up to 3.8 milliseconds to about 0.2 milliseconds. Shared database CPU fell from 84% to about 11%, which could spare a paid expansion.",
+        "correct": false,
+        "reason": "It captures the approximate p99 latency and CPU improvements but omits the 94% drop in central Redis operations per second."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Customers can briefly exceed their limits, by up to 8.5% in testing. Customers with small limits keep the exact check.",
+        "correct": true,
+        "reason": "It preserves the core claim that tenants can briefly exceed their limits by about 8.5%, though it omits the all-proxy burst condition and the rejected 34% setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by defining rate limiting, explains the shared-database bottleneck and the local-allowance fix in plain words with before/after numbers, and states the overrun caveat and rollout plan without any unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces rate limiting, clearly explains the shared-database bottleneck and local-allowance fix, and provides understandable before/after metrics, the overrun caveat, and the rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

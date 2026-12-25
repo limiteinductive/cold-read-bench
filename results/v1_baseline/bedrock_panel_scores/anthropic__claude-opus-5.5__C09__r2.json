@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C09__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When sequences went from 8k to 32k tokens, a few values inside the model grew far larger than they had on short sequences. The compact number format could not hold them, so they became invalid instead of being capped. A safeguard then silently skipped those steps, so the loss chart looked healthy while the model was not learning. Hardware and learning rate were not the cause.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the 8k-to-32k switch pushed values beyond the low-precision format’s range, producing invalid values rather than clipping them and causing affected steps to be silently"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from the last good save before the switch to 32k, run the one small affected piece at higher precision while keeping everything else fast, and halt on any invalid value.",
+        "correct": true,
+        "reason": "Both answers say to restart from the last verified checkpoint before the length switch, raise precision only for the affected component, keep the fast path elsewhere, and halt on any invalid value."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay, failures dropped from 7 of 64 batches to zero, at a cost of about 2% lower speed.",
+        "correct": true,
+        "reason": "It preserves both key results: failures fell from 7 out of 64 batches to zero on replay, and throughput dropped by about 2%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the start of the 32k phase has been tested. The rest of the 32k phase and the later switch to 64k are untested.",
+        "correct": true,
+        "reason": "It preserves the core claim that testing covered only the start of the 32k phase and did not reach the switch to 64k."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the model training issue up front, explains in plain words why longer sequences produced invalid values and why the loss chart hid it, and gives the fix, the before/after numbers (7 of 64 batches to zero, about 2% slower) and the caveat without",
+      "insider_traps_in_note": [
+        "mica-6b"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the training failure and its causal chain in plain language, then clearly states the fix, the 7-of-64-to-zero replay improvement, the roughly 2% speed cost, and the untested 64k caveat.",
+      "insider_traps_in_note": [
+        "mica-6b"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Hardware and learning rate weren't the cause.",
+        "why": "The replay showed that the failure did not require an optimizer update or the original host, but the transcript explicitly says it did not rule out hardware. The note overstates what was established."
+      }
+    ]
+  }
+}

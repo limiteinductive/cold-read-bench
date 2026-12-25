@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C05__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Kenji — since Thursday, market-data subscribers have been disconnecting across the fleet at 14:02 UTC every day, missing about three seconds of ticks each time. A recent networking upgrade caused routine security certificate renewals to interrupt live connections. All servers were renewing at the same time.\n\nWe rolled back the upgrade this morning and configured renewals to spread out over six hours. Today’s 14:02 window passed with zero subscriber disconnects, down from fleet-wide disruption yesterday.\n\nThe immediate issue is resolved. A permanent networking fix is planned, along with a certificate reliability improvement after January 4.\n\nThe main remaining caveat: subscribers reconnect automatically, but they still can’t recover missed ticks. We’ll need to add that capability to prevent data gaps during future interruptions.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

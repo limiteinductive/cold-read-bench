@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C03__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "A performance update at 15:30 accidentally allowed personalized data to be shared between users. Three customers reported seeing someone else’s name and organization on their dashboard.\n\nAt 17:02, clearing all cached content overloaded our servers. Requests jumped from 1,200 to 19,000 per second, causing errors for about six minutes.\n\nAt 17:20, we stopped sharing dashboard responses and most signed-in users’ data. Performance is recovering: 87% of requests are now served from cache, up from 11% during the outage, compared with 93% normally.\n\nThe main remaining risk is older mobile apps, which may still expose personalized data outside the dashboard. The full rollback is in review. We’re still determining how many customers were affected.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

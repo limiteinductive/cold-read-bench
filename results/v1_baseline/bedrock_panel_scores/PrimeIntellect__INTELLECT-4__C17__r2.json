@@ -1,0 +1,82 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C17__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It caps runaway plugins so bad code fails cleanly in under 2 milliseconds without hurting neighbors. The specific capping mechanism is not stated.",
+        "correct": false,
+        "reason": "The cold answer omits the WebAssembly sandbox and its CPU and memory limits, and substitutes an unsupported under-2-ms claim for the roughly 150-ms CPU budget."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lightweight sandboxed plugin runtime for webhook plugins is shipping. It rolls out to 94% of tenants in waves starting next week. It can be rolled back instantly per tenant if anything spikes in production.",
+        "correct": false,
+        "reason": "The answer identifies the sandbox migration and tenant coverage but omits the 10%/50%/100% rollout over 10 days and the feature-flag rollback to the old Docker pool, globally or per tenant, without re"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Plugins start in ~120 ms instead of ~1.44 s, memory per plugin is ~22x lower (92 MB down to ~4 MB), and throughput is within 8% of the old containers. The old setup cost $18k/month in idle containers to mask the startup delays.",
+        "correct": false,
+        "reason": "The answer preserves the performance comparisons and the $18k monthly cost, but omits that the new runtime lets most of the old warm pool be eliminated."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from 4 enterprise tenants that use native C extensions can't run in the new sandbox. Those tenants stay on the old containers for now.",
+        "correct": true,
+        "reason": "It identifies the native C extension limitation and correctly says all four affected enterprise tenants remain on legacy containers, though it omits the Q3 retirement date."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (idle containers paid for to hide slow plugin startup), explains the fix in plain words with clear before/after numbers, and states the caveat and rollback without unexplained codenames or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin startup cost problem, explains the new runtime’s benefits with before/after numbers, and states the native-C-extension compatibility caveat and rollback plan without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "starting next week",
+        "why": "The transcript specifies a 10-day phased rollout but does not say when it starts."
+      }
+    ]
+  }
+}

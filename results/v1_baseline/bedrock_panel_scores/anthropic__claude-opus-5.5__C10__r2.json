@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.5__C10__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "One GPU kept re-reading a small slice of data, so about 23,000 training images went unseen each epoch.",
+        "correct": true,
+        "reason": "It captures the core mechanism and scale: one GPU repeatedly read a small subset while about 23,000 training images went unseen."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders on the fixed setup (logging that combines all eight GPUs, and repacked training data where every image is seen exactly once per epoch) for a fair comparison.",
+        "correct": true,
+        "reason": "Both answers call for rerunning both decoders with balanced training data that exposes each image once and validation results aggregated across GPUs, rather than fixing logging alone."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "76.5% on all 8,000 validation images, versus 78% for the old recipe on the same full check. The gain does not hold up: the 84% came from only one-eighth of the validation set, the easiest camera (sunny-dock).",
+        "correct": true,
+        "reason": "It gives the same full-set accuracy of 76.5% versus the old recipe’s 78% and explains that the 84% came from a single easy camera, so the claimed gain does not hold up."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical boat frames are split across training and validation; this needs a separate check.",
+        "correct": false,
+        "reason": "It identifies the unchecked near-duplicate leakage but omits that the dry run checked coverage rather than accuracy and that claims about unseen scenes need separate validation."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front which dashboard number is in question, explains in plain words why it is misleading (it covered only the easiest one-eighth of validation, and training was uneven), and gives the full-set comparison (76.5% vs 78%), the fixes, the next st",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the misleading 84% using full-validation comparisons, describes the uneven training and both fixes in plain language, and states the remaining train/validation overlap caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "which is the easiest",
+        "why": "The sunny-dock shard scored higher than the full validation set, but the transcript does not show that it scored higher than every other shard."
+      },
+      {
+        "exact_quote": "We've changed the logging so it combines results from all eight GPUs",
+        "why": "The team combined all eight validation counts to verify the 76.5% result, but the transcript does not confirm that the dashboard logging change was deployed."
+      },
+      {
+        "exact_quote": "we've repacked the training data so every image is seen exactly once per epoch",
+        "why": "Balanced repacking achieved complete one-pass coverage in a dry run only. The transcript does not establish that the repacked data was used in an actual training run."
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "openai/gpt-6.2-sol": {
+    "metrics": {
+      "n": 0,
+      "tpr": 0.0,
+      "tnr": 0.0,
+      "accuracy": 0.0,
+      "kappa": 0.0
+    },
+    "invalids": 12,
+    "details": [
+      {
+        "blind_id": "T004",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T005",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T009",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T010",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T014",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T015",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T019",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T020",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T024",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T025",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T029",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T030",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      }
+    ]
+  }
+}

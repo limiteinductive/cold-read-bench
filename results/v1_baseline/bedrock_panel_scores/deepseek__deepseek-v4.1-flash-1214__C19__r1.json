@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C19__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new ticket import stopped removing email headers, quoted reply chains and legal footers. On long tickets that boilerplate was most of the text, so search matched on signatures and disclaimers instead of the actual problem.",
+        "correct": true,
+        "reason": "Both answers say the import change left boilerplate in long tickets, causing matches based on that boilerplate rather than the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the fix ships this weekend, with all tickets re-imported, so changes show Monday. Deferred: a smarter ranking model, which needs unbudgeted hardware and will be costed out for next quarter.",
+        "correct": false,
+        "reason": "The answer omits that the fix strips boilerplate and attributes the re-ranking deferral to unbudgeted hardware rather than exceeding the search speed limit."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A few tickets with pasted error logs may get part of the text trimmed. If a description looks cut off, send it to the note's author.",
+        "correct": true,
+        "reason": "It captures the core instruction to flag occasional tickets where pasted error logs appear to have been trimmed."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front which complaints it covers, explains in plain words why leftover email boilerplate made search match on signatures, and states the weekend fix, the deferred smarter ranking option with its reason, and the trimmed-text caveat without any ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a smarter ranking model. It helps",
+      "failing_quote_verified": true,
+      "reason": "The deferred 'ranking model' is unexplained search jargon for Dana, and 'It helps' does not plainly say what it would improve or how it relates to similar-ticket results.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "What we're not doing yet: a smarter ranking model. It helps, but needs hardware we haven't budgeted",
+      "failing_quote_verified": true,
+      "reason": "Dana doesn't know ranking jargon, and the note never explains what a ranking model does or how it would improve search results.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "needs hardware we haven't budgeted",
+        "why": "The transcript says the reranker was deferred because it exceeded the latency limit. It identifies GPU inference and distillation as possible remedies and calls for a GPU cost estimate, but it does not say that new hardw"
+      }
+    ]
+  }
+}

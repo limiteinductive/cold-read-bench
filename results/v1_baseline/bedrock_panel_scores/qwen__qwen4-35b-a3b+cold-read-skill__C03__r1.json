@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C03__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance change shipped at 15:30 accidentally allowed personalized dashboard data to be shared through the edge cache, so some users could briefly see another customer's name and organization on the summary card.",
+        "correct": true,
+        "reason": "Both answers identify the same core mechanism: a performance change caused a shared edge cache to briefly serve one user's personalized dashboard data to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It was stopped by bypassing the cache for account-specific traffic starting 17:20. The full cache clear during cleanup caused an overload: API traffic jumped from about 1,200 to 19,000 requests/sec, causing roughly 6 minutes of errors while capacity recovered.",
+        "correct": false,
+        "reason": "It matches the mitigation, traffic spike, and error duration but omits why the purge caused the spike: the CDN does not merge logged-in requests."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older mobile apps use a different session mechanism, which leaves a last gap. A permanent backend fix is being finished to close it. The note does not say how large this gap is.",
+        "correct": false,
+        "reason": "It identifies a gap for older apps but omits the key exposure—responses can still be cached across users—as well as the roughly 3% session share and the other API routes that remain public."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "older mobile apps use a different session mechanism",
+      "failing_quote_verified": true,
+      "reason": "The closing caveat never explains why a different session mechanism leaves a gap (or whether those users are still exposed) and refers to \"the permanent backend fix\" as if already introduced; \"edge cache\" and why clearing it overloads the API are also unexplai",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "older mobile apps use a different session mechanism, so we’re finishing the permanent backend fix to close that last gap.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why the older apps’ different session mechanism leaves a privacy gap or whether those users remain exposed, so the remaining caveat is not self-contained.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We stopped it by bypassing the cache for account-specific traffic starting 17:20.",
+        "why": "The rule stopped the dashboard summary leak, but it did not bypass the cache for all account-specific traffic. Requests from older mobile apps could still receive another user's cached data on other routes."
+      },
+      {
+        "exact_quote": "while capacity recovered",
+        "why": "The transcript records an overload, about six minutes of errors, and a recovering cache hit rate. It does not report that origin capacity changed or recovered."
+      },
+      {
+        "exact_quote": "from near zero",
+        "why": "The cache hit rate dropped to 11% after the purge, not to near zero."
+      }
+    ]
+  }
+}

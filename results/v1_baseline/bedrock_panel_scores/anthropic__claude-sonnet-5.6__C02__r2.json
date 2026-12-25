@@ -1,0 +1,85 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C02__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgraded shared database library silently ignored a setting the team relies on to work safely with the software that shares database connections. Automatic retries then made the resulting overload worse.",
+        "correct": false,
+        "reason": "It captures the ignored setting and retry amplification but omits the key mechanism: statement caching stayed enabled behind an incompatible connection pooler, causing the query failures that triggere"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A configuration change fixed it by 14:15. The note says this kept today's tax rounding fix, which implies a rollback would have lost it, but it does not state the reason for not rolling back explicitly.",
+        "correct": false,
+        "reason": "The answer mentions a config change but omits the cache flush and retry change, and only infers that rollback would have removed the urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The ledger service slowed badly and failed about 6% of requests. Slowest-request time (99th percentile) hit 2.8 seconds and is back to 45 milliseconds, versus 40 milliseconds before the incident.",
+        "correct": true,
+        "reason": "It captures the core impact and recovery: p99 rose from about 40 ms to 2.8 s with about 6% of requests failing, then recovered to about 45 ms."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payouts job and the reporting service have the same upgrade, not yet deployed. They will break when deployed unless fixed first, and their owners have not acknowledged yet. The library fix itself is still awaiting review.",
+        "correct": false,
+        "reason": "The answer identifies the pending deployments but omits the key recurrence mechanism: both services still use only the old setting through the same legacy pooler."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keeping today's tax rounding fix",
+      "failing_quote_verified": true,
+      "reason": "The note refers to a tax rounding fix that was never introduced, so a cold reader cannot tell what it is or why it was at risk; it also never explains why the ignored setting caused the overload or why the retries were pointless.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger-service incident, explains the cause and retry amplification in plain language, and clearly states the workaround, before/after latency, and risk to other services without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An upgrade to our shared database library silently ignored a setting we rely on to work safely with the software that shares database connections.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the ignored setting controls or why ignoring it caused the overload, leaving Marco unable to understand the failure mechanism or configuration fix.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "key": "anthropic__claude-opus-5.5__C06__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A report query ran for 31 hours on the analytics replica (ana-ro-2), which stopped the main database from doing its routine cleanup, so cleanup fell weeks behind. This morning the database forced an emergency cleanup, which collided with a deploy and slowed checkout.",
+        "correct": false,
+        "reason": "The answer captures the cleanup backlog but omits how writes stalled: a schema migration waited behind mandatory cleanup, and every insert queued behind the migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A change was made so the analytics replica can no longer hold up cleanup on the main database.",
+        "correct": false,
+        "reason": "The cold answer omits the migration cancellation and rescheduling, the cleanup progress, and the 30-minute cap, which limits rather than eliminates replica-related delays."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout slowed from 12 milliseconds to 9 seconds. How long the slowdown lasted is NOT_STATED. Checkout is now at 28ms and should return to normal around 8pm when cleanup finishes.",
+        "correct": false,
+        "reason": "The answer matches the latency jump but says the duration was unstated, while the gold answer specifies that write p99 recovered after 12 minutes, from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Report queries on ana-ro-2 can now be cancelled after about 30 minutes, so the 6-hour nightly export will likely fail, especially tonight. A dedicated replica or snapshot-based export has been suggested for discussion but is not decided.",
+        "correct": false,
+        "reason": "The cold answer mistakes the 30-minute replica lag limit for a query cancellation timeout and omits that cancellations are triggered by conflicts with updates from the main database."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Report queries on ana-ro-2 can now be cancelled after about 30 minutes, so your 6-hour nightly export will likely fail, especially tonight.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a long report query on the replica blocks the main database's cleanup, nor why the fix means queries get cancelled after about 30 minutes (or why \"especially tonight\"), so Lena cannot follow the cause behind the caveat that affects ",
+      "insider_traps_in_note": [
+        "ana-ro-2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A report query ran for 31 hours on the analytics replica (ana-ro-2). That stopped the main database from doing its routine cleanup",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain how a report query on a replica can block cleanup on the main database, leaving the central cause unclear to a reader without database internals knowledge.",
+      "insider_traps_in_note": [
+        "ana-ro-2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "That stopped the main database from doing its routine cleanup, which fell weeks behind.",
+        "why": "Routine cleanup kept running. The report prevented it from freezing newer transactions, not from doing routine cleanup altogether."
+      },
+      {
+        "exact_quote": "checkout slowed from 12 milliseconds to 9 seconds.",
+        "why": "Those figures were the main database's 99th-percentile write latency, not measured checkout latency. The transcript says checkout was timing out."
+      },
+      {
+        "exact_quote": "Checkout is back to 28ms, and should return to normal around 8pm when cleanup finishes.",
+        "why": "The 28 ms figure was database write latency, not checkout latency. Around 8 p.m. was the estimated completion time for the remaining cleanup, not a forecast that latency would return to normal by then."
+      },
+      {
+        "exact_quote": "Report queries on ana-ro-2 can now be cancelled after about 30 minutes",
+        "why": "The 30-minute setting limits how long the replica can delay replay when it conflicts with a query; it is not a timer measured from the start of the query."
+      }
+    ]
+  }
+}

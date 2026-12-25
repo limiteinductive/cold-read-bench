@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C05__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Kenji, the daily 14:02 UTC tickstream disconnects since Thursday came from a mesh software upgrade. It made each routine security-certificate renewal close live connections, and all services renewed at the same moment. Subscribers lost about 3 seconds of data after reconnecting.\n\nWe rolled back the upgrade today and are staggering renewals over 6 hours. At 14:02, sampled services showed no disconnects and zero forced connection closes (one had 1,874 in an earlier reading).\n\nMain catch: tickstream can't resume where it left off, so other events, such as a deploy or proxy restart, can still cause gaps. Fixing that needs a product change. Separately, a rare certificate-update glitch could eventually break connections for an individual service; its fix waits until after the January 4 freeze.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

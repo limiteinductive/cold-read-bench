@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C20__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After the brand refresh, the promo banner and new font loaded late on checkout, pushing the Pay button down as people reached for it, so some hit Apply Coupon instead.",
+        "correct": true,
+        "reason": "It preserves the core causal chain: the late-loading font and banner shifted Pay downward, causing users to tap Apply Coupon instead."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release, which reserves space for the banner and card logos and stops the font swap from moving text much.",
+        "correct": false,
+        "reason": "It gets the timing and reserved space right but describes only the effect of the font change, omitting the size-matched fallback font and the decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a fast-mobile test, taps on Pay landed correctly 50 out of 50 times, up from 31 out of 50.",
+        "correct": false,
+        "reason": "The answer preserves the improvement in Pay tap accuracy but omits the roughly 90% reduction in page jumpiness measured in lab tests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (about 6% of mobile checkouts), the taller holiday banner can still cause a small jump. Marketing has been asked to limit its height.",
+        "correct": false,
+        "reason": "The answer captures the residual jump and affected share but omits the specific 72px cap marketing was asked to apply."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the checkout flow, explains in plain words how the late-loading banner and font pushed Pay down and caused mis-taps, and gives the fix, the before/after tap numbers and the slow-connection caveat without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout issue, explains how late-loading elements moved Pay, describes the fix and before/after tap results, and states the slow-connection holiday-banner caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 88,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

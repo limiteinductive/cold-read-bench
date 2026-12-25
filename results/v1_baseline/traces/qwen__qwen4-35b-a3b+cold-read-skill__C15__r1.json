@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C15__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Omar — quick update on search latency. Search still misses its 250 ms target: when a catalog server instance pauses briefly, some requests stretch to ~0.9 s. Our retry waited 500 ms — too late for anyone already watching a spinner. We're shipping a fix that sends a duplicate request to another server after 45 ms and keeps whichever answer lands first, cancelling the other. Worst-case reads drop from ~310 ms to ~130 ms, and the extreme tail from ~890 ms to ~245 ms, for about 4% more backend load. Main caveat: it must never apply to calls that change state. An early version guessed by name and nearly double-booked inventory; now every eligible call has to opt in explicitly. Rollout is gradual, with an instant off switch.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the issue (search missing a 250 ms target because a paused server plus a 500 ms retry caused ~0.9 s spikes), explains the hedge fix in plain words (duplicate request at 45 ms, keep first response), gives before/after numbers tied to that mechan",
+    "insider_traps_in_note": []
+  }
+}

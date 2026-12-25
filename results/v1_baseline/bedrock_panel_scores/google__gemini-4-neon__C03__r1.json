@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C03__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance update at 15:30 accidentally let the network reuse personalized data across users, so some customers saw another person's name and org on their dashboard summary.",
+        "correct": false,
+        "reason": "The answer captures the cross-user data leak but omits the key mechanism: a public-cache override caused the CDN to serve one user's private dashboard response to others requesting the same URL."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "At 17:20 the team stopped storing signed-in web responses, which ended the web leak; a full rollback is in review. Before that, clearing stored data at 17:02 spiked server traffic from 1,200 to 19,000 requests per second as cached requests dropped from 93% to 11%, causing about 6 minutes of errors.",
+        "correct": false,
+        "reason": "It matches the traffic spike and error duration but omits that logged-in requests were not merged at the CDN and describes stopping storage for signed-in responses rather than bypassing the cache for "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "An estimated ~410 mismatched summary views. It is an estimate, not an exact user list, because logs sample only 1 in 10 requests.",
+        "correct": true,
+        "reason": "Both answers report about 410 wrong-user responses extrapolated from 1-in-10 log sampling and make clear that an exact list of affected users is unavailable."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Until the rollback ships, legacy 4.x mobile apps (~3% of mobile sessions) can still leak role-filtered team data.",
+        "correct": false,
+        "reason": "It captures the affected mobile cohort and potential team-data leak but omits the uncovered login header, the cross-user caching mechanism, and the fact that other API routes remain marked public unti"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "legacy 4.x mobile apps (~3% of mobile sessions) can still leak role-filtered team data",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why the web fix leaves old mobile apps leaking or what \"role-filtered team data\" is (the leak was earlier described as name and org), and \"cached requests\" is also used without being tied to the traffic spike.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the dashboard privacy incident, explains the leak and cache-related error spike in plain language, and clearly provides the web fix, key metrics, sampling uncertainty, and remaining mobile risk.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we stopped storing signed-in web responses, ending the web leak (now back to 87% cached)",
+      "failing_quote_verified": true,
+      "reason": "Nina cannot tell how stopping storage of signed-in responses is consistent with 87% of requests being cached again, because the note never explains what data is still stored and safely reused.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "At 17:20, we stopped storing signed-in web responses, ending the web leak",
+        "why": "The 17:20 rule bypassed the edge cache for covered requests, but browsers or corporate proxies could still serve previously cached copies for up to 360 seconds. The rule did not immediately end all possible web exposure."
+      }
+    ]
+  }
+}

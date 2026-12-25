@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C10__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chris, the apparent six-point gain from the new JPEG decoder doesn’t hold up. The dashboard reported 84% accuracy using only sunny-dock images. Across all eight locations, accuracy was 76.5%, compared with 78% for the old recipe.\n\nWe also found that the training loader repeated some images and skipped 23,040 others. We’ve corrected the evaluation reporting and verified in a dry run that the revised loader covers all 307,200 training images exactly once per epoch.\n\nWe’ll rerun both decoders under the same conditions before drawing conclusions about performance. The current checkpoint is useful for diagnosis, not comparison. We found no exact duplicates between training and validation, but near-identical frames from the same scene could still overlap.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

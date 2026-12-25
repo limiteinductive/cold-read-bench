@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C05__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A mesh upgrade Tuesday evening made certificate rotation force-close long-lived connections, and Wednesday's re-key set off a synchronized daily rotation at 14:02 UTC with no randomness, so all connections were closed at once each day.",
+        "correct": true,
+        "reason": "Both answers attribute the daily disconnects around 14:02 UTC to a mesh upgrade that made certificate renewals close long-lived streams and a re-key that synchronized fleet-wide renewals without rando"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The mesh was rolled back at 11:00 today, and certificate renewals were spread randomly across a 6-hour window at 11:30.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the previous version kept open connections intact during renewals and that the retry fix helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Impact: every day since Thursday at 14:02 UTC, all tickstream subscribers were disconnected fleet-wide, saw connection errors, and lost ~3 seconds of market data on reconnect. The fix worked: at 14:02 today forced connection closes dropped from ~1,800 per service to zero, with no subscriber disconnects. Yesterday's retry hotfix did not help streams.",
+        "correct": true,
+        "reason": "Both answers describe daily fleet-wide subscriber disconnects with about three seconds of data loss per subscriber and confirm that the fix eliminated forced disconnects at the next 14:02 renewal."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Certificate files aren't written atomically until Jan 4, so expiry warnings need watching. Streams will still drop on any mesh restart or deploy, because retries only cover one-shot calls.",
+        "correct": false,
+        "reason": "The answer mentions the certificate write issue but omits the core risk that two consecutive renewal failures on one server could let its certificate expire and break secure connections, and instead a"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "certificate files aren't written atomically until Jan 4 — watch expiry warnings",
+      "failing_quote_verified": true,
+      "reason": "The caveat uses unexplained jargon (\"written atomically\") with no link to why expiry warnings would follow, and the note also drops \"Wednesday's re-key\" and \"Yesterday's retry hotfix\" as events the reader was never told about.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "certificate files aren't written atomically until Jan 4 — watch expiry warnings",
+      "failing_quote_verified": true,
+      "reason": "The remaining caveat does not explain what non-atomic certificate writes mean, why they relate to expiry warnings, or what risk remains, so Kenji cannot understand it without TLS internals or session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "spread certificate renewals randomly across a 6-hour window at 11:30",
+        "why": "The jitter setting changed at 11:30, but that day's 14:02 rotation was already scheduled. Renewals would start spreading across the six-hour window the next day."
+      },
+      {
+        "exact_quote": "forced connection closes dropped from ~1,800 per service to zero",
+        "why": "The earlier count of 1,874 came from one tickstream sidecar, not a per-service measurement. Zero was reported on all sampled sidecars."
+      },
+      {
+        "exact_quote": "certificate files aren't written atomically until Jan 4",
+        "why": "January 4 was the end of the freeze, not a confirmed ship date. The non-atomic writes remain a risk until the fix ships."
+      },
+      {
+        "exact_quote": "Streams will still drop on any mesh restart or deploy",
+        "why": "The transcript says streams will drop on a listener drain and lists restarts and deploys as possible causes. It does not say every mesh restart or deploy causes a drain."
+      }
+    ]
+  }
+}

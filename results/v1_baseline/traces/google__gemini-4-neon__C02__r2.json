@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C02__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Marco—quick update on this afternoon's ledger incident.\n\nAt 13:20, tail latency on our ledger service spiked from 40ms to 2.8 seconds with ~6% errors. A routine database-library update silently ignored a setting required by our older database connection layer. Queries failed, and our retry logic treated them as temporary, multiplying attempts nearly 4x and backing up requests.\n\nBy 14:15, we applied the new setting and reset stale connections, keeping today's tax-rounding fix live. Errors cleared and tail latency is back to 45ms. A retry fix is merged, and a backwards-compatible library patch is in review.\n\nMain caveat: our payout-syncing and reporting services already merged that same update. If they deploy before the patch or config change lands, they'll fail too—risking an hourly payout run. Both owners are flagged; still awaiting acknowledgment.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1673,
+  "completion_tokens": 5328,
+  "latency_s": 53.44,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

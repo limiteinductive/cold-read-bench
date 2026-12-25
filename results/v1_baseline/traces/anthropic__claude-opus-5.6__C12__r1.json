@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C12__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Tessa, please disregard the new model's 68% win rate over our baseline. A recent software update made our automated judge read its score from filler after an answer instead of the answer's end. That judge also chose the new model's training examples, so the model learned from bad preferences.\n\nOn 200 test pairs where human reviewers preferred the concise answer 164 times, the judge did so 151 times before the update, 58 after it, and 151 with our fix. The judge itself doesn't need retraining. Next, we need to rescore the training examples, retrain the new model, and repeat the evaluation with a human check.\n\nUntil then, we don't know whether the new model beats the baseline. We also haven't decided how to score answers cut off by the length limit.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,18 @@
+You are a fresh reader with NO prior context about this team, project, or debugging session.
+Reader persona: {target_reader}
+
+Read ONLY the note below and answer each question concisely based STRICTLY on what the note states.
+CRITICAL RULE: Do NOT guess from general background knowledge or fill in missing details. If the note does not state the answer (or leaves it ambiguous/unscaled/undecided), write exactly "NOT_STATED".
+
+Note:
+{note}
+
+Questions:
+{questions_block}
+
+Reply with ONLY valid JSON (no markdown fences):
+{{
+  "answers": [
+    {{"id": "<question id>", "answer": "<concise answer strictly from the note, or NOT_STATED>"}}
+  ]
+}}

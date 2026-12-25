@@ -1,0 +1,94 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C09__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When context went from 8k to 32k, a few values at late positions exceeded the range of the compressed number format, so the conversion produced invalid numbers. Training skipped those updates, so the loss curve looked fine while alerts fired.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the jump from 8k to 32k pushed values beyond the low-precision format’s range, producing invalid numbers and causing training to skip updates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Roll back to the last verified save before the switch and ship a narrow fix: recompute scaling for each block and keep only the affected small gating layers in higher precision, leaving the rest compressed. Logging stays on.",
+        "correct": false,
+        "reason": "The answer matches the rollback and selective higher-precision plan but omits the requirement to stop on any bad value rather than silently skip data; logging is not equivalent."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On replay, failures dropped from 7 of 64 batches to 0. Throughput was 3,110 vs 3,180 tokens per second per chip, about 2% slower.",
+        "correct": true,
+        "reason": "Both answers report that replay failures fell from 7 of 64 batches to zero and throughput dropped from 3,180 to 3,110 tokens per second per GPU, about a 2% slowdown."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the first 64 batches at 32k have been tested; the 64k transition is untested.",
+        "correct": true,
+        "reason": "Both answers identify the transition to 64k context as untested and specify that only the first 64 batches at 32k were tested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "At the switch from 8k to 32k context, a few values at late positions exceeded the range of our compressed number format.",
+      "failing_quote_verified": true,
+      "reason": "The note opens mid-story without saying which training run or what the 8k-to-32k switch is, and later drops \"the affected small gating layers\", \"the 64k transition\" and \"logging stays on\" without ever introducing them.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how out-of-range values caused invalid conversions and silently skipped updates, then gives the rollback and targeted fix, before/after failure and throughput numbers, and the remaining test-coverage caveat without relying on unexplai",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "recompute scaling for each block, and keep only the affected small gating layers in higher precision",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain what blocks or gating layers are, or why recomputing scaling and increasing precision specifically there prevents invalid numbers.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We're rolling back to the last verified save before the switch and shipping a narrow fix: recompute scaling for each block, and keep only the affected small gating layers in higher precision, leaving the rest compressed.",
+        "why": "The transcript recommends a rollback and the higher-precision gate bypass; it does not confirm a rollout decision. Recomputing scales from the current block was a separate test on one failing batch, not part of the recom"
+      },
+      {
+        "exact_quote": "On replay, failures dropped from 7 of 64 batches to 0, at 3,110 vs 3,180 tokens per second per chip, about 2% slower.",
+        "why": "In context, this attributes the replay results to the combined fix described in the previous sentence. The 64-pack replay measured the higher-precision gate bypass alone, not the bypass combined with current-block scalin"
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C06__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The blockage was cleared by 11am, though the note does not say how. The team has stopped allowing any single query to hold the system back, and is arranging a dedicated reporting copy plus a snapshot-based alternative for the nightly cohort export.",
+        "correct": false,
+        "reason": "The answer omits the migration cancellation and Jan 3 rescheduling, the 30-minute replica cap, and the cleanup progress, and instead describes different operational changes."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "All new writes to event data were blocked, and checkout response times jumped from about 12 milliseconds to 9 seconds. It was cleared by 11am, but the start time is not given, so the duration is NOT_STATED. Checkout is back to roughly 28ms, still slightly above normal.",
+        "correct": false,
+        "reason": "It attributes the 12 ms-to-9 s jump to checkout response times rather than write p99 latency and says the duration was not stated, although the gold answer gives a 12-minute window from 10:47 to 10:59"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "No single query is allowed to hold the system back any more, so the six-hour nightly cohort export will likely be cut short tonight while housekeeping on the biggest table runs until around 8pm. A dedicated reporting copy and a snapshot-based alternative for the export are being arranged.",
+        "correct": false,
+        "reason": "It omits the 30-minute replica lag and replaces the standing rule that queries can be cancelled when they conflict with primary database updates with a prediction about tonight’s housekeeping."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we've stopped allowing any single query to hold the system back",
+      "failing_quote_verified": true,
+      "reason": "The note never says long-running queries like her export were what prevented the database tidy-up, so Lena cannot tell what \"hold the system back\" refers to or why her export must be cut short.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "snapshot-based alternative",
+      "failing_quote_verified": true,
+      "reason": "The closing remedy introduces a snapshot-based alternative without explaining what would be snapshotted or how it would prevent the nightly export from being cut short, leaving Lena with unexplained database jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The reporting database hadn't been tidied up properly for weeks, so it kicked off a large housekeeping job on the main server right as our deploy tried to change one of its tables.",
+        "why": "The problem was on the main server: routine cleanup ran but could not finish freezing old data because a long query on the reporting replica held an old snapshot open. The emergency cleanup started at 06:12, hours before"
+      },
+      {
+        "exact_quote": "checkout response times jumped from about 12 milliseconds to 9 seconds.",
+        "why": "Those numbers describe the main database's 99th-percentile write latency, not checkout response times. The transcript says checkout was timing out but gives no checkout latency figures."
+      },
+      {
+        "exact_quote": "checkout is back to roughly 28ms",
+        "why": "The later 28 ms figure also describes the main database's 99th-percentile write latency, not checkout response time."
+      },
+      {
+        "exact_quote": "we've stopped allowing any single query to hold the system back",
+        "why": "The change was specific to one reporting replica. Its queries can no longer block cleanup on the main server through replica feedback, but a conflicting query can still delay replay on that replica for up to 30 minutes."
+      },
+      {
+        "exact_quote": "We're arranging a dedicated reporting copy plus a snapshot-based alternative for it.",
+        "why": "A dedicated replica and snapshot-based exporting were proposed as alternatives. The transcript does not say either option was being arranged, let alone both."
+      }
+    ]
+  }
+}

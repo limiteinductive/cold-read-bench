@@ -1,0 +1,94 @@
+{
+  "key": "anthropic__claude-opus-5.5__C06__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Long-running queries on the replica (a report had run for 31 hours) held back routine cleanup on the main database. The backlog forced heavy emergency maintenance, a deploy got stuck behind it, and saving data slowed until checkout timed out.",
+        "correct": true,
+        "reason": "It preserves the causal chain: the 31-hour replica query delayed routine cleanup on the main database, forcing emergency maintenance that blocked a deployment and stalled writes behind it."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They stopped the long report and changed the replica so its queries can no longer block cleanup on the main database. They are also adding an alert to catch this early.",
+        "correct": false,
+        "reason": "The answer substitutes stopping a report for cancelling and rescheduling the migration, omits the one-minute write recovery, 30-minute replica cap, and cleanup progress, and adds an alert not mentione"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Saves slowed from about 0.01 seconds to 9 seconds, and checkout timed out. Saves are now back to about 0.03 seconds and should be fully normal by around 8pm. How long the slowdown lasted is NOT_STATED.",
+        "correct": false,
+        "reason": "The cold answer captures the jump to 9 seconds but says the duration was not stated, whereas the gold answer gives a 12-minute slowdown from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Queries on that replica running over 30 minutes may now get cancelled. The 6-hour cohort export will likely fail, especially tonight. A dedicated replica or a data-snapshot approach is to be discussed for it.",
+        "correct": false,
+        "reason": "The cold answer mistakes the 30-minute replica lag limit for a query runtime cutoff and omits that conflicts with main-database updates trigger cancellations."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout outage up front, walks through the cause in plain words (long report blocked cleanup, backlog, stuck deploy, slow saves) without vacuum jargon or flag names, gives before/after numbers (0.01s to 9s to 0.03s), and ties the fix direc",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Long-running queries there were holding back routine cleanup on the main database.",
+      "failing_quote_verified": true,
+      "reason": "The note asserts that report queries on the analytics replica blocked main-database cleanup without explaining why that can happen, leaving Lena without the central causal link between a long report and the checkout outage.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Long-running queries there were holding back routine cleanup on the main database.",
+      "failing_quote_verified": true,
+      "reason": "Lena is not told what an analytics replica is or why a report running on a separate database copy can prevent cleanup on the main database.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 145,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We're also adding an alert to catch this early.",
+        "why": "The transcript recommends adding an alert but does not confirm that anyone committed to adding it or started implementing it."
+      },
+      {
+        "exact_quote": "and should be fully normal by around 8pm.",
+        "why": "Around 8 p.m. was the estimated completion time for maintenance on the events table, not a forecast that write latency would fully return to normal by then."
+      }
+    ]
+  }
+}

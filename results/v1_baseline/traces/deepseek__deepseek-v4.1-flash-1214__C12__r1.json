@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C12__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "The reward model was misreading answers after a tokenizer change: padding and end-of-answer shared a token, so it scored the end of a padded block instead of the answer’s real end. That made it prefer padded, repetitive responses. On 200 frozen finance examples, reviewers chose concise answers 164 times; the broken scorer chose concise only 58 times, versus 151 before. Fixing the endpoint restores 151, with zero disagreements against the old scorer. The preference-training loss was unaffected; it already included the end token. We’re rescoring stored candidates, rebuilding labels, rerunning training from the supervised model, and quarantining the 68.1% automatic win rate. Main caveat: answers cut off at the token limit are excluded; we still need to decide whether to drop or score them differently.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1048,
+  "completion_tokens": 767,
+  "latency_s": 2.51,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

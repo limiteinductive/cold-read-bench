@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C01__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Since Tuesday's Hopper rollout, a duplicate-detection filter was rebuilt too small after partitions moved between brokers. Some invoice.created events were therefore wrongly treated as duplicates: the broker acknowledged them but never delivered them, with no errors or DLQ entries.",
+        "correct": true,
+        "reason": "It captures the core mechanism: partition moves rebuilt an undersized duplicate filter that misclassified genuine invoice events, causing the broker to acknowledge and silently discard them as duplica"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Reducing unnecessary partition moves brought the false duplicate rate back to about 0.2%. A proper sizing fix is shipping in 3.8.1; the note does not say it has already shipped.",
+        "correct": false,
+        "reason": "The cold answer credits fewer partition moves rather than the restored five-minute idle override, says the sizing patch has not shipped when it already reached both main clusters, and omits the messag"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 8% of events were acknowledged but never delivered. The false duplicate rate rose from roughly 0.2% (normal) to 40% on affected partitions.",
+        "correct": true,
+        "reason": "It captures the roughly 200-fold increase in the affected-partition duplicate rate, from 0.2% to about 40%, and the separate 8% nondelivery figure does not directly contradict that comparison."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing-events cluster is under change freeze, so it has only a temporary workaround that may not survive a restart. Lost events can be replayed, but consumers must deduplicate by invoice ID during replay.",
+        "correct": false,
+        "reason": "It captures the restart and replay risks but omits that the buggy version remains in place until Jan 6 and that a duplicate-rate alert is the guard."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a duplicate-detection filter was rebuilt too small after partitions moved between brokers",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a too-small filter makes valid events look like duplicates, and it drops unexplained insider terms (Hopper, partitions/brokers, DLQ, 3.8.1) on a reader who doesn't know broker internals.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Since Tuesday’s Hopper rollout, some invoice.created events were being silently treated as duplicates because a duplicate-detection filter was rebuilt too small after partitions moved between brokers.",
+      "failing_quote_verified": true,
+      "reason": "Alex is not told what Hopper is or why an undersized duplicate-detection filter would falsely classify valid events as duplicates, so both the opening context and core causal mechanism require insider knowledge.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The false duplicate rate rose from roughly 0.2% to 40% on affected partitions.",
+        "why": "The roughly 0.2% baseline measures all messages flagged as duplicates, including genuine retries. The transcript supports a rise in the overall duplicate-flagging rate to about 40%, but does not establish a 0.2% false-po"
+      }
+    ]
+  }
+}

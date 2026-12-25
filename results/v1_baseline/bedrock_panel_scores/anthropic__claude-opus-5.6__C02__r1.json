@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C02__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgrade silently ignored one of the team's existing database settings, which made queries fail, and automatic retries then piled on more load.",
+        "correct": false,
+        "reason": "The answer captures the retry amplification but omits the key mechanism: the ignored setting left statement caching enabled even though it was incompatible with the shared connection pooler."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They switched to the new setting, after which errors stopped. Doing this kept today's tax rounding fix live, which implies a rollback would have removed it, though the note does not say so explicitly. They also merged a change to stop the pointless retries, and a library fix is in review.",
+        "correct": false,
+        "reason": "The answer only infers why rollback was blocked and omits the config-only rollout, the pooler cache flush, and the version limitation that made the pooler setting ineffective."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "From about 13:20 to 14:15 the ledger service was slow and about 6% of requests failed. The slowest 1% of requests went from 40 milliseconds to 2.8 seconds or more. Errors have now stopped and that figure is back to 45 milliseconds.",
+        "correct": false,
+        "reason": "It captures the latency spike, 6% failure rate, and latency recovery, but omits the retry surge from 1.02 to 3.7 attempts per query and the roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payout sync and reporting services have the same upgrade waiting. They will likely break on their next deploy unless they first add the new setting or pick up the library fix. Both owners were flagged, but neither had confirmed at last check.",
+        "correct": false,
+        "reason": "The cold answer says the services will only likely fail and omits that both still use only the old setting through the same legacy pooler."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We switched to the new setting, keeping today's tax rounding fix live.",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the new setting\" and \"today's tax rounding fix\" without ever introducing either, so a cold reader cannot tell what the setting is, why ignoring the old one made queries fail, or why a tax rounding fix was at risk.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keeping today's tax rounding fix live",
+      "failing_quote_verified": true,
+      "reason": "The note abruptly references today's tax rounding fix without explaining what it was or why it matters to the database-setting change, leaving Marco dependent on session context he does not have.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

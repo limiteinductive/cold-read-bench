@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.5__C18__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each of the 24 proxy servers reserves small blocks of quota and counts requests locally instead of checking the shared quota database on every request. Low-volume customers stay on the old exact path, but the reason for excluding them is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures local quota batching but says the reason for excluding small tenants is NOT_STATED, omitting that batches across 24 proxies could let them greatly exceed their limits."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It runs in shadow mode first, to measure real overages before limits are enforced. Instant rollback is available, but how the rollback works is NOT_STATED.",
+        "correct": false,
+        "reason": "It captures shadow mode and instant rollback but omits the 24-hour shadow period, the 10% over-admission threshold, and the staged 48-hour ramp, and marks the live-config rollback mechanism as NOT_STA"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added delay on the slowest requests dropped from 3.8 ms to 0.18 ms, and database CPU load fell from 84% to about 11%. It also avoids paying to split the database.",
+        "correct": false,
+        "reason": "It captures the latency and CPU improvements but omits the 94% reduction in central Redis operations, a key measure of the load reduction."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes, reserved blocks can briefly let customers exceed their limits. By how much is NOT_STATED; real overages will be measured in shadow mode before enforcing.",
+        "correct": false,
+        "reason": "The cold answer confirms that tenants can exceed their limits but says the amount is not stated, omitting the 8.5% worst-case overage and the 34% for the rejected batch setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (rate limiter), explains the cause (every request checking the shared quota database), the fix (proxy servers reserve quota blocks and count locally), before/after numbers, and the overage caveat with mitigations, all in plain languag",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the rate-limiter problem, explains the bottleneck and local quota-block fix, provides before/after metrics, and states the overage caveat and rollout safeguards without relying on unexplained insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

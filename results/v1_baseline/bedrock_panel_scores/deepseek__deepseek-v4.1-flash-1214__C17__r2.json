@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C17__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A dual-runtime rollout is shipping: 94% of plugins move to the new lightweight WebAssembly sandbox, while four enterprise tenants' plugins stay on the old container runtime. Rollback is a config flag.",
+        "correct": false,
+        "reason": "The answer changes the denominator from tenants to plugins, omits the staged 10-day rollout, and does not explain that disabling the flag globally or per tenant routes traffic back to the old Docker p"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Cold start drops from 1.44s to 120ms, memory per instance drops from 92 MiB to about 4 MiB, and throughput stays within 8% of current. The new sandbox also met the latency, memory and tenant-isolation targets.",
+        "correct": false,
+        "reason": "The answer matches the performance figures but omits that the new runtime lets the team shrink most of the old warm pool, which costs $18,000 per month."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The plugins of four enterprise tenants can't move because they rely on native C extensions that cannot run in the sandbox. They stay on the old container runtime with a small warm pool, so the $18k/mo cost can be shrunk but not eliminated until they migrate.",
+        "correct": false,
+        "reason": "The answer identifies the native C extension blocker and the legacy pool for four tenants, but omits the Q3 retirement deadline and instead frames migration as the endpoint."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a small warm pool for those four tenants, so we can shrink but not fully eliminate the $18k/mo cost",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the $18k/mo cost\" as if already introduced and uses \"warm pool\" without explanation, so a cold reader cannot tell what the cost pays for or why keeping the pool prevents eliminating it.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the plugin-sandbox decision, why four tenants must remain on the old runtime, the rollout and before/after metrics, and the remaining cost caveat without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we must keep a small warm pool for those four tenants, so we can shrink but not fully eliminate the $18k/mo cost until they migrate.",
+      "failing_quote_verified": true,
+      "reason": "Victor is never told what a warm pool is, why those four tenants require one, or what the $18k monthly cost covers.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 109,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "94% of plugins move to the new sandbox",
+        "why": "The transcript gives 94% as the share of active tenants eligible to migrate, not the share of individual plugins. It does not establish that those percentages are the same."
+      }
+    ]
+  }
+}

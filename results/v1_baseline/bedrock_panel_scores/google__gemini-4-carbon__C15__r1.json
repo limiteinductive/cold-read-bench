@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-carbon__C15__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read takes over 45 ms, a backup request is sent to a second server and whichever attempt finishes slower is immediately canceled. In an early staging test it accidentally retried a misnamed inventory endpoint and duplicated stock holds, so it is now restricted to endpoints explicitly verified as read-only.",
+        "correct": false,
+        "reason": "It captures the 45 ms backup trigger and duplicate reservations, but omits the 1.8% rate, attributes the bug to a misnamed endpoint rather than name-based matching, and substitutes read-only verificat"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: a backup request to a second server when a catalog read exceeds 45 ms, canceling the slower attempt, limited to endpoints verified as read-only. How it is rolled out and how it is turned off: NOT_STATED",
+        "correct": false,
+        "reason": "The cold reader marks rollout and shutdown as NOT_STATED, omitting the staged rollout, the 8% alert threshold, and the live-config flag that disables backup requests in about 10 seconds without a depl"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Slowest-1% catalog reads dropped from 312 ms to 131 ms, and slowest-0.1% from 890 ms to 245 ms. The cost is 4.2% extra catalog load.",
+        "correct": true,
+        "reason": "It gives the same tail-latency reductions and 4.2% load cost, though it omits the rejected 15 ms alternative."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Backup requests automatically cap at 10% of traffic, so the change masks isolated server hiccups but not widespread catalog slowdowns.",
+        "correct": false,
+        "reason": "The answer mentions the 10% cap but omits the key mechanism: during a broad slowdown, each client exhausts its budget and stops sending backup requests."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product and goal (search pages, 250 ms), explains the cause, fix, read-only restriction, before/after numbers and the 10% cap caveat in plain words, with no unexplained jargon, IDs or callbacks.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the Search latency problem, explains the backup-request fix and its read-only safety restriction, and provides understandable before/after metrics, load cost, and limitations.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 150,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "sends a backup request to a second server",
+        "why": "The transcript confirms that the middleware can send a backup attempt, but does not establish that the attempt is guaranteed to go to a different server."
+      },
+      {
+        "exact_quote": "immediately canceling whichever attempt finishes slower",
+        "why": "The middleware cancels the other in-flight attempt when one attempt returns a non-retriable response, not simply when one attempt finishes first."
+      },
+      {
+        "exact_quote": "endpoints explicitly verified as read-only",
+        "why": "The allowlist checks for an explicit protobuf annotation declaring the RPC an idempotent read; the transcript does not say it independently verifies that the RPC is read-only."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C07__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Maya, quick update on run-7c, our reinforcement-learning run teaching a mixture-of-experts model to use tools on math problems. It's an 80-step overnight run on eight H100s that trains only small low-rank adapters on the experts.\n\nIt learned nothing. The reward bump from .31 to .38 was one noisy batch, and our green \"sync\" checks only confirmed that the generator and trainer agreed on identical weights, which never changed. A memory-saving option that keeps a copy of the trainable weights in CPU memory took that copy before the adapters were initialized, then overwrote them with zeros. With all-zero adapters, no gradients flow. At step 80 every adapter weight was zero, and outputs matched the base model exactly on a fixed 32-problem probe set.\n\nWe now take that copy after initialization, keeping the memory saving. On a short rerun, the adapters receive gradients, and by update 12 the probe outputs differ from the base model. That shows the model is changing, not that it's improving.\n\nThe catch is that we must restart from the base model. Resuming from saved checkpoints uses separate, still-untested code.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1512,
+  "completion_tokens": 685,
+  "latency_s": 7.85,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

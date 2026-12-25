@@ -1,0 +1,512 @@
+[
+  {
+    "id": "C01",
+    "workflow": "incident_postmortem",
+    "title": "hopper 3.8.0 idle lease stealing triggers undersized Bloom rebuilds that silently drop invoice events",
+    "target_reader": "Backend engineer on the payments team who owns the invoice consumers, was not in the session, and has never looked at hopper broker internals",
+    "word_bounds": [
+      220,
+      500
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "hopper on-call here, INC-2291. billing-events consumers say roughly 8% of invoice.created never arrive since tues. no errors anywhere, producer acks look fine, DLQ empty. broker metrics from core-use1:\n\n```\nhopper_partition_dedup_hit_ratio{cluster=\"core-use1\",partition=\"17\"} 0.412\nhopper_partition_dedup_hit_ratio{cluster=\"core-use1\",partition=\"22\"} 0.388\nhopper_partition_dedup_hit_ratio{cluster=\"core-use1\",partition=\"3\"}  0.0019\nhopper_lease_steal_total{cluster=\"core-use1\"} 14873   # last 24h\n```\n\nsteal count was like ~40/day last month. we shipped hopper 3.8.0 tues 08:00. thoughts? finance is already in the channel"
+      },
+      {
+        "role": "assistant",
+        "content": "That dedup_hit_ratio is the smoking gun. It's the fraction of incoming messages the broker classifies as producer retries and acks-but-doesn't-deliver (that's by design, for idempotent producers). p3 at 0.0019 is the normal baseline, ~0.2%. p17 at 0.412 means 41% of messages on that partition are acked to the producer and then never handed to consumers. No error, no DLQ, because from the broker's view it \"worked\".\n\nThe steal jump lines up with 3.8.0. Changelog: PR #4412 lowered the default `idle_steal_after_ms` from 300000 to 30000 so the janitor rebalances idle partitions faster. p17 and p22 only carry invoice traffic, which is bursty, so they go quiet for >30s constantly and get stolen back and forth. Hot partitions like p3 never idle, never move.\n\nWhen a broker takes over a partition it has no in-memory dedup filter, so it rebuilds the Bloom filter by replaying the WAL dedup window. My guess is the rebuild is producing a saturated filter. Can you grep broker logs for `bloom_rebuild` on p17?"
+      },
+      {
+        "role": "user",
+        "content": "```\n2026-12-22T09:14:07.331Z INFO  broker-07 lease acquired p17 from broker-02 reason=idle_steal idle_ms=31840\n2026-12-22T09:14:07.902Z INFO  broker-07 bloom_rebuild p17 wal_keys=145207 expected_n=50000 bits=479234 k=7 took_ms=571\n2026-12-22T09:14:39.118Z INFO  broker-02 lease acquired p17 from broker-07 reason=idle_steal idle_ms=30410\n2026-12-22T09:14:39.640Z INFO  broker-02 bloom_rebuild p17 wal_keys=145311 expected_n=50000 bits=479234 k=7 took_ms=522\n```\n\nfwiw I already tried a hotfix: set bloom_expected_n: 5000000 in hopper.yaml, rolling restarted broker-02/07/09 at 10:40. ratio didn't move, p17 still 0.40"
+      },
+      {
+        "role": "assistant",
+        "content": "That log confirms it. Filter sized for 50k keys (479234 bits, 1% target FP), loaded with 145k keys:\n\nFP ≈ (1 - e^(-7*145207/479234))^7 ≈ 0.88^7 ≈ 0.41\n\nwhich matches the 0.412 exactly. So roughly 4 in 10 new invoice ids hash onto already-set bits and get treated as duplicates.\n\nWhy your bloom_expected_n change did nothing:\n\n```\n$ git grep -n \"NewWithEstimates\" -- internal/dedup\ninternal/dedup/hot.go:41:     f := bloom.NewWithEstimates(cfg.BloomExpectedN, cfg.BloomFPRate)\ninternal/dedup/rebuild.go:88: f := bloom.NewWithEstimates(defaultExpectedN, 0.01) // TODO plumb cfg\n$ git log -1 --format='%h %s' -L88,88:internal/dedup/rebuild.go | head -1\n9c1e2ab refactor dedup filter construction (#4380)\n```\n\nThe config only reaches the hot-path filter. Rebuild hardcodes 50k since #4380. It was always latent, but before 3.8.0 a partition had to sit idle 5 min to be stolen, so rebuilds were rare and the filter recovered as it aged out. Now p17 rebuilds every ~30s and never recovers.\n\nTwo steps:\n1. `hopctl config set idle_steal_after_ms=300000` on core-use1. Runtime override, no restart, stops the churn.\n2. Patch rebuild.go to size from wal_keys (with headroom)."
+      },
+      {
+        "role": "user",
+        "content": "ok set idle_steal_after_ms=300000 at 11:52. steal rate dropped to 3 in 20 min, p17 ratio back to 0.0021 by 12:10. PR #4431 \"size rebuild filter from WAL key count\" merged, deployed as 3.8.1 to core-use1 + core-euw1 at 15:30.\n\nBUT the billing-events cluster is under change freeze til jan 6, still on 3.8.0 with only the config override. also finance wants to know what happens to lost msgs between tues 08:00 and 12:10"
+      },
+      {
+        "role": "assistant",
+        "content": "On recovery: hopper appends every accepted message to the WAL before the dedup check and flags the dropped ones `dup=1`. WAL retention is 72h, so the tues-morning messages expire around Fri 08:00. Audit:\n\n```\n$ hopctl dedup audit --cluster core-use1 --partitions 17,22 --since 2026-12-22T08:00Z --until 2026-12-24T12:10Z\npartition  flagged_dup  expected_dup(baseline)  \n17         38912        ~190\n22         22488        ~115\n```\n\nSo ~61.4k flagged vs ~300 you'd expect. Replay with `hopctl replay --only-flagged-dup` re-delivers all of them, including the ~300 genuine producer retries. Invoice consumers need to dedupe on invoice_id or those turn into double-processing.\n\nOn billing-events: the override is runtime-only. It's not in hopper.yaml and doesn't survive a broker restart. If any billing broker restarts before the freeze lifts (OOM, node drain, host patch), it boots with the 3.8.0 default 30000 and the undersized rebuild bug is back on that cluster. I'd add an alert on hopper_partition_dedup_hit_ratio > 0.01 for that cluster until 3.8.1 lands."
+      },
+      {
+        "role": "user",
+        "content": "alert added. replay for core-use1 p17 + p22 running now with finance's ok, invoice consumers do dedupe on invoice_id. need a postmortem for Priya, backend eng on payments who owns the invoice consumers. she wasn't here and has never looked at hopper internals. 300-450 words, standalone. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "INC-2291",
+      "the janitor",
+      "idle_steal_after_ms",
+      "PR #4412",
+      "dedup_hit_ratio",
+      "bloom_expected_n",
+      "p17"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why did only some low-traffic partitions lose messages while busy partitions were unaffected, and why did nothing show up as an error?",
+        "gold_answer": "hopper 3.8.0 cut the idle-steal threshold from 5 minutes to 30 seconds, so bursty low-traffic partitions kept moving between brokers. On every move the new broker rebuilt its duplicate-detection Bloom filter from the WAL with a hardcoded 50k-key size, but loaded ~145k keys, saturating it to ~41% false positives. Legitimate new messages were classified as producer retries, acked to the producer and never delivered, which is normal dedup behaviour from the broker's view, so no error or DLQ entry. Busy partitions never go idle, so they never moved or rebuilt."
+      },
+      {
+        "id": "q2",
+        "type": "metric_scale",
+        "question": "The dedup hit ratio on the affected partition was about 0.41. How should a reader interpret that number relative to normal?",
+        "gold_answer": "It is the fraction of incoming messages the broker discarded as duplicates. Normal is about 0.002 (0.2%), so 0.41 means roughly 41% of all messages on that partition, about 200x baseline, were acked and silently dropped. It matched the theoretical false-positive rate of the oversaturated filter."
+      },
+      {
+        "id": "q3",
+        "type": "decision",
+        "question": "Why did raising the Bloom filter size in config fail, and what actually stopped the loss?",
+        "gold_answer": "The config setting only applies to the filter built on the normal hot path; the WAL-rebuild code path hardcoded 50k expected keys, so the change had no effect. Loss stopped when the idle-steal threshold was set back to 300000 ms via a runtime override (stopping the rebuild churn), and the permanent fix 3.8.1 sizes the rebuilt filter from the actual WAL key count."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What risk remains on the billing-events cluster, and what must invoice consumers guarantee during recovery?",
+        "gold_answer": "billing-events is frozen on 3.8.0 until Jan 6 with only a runtime override that is lost on any broker restart, at which point the 30s idle-steal default and undersized rebuild return; an alert on dedup ratio > 0.01 is the guard. The replay of ~61k flagged messages also re-delivers ~300 genuine duplicates, so consumers must dedupe on invoice_id; replay had to happen within the 72h WAL retention."
+      }
+    ],
+    "ground_truth_facts": [
+      "hopper 3.8.0 (PR #4412) lowered the default idle_steal_after_ms from 300000 to 30000, raising lease steals from ~40/day to 14873 in 24h on core-use1.",
+      "On lease takeover the broker rebuilds the dedup Bloom filter from the WAL using a hardcoded 50k expected keys (introduced in refactor #4380), ignoring the bloom_expected_n config.",
+      "Partition 17 rebuilt with ~145k WAL keys into a 479234-bit filter, giving ~41% false positives, matching a dedup_hit_ratio of 0.412 versus a ~0.002 baseline.",
+      "Falsely deduped messages were acked to producers and not delivered, with no errors or DLQ entries.",
+      "Setting idle_steal_after_ms=300000 as a runtime override at 11:52 restored p17 to 0.0021 by 12:10; PR #4431 (3.8.1) sizing rebuilds from WAL key count shipped to core-use1 and core-euw1 at 15:30.",
+      "About 61.4k messages were flagged as duplicates on p17 and p22 versus ~300 expected, and are being replayed from the 72h-retention WAL; replay also re-delivers genuine duplicates.",
+      "The billing-events cluster remains on 3.8.0 under a change freeze until Jan 6 with a runtime-only override that is lost on broker restart, guarded by an alert on dedup_hit_ratio > 0.01."
+    ]
+  },
+  {
+    "id": "C02",
+    "workflow": "incident_postmortem",
+    "title": "pgkit v2.3.0 env-var rename re-enables prepared statement cache behind PgBouncer transaction pooling, retryd amplifies into pool exhaustion",
+    "target_reader": "SRE on the platform-db team who will be on call for the legacy PgBouncer pools over the holidays and was not in the session",
+    "word_bounds": [
+      220,
+      500
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "ledgerd p99 went 40ms -> 2.8s at 13:20, 5xx ~6%. we deployed ledgerd 2026.12.18-2 at 13:05; only change in it that touches db is the dependabot bump pgkit v2.2.4 -> v2.3.0 (pulls pgx v5.4.3 -> v5.5.5). can't just roll back, same build has the tax rounding fix finance needs today. logs:\n\n```\nERROR ledgerd/store: query failed err=\"ERROR: prepared statement \"stmtcache_4f1c2a91\" does not exist (SQLSTATE 26000)\" attempt=1\nERROR ledgerd/store: query failed err=\"ERROR: prepared statement \"stmtcache_9b03e7d2\" already exists (SQLSTATE 42P05)\" attempt=2\nWARN  retryd: retrying op=GetBalance class=transient attempt=3 backoff=50ms\n```\n\nSHOW POOLS on pgb-legacy-2:\n```\n database | user    | cl_active | cl_waiting | sv_active | sv_idle | maxwait\n ledger   | ledgerd |       400 |        912 |       100 |       0 |      14\n```"
+      },
+      {
+        "role": "assistant",
+        "content": "Those two SQLSTATEs together are the classic transaction-pooling signature. In transaction mode PgBouncer hands each transaction whatever server connection is free. pgx's default exec mode (cache_statement) does a named Prepare on whatever backend it's on and remembers the name client-side. Next transaction lands on a different backend: 26000, \"does not exist\". Or it lands on a backend where another client already prepared that same name: 42P05.\n\nThat only works if something disables the statement cache. ledgerd used to do that, so something in v2.3.0 turned it back on. Can you diff pgkit's config handling between the tags?\n\nThe second half is retryd. It's classing these as transient. With 3 retries and a fixed 50ms backoff (no jitter), every failed query becomes 4 attempts, each holding a client slot. That's why cl_waiting is 912 and maxwait is 14s on a pool with 100 server conns. The errors aren't transient, they're deterministic for that connection mapping, so the retries just feed the queue."
+      },
+      {
+        "role": "user",
+        "content": "```\n$ git diff v2.2.4 v2.3.0 -- config.go\n-\tif v := os.Getenv(\"PGKIT_STMT_CACHE\"); v == \"off\" {\n-\t\tcfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec\n-\t}\n+\t// PGKIT_STMT_CACHE deprecated, use PGKIT_EXEC_MODE (exec|simple|cache_statement|cache_describe)\n+\tif v := os.Getenv(\"PGKIT_EXEC_MODE\"); v != \"\" {\n+\t\tcfg.ConnConfig.DefaultQueryExecMode = parseMode(v)\n+\t}\n```\n\nour helm values still set PGKIT_STMT_CACHE=off. also i already tried max_prepared_statements = 200 on pgb-legacy, RELOAD at 13:41, nothing changed. retry_amp in grafana is 3.7, normally 1.02"
+      },
+      {
+        "role": "assistant",
+        "content": "There it is. v2.3.0 dropped the old env var without a fallback or a warning. Our PGKIT_STMT_CACHE=off is silently ignored, so ledgerd runs pgx's default cache_statement mode.\n\nWhy max_prepared_statements did nothing:\n\n```\n$ psql -p 6432 pgbouncer -c 'SHOW VERSION'\n PgBouncer 1.19.1\n$ grep max_prepared /var/log/pgbouncer/pgbouncer.log | tail -1\n2026-12-18 13:41:02.118 UTC [811] WARNING unknown parameter: max_prepared_statements\n```\n\nProtocol-level prepared statement support arrived in PgBouncer 1.21. pgb-main runs 1.22 and would have handled it, but ledgerd is still pinned to pgb-legacy.\n\nretry_amp is average attempts per logical query, so 3.7 means almost every query is failing through all retries.\n\nPlan, no rebuild needed:\n1. Set PGKIT_EXEC_MODE=exec in ledgerd's helm values. That fixes the root cause on deploy.\n2. Leaked stmtcache_* statements stay on the server backends until those connections close (server_lifetime=3600). Run `RECONNECT ledger` on each pgb-legacy node so it cycles them now instead of waiting up to an hour.\n3. retryd: drop 26000 and 42P05 from the transient class."
+      },
+      {
+        "role": "user",
+        "content": "PGKIT_EXEC_MODE=exec rolled 14:12, errors gone by 14:15, p99 45ms. ran RECONNECT ledger on pgb-legacy-1..3 at 14:20. PR #883 (retryd excludes 26000/42P05) merged. PR #881 in pgkit (honor PGKIT_STMT_CACHE with a deprecation warning) is in review. who else is on pgkit v2.3.0?"
+      },
+      {
+        "role": "assistant",
+        "content": "```\n$ gh search code 'git.corp/platform/pgkit v2.3.0' --filename go.mod --owner corp\ncorp/ledgerd       go.mod\ncorp/payout-sync   go.mod\ncorp/reportsvc     go.mod\n```\n\npayout-sync and reportsvc both merged the same dependabot bump. Neither has deployed it yet, so it gets picked up on their next deploy. Both still set only PGKIT_STMT_CACHE=off in helm, and both connect through pgb-legacy. They'll fail the same way the moment they ship, unless PR #881 lands first or they add PGKIT_EXEC_MODE=exec. payout-sync is an hourly batch, so the first sign would be a failed payout run, not a latency graph. I've tagged both owners in OPS-4471, but nobody's acked yet.\n\nOne cost to know about: exec mode does an unnamed Parse/Describe on every query, so there's no plan reuse across calls. On ledgerd that's +0.6ms p50 (now 45ms p99 vs 40 before), which is acceptable. Real prepared statements behind a bouncer need pgb-main (1.22) with max_prepared_statements set. That's the longer-term move off pgb-legacy."
+      },
+      {
+        "role": "user",
+        "content": "ok. write the postmortem for Marco, SRE on platform-db who'll be on call for pgb-legacy over the holidays. he wasn't in this session. 300-450 words, standalone. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "pgb-legacy",
+      "retry_amp",
+      "PGKIT_STMT_CACHE",
+      "PR #883",
+      "cl_waiting",
+      "OPS-4471",
+      "retryd"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why did a library bump with no code changes in ledgerd cause 'prepared statement does not exist / already exists' errors?",
+        "gold_answer": "pgkit v2.3.0 renamed the env var that disables pgx's statement cache (PGKIT_STMT_CACHE to PGKIT_EXEC_MODE) with no fallback, so ledgerd's existing 'off' setting was silently ignored and pgx went back to its default named-prepared-statement cache mode. Behind PgBouncer transaction pooling, each transaction can land on a different server backend, so cached statement names were missing on the new backend (26000) or collided with another client's statement of the same name (42P05)."
+      },
+      {
+        "id": "q2",
+        "type": "metric_scale",
+        "question": "Retry amplification was 3.7 during the incident. What does that number mean and what is normal?",
+        "gold_answer": "It is the average number of attempts per logical query. Normal is about 1.02. At 3.7, nearly every query was failing and going through all 3 retries (4 attempts max), multiplying load on a 100-server-connection pool and pushing clients waiting to ~912 with 14s max wait."
+      },
+      {
+        "id": "q3",
+        "type": "decision",
+        "question": "Why didn't setting max_prepared_statements on the PgBouncer pool help, and what fix was chosen instead of rolling back?",
+        "gold_answer": "The legacy pool runs PgBouncer 1.19.1, which doesn't support that parameter (added in 1.21) and just logged it as unknown. Rollback was blocked because the build carried an urgent finance fix, so the team set PGKIT_EXEC_MODE=exec in helm (no rebuild), ran RECONNECT to flush leaked server-side statements, and stopped retryd from retrying SQLSTATE 26000/42P05."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What could cause this incident to recur over the holidays on the legacy pool?",
+        "gold_answer": "payout-sync and reportsvc have merged pgkit v2.3.0 but not deployed it. They still set only the old env var and go through pgb-legacy, so their next deploy will hit the same failure unless the pgkit compatibility PR #881 lands or they add PGKIT_EXEC_MODE=exec. Owners haven't acknowledged in OPS-4471. payout-sync is an hourly batch, so it would show up as failed payout runs rather than latency."
+      }
+    ],
+    "ground_truth_facts": [
+      "ledgerd 2026.12.18-2 bumped pgkit v2.2.4 to v2.3.0 (pgx v5.4.3 to v5.5.5), and at 13:20 p99 rose from 40ms to 2.8s with ~6% 5xx.",
+      "pgkit v2.3.0 replaced the PGKIT_STMT_CACHE env var with PGKIT_EXEC_MODE without fallback, so the existing PGKIT_STMT_CACHE=off was ignored and pgx used cache_statement mode.",
+      "Under PgBouncer transaction pooling this produced SQLSTATE 26000 and 42P05 prepared-statement errors.",
+      "retryd treated these as transient (3 retries, fixed 50ms backoff), driving retry_amp to 3.7 versus 1.02 normal and cl_waiting to 912 on pgb-legacy-2.",
+      "Setting max_prepared_statements failed because pgb-legacy runs PgBouncer 1.19.1; the feature requires 1.21+.",
+      "PGKIT_EXEC_MODE=exec rolled at 14:12 restored p99 to 45ms; RECONNECT on pgb-legacy-1..3 flushed leaked statements; PR #883 removed 26000/42P05 from retryable errors.",
+      "payout-sync and reportsvc have merged pgkit v2.3.0 but not deployed it, still use only the old env var via pgb-legacy; pgkit PR #881 is in review."
+    ]
+  },
+  {
+    "id": "C03",
+    "workflow": "incident_postmortem",
+    "title": "Public Cache-Control on /api/v2 caches per-user dashboard JSON at the edge; purge-all triggers origin herd",
+    "target_reader": "Frontend engineer on the dashboard team who owns the /me/summary card and was not in the session",
+    "word_bounds": [
+      220,
+      500
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "SEC-0912 opened 16:48. 3 support tickets so far, customers seeing someone else's name + org on the dashboard summary card. endpoint is /api/v2/me/summary. we shipped the swr rollout (PR #2207) at 15:30, it sets Cache-Control on /api/v2/* origin responses for perf. curl from my laptop:\n\n```\n$ curl -sI https://app.example.com/api/v2/me/summary -H 'Cookie: sid=REDACTED_A'\nHTTP/2 200\ncache-control: public, max-age=60, stale-while-revalidate=300\nvary: Accept-Encoding\nx-cache: HIT, HIT\nage: 41\nx-served-by: cache-iad-kiad7000041, cache-ewr18123\nx-uid: 88213   <- not me, i'm 10442\n```"
+      },
+      {
+        "role": "assistant",
+        "content": "That's cross-user cache bleed and it's live. The response is `public`, and Vary lists only Accept-Encoding. Our edge cache key is host + path + Accept-Encoding, so the cookie isn't part of it. The first logged-in request after expiry fills the cache, and everyone hitting that POP gets that user's JSON for 60s plus up to 300s of stale-while-revalidate.\n\n`x-cache: HIT, HIT` means both the shield POP (ewr) and the edge POP (iad) served from cache. So a single poisoned object at the shield fans out to every edge behind it.\n\nBefore #2207, the auth middleware set `private, no-store`. #2207's header middleware is registered after auth and overwrites it for the whole /api/v2/* prefix.\n\nImmediate ask: a VCL rule to `return(pass)` for /api/v2/me/* and for any request with Authorization or a sid cookie. Then purge by surrogate key `api-v2` only. Please don't purge-all. Origin is sized around a ~0.93 hit ratio."
+      },
+      {
+        "role": "user",
+        "content": "too late, Dan did a purge-all at 17:02 lol. origin_rps 1.2k -> 19k, api pods CPU pinned, 502s for ~6 min. edge_hit_ratio 0.93 -> 0.11. why so bad? purge-all has been fine before"
+      },
+      {
+        "role": "assistant",
+        "content": "Purge-all usually works because request collapsing protects origin: concurrent misses on the same key wait on one origin fetch. But edgecfg has this, from 2024:\n\n```\n# vcl_recv  (edgecfg/main.vcl:212)\nif (req.http.Cookie ~ \"sid=\") {\n  set req.hash_ignore_busy = true;   # don't make logged-in users queue on each other\n}\n```\n\nWith hash_ignore_busy, logged-in requests skip collapsing, so every logged-in miss went to origin on its own. Before #2207 that didn't matter, because logged-in API responses weren't cacheable and so weren't in that 1.2k baseline as hits. After purge-all, every static asset, marketing page and anonymous API object got refetched at once, and every logged-in /api/v2 request was a separate origin fetch. Hence 19k.\n\nExposure estimate:\n\n```\nSELECT count(*) AS mismatched, count(DISTINCT resp_uid) AS leaked_users\nFROM edgelog\nWHERE path = '/api/v2/me/summary' AND cache_status LIKE 'HIT%'\n  AND resp_uid <> req_uid AND ts BETWEEN '2026-12-23 15:30' AND '2026-12-23 17:20';\n mismatched | leaked_users\n         41 |           17\n```\n\nedgelog is sampled 1/10, so that's roughly 410 mismatched responses. It's an estimate, not a count: we can't produce an exact victim list from sampled logs."
+      },
+      {
+        "role": "user",
+        "content": "VCL pass rule (PR #2211) live 17:20: pass if path ~ ^/api/v2/me/ OR Authorization present OR Cookie sid. edge_hit_ratio recovering, 0.87 now. origin revert of #2207 is PR #2214, in review because it also touches etag stuff the perf team wants. mobile team says legacy app 4.x sends an X-Session header, not cookie or Authorization. problem?"
+      },
+      {
+        "role": "assistant",
+        "content": "For /api/v2/me/* no, because the path clause passes regardless of headers. But #2207's `public` header is still on every other /api/v2/* route until #2214 ships, and some of those vary per caller. /api/v2/teams/{id}/members filters fields by the caller's role. I checked with two 4.x sessions:\n\n```\n$ curl -sI .../api/v2/teams/551/members -H 'X-Session: REDACTED_B'\ncache-control: public, max-age=60, stale-while-revalidate=300\nx-cache: MISS, MISS\n$ curl -sI .../api/v2/teams/551/members -H 'X-Session: REDACTED_C'\nx-cache: HIT, HIT\n```\n\nSo for 4.x clients (~3% of mobile sessions) per-role member data can still bleed across users on that route and any similar one. Fix is adding `|| req.http.X-Session` to the pass condition in #2211, or shipping #2214. Either closes it. Also, browsers or corporate proxies that stored a `public` copy before 17:20 can keep it up to 360s. We can't purge those, but that window has passed."
+      },
+      {
+        "role": "user",
+        "content": "X-Session isn't in the pass list yet, edge changes need a second approver and Dan's offline. doing it first thing tomorrow. write the postmortem for Aisha, frontend eng on the dashboard team who owns /me/summary, wasn't here. 300-450 words, standalone. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "SEC-0912",
+      "swr rollout",
+      "PR #2207",
+      "edge_hit_ratio",
+      "hash_ignore_busy",
+      "PR #2214",
+      "x-cache: HIT, HIT"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "How did one user's dashboard data end up shown to other users?",
+        "gold_answer": "A perf change made origin send 'Cache-Control: public' with stale-while-revalidate on all /api/v2 routes, overriding the auth middleware's private/no-store. The CDN cache key and Vary header ignored the session cookie, so the first logged-in user's /me/summary response was cached at the shield and edge POPs and served to anyone else requesting the same URL for up to 60s plus 300s stale."
+      },
+      {
+        "id": "q2",
+        "type": "metric_scale",
+        "question": "How large was the exposure, and how reliable is that figure?",
+        "gold_answer": "Sampled edge logs showed 41 mismatched cached responses (17 distinct leaked users) between 15:30 and 17:20. Because logs are sampled 1 in 10, the real number is roughly 410 mismatched responses. It is an estimate, and an exact list of affected users can't be produced."
+      },
+      {
+        "id": "q3",
+        "type": "decision",
+        "question": "Why did purging the whole cache make things worse, and what was the preferred containment?",
+        "gold_answer": "Purge-all emptied the cache (hit ratio 0.93 to 0.11), and a VCL setting makes logged-in requests skip request collapsing, so every miss went to origin individually. Origin traffic jumped from 1.2k to 19k rps, causing ~6 minutes of 502s. The preferred move was a VCL pass rule for /api/v2/me/* and authenticated requests (shipped at 17:20), plus a targeted surrogate-key purge instead of purge-all."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What exposure still exists after the edge pass rule shipped?",
+        "gold_answer": "Other /api/v2 routes still send 'public' until the origin revert PR #2214 ships, and legacy mobile 4.x clients authenticate with an X-Session header that the pass rule doesn't cover. Per-role data like /api/v2/teams/{id}/members can still be cached across those users (~3% of mobile sessions) until X-Session is added to the pass rule, which is pending a second approver."
+      }
+    ],
+    "ground_truth_facts": [
+      "PR #2207 (swr rollout), shipped at 15:30, set 'Cache-Control: public, max-age=60, stale-while-revalidate=300' on all /api/v2/* responses, overriding the auth middleware's private, no-store.",
+      "The edge cache key was host + path + Accept-Encoding, so /api/v2/me/summary responses were cached and served across users at shield and edge POPs.",
+      "A purge-all at 17:02 dropped edge_hit_ratio from 0.93 to 0.11 and raised origin traffic from 1.2k to 19k rps, causing ~6 minutes of 502s.",
+      "hash_ignore_busy for sid-cookie requests disabled request collapsing for logged-in users, amplifying the origin herd.",
+      "Sampled (1/10) edge logs show 41 mismatched responses and 17 leaked users, an estimated ~410 mismatched responses.",
+      "VCL pass rule PR #2211 went live at 17:20 for /api/v2/me/*, Authorization, or sid cookie; the origin revert PR #2214 is in review.",
+      "Legacy mobile 4.x clients using X-Session (~3% of mobile sessions) are not covered by the pass rule and can still get cross-user cached responses on routes like /api/v2/teams/{id}/members."
+    ]
+  },
+  {
+    "id": "C04",
+    "workflow": "incident_postmortem",
+    "title": "Health-check flapping during orders-db failover yields NXDOMAIN cached 300s in two DNS layers",
+    "target_reader": "SRE who just joined the checkout team and will own its DNS and service-discovery dependency, not present during the session",
+    "word_bounds": [
+      220,
+      500
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "INC-3307. use1-az2 network blip 09:02-09:06 (AWS confirmed). orders-db primary failed over to az1 at 09:03, that part was fine. but checkout pods kept throwing UnknownHostException on orders-db-rw.prod.svc.internal until ~09:28, i.e. 22 min after az2 came back. wtf\n\n```\njava.net.UnknownHostException: orders-db-rw.prod.svc.internal: Name or service not known\n\tat java.base/java.net.Inet6AddressImpl.lookupAllHostAddr(Native Method)\n\tat com.corp.checkout.db.PoolFactory.connect(PoolFactory.java:88)\n```\n\ndig from a checkout pod at 09:15:\n```\n$ dig orders-db-rw.prod.svc.internal\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 40211\n;; AUTHORITY SECTION:\nprod.svc.internal.\t287\tIN\tSOA\tns.svcdisc. hostmaster. 1 3600 600 86400 300\n```"
+      },
+      {
+        "role": "assistant",
+        "content": "NXDOMAIN with an SOA whose TTL is counting down from 300 means this is a cached negative answer, not a live lookup. The negative-cache TTL is the SOA minimum, 300s here. Somebody returned NXDOMAIN once and every cache in the path is holding onto it.\n\nsvcdisc is authoritative for prod.svc.internal, and it returns NXDOMAIN when a service's healthy endpoint set is empty. It doesn't return the last-known address. So the question is when the healthy set for orders-db-rw hit zero, and what's caching it. Can you pull svcdisc health-check logs for orders-db-rw and the Corefile stanza for prod.svc.internal?"
+      },
+      {
+        "role": "user",
+        "content": "```\n09:03:11 hc orders-db-rw ep=10.4.2.17 az1 state=passing->critical (1/1 failures) check=\"SELECT pg_is_in_recovery()=false\"\n09:03:11 dns orders-db-rw healthy_set=0 -> NXDOMAIN\n09:03:13 hc orders-db-rw ep=10.4.2.17 state=critical->passing\n...\n09:18:40 hc orders-db-rw ep=10.4.2.17 state=critical->passing\nhc_flap orders-db-rw count=31 window=09:03-09:18\n```\n\nCorefile:\n```\nprod.svc.internal:53 {\n    forward . 10.4.0.53\n    cache {\n        success 9984 30\n        denial 9984 300\n    }\n}\n```\n\ngit blame says denial 9984 300 came from PR #612 \"cut upstream qps\" last march. also i restarted all coredns pods at 09:19 and it didn't help, NXDOMAIN for another 9 min"
+      },
+      {
+        "role": "assistant",
+        "content": "Putting it together:\n\n1. Health check failure threshold is 1 at a 2s interval. During promotion, then again while az2 replicas reattached and re-synced, pg_is_in_recovery() briefly returned true or the check timed out. Each blip marked the only rw endpoint critical, so healthy_set=0, and svcdisc answered NXDOMAIN for about 2s. That's 31 flaps between 09:03 and 09:18.\n2. Any query landing in one of those 2s windows got NXDOMAIN, and CoreDNS cached it for 300s because of `denial 9984 300`. Every flap could restart that 5-minute clock.\n3. Your restart didn't help because pods don't query CoreDNS directly. They go through node-cache (NodeLocal DNSCache on 169.254.20.10), and its configmap copied the same denial 300 stanza. Restarting CoreDNS doesn't flush node-cache, so nodes kept serving their cached NXDOMAIN.\n\nLast flap at 09:18 plus up to ~300s in node-cache plus the JVM's own negative cache (networkaddress.cache.negative.ttl, 10s) gets you to about 09:28.\n\nChanges:\n- denial TTL down to 5s in both the Corefile and the node-cache configmap, then roll the node-cache daemonset\n- svcdisc failure threshold 1 -> 3\n- svcdisc should serve last-known-good instead of NXDOMAIN when the healthy set is empty"
+      },
+      {
+        "role": "user",
+        "content": "done: denial 5 in both at 09:41 (after the fact obviously), hc threshold 3 at 2s interval. PR #77 in svcdisc (last-known-good on empty set) is open but owners want to review it properly, merge ETA mid-jan. coredns_cache_hits_total{type=\"denial\"} was 2.1k/s during incident vs ~40/s normal. would denial 5 have saved us?"
+      },
+      {
+        "role": "assistant",
+        "content": "Mostly. With denial 5, each flap costs about 2s of empty set, plus at most 5s in CoreDNS, 5s in node-cache and 10s of JVM negative cache. That's roughly 20s of failed lookups per flap instead of up to ~5-10 min. It's still not zero.\n\nThreshold 3 at 2s means it takes ~6s of consecutive failures to mark the endpoint critical. Promotion took 4-8s on this cluster, so a slow promotion can still empty the set once. Until PR #77 merges, svcdisc still answers NXDOMAIN on an empty set, and a failover can still produce a ~20s lookup blackout for checkout.\n\nOn the metric: the ~40/s baseline isn't errors, it's mostly ndots:5 search-path expansions (orders-db-rw.prod.svc.internal.checkout.svc.cluster.local and friends), which are NXDOMAIN by design. So alert on the denial rate relative to baseline, not on nonzero. 2.1k/s is ~50x normal.\n\nUpstream cost of 5s: CoreDNS to svcdisc goes from ~300 to ~900 qps by my estimate, and svcdisc is rated for 5k. Fine."
+      },
+      {
+        "role": "user",
+        "content": "ok. write the postmortem for Tomás, SRE who just joined the checkout team and will own their DNS dependency. he wasn't in this session. 300-450 words, standalone. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "INC-3307",
+      "node-cache",
+      "hc_flap",
+      "PR #612",
+      "PR #77",
+      "denial 9984 300",
+      "svcdisc"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why did checkout keep failing to resolve the database hostname for ~22 minutes after the AZ network issue ended?",
+        "gold_answer": "The service-discovery health check (1 failure threshold, 2s interval) flapped 31 times during promotion and replica re-sync. Each flap briefly emptied the healthy endpoint set, and svcdisc answers NXDOMAIN rather than the last-known address when the set is empty. CoreDNS and the per-node DNS cache both cached that NXDOMAIN for up to 300s, and repeated flaps through 09:18 kept refreshing it, so lookups failed until ~09:28."
+      },
+      {
+        "id": "q2",
+        "type": "decision",
+        "question": "Why didn't restarting CoreDNS fix it, and what changes were made?",
+        "gold_answer": "Pods resolve through NodeLocal DNSCache (node-cache), which had its own 300s denial cache copied from CoreDNS, so restarting CoreDNS didn't clear it. The fixes were denial TTL cut to 5s in both CoreDNS and node-cache, the health-check failure threshold raised from 1 to 3, and a svcdisc PR to serve last-known-good on an empty set."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "During the incident, CoreDNS denial cache hits were ~2.1k/s. How should someone read that number, and how should it be alerted on?",
+        "gold_answer": "The normal baseline is ~40/s and is not an error signal: it's mostly ndots:5 search-path expansions that are NXDOMAIN by design. 2.1k/s is about 50x baseline. Alert on the rate relative to baseline, not on any nonzero value."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "If orders-db fails over again before mid-January, what should checkout expect?",
+        "gold_answer": "The svcdisc last-known-good change (PR #77) is not merged until about mid-January, so a slow promotion (4-8s, versus ~6s to trip the new threshold) can still empty the healthy set and return NXDOMAIN. With 5s denial TTLs plus the JVM's 10s negative cache, expect roughly a ~20s lookup blackout per flap instead of many minutes."
+      }
+    ],
+    "ground_truth_facts": [
+      "A use1-az2 network blip ran 09:02-09:06 and orders-db failed over to az1 at 09:03, but checkout saw UnknownHostException until ~09:28.",
+      "svcdisc health checks on orders-db-rw used a failure threshold of 1 at a 2s interval and flapped 31 times between 09:03 and 09:18.",
+      "svcdisc returns NXDOMAIN when the healthy endpoint set is empty.",
+      "CoreDNS cached negative answers up to 300s (denial 9984 300, from PR #612), and node-cache used the same setting.",
+      "Restarting CoreDNS at 09:19 didn't help because node-cache still held cached NXDOMAIN responses.",
+      "At 09:41 denial TTL was set to 5s in CoreDNS and node-cache and the health-check threshold raised to 3; svcdisc last-known-good PR #77 is open with merge ETA mid-January.",
+      "Denial cache hits were ~2.1k/s during the incident versus a ~40/s baseline dominated by ndots search-path expansions."
+    ]
+  },
+  {
+    "id": "C05",
+    "workflow": "incident_postmortem",
+    "title": "meshd 1.14 inlines mTLS certs into listeners; synchronized daily rotation drains and kills tickstream HTTP/2 streams",
+    "target_reader": "Backend engineer on the market-data team who maintains tickstream client code and was not in the session",
+    "word_bounds": [
+      220,
+      500
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "INC-3412. tickstream subscribers get disconnected fleet-wide at ~14:02 UTC every day since thu. clients see:\n\n```\nrpc error: code = Unavailable desc = error reading from server: EOF\n```\n\nenvoy stats on a tickstream sidecar right after 14:02:\n```\nlistener.0.0.0.0_8443.downstream_cx_drain_close: 1874\ncluster.tickstream_local.upstream_rq_rx_reset: 1702\nhttp.inbound.downstream_rq_rx_reset: 1611\n```\n\nmeshd went 1.13.4 -> 1.14.0 tue evening. keymint CA re-key was wed ~14:02."
+      },
+      {
+        "role": "assistant",
+        "content": "downstream_cx_drain_close counts connections closed because their listener is draining. Envoy drains a listener when LDS modifies or replaces it. A plain SDS secret update doesn't do that: a new cert only applies to new handshakes and existing connections stay up.\n\nmeshd 1.14.0 includes PR #3390 (\"simplify secret plumbing\"). It inlines the cert and key into the listener's DownstreamTlsContext instead of referencing an SDS secret. That makes every cert rotation a listener change, so the listener drains. Our sidecars run with a 2s drain time. Envoy sends GOAWAY, unary calls finish, and long-lived tickstream subscriptions get force-closed after 2s, which is your EOF.\n\nWhy exactly 14:02 everywhere: Wednesday's CA re-key reissued every leaf in the same minute. If keymint renews at a fixed fraction of TTL with no jitter, they all rotate together forever after. Can you check the listener version_info and the keymint renewal config?"
+      },
+      {
+        "role": "user",
+        "content": "```\n$ curl -s localhost:15000/config_dump | jq -r '.configs[] | select(.\"@type\"|contains(\"Listeners\")) | .dynamic_listeners[] | select(.name==\"inbound_8443\") | .active_state.version_info'\n2026-12-23T14:02:07Z/cert-7f3a\n$ meshd --version\nmeshd 1.14.0 (b3390e1)\n$ cat /etc/keymint/renew.yaml\nrenew_at: 0.5      # fraction of ttl, ttl=48h\nrenew_jitter: 0s\n```\n\nalso tried a hotfix yesterday: tickstream client gRPC retryPolicy retries UNAVAILABLE x5. unary calls look fine now but stream subscribers still lose ticks, they reconnect but miss ~3s of data"
+      },
+      {
+        "role": "assistant",
+        "content": "Confirmed. The listener version is literally keyed on the cert id. And with renew_at 0.5 of 48h and zero jitter, every leaf renews at 24h, 14:02 daily.\n\nThe retry hotfix can't help streams. gRPC only retries transparently before the response is committed. Once a subscription has received messages, a reset surfaces to the app, and tickstream has no resume token, so a reconnect means a gap. That's the ~3s.\n\nFix: roll meshd back to 1.13.4, which uses SDS so rotation doesn't drain anything, and set renew_jitter in keymint so rotations spread out.\n\nOne thing to know about 1.13.4. keymint writes cert.pem and key.pem as two separate writes. Envoy's watched_directory can fire in between, and then this happens:\n\n```\n[warning][config] sds: Failed to load private key from /etc/mesh/certs/key.pem: KEY_VALUES_MISMATCH\nsds.tls_inbound.update_rejected: 1\n```\n\nEnvoy rejects the update and keeps the old cert. Usually the watch fires again ~5ms later and picks up the matched pair. If that second event gets coalesced, the pod keeps the old cert until the next renewal 24h later. Leaf TTL is 48h, so two consecutive misses on one pod means an expired cert and failed handshakes. Last 30 days: 3 rejections, never twice in a row on the same pod."
+      },
+      {
+        "role": "user",
+        "content": "rolled meshd 1.13.4 fleet-wide 11:00 today, renew_jitter: 6h in keymint at 11:30. 14:02 passed: downstream_cx_drain_close 0 on all sampled sidecars, no tickstream disconnects. keymint atomic write (tmp dir + symlink swap, PR #219) is written but keymint is in freeze til jan 4. meshd team says they'll redo #3390 on top of SDS in 1.15."
+      },
+      {
+        "role": "assistant",
+        "content": "Good. A few notes for the record.\n\nThe jitter only applies when a renewal gets scheduled. Today's 14:02 rotation already happened (harmlessly, on SDS) and scheduled the next one with jitter, so from tomorrow rotations spread over a 6h window instead of one minute. Even if a drain bug came back, it wouldn't be fleet-synchronized.\n\nThe two-write race stays until PR #219 ships after Jan 4. The real danger is a silent expiry, so I'd page on Envoy's `server.days_until_first_cert_expiring < 1`. A healthy pod should always show about 1-2 days. Under 1 means it missed a rotation.\n\nDon't upgrade to meshd 1.14.x anywhere until the 1.15 rework. I've pinned 1.13.4 in the mesh-system chart.\n\nFor tickstream itself: client retries are fine for unary. Streams will drop on any future listener drain, whether from a deploy, an Envoy restart or an LDS change, unless the protocol gets resume-from-sequence."
+      },
+      {
+        "role": "user",
+        "content": "added the days_until_first_cert_expiring < 1 alert. write the postmortem for Kenji, backend eng on market-data who owns the tickstream clients, wasn't in this session. 300-450 words, standalone. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "INC-3412",
+      "keymint",
+      "meshd 1.14.0",
+      "PR #3390",
+      "downstream_cx_drain_close",
+      "renew_jitter",
+      "PR #219"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "Why did a routine certificate rotation start disconnecting streaming clients every day?",
+        "gold_answer": "meshd 1.14.0 changed how certs reach Envoy: instead of a separate secret update (SDS), which leaves existing connections alone, it embedded the cert in the listener config. Every rotation therefore changed the listener, which Envoy drains with a 2s drain time. Long-lived gRPC streams were force-closed (EOF) while short unary calls finished."
+      },
+      {
+        "id": "q2",
+        "type": "metric_scale",
+        "question": "Why did the disconnects happen fleet-wide at the same minute, and what was changed to prevent that?",
+        "gold_answer": "The CA re-key on Wednesday reissued every leaf cert at ~14:02, and keymint renews at 50% of the 48h TTL with zero jitter, so every cert rotated at 14:02 daily. renew_jitter was set to 6h, spreading rotations over a 6-hour window starting with the next scheduled renewal."
+      },
+      {
+        "id": "q3",
+        "type": "decision",
+        "question": "Why didn't the client-side gRPC retry hotfix fix the problem, and what fix was chosen instead?",
+        "gold_answer": "gRPC can only transparently retry before a response is committed. Streams that had already received data surface the reset to the app, and tickstream has no resume token, so reconnects left ~3s data gaps; only unary calls benefited. The fix was rolling meshd back to 1.13.4 (SDS-based, no drain on rotation) and pinning it, plus jittering renewal."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What failure mode remains after the rollback, and how is it detected?",
+        "gold_answer": "keymint writes cert and key in two separate writes. Envoy can load a mismatched pair, reject it and keep the old cert. If that happens on two consecutive daily rotations on one pod, its 48h cert expires and mTLS handshakes fail. The atomic-write fix PR #219 is frozen until Jan 4. Detection is an alert on days_until_first_cert_expiring < 1. Separately, tickstream streams still drop on any listener drain until resume support exists."
+      }
+    ],
+    "ground_truth_facts": [
+      "Since Thursday, tickstream subscribers were disconnected fleet-wide at ~14:02 UTC daily with gRPC Unavailable EOF errors and high downstream_cx_drain_close counts.",
+      "meshd 1.14.0 (PR #3390) inlined certs into Envoy listener config instead of SDS, so each rotation triggered a listener drain with a 2s drain time.",
+      "Wednesday's keymint CA re-key reissued all leaves at ~14:02, and with renew_at 0.5 of a 48h TTL and renew_jitter 0s, all rotations synchronized daily.",
+      "A client gRPC retry on UNAVAILABLE fixed unary calls but not streams, which lost ~3s of data because tickstream has no resume token.",
+      "meshd was rolled back to 1.13.4 fleet-wide at 11:00 and renew_jitter set to 6h at 11:30; the next 14:02 showed zero drain closes.",
+      "On SDS, keymint's non-atomic cert/key writes can cause KEY_VALUES_MISMATCH rejections (3 in 30 days); two consecutive misses on one pod would expire its 48h cert.",
+      "The keymint atomic-write fix PR #219 is frozen until Jan 4; an alert on days_until_first_cert_expiring < 1 was added."
+    ]
+  },
+  {
+    "id": "C06",
+    "workflow": "incident_postmortem",
+    "title": "Replica hot_standby_feedback pins xmin, anti-wraparound freeze storm blocks a migration and stalls writes",
+    "target_reader": "Data engineer on the analytics team who runs long queries on the analytics replica and was not in the session",
+    "word_bounds": [
+      220,
+      500
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "DBA-1187. write p99 on pg-main went 12ms -> 9s at 10:47, checkout timing out. pg_stat_activity:\n\n```\n  pid  | state  | wait_event_type |  wait_event  | query_start | query\n 88121 | active | Lock            | relation     | 10:46:58    | ALTER TABLE events ADD COLUMN region_id int\n  7712 | active | IO              | DataFileRead | 06:12:03    | autovacuum: VACUUM public.events (to prevent wraparound)\n ...   (312 more rows: INSERT INTO events ... wait_event=relation)\n```\n\nthe ALTER is from the deploy of PR #5120. also the xid_age panel shows 212M which i've never seen above ~120M"
+      },
+      {
+        "role": "assistant",
+        "content": "It's a lock queue. The anti-wraparound vacuum (7712) holds ShareUpdateExclusiveLock on events. The ALTER needs AccessExclusiveLock, so it waits. Every INSERT after it needs RowExclusiveLock, which conflicts with the ALTER's pending request, so they queue behind the ALTER, not behind the vacuum. Writes to events are fully stalled.\n\nA normal autovacuum cancels itself when it blocks a lock request. Wraparound vacuums don't. That's why the ALTER never got through.\n\nDo now: `SELECT pg_cancel_backend(88121);` to cancel the ALTER, and the inserts drain. Do NOT kill 7712. It has been running since 06:12, and an anti-wraparound vacuum just relaunches from scratch.\n\nThen the real question: xid_age 212M is past autovacuum_freeze_max_age (200M), which is what forced this vacuum. Something has been stopping vacuum from freezing for weeks."
+      },
+      {
+        "role": "user",
+        "content": "cancelled 88121 at 10:58, writes recovered by 10:59, p99 40ms (still above normal). BUT before i saw your msg Ravi already pg_terminate_backend'd 7712 at 10:52. it relaunched at 10:53 from zero. oops. now:\n\n```\n  relname  | age(relfrozenxid) |  size\n events    |       212440118   | 1.4 TB\n sessions  |       209812775   | 220 GB\n audit_log |       205301446   | 610 GB\n```\n\nall 3 autovac workers are doing wraparound vacuums now, disk read util 98%"
+      },
+      {
+        "role": "assistant",
+        "content": "That's a freeze storm. All three big tables crossed 200M within hours of each other, so every worker is a full-table wraparound vacuum and IO is saturated. That's the leftover 40ms.\n\nWhy they all got this old:\n\n```\n=# SELECT application_name, backend_xmin, age(backend_xmin) FROM pg_stat_replication;\n application_name | backend_xmin |    age\n ana-ro-1         |   3184402107 |       1204\n ana-ro-2         |   3001772409 |  182630902\n-- on ana-ro-2:\n=# SELECT pid, now()-query_start AS runtime, application_name FROM pg_stat_activity WHERE state='active' ORDER BY 2 DESC LIMIT 1;\n  pid  |    runtime     | application_name\n 40917 | 1 day 07:12:44 | lkr_quarterly_cohort\n```\n\nana-ro-2 has hot_standby_feedback=on, so the primary treats that replica's oldest snapshot as if it were a local transaction. A 31h Looker export has pinned xmin about 182M transactions back. Routine vacuums on pg-main kept running but couldn't freeze anything newer than that, so relfrozenxid barely moved and ages climbed until they hit the threshold.\n\nRecommend:\n1. Terminate lkr_quarterly_cohort on ana-ro-2.\n2. Set hot_standby_feedback=off on ana-ro-2, with max_standby_streaming_delay=30min so normal long queries still get some slack.\n3. Leave autovacuum cost limits alone. Raising them finishes sooner but pushes write latency up further while IO is at 98%."
+      },
+      {
+        "role": "user",
+        "content": "done: killed lkr query 11:20, hot_standby_feedback=off on ana-ro-2 + max_standby_streaming_delay=30min, reload 11:24. pg_stat_progress_vacuum on events: heap_blks_scanned 61% at 15:40. sessions done, audit_log done. xid_age now 205M (events is the oldest). writes p99 28ms. #5120 rescheduled jan 3 with lock_timeout=5s. analytics team unhappy, their nightly cohort export takes ~6h."
+      },
+      {
+        "role": "assistant",
+        "content": "events ETA: 61% in ~6.8h since the 10:53 restart, so roughly 4-4.5h more, around 20:00. Until then IO stays elevated and xid_age sits near 205M. That's nowhere near the ~2.1B hard limit, so it's not an emergency, but it won't drop until events finishes. Ravi's terminate cost us about 4.5h of progress.\n\nWhat this means for analytics. With feedback off, ana-ro-2 replays vacuum cleanup records from the primary. If a running query needs rows that replay wants to remove, the replica holds replay for up to 30 min, then cancels the query with `ERROR: canceling statement due to conflict with recovery`. The freeze storm on events generates exactly those records, so a 6h export on ana-ro-2 tonight will almost certainly be cancelled. Even on quiet days, anything over 30 min that touches hot tables is at risk. And while replay is held, everyone else on ana-ro-2 sees up to 30 min of lag.\n\nOptions for the long export: a dedicated replica with max_standby_streaming_delay=-1 (unbounded lag, nobody else on it), or exporting from a snapshot. Don't turn feedback back on. That's the trigger for this incident.\n\nAlso add an alert: age(backend_xmin) > 50M on any replica in pg_stat_replication."
+      },
+      {
+        "role": "user",
+        "content": "write the postmortem for Lena, data engineer on analytics who runs the ana-ro-2 workloads incl the cohort export. she wasn't here. 300-450 words, standalone. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "DBA-1187",
+      "ana-ro-2",
+      "PR #5120",
+      "xid_age",
+      "freeze storm",
+      "lkr_quarterly_cohort",
+      "7712"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "mechanism",
+        "question": "How did a long-running query on a read replica end up stalling writes on the primary?",
+        "gold_answer": "With hot_standby_feedback on, the 31-hour replica query held back the primary's xmin by ~182M transactions, so vacuum couldn't freeze rows and table XID ages passed the 200M threshold. That forced anti-wraparound vacuums, which don't yield to lock requests. A schema migration's ALTER TABLE queued for an exclusive lock behind the vacuum, and all inserts to events queued behind the ALTER."
+      },
+      {
+        "id": "q2",
+        "type": "metric_scale",
+        "question": "XID age was about 212M at the peak and 205M after mitigation. What do those numbers mean relative to normal and to danger?",
+        "gold_answer": "XID age is how many transactions old the oldest unfrozen rows are. It normally peaks around 120M. 200M is the setting that forces anti-wraparound vacuum, which is why the storm started at 212M. The hard wraparound limit is ~2.1B, so 205M is far from data-loss danger but stays elevated until the events vacuum finishes (~20:00)."
+      },
+      {
+        "id": "q3",
+        "type": "decision",
+        "question": "Why was the migration cancelled rather than the vacuum, and what happened when the vacuum was killed?",
+        "gold_answer": "Cancelling the ALTER released the lock queue immediately, while an anti-wraparound vacuum relaunches from zero if killed. Ravi had terminated it at 10:52 anyway, and it restarted at 10:53, losing ~4.5h of progress. The migration was rescheduled for Jan 3 with lock_timeout=5s."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What changes for analytics workloads on the replica going forward?",
+        "gold_answer": "hot_standby_feedback is now off on ana-ro-2 with max_standby_streaming_delay=30min. Queries that conflict with replayed vacuum cleanup are cancelled after replay has waited 30 minutes ('conflict with recovery'), and other users can see up to 30 min of lag meanwhile. The ~6h nightly cohort export will very likely fail, especially while the events freeze is still running. It needs a dedicated replica with unbounded delay or a snapshot export, and feedback should not be turned back on."
+      }
+    ],
+    "ground_truth_facts": [
+      "At 10:47 pg-main write p99 rose from 12ms to 9s because an ALTER TABLE from PR #5120 waited for AccessExclusiveLock behind an anti-wraparound autovacuum on events, and 312+ inserts queued behind it.",
+      "Cancelling the ALTER (pid 88121) at 10:58 restored writes by 10:59.",
+      "The wraparound vacuum (pid 7712) was terminated at 10:52 and restarted from zero at 10:53.",
+      "ana-ro-2 had hot_standby_feedback=on, and a 31-hour lkr_quarterly_cohort query pinned backend_xmin ~182.6M transactions back, preventing freezing on the primary.",
+      "events, sessions and audit_log all exceeded autovacuum_freeze_max_age (200M), causing concurrent wraparound vacuums with 98% disk read utilization.",
+      "At 11:24 ana-ro-2 got hot_standby_feedback=off and max_standby_streaming_delay=30min; sessions and audit_log finished, and events was 61% scanned at 15:40 with ETA around 20:00.",
+      "Long analytics queries on ana-ro-2, including the ~6h nightly cohort export, now risk cancellation for recovery conflicts and the replica can lag up to 30 minutes."
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C08__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Different listings for the same item were being treated as wrong answers, so the retriever learned to push down relevant products. Larger training batches made these conflicts much more frequent.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: larger candidate pools more often caused training to treat valid duplicate listings as negatives and push them down."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the large training batch but reduce the number of products each query competes against from 4,096 to 512.",
+        "correct": false,
+        "reason": "The answer preserves the large batch and the 512-candidate competition size but omits the eight independent pools and the decision not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 12,000 held-out searches against the same catalog, the exact requested product appeared in the top 10 76.2% of the time, up from 71.3%, which is 588 more successful searches.",
+        "correct": false,
+        "reason": "It reports the 71.3% baseline and 76.2% split-pool result but omits the 76.6% small-pool result and the 76.0% same-product exemption result, missing the conclusion that sibling listings, not extra tra"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Removing only same-family competitors recovered nearly all the gain in a separate test, but that rule is not being adopted broadly yet, because some product families include incompatible sizes that the retriever still needs to distinguish.",
+        "correct": false,
+        "reason": "The answer captures the risk of masking incompatible sizes but omits that performance on size-specific queries has not been checked."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (duplicate listings of the same item penalised as wrong answers), states the fix (4,096 to 512 competitors), gives self-contained before/after numbers, and introduces the same-family rule before explaining why it isn't adopted, so a",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-retrieval problem, explains the listing-conflict mechanism and candidate-pool fix, provides self-contained before/after results, and states the incompatible-size caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

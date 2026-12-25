@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C18__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Grace, quick update on our rate-limiting service. At yesterday’s 180,000 requests-per-second peak, checking our central database on every request pushed its CPU to 84% and added 3.8 milliseconds of tail delay. Before paying to expand that database, we are rolling out local quota batching: edge servers will borrow small, two-second batches of rate-limit allowance and count requests locally. In load tests, this cuts database CPU from 84% to about 11% and drops added latency by 95%, to under 0.2 milliseconds. The main caveat is accuracy during sharp traffic spikes: high-volume accounts can briefly exceed their limit by up to 8.5%. Smaller accounts under 600 requests per minute stay on strict central checks to prevent abuse. We’ll observe live traffic for 24 hours first, with instant rollback ready.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1488,
+  "completion_tokens": 2935,
+  "latency_s": 30.87,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

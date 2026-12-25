@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C06__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena — quick update from the pg-main incident. A long analytics report was indirectly holding back routine database cleanup, which let the main events table get too far behind maintenance. When the PR #5120 deploy tried a schema change, writes stalled and p99 jumped from ~12ms to ~9s with checkout timeouts. We stopped the blocking work, changed the reporting setup so long reports cannot block cleanup, and rescheduled the risky schema change for Jan 3 with a short safety timeout. Writes are back to ~28ms now. The big events cleanup is about 61% done and should finish around 8pm. Caveat: tonight’s 6-hour cohort export may be delayed or fail while that cleanup finishes.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1591,
+  "completion_tokens": 454,
+  "latency_s": 1.23,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

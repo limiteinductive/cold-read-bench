@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C04__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Tomás, quick update on INC-3307. After a 4-minute AWS network blip, the orders database switched to its backup cleanly, but checkout couldn’t find the database address for another 22 minutes.\n\nDuring recovery, 31 brief health-check hiccups made our internal directory report that the database didn’t exist. Our systems remembered that “not found” answer for 5 minutes at a time, repeatedly extending the outage.\n\nWe’ve cut that “not found” memory from 5 minutes to 5 seconds and required 3 failed health checks in a row (about 6 seconds) instead of 1 before removing the database.\n\nThe remaining catch: until a mid-January fix serves the last known address instead of “not found,” a slow database switch can still cause a ~20-second checkout blackout.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1622,
+  "completion_tokens": 2747,
+  "latency_s": 22.34,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

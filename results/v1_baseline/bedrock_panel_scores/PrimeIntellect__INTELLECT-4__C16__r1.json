@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C16__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During wake sync the database flushed pending changes to disk mid-sync, which blocked the app's main thread for up to ~740 ms at worst. It was not search-index reindexing, as suspected last sprint.",
+        "correct": true,
+        "reason": "Both answers identify synchronous database writeback during wake-from-sleep sync as the operation that blocked the UI thread."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the disk flushes to a background thread, plus a hard ceiling that forces flushing to keep disk use in check. It is rolling out behind a feature flag with easy rollback.",
+        "correct": false,
+        "reason": "It mentions the feature flag but omits the staged rollout percentages and timing, the lack of schema or file-format changes, and the fact that disabling the flag restores default behavior on the next "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case UI stalls drop from ~740 ms to ~14 ms, a 98% cut. Trade-offs: after an unclean crash, startup recovery takes up to ~1.5 s instead of ~180 ms, and a long-lived read (like leaving search open) can let the pending-changes file grow, which the added hard ceiling keeps in check.",
+        "correct": false,
+        "reason": "The answer captures the stall reduction and slower crash recovery but omits that the 256 MiB setting was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only after an unclean crash (killed process, power loss), when startup recovery takes up to ~1.5 s instead of ~180 ms. Normal restarts are unaffected.",
+        "correct": true,
+        "reason": "Both answers say the startup slowdown occurs only after an unclean exit, while normal restarts remain around 180 ms."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a long-lived read (like leaving search open) can let the pending-changes file grow unbounded",
+      "failing_quote_verified": true,
+      "reason": "The problem, fix and numbers are clear, but the caveats never explain why an open read stops the flushing so the file grows (or why crash recovery gets slower), leaving a reader without write-ahead-log knowledge wondering why.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the desktop wake-sync issue, explains the main-thread disk-flush cause and background-thread fix in plain language, and provides clear before/after numbers plus concrete crash-recovery and disk-growth caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a long-lived read (like leaving search open) can let the pending-changes file grow unbounded",
+      "failing_quote_verified": true,
+      "reason": "Hannah is never told why leaving search open prevents pending database changes from being cleared, so the cause of the file growth remains unexplained.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "blocking the app's main thread for up to ~740 ms at worst",
+        "why": "The traces showed that synchronous database checkpoints stalled UI read queries through lock contention, not that the checkpoints directly blocked the app's main thread. The 740 ms figure was a 99th-percentile measuremen"
+      },
+      {
+        "exact_quote": "Worst-case UI stalls drop from ~740 ms to ~14 ms",
+        "why": "Both figures are 99th-percentile UI frame stall measurements, not worst-case values."
+      }
+    ]
+  }
+}

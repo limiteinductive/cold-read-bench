@@ -1,0 +1,86 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C08__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Dedupe removed duplicate IDs but not relistings of the same product family. In big batches, 29% of training rows had another same-family listing in the negative pool (versus 4% in small batches), and the loss pushes those interchangeable products apart, which hurts retrieval.",
+        "correct": true,
+        "reason": "Both answers explain that the larger candidate pool more often treated valid near-duplicate listings as negatives (29% versus 4%), causing training to push them down and hurt retrieval."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the 512-pool recipe: split the big batch into eight independent 512-item pools before averaging the loss, keeping the same optimizer batch, steps and hard negatives.",
+        "correct": false,
+        "reason": "The answer captures the eight independent pools of 512 and the unchanged training batch, but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The note reports these as top-10 hits on 12,000 held-out queries: 71% for the original big-batch recipe, 76% with the 512-pool fix, and 77% for the small-batch variant.",
+        "correct": false,
+        "reason": "The rounded figures capture the main recall gap, but the answer omits the 76.0% same-product exemption result and the equal-update comparison showing that sibling listings, not extra training steps, e"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Same-family items are not yet globally masked, because for size-specific queries like '42mm' a sibling listing may be a legitimate negative the model still needs to learn.",
+        "correct": true,
+        "reason": "Both answers identify the risk that globally exempting same-family items would hide valid negatives for size-specific queries."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (the large-batch production recipe losing to a small-batch variant), explains why same-family relistings in big pools hurt retrieval, and gives the 512-pool fix, before/after numbers and a reasoned size-specific caveat, all in terms",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the large-batch retrieval problem, how same-family listings become harmful negatives and why smaller pools reduce that issue, and provides clear evaluation results and a size-specific caveat without requiring session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "same optimizer batch, steps, hard negatives",
+        "why": "The optimizer batch and step count stayed fixed, but each query could only use negatives from its own 512-item pool. The separate full-width family-mask control, not the 512-pool recipe, retained essentially all unrelate"
+      },
+      {
+        "exact_quote": "matching the small-batch 77%",
+        "why": "The 512-pool control came close but did not match the original small-batch result: it hit 9,144 queries (76.2%), versus 9,192 (76.6%). The rounded percentages are supported, but the claim that the results matched is not."
+      }
+    ]
+  }
+}

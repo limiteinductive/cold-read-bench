@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C08__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Our production recipe trains with large batches where every GPU contributes negatives, and it was losing to a small-batch variant. Root cause: relistings — dedupe removed duplicate IDs, not duplicate listings of the same product family. In big batches, 29% of training rows had another same-family listing in the pool, and the loss pushes those interchangeable products apart, hurting retrieval; small batches rarely hit this (4%). Fix: split the big batch into eight independent 512-item pools before averaging the loss — same optimizer batch, steps, hard negatives. On 12,000 held-out queries, top-10 hits went from 71% to 76%, matching the small-batch 77%. Shipping the 512-pool recipe into the next relevance trial. Caveat: not globally masking same-family items yet — for size-specific queries like '42mm', a sibling may be a legitimate negative the model still needs to learn.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1043,
+  "completion_tokens": 6950,
+  "latency_s": 31.54,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

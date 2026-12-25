@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C12__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The scorer read the wrong final position after padding: it pooled at the last matching token ID instead of the real answer end. Short correct answers were therefore scored on garbage-like pooled features against long boilerplate answers, which created a strong \"longer is better\" bias.",
+        "correct": true,
+        "reason": "Both answers explain that the scorer used the last matching padding position instead of the true answer end, distorting short-answer scores and favoring verbose answers."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not mention promotion criteria explicitly. It says the current DPO checkpoint is not trustworthy for human eval, and gives the next steps as: rescore stored candidates, rebuild training pairs, rerun DPO from SFT, then re-evaluate. No reward model retraining looks necessary.",
+        "correct": false,
+        "reason": "It captures the retraining sequence but omits the decision to withhold promotion and discard the 68.1% result, the fix to where the scorer reads the answer, and the required human check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "With the bug, the automatic preference score jumped to 68%. On the frozen 200-pair audit, the buggy setup favored verbose answers 142 to 58; after the fix it favors concise answers 151 to 49, matching prior behavior.",
+        "correct": false,
+        "reason": "The frozen-audit counts match, but the answer describes 68% as a jump in an automatic score rather than a win rate against the supervised model under the faulty scorer."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Truncated outputs without a clear end marker still need a separate handling rule.",
+        "correct": true,
+        "reason": "The answer captures the unresolved decision about how to handle truncated outputs that lack an end marker."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "not the last matching token ID",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the token ID was matching or why padding made the scorer read the wrong position, so a reader unfamiliar with the pipeline cannot follow the bug's cause or the fix; \"jumped to 68%\" also lacks a baseline.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "rerun DPO from SFT",
+      "failing_quote_verified": true,
+      "reason": "DPO and SFT are never defined or situated in the training pipeline, so Tessa cannot tell what model stage failed or what the proposed rerun involves.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The automatic preference score jumped to 68% because the scorer was reading the wrong final position after padding",
+        "why": "The transcript reports a 68.1% automated win rate against the supervised policy under the faulty scorer, but gives neither a prior win rate nor a corrected one. The audit establishes that the pooling bug changed preferen"
+      }
+    ]
+  }
+}

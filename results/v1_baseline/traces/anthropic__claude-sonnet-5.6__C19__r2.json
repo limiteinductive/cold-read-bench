@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C19__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana, here's where \"similar tickets\" stands.\n\n**What was broken:** the new way we load tickets stopped removing email signatures, legal disclaimers and copied earlier replies. On long tickets, search was often matching on that clutter instead of the actual problem, which is why your agents saw junk.\n\n**What changes Monday:** we're putting the cleanup back and reprocessing all tickets over the weekend. In testing, results were about on par with what's live today, including a big recovery on long tickets.\n\n**Not yet:** an extra step to sort results more accurately. It's currently too slow, so we've pushed it to next quarter.\n\n**Watch for:** occasionally the cleanup removes error logs a customer pasted in. If a ticket with a long error message gets odd matches, please send it to us.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

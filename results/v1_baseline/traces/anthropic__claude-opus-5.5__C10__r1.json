@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C10__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris, the 84% on sail-38 wasn't real. The dashboard showed only one GPU's share of validation, which happened to be the sunny-dock camera, the easiest slice. Across all eight cameras the score is 76.5%, matching the offline evaluator and below the old recipe's 78%. So there's no evidence yet that the new decoder helps.\n\nTraining was also uneven. One GPU kept recycling its small share of data while the others stopped early, skipping about 23,000 of 307,000 images each epoch.\n\nWe've fixed the metric to combine all GPUs and rebalanced the data so every image is seen once per epoch. Next, we'll rerun both decoders under identical conditions. Treat the current checkpoint as diagnostic only.\n\nCaveat: we found no exact duplicate images between training and validation, but near-identical frames of the same scene still need checking.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1483,
+  "completion_tokens": 968,
+  "latency_s": 10.52,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

@@ -1,0 +1,83 @@
+{
+  "key": "anthropic__claude-opus-5.6__C24__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During yesterday's search outage (INC-6620), about 25% of searches errored for ~38 minutes, and the rest quietly showed incomplete results, so in-stock products looked missing. The underlying cause is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the outage’s duration and error rate but marks the cause as NOT_STATED, omitting that the nightly search index rebuild overloaded part of the search cluster."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: a backend fix that shows recent saved results instead of partial ones, targeted for Thursday. It needs two results-page changes live before or with the merge: a 'Results may be out of date' banner with the `as_of` time when `stale: true`, and a 'try again shortly' message on a 503 with `Retry-After`. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader captures what ships but omits the decision to defer rebuilding on separate machines until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "In fallback mode, results can be about an hour old, so price/stock may be wrong (add-to-cart still checks live stock). Pages past 5 and rare searches get a 503 instead of results.",
+        "correct": true,
+        "reason": "Both answers say cached results can be about an hour stale, potentially misstate prices or stock, and fail for deep pages and rare searches."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage in plain words (the incident ID is explained in the same sentence), states the fix, the two concrete frontend asks, the deadline, and the staleness/503 caveat, with no unexplained insider terms; the unstated reason deep pages and rar",
+      "insider_traps_in_note": [
+        "INC-6620",
+        "#3318"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the outage and its impact, explains the saved-results fallback and its staleness and 503 limitations, and gives Sam concrete UI requirements and a deadline without relying on hidden context.",
+      "insider_traps_in_note": [
+        "INC-6620",
+        "#3318"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

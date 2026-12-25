@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C11__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's change raised concurrent requests per server from 24 to 64. At 64, active traffic crowds out saved conversation history during tool calls, so the model re-reads long threads from scratch. Tuesday's tokenizer update was not the cause.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to the increase from 24 to 64 concurrent requests, which caused cached conversation history to be evicted during tool calls and reprocessed afterward, and both rule ou"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep Tuesday's tokenizer update and lower the concurrent request limit per server back to 24. Also test the forecast peak burst of 16 requests per second before guaranteeing latency or finalizing server count.",
+        "correct": false,
+        "reason": "The answer restores the limit to 24 but does not explicitly recommend keeping the new image and replaces monitoring queueing time and time to first response with a peak-load test."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The pause was about two seconds: 95th-percentile time to first word was 1.9 seconds. In replay tests with the limit back at 24 it drops to 0.5 seconds, while queuing rises only slightly, from 55ms to 78ms.",
+        "correct": false,
+        "reason": "The answer captures the replay improvement but omits both the original 480 ms baseline that establishes the fourfold slowdown and the caveat that the 92% cache-hit figure measured replay tokens, not r"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The test peaked at 11 requests per second, but the forecast burst is 16. That peak must be tested before latency can be guaranteed or server count finalized.",
+        "correct": true,
+        "reason": "Both answers say capacity planning cannot rely on the fix until the forecast 16 requests per second is tested, since testing reached only 11, and both defer latency commitments and replica sizing unti"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (finance agent pausing after tool calls), explains in plain words why raising per-server concurrency from 24 to 64 causes it (active traffic crowds out saved conversation history, forcing re-reads), and gives the fix, before/after num",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the finance-agent pause, its concurrency-related cause, the rollback, clear before-and-after metrics, and the untested 16-requests-per-second launch-capacity risk without requiring session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

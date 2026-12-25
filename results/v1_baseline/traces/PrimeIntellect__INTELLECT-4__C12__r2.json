@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C12__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Update before human eval: we caught a scoring bug, not a model problem. A tokenizer update made padding tokens identical to the end-of-answer marker, so the automated judge read scores from padded positions instead of each answer's real end. Short correct answers scored on garbage; long padded essays looked artificially good — that explains the 68% auto-win rate that didn't match reviewer preferences.\n\nFix: the judge now reads each answer's true end — same model, no retraining. On our frozen 200-pair set, corrected scores match the original bundle exactly: 151 concise wins vs 49 verbose, versus 58/142 under the broken setup; reviewers preferred concise on 164 of 200. Because the training labels were built by the same broken judge, we're rescoring stored candidates, rebuilding labels, rerunning preference training from its starting checkpoint, and quarantining the old 68% result.\n\nOne catch: answers cut off by the length budget have no end marker and get rejected by the fix — we haven't decided whether to drop them or score a different endpoint before final numbers.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1056,
+  "completion_tokens": 4826,
+  "latency_s": 26.75,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

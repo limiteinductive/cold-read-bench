@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C11__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Not the new model/tokenizer image. Raising concurrent request capacity from 24 to 64 caused long finance conversations to lose their cached context during short tool pauses, so the next turn had to re-read much more of the conversation.",
+        "correct": true,
+        "reason": "Both answers attribute the delay to raising concurrency from 24 to 64, which caused cached conversation history to be evicted during tool waits and reprocessed afterward, rather than to the new tokeni"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Set concurrent request capacity back to 24 and keep the current image; still verify that 24 can handle the forecast afternoon burst without queueing.",
+        "correct": false,
+        "reason": "The answer restores the limit to 24 and keeps the new image, but replaces ongoing monitoring of queueing time and time to first response with a queueing check for the forecast burst."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, most users waited about half a second for the first response at 24, versus about 1.9 seconds at 64. The fix (24) showed the roughly half-second wait in replay.",
+        "correct": false,
+        "reason": "It captures the approximate slowdown and recovery but misstates a p95 metric for returning turns as what most users experienced, frames the slowdown itself as a replay result, and omits the caveat abo"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not fully yet. Replay peaked around 11 requests/sec, but the afternoon burst is forecast near 16, so it still needs to be verified that 24 can drain that load without creating a queue.",
+        "correct": true,
+        "reason": "Both answers say capacity planning cannot yet rely on the fix because replay reached only 11 requests per second and the forecast 16 requests per second still needs to be tested for queueing."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "which made long finance conversations lose their cached context during short tool pauses",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why raising concurrency from 24 to 64 makes conversations lose cached context, and it opens cold with the unexplained ID \"Birch-9\" and an unintroduced \"new model/tokenizer image\".",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "For Birch-9",
+      "failing_quote_verified": true,
+      "reason": "Birch-9 is never identified, so Rami cannot tell which product, service, or deployment this capacity and latency update concerns.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 113,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "In replay, at 24, most users waited about half a second for the first response; at 64, that rose to about 1.9 seconds.",
+        "why": "These are 95th-percentile times to the first token for returning turns, not the waiting times experienced by most users. The transcript does not report a typical wait."
+      },
+      {
+        "exact_quote": "We’re shipping the setting back to 24 and keeping the current image.",
+        "why": "The transcript recommends restoring the limit to 24 and keeping the image, but does not confirm that the recommendation was approved or is being rolled out."
+      }
+    ]
+  }
+}

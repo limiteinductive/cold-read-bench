@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C14__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chloe, ahead of the Q1 pricing launch, we identified a checkout risk with renaming the account plan field. A direct rename could break checkout for up to 20 minutes while older application versions are still running.\n\nInstead, we’re proposing a phased rollout that keeps both field names available and synchronized. We’ll migrate all 180 million accounts gradually, then switch checkout traffic over in stages.\n\nOur target is to keep data delays below 1.5 seconds throughout the migration. The earlier performance figures and staging outage were unverified, so we still need to validate them.\n\nThe main remaining risk is older application versions accidentally overwriting newer plan changes. We need to test that scenario and verify rollback safety before launch.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

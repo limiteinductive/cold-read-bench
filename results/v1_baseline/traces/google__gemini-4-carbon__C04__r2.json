@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C04__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Tomás—quick summary of this morning’s Checkout outage (INC-3307). \n\nAn AWS network blip at 09:02 triggered an automatic failover of the Orders database. The database itself recovered in a minute, but brief health-check hiccups caused our internal service directory to momentarily report that the database address didn't exist. Two layers of internal lookup caches were configured to remember \"not found\" errors for 5 minutes at a time, repeatedly locking Checkout out until 09:28 (25 minutes total, with failed lookups spiking ~50x above normal).\n\nWe’ve lowered that error-caching window from 5 minutes to 5 seconds and made health checks require three consecutive failures instead of one, cutting worst-case recovery from ~25 minutes to ~20 seconds.\n\nMain caveat: until our service directory is updated mid-January to return the last known good address during brief gaps, a slow failover can still cause a ~20-second Checkout blip.",
+  "finish_reason": "STOP",
+  "error": ""
+}

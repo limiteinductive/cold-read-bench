@@ -1,0 +1,81 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C13__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (640 columns) can open too many file handles at once, so they automatically fall back to a buffered mode that uses ~1.9 GB.",
+        "correct": false,
+        "reason": "It captures file-handle exhaustion and the buffered fallback, but omits both the per-column, per-partition handle allocation that caused the failure and the fix that shares handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "PR #4821 switches the scan worker to a reader that maps Parquet files directly instead of copying rows into memory. It rolls out gradually starting with 10% of pods, with instant rollback if anything looks off; the specific rollback mechanism is not stated.",
+        "correct": false,
+        "reason": "It captures the reader change and instant rollback but substitutes pods for traffic and omits the 48-hour monitoring period, the 50% and 100% rollout stages, and the feature-flag rollback mechanism."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the 50M-row billing export, peak memory drops from ~4.8 GB to ~1.4 GB, and scans finish about 40% faster (18s down to ~11s).",
+        "correct": true,
+        "reason": "The cold answer conveys the same approximate 3.4× reduction in peak memory and 39% reduction in scan time on the 50M-row workload, though it omits the p95 qualifier and labels GiB as GB."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables (640 columns) cannot use the direct-mapped path and fall back to buffered mode, which still uses ~1.9 GB (more than the ~1.4 GB, but described as fine).",
+        "correct": false,
+        "reason": "It captures the wide-table fallback and its higher memory use than the new path, but omits that it affects only about 4% of queries and still uses far less memory than the old 4.76 GiB path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing export crashes up front, explains the cause against the 4 GB limit, glosses PR #4821 in the same sentence, gives clear before/after numbers, and ties the file-handle caveat to wide tables with a stated fallback and rollout plan.",
+      "insider_traps_in_note": [
+        "PR #4821"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-export crashes, explains the memory limit and fix, provides clear before/after results, and connects the wide-table file-handle caveat to an automatic buffered fallback.",
+      "insider_traps_in_note": [
+        "PR #4821"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

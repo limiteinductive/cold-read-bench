@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C03__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "A performance change made logged-in dashboard responses shareable by our caching layer, so some users briefly saw another customer's name and organization. We've stopped caching those per-user responses. Cleaning up the bad copies briefly overloaded our servers: traffic jumped from about 1,200 to 19,000 requests per second, causing errors for roughly six minutes. Cache efficiency fell from 93% to 11% and is now back to 87%. The main remaining catch: an older mobile app version identifies sessions differently, so some team pages aren't fully covered until the rollback ships; we're adding that case to the blocklist now. We estimate about 410 affected responses, based on sampled logs.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1328,
+  "completion_tokens": 538,
+  "latency_s": 2.48,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C19__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana — quick update on the similar tickets issue your agents flagged. A recent change stopped removing email headers, reply chains, and legal footers from incoming tickets. On long threads, that clutter drowned out the real issue, so search matched unrelated tickets sharing the same footer.\n\nWe are turning that cleanup back on and rebuilding ticket search Saturday night. By Monday morning, suggestions for long tickets should be back to normal.\n\nWe also tested a bigger quality upgrade, but it slows search down too much on our current hardware, so we are holding that for next quarter.\n\nOne thing to watch for: rarely, when a customer pastes technical error logs, the filter mistakes them for a quoted reply and trims them. Please flag any examples your team spots.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1198,
+  "completion_tokens": 3074,
+  "latency_s": 24.14,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

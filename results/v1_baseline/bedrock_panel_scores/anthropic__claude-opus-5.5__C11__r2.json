@@ -1,0 +1,98 @@
+{
+  "key": "anthropic__claude-opus-5.5__C11__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's change raised the number of requests each server handles at once from 24 to 64. With more active requests, the server discarded saved conversation history during tool waits and had to reread the whole thread when the agent resumed. Tuesday's tokenizer update was not the cause.",
+        "correct": true,
+        "reason": "Both answers say that raising concurrency from 24 to 64 caused cached conversation history to be evicted during tool waits, forcing the model to reprocess the full thread on resumption, and both rule "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restore the per-server concurrent request limit to 24 and keep the new tokenizer. Test at the forecast 16 requests per second before committing to latency targets or replica counts.",
+        "correct": false,
+        "reason": "The cold answer restores the limit to 24 but says to keep the new tokenizer rather than the new image and replaces monitoring both latency metrics with a load test."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The agent pauses about two seconds after each tool call on long finance threads. In a replay of Monday's traffic, the fix improved the slowest 5% of first responses from about 1.9 seconds to 0.5 seconds, with queue wait rising only slightly from 55 to 78 milliseconds.",
+        "correct": false,
+        "reason": "The answer captures the replay improvement from about 1.9 to 0.5 seconds, but omits the roughly fourfold regression in p95 on returning turns and the caveat that the 92% cache-hit figure measured repl"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The fix was tested only up to 11 requests per second, and this afternoon's burst is forecast at 16. The team will test that rate before committing to latency targets or replica counts.",
+        "correct": true,
+        "reason": "Both say the fix cannot yet be counted on because the replay reached only 11 requests per second and the forecasted 16 must be tested before committing to latency or replica counts."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update on the birch-9 slowdown",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the internal label \"birch-9\" and never says what it is (model, deployment or cluster), and it later cites \"this afternoon's burst\" without introducing that event, so a cold reader must guess at both.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the birch-9 slowdown",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the unexplained internal identifier birch-9 and never says what product or system it names, so Rami cannot establish the update’s referent without session context.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Since Monday, the agent has paused about two seconds after each tool call on long finance threads.",
+        "why": "The transcript measured a 1.94-second 95th-percentile time to first token in a Tuesday window. It did not establish that every tool return took about two seconds or that the slowdown began on Monday."
+      },
+      {
+        "exact_quote": "had to reread the whole thread when the agent resumed",
+        "why": "One traced return showed zero cached tokens after eviction, but the replay at the higher limit still reused 34% of queried tokens. Full reprocessing was a documented example, not the general outcome."
+      },
+      {
+        "exact_quote": "We're restoring the limit to 24 and keeping the new tokenizer.",
+        "why": "The transcript recommends this production change and reports testing the lower limit in replay, but does not confirm that the production rollback is underway."
+      },
+      {
+        "exact_quote": "the slowest 5% of first responses improved from about 1.9 seconds to 0.5 seconds",
+        "why": "Those values are the 95th-percentile time-to-first-token thresholds in the two replays, not measured latencies for the slowest 5% as a group."
+      }
+    ]
+  }
+}

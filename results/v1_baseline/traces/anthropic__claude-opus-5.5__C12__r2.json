@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C12__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tessa, a heads-up before plum-22 goes to human eval: its 68.1% automated win rate isn't trustworthy, and we've pulled it.\n\nA tokenizer update made \"padding\" and \"end of answer\" the same token. Our reward model, which scores answers to build training preferences and to judge evals, began reading past the real end of each answer, and it ended up favoring padded, boilerplate-heavy responses.\n\nOn 200 finance prompts where reviewers preferred the concise answer 164 times, the scorer chose concise 151 times before the update, 58 after, and 151 again with our fix. That matches the original pair for pair, so no reward retraining is needed.\n\nNext: rescore, retrain from the supervised checkpoint, and re-evaluate with a human check.\n\nCaveat: we haven't decided how to score answers cut off at the length limit.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1532,
+  "completion_tokens": 539,
+  "latency_s": 6.82,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

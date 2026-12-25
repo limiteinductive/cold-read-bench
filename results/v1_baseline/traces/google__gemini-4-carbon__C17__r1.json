@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C17__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Victor, quick update on customer webhook plugins. Because our container runner took 1.44 seconds to start up, we’ve been spending $18k/month keeping idle servers warm just to mask that delay.\n\nOver the next 10 days, we’re rolling out a lightweight plugin sandbox (with instant rollback) to replace those containers. Startup time drops 12x (1.44s to 0.12s) and memory per plugin drops 22x (92 MB to ~4.2 MB), while keeping throughput within 8% and strictly capping CPU and memory between customers.\n\nThe main catch: 4 of our 68 customers—all enterprise accounts—use Python plugins with C-based libraries that aren’t compatible yet. We’ll keep a tiny legacy server pool running for those four until Q3 while account managers guide their migration, letting us reclaim most of the $18k/month cost right away.",
+  "finish_reason": "STOP",
+  "error": ""
+}

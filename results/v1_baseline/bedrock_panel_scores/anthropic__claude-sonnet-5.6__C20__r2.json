@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C20__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new brand font and the marketing banner loaded late and pushed the Pay button down, leaving Apply Coupon under people's thumbs.",
+        "correct": true,
+        "reason": "It captures the core causal chain: the late-loading font and banner shifted Pay downward, leaving Apply Coupon where users expected to tap Pay."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix ships tomorrow that holds space for the banner and stops text moving when the font loads.",
+        "correct": false,
+        "reason": "It gets the timing and banner reservation right but describes the effect on text without identifying the size-matched fallback font or noting that font preloading is excluded."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In the team's test, taps hit Pay 50 out of 50 times, up from 31.",
+        "correct": false,
+        "reason": "It captures the improvement in Pay tap accuracy but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections (about 6% of mobile checkouts), a taller holiday banner can still cause a small jump. Marketing has been asked to limit its height.",
+        "correct": true,
+        "reason": "It preserves the unresolved banner jump on very slow connections affecting about 6% of mobile checkouts and the request to limit banner height, despite omitting the late arrival and exact 72px cap."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout-page problem in plain words (late font and banner push Pay down so people hit Apply Coupon), gives the fix, a clear 31-to-50-out-of-50 result, and an understandable slow-connection caveat, with no unexplained jargon or insider refe",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkout-page jumping problem, its causes, the fix, the before/after Pay-tap results, and the slow-connection holiday-banner caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 92,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Priya, the wrong taps happened because the checkout page jumped while loading: the new brand font and the marketing banner arrived late and pushed Pay down, leaving Apply Coupon under people's thumbs.",
+        "why": "Both the font swap and the banner moved Pay, but the transcript attributes Apply Coupon ending up where users expected Pay to the late banner insertion, not to the two changes jointly."
+      }
+    ]
+  }
+}

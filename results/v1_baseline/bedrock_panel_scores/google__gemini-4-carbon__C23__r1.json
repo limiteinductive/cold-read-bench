@@ -1,0 +1,102 @@
+{
+  "key": "google__gemini-4-carbon__C23__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A tracking bug: the bot blocker ran only on the old pricing page, not the new one, so automated crawlers reached the new page and autofilled the trial form, inflating signups.",
+        "correct": false,
+        "reason": "The cold reader attributes the result to bots inflating signups on the new page, while the gold answer attributes it to uneven bot removal after assignment that skewed the group split to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With bots stripped out, the real human lift drops to about 1%, which is indistinguishable from normal day-to-day noise.",
+        "correct": true,
+        "reason": "Both answers say that removing bots reduces the lift to roughly +1%, which is within normal noise and therefore indistinguishable from no effect."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Leaving it out of Friday's board update, keeping the new page live (it isn't hurting anything), fixing the bot filter today, and launching a clean 14-day rerun with a readout on Jan 9.",
+        "correct": false,
+        "reason": "The answer captures the board-update omission and 14-day rerun but leaves out the bot-filter order correction and automatic imbalance alert, and treats Jan 9 as fixed rather than the earliest possible"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two weeks of traffic is only enough to confirm a ~7%+ lift, so if the true lift is about 1%, the Jan 9 readout will likely be inconclusive too.",
+        "correct": false,
+        "reason": "The answer matches the gold’s quantitative claim, but “likely” expresses uncertainty, which the grading rule disallows."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames up front which result is being pulled from the board update, explains in plain words how bots on the unfiltered new page inflated signups, gives the 4.2% vs ~1% numbers, the rerun plan with its Jan 9 readout, and why that readout may be inconcl",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the board decision, explains how the misplaced bot filter produced an apparent +4.2% signup win that falls to ~1% after bot removal, and states the fix, rerun plan, and statistical-power caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "our bot blocker ran on the old pricing page, not the new one",
+        "why": "The bot filter ran after assignment and caught bots more reliably on the old page because that page loaded the JS challenge. The transcript does not say the filter ran only on the old page."
+      },
+      {
+        "exact_quote": "the real human lift drops to ~1%",
+        "why": "About 1% was a post-hoc estimate, not an established human lift. The estimates ranged from +0.6% to +1.4%, and all confidence intervals crossed zero."
+      },
+      {
+        "exact_quote": "fixing the bot filter today",
+        "why": "The transcript calls for merging PR #771 but does not establish that the fix will happen that day."
+      },
+      {
+        "exact_quote": "with a readout on Jan 9",
+        "why": "Jan 9 was the earliest possible readout, not a confirmed readout date."
+      },
+      {
+        "exact_quote": "two weeks of traffic is only enough to confirm a ~7%+ jump",
+        "why": "A roughly 7% relative lift was the effect size the test had 80% power to detect, not a hard cutoff below which detection is impossible or above which confirmation is guaranteed."
+      }
+    ]
+  }
+}

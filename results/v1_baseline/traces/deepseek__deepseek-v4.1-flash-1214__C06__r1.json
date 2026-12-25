@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C06__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "What happened: a long-running analytics export on the reporting replica was holding back routine database cleanup. Cleanup fell weeks behind, and when the deploy's table change queued behind it, all writes to the events table stalled — write latency went from 12ms to 9 seconds at the peak.\n\nWhat we did: stopped the stuck export, changed the reporting replica so it no longer holds back cleanup, and rescheduled the deploy with a short timeout so it can never block writes again. Write latency is back to ~28ms. Cleanup on the largest table is 61% done, roughly four hours to go.\n\nThe catch: long exports on the reporting replica can now be cancelled after 30 minutes. Your six-hour nightly cohort export will likely hit this — we'll set up a dedicated replica or snapshot for it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1456,
+  "completion_tokens": 329,
+  "latency_s": 1.43,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

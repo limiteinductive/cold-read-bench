@@ -1,0 +1,81 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C13__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables opened too many file handles, which crashed concurrent scans. The fix was a shared handle pool plus automatic fallback to a buffered reader for those cases (about 4% of traffic, ~1.9 GiB, still under the 4 GiB limit).",
+        "correct": true,
+        "reason": "It captures the core failure—concurrent wide scans exhausted open file handles—and both fixes: sharing handles and automatically falling back to the buffered reader for wide scans."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A zero-copy reader (PR #4821) that maps Parquet files directly into memory instead of copying rows. Rollout is flag-gated: canary at 10%, then ramp to 100% if metrics hold. Rollback is instant by flipping the flag.",
+        "correct": false,
+        "reason": "It captures the zero-copy reader and instant flag rollback but omits the 48-hour canary, the specific metrics to watch, and the 50% rollout stage."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On a 50M-row billing export, peak memory drops from 4.76 GiB to about 1.4 GiB, and the slowest scans finish 39% faster (18.4s to 11.2s).",
+        "correct": true,
+        "reason": "The answer preserves the 50M-row billing workload and both before-and-after measurements, though it describes p95 less precisely as the slowest scans."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not call it a trade-off, but it names one catch: very wide tables (about 4% of traffic) fall back to a buffered reader, which peaks at ~1.9 GiB rather than ~1.4 GiB, though still under the 4 GiB limit.",
+        "correct": true,
+        "reason": "Both identify the core trade-off: roughly 4% of queries involving very wide tables use a fallback that consumes more memory than the new path, peaking at about 1.9 GiB."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing export crashes up front, explains the copy-versus-4 GiB-limit cause, glosses PR #4821 in the same sentence, gives clear before/after numbers, and ties the file-handle caveat to wide tables with its fix and rollout plan, so a cold re",
+      "insider_traps_in_note": [
+        "PR #4821"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-export crashes, explains the copying mechanism and 4 GiB crash threshold, introduces PR #4821 and its fix in context, and provides clear before/after results, a wide-table file-handle caveat with mitigation, and a gradual rollback-r",
+      "insider_traps_in_note": [
+        "PR #4821"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

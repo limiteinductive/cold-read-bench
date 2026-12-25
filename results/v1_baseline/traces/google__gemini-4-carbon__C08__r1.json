@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C08__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Devon, quick update on the search retriever. We found why a smaller test run beat our main candidate: false negatives from relisted products. Our feed removes duplicate IDs, not relistings, so comparing against 4,096 items meant 29% of training queries penalized interchangeable matches as wrong answers.\n\nFor the next relevance trial, we’re keeping the fast 4,096-item training batch but splitting comparisons into independent 512-item pools (cutting relisting collisions to 4%). On our 12,000-query May evaluation, top-10 recall jumped from 71.3% (8,556 hits) to 76.2% (9,144 hits).\n\nOne caveat: directly masking out same-family products got similar gains (76.0%) at full pool size, but we’re holding off on that rule until we verify it won’t hurt size-specific queries where sibling items really are incompatible.",
+  "finish_reason": "STOP",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C21__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Marcus — quick update on the 19 double-charge tickets.\n\n**What happened:** A bug in Tuesday’s iOS 7.12 update caused slow checkouts to retry as brand-new charges instead of matching the original attempt.\n\n**What’s fixed:** We’re shipping a server-side safeguard today that stops any new duplicate charges right away. An iOS fix (7.12.1) is also going to App Store review.\n\n**What to tell the 19 customers:** All 19 duplicate charges are confirmed and queued for refund pending quick Finance sign-off. Let them know their refund is on the way and will appear on their card in 5–10 business days.\n\n**One heads-up:** Today’s safeguard blocks identical orders (same cart and amount) for 24 hours. A few customers who cancel and immediately re-order may hit an \"already charged\" error and reach out.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1140,
+  "completion_tokens": 1889,
+  "latency_s": 18.13,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

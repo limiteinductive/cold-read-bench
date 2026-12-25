@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C12__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hold the DPO checkpoint before human eval.\n\nWhat went wrong: a tokenizer change made padding tokens look identical to the end-of-sentence marker, so the reward scorer read garbage hidden states past the end of short answers instead of their real end. Verbose answers scored correctly; short correct ones didn't — why a padded essay beat the correct \"12.\" Training itself was clean; scoring only.\n\nFix: rescored with pooling at the last real token, rebuilt labels from stored candidates, reran DPO from the supervised checkpoint. No new reward model needed.\n\nBefore/after on the 200 finance pairs: broken scorer flipped preferences (concise 58 wins, verbose 142); fixed, concise wins 151, close to your reviewers' 164. The 68.1% win rate vs SFT was inflated — quarantined, eval rerunning with the fix and a fresh human check.\n\nCaveat: answers cut off at the token budget have no end marker and are excluded pending a scoring decision.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1056,
+  "completion_tokens": 6015,
+  "latency_s": 27.1,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

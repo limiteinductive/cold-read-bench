@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C09__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "At the switch from 8k to 32k context, a few values at late positions exceeded the range of our compressed number format. The conversion produced invalid numbers; training skipped those updates, so the loss curve looked fine while alerts fired. We're rolling back to the last verified save before the switch and shipping a narrow fix: recompute scaling for each block, and keep only the affected small gating layers in higher precision, leaving the rest compressed. On replay, failures dropped from 7 of 64 batches to 0, at 3,110 vs 3,180 tokens per second per chip, about 2% slower. Caveat: we've only tested the first 64 batches at 32k, not the 64k transition; logging stays on.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1087,
+  "completion_tokens": 985,
+  "latency_s": 2.9,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

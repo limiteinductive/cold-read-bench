@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C13__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on the billing export crashes. Our scan path copied every row into temporary in-memory rows before sending results, blowing past the 4 GiB container limit on large scans. We're shipping a zero-copy reader (PR #4821) that maps Parquet files directly into memory instead of copying. On a 50M-row billing export, peak memory drops from 4.76 GiB to about 1.4 GiB, and the slowest scans finish 39% faster (18.4s to 11.2s). One catch: very wide tables opened too many file handles and crashed concurrent scans, so we added a shared handle pool plus automatic fallback to a buffered reader for those cases—about 4% of traffic, still under the limit at ~1.9 GiB. Rollout is flag-gated: canary at 10%, ramp to 100% if metrics hold, instant rollback by flipping the flag.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1547,
+  "completion_tokens": 1652,
+  "latency_s": 7.34,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C23__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Jordan, unfortunately we can't put the +4.2% for pricing-v2 in the board update.\n\nOur bot filter only worked properly on the old pricing page, so bots stayed in the new page's numbers, and some filled out the trial signup form. About 1,900 of the new page's \"trial starts\" came from data centers, not people. Once bots are removed fairly from both sides, the lift drops to roughly +1%, too small to tell apart from random noise.\n\nWe're fixing the filter and running a clean 14-day test, with results around Jan 9. The new page stays live meanwhile since it isn't hurting anything.\n\nThe catch: this test can only reliably detect a gain of about 7% or more. If the real effect is closer to 1%, it may come back inconclusive again.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1370,
+  "completion_tokens": 761,
+  "latency_s": 8.62,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

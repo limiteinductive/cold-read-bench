@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C03__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Nina — quick update on the dashboard data mix-up. A 15:30 performance change accidentally made our cache save and reuse logged-in responses, showing some customers another user’s name and organization on the summary card—roughly 410 views (at least 17 accounts exposed) estimated from 1-in-10 log sampling, meaning we can’t pull an exact list of affected users. Clearing the entire cache at 17:02 spiked backend traffic from 1,200 to 19,000 requests/second, causing six minutes of errors; cache efficiency dropped from 93% to 11% and has recovered to 87%.\n\nAt 17:20 we disabled caching for web and current mobile logins, fixing the dashboard. Remaining catch: older 4.x mobile apps (~3% of mobile sessions) sign in differently and can still share role-filtered data like team member lists until we broaden that rule or ship the full rollback now in review.",
+  "finish_reason": "STOP",
+  "error": ""
+}

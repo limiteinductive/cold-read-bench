@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C14__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "On staging, a straight rename broke checkout for about 20 minutes, because older app servers kept requesting the old field name until the rolling deploy finished.",
+        "correct": true,
+        "reason": "It captures why a direct rename fails: old servers still use the old column name during the roughly 20-minute rolling deploy."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: add the new field alongside the old one, keep both in sync automatically, and move reads and writes over gradually behind feature flags. Full cutover takes several days and ends with a clean 72-hour run before the old field is removed. Rollback: switch the flags back; no data repair is needed.",
+        "correct": false,
+        "reason": "It captures the 72-hour soak and flag-based rollback but omits the existing-data copy and the required writes-before-reads sequence with two 20-minute waits."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The slower copy takes about 5 hours and keeps the read-copy delay under 0.4 seconds (the limit is 1.5). The quick copy delayed read copies by 4.8 seconds, causing stale checkout reads; how long the quick copy took is not stated.",
+        "correct": false,
+        "reason": "The answer captures the slower copy’s timing and the replica-delay tradeoff, but incorrectly says the faster copy’s duration is unstated when the gold answer gives about 1.9 hours."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not explicitly say what must not be rushed. It does say that copying existing data quickly delayed read copies by 4.8 seconds (limit 1.5) and caused stale checkout reads, so the slower copy is used. It also requires a clean 72-hour run before the old field is removed, but gives no reason for that.",
+        "correct": false,
+        "reason": "The answer mentions the 72-hour soak but omits the minimum 20-minute drain before each switch and the risk that old servers could fail on the missing column or write stale data."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An early fix also briefly reverted some customers' plan upgrades.",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the \"early fix\" was, why it reverted customers' plan upgrades, or whether the new approach prevents it, so a cold reader is left asking why that happened.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "An early fix also briefly reverted some customers' plan upgrades.",
+      "failing_quote_verified": true,
+      "reason": "The note introduces an unspecified early fix without explaining what it was, why it reverted customer upgrades, or how those upgrades were restored, leaving an unexplained customer-impacting event that also makes the later “No data repair needed” claim unclear",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 146,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "An early fix also briefly reverted some customers' plan upgrades.",
+        "why": "The transcript gives one staging example and says the trigger could revert the upgrade or leave the columns mismatched, depending on assignment order. It does not establish that multiple customers' upgrades were reverted"
+      },
+      {
+        "exact_quote": "causing stale checkout reads",
+        "why": "The transcript says the replica lag triggered stale-read alerts in checkout, but it does not confirm that checkout actually served stale reads."
+      }
+    ]
+  }
+}

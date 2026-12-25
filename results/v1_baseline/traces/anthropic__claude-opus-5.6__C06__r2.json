@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C06__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Lena, checkout was timing out from about 10:47 to 10:59 this morning because a routine deploy got stuck behind urgent database cleanup. A Looker quarterly cohort report, running for 31 hours on a reporting copy of the database, had helped cause the cleanup backlog.\n\nSlow database writes went from 12 milliseconds to 9 seconds. They're now at 28: healthy, but not fully back to normal while cleanup finishes, likely this evening.\n\nWe stopped that report and changed the reporting copy so long queries can't hold up cleanup on the main database.\n\nThe catch: queries there can now be cancelled if they run past about 30 minutes. Your 6-hour nightly cohort export will very likely fail tonight. A separate copy for long exports or exporting from a snapshot would fix this, but neither is set up yet.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C09__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Sora, quick update on the 6B training run. When we lengthened the text it reads at once, a few unusually large values in one small step of each layer exceeded what our compressed number format can hold. Our custom conversion turned them into invalid numbers instead of capping them, and a \"skip bad steps\" setting quietly discarded those updates, so the loss curve looked fine while training partly stalled. It wasn't hardware or learning rate, and our last saved checkpoint is intact.\n\nFix: keep just that small step in full precision; everything else stays fast. On the problem data, failures dropped from 7 in 64 batches to zero, costing about 2% in speed.\n\nCatch: we've only tested the first stretch of the longer-text phase, not the next length increase, so extra monitoring stays on.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1562,
+  "completion_tokens": 543,
+  "latency_s": 6.36,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

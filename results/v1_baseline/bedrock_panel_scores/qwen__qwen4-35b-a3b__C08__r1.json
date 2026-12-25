@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C08__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The big run put many near-duplicate product listings in the same contrastive batch. When two listings could both satisfy a query, the loss still treated the other as a negative, pushing the model away from useful matches.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the larger candidate pool included more valid near-duplicate listings that training incorrectly treated as negatives, even though it omits the exact percentages."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the big batch, but don't let same-product siblings compete inside the softmax (use smaller independent scoring pools). This change is shipping into the next relevance trial.",
+        "correct": false,
+        "reason": "The cold answer omits the eight pools of 512 and presents sibling exclusion as part of the trial recommendation rather than distinguishing it as an option not yet recommended for permanent adoption."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the exact May evaluation, top-10 hits improved from about 71% to about 76% with smaller independent scoring pools, keeping the same data, steps, and large effective batch.",
+        "correct": false,
+        "reason": "It captures the approximate recall gain at equal training steps but omits the same-product exemption result and the key finding that sibling listings explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "They still need to verify size/model-specific queries, where similar products are genuinely wrong answers.",
+        "correct": true,
+        "reason": "It captures the need to verify performance on variant-specific queries where similar products can be genuinely wrong answers."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "not because fewer GPUs are better",
+      "failing_quote_verified": true,
+      "reason": "The note opens mid-conversation, assuming Devon already knows about the \"smaller\" run, the GPU-count theory, \"the exact May evaluation\" and \"the next relevance trial\", none of which are introduced or explained.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the product-retrieval problem, why near-duplicate listings in a batch create harmful negatives, the controlled fix and 71% to 76% improvement, and the remaining size/model-specific caveat without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "On the exact May evaluation, we improved top-10 hits from about 71% to 76% when using smaller independent scoring pools",
+      "failing_quote_verified": true,
+      "reason": "The note references an unexplained May evaluation and never explicitly explains how smaller scoring pools reduce the chance that valid near-duplicate listings compete against each other.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We’re shipping that change into the next relevance trial: keep the big batch, but don’t let same-product siblings compete inside the softmax.",
+        "why": "The proposed trial keeps the big optimizer batch but splits it into independent 512-item pools. Same-product siblings can still compete if they land in the same pool. Explicitly masking those siblings was a separate cont"
+      }
+    ]
+  }
+}

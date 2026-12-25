@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C24__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Sam, yesterday part of our search went down overnight for about 38 minutes. Some searches errored, and many others silently showed only part of the catalog, so products looked missing.\n\nThis sprint we're adding a fallback: when search is unhealthy, we serve saved copies of popular results. Backend targets Thursday, so your changes need to land by then.\n\nOn the results page, please:\n1. If the response has `stale: true`, show a \"Results may be out of date\" banner with the `as_of` time.\n2. On a 503 error (it includes `Retry-After`), show \"Please try again shortly\", not an empty results page.\n\nThe catch during a fallback: prices and stock can be up to an hour old, and pages past 5 or rare searches will get that error.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

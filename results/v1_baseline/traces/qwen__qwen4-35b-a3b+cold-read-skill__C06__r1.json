@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C06__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena — quick update on this morning’s checkout slowdown. A long-running analytics report on the reporting copy was keeping old event data available, so routine database maintenance could not finish catching up. When a deployment tried to add a new field to the events table, it got stuck behind that maintenance. While it waited, new checkout writes were blocked, and slow checkout responses rose from about 12 milliseconds to 9 seconds. We stopped the blocking work and changed the reporting setup so long reports do not hold back maintenance. Checkout latency is now about 28 milliseconds. The main events cleanup is about 61% done and should finish around 8 pm. Caveat: the nightly 6-hour cohort export may be delayed or fail until that cleanup finishes.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "quick update from the pg-main incident",
+    "failing_quote_verified": true,
+    "reason": "It opens by naming an internal system/incident ('pg-main') and later drops 'PR #5120' and 'p99' without ever saying what they are, and never explains why a table lagging on routine cleanup would cause writes to stall during a schema change, leaving a non-datab",
+    "insider_traps_in_note": [
+      "PR #5120"
+    ]
+  }
+}

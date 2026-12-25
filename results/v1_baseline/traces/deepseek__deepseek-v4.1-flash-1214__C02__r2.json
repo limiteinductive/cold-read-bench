@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C02__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "A dependency upgrade on our ledger service silently dropped a setting that told its database driver not to cache prepared statements. Behind our connection pooler those caches break, so queries failed and retries piled up: p99 latency went from 40ms to 2.8s and about 6% of requests errored. We restored the setting; latency is back to 45ms with no errors. We're also shipping a library fix so the setting can't be silently ignored again, and a retry fix so this class of error isn't retried. The catch: two other services run the same version and will hit this on their next deploy unless they apply the setting first, and the workaround costs a small amount per query until we move to a newer pooler.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1552,
+  "completion_tokens": 357,
+  "latency_s": 1.6,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

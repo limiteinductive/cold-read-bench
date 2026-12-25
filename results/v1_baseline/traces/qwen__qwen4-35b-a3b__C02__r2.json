@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C02__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Quick status: the ledger API got slow and started returning about 6% errors because a routine database library update changed how it used PostgreSQL prepared statements. The old environment setting for disabling them was silently ignored, so the service retried failing queries heavily. That pushed p99 latency from roughly 40 ms to 2.8 seconds and made retries about 3.7x instead of normal.\n\nWe fixed it by explicitly setting the safe database query mode. By 14:15 the errors were gone, p99 is back to about 45 ms, and we reconnected stale pooled connections. A retry-classification fix is merged, and a library compatibility fix is in review.\n\nRemaining catch: two other services have the same risky dependency bump but haven’t deployed it yet; they need the same setting or the library fix first.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1598,
+  "completion_tokens": 407,
+  "latency_s": 1.38,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

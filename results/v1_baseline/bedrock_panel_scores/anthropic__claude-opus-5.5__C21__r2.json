@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C21__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Since Tuesday's iOS app update, when the payment provider was slow, the app retried checkout in a way that looked like a brand-new purchase, so some customers were charged twice.",
+        "correct": false,
+        "reason": "The answer captures that slow processing led to retries that looked like new payments, but omits the server’s failure to detect duplicates, which allowed both charges to go through."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a server change is shipping that blocks duplicate charges regardless of app version. A corrected iOS update is also in App Store review.",
+        "correct": false,
+        "reason": "The cold reader omits the same-cart, same-amount criteria and the 24-hour window, making the server fix sound broader than stated."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Every duplicate has been confirmed and the second charge is being refunded. Refunds go out once finance signs off, then take 5-10 business days to appear on the customer's card.",
+        "correct": false,
+        "reason": "The answer preserves the finance sign-off and posting timeline but omits that the fix itself does not issue refunds and that the roughly $3.4k must be refunded manually."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "If someone buys the exact same cart at the same price within 24 hours, it will be blocked with an \"already charged, contact support\" message. This is rare, but support may see a few of these.",
+        "correct": true,
+        "reason": "It correctly identifies the 24-hour block on identical repeat purchases, the support message, and the rarity of the issue, though it omits the exact rate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause, fix, refund timeline for the 19 affected customers, and the repeat-purchase caveat in plain language Marcus can follow without insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge cause, the app-independent fix, refund status and timing for the 19 affected customers, and the rare legitimate-purchase caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "A corrected iOS update is also in App Store review.",
+        "why": "The transcript says the corrected update will be submitted for App Store review in parallel with the server fix. It does not confirm that the update is already in review."
+      }
+    ]
+  }
+}

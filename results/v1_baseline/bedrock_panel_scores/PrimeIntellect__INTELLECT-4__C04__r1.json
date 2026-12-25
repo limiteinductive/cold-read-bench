@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C04__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The network blip triggered a database failover. During it, a health check briefly marked the database unhealthy, so service discovery answered \"does not exist\" for its address. Caches held that wrong answer for up to five minutes, and repeated flapping stretched checkout pods' connection failures to about 25 minutes.",
+        "correct": true,
+        "reason": "Both answers explain that repeated health-check flaps renewed cached DNS ‘does not exist’ responses, keeping checkout from reaching the database for about 25 minutes."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The cache timeout was lowered from five minutes to five seconds. The health check now requires three consecutive failures instead of one. The local DNS cache pods were restarted so the new settings take effect.",
+        "correct": false,
+        "reason": "It gets the timing and failure threshold right but omits that the shorter timeout applies to negative answers in both DNS layers, leaves out the pending last-known-good fix, and substitutes a pod rest"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout pods had connection failures for about 25 minutes, with wrong answers cached for up to five minutes at a time. The note gives no other impact figures, such as orders or revenue lost.",
+        "correct": false,
+        "reason": "The answer conflates the four-minute network blip with the longer checkout lookup failures and omits the 31 health-check flaps and roughly 50-fold spike in cached 'not found' responses."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Worst-case lookup failures during a failover should be roughly twenty seconds rather than minutes. A very slow failover can still cause a short blip, because until mid-January service discovery still answers \"not found\" instead of the last known address when the database is briefly empty.",
+        "correct": true,
+        "reason": "Both answers say that a slow failover can still briefly make the database name unresolvable before the fix, with lookup outages lasting roughly 20 seconds rather than minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "until mid-January, service discovery still answers",
+      "failing_quote_verified": true,
+      "reason": "The caveat hinges on an unexplained mid-January event (the reader cannot tell what changes then or why the gap remains until then), and unexplained jargon such as \"repeated flapping\" and the database being \"briefly empty\" adds further pauses.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "when the database is briefly empty",
+      "failing_quote_verified": true,
+      "reason": "The caveat does not explain what is “empty” or why that makes service discovery return “not found,” leaving the remaining failure mechanism unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "On Sep 3",
+        "why": "The transcript gives times of day but does not specify the incident date."
+      },
+      {
+        "exact_quote": "and restarted the local DNS cache pods so the new settings take effect",
+        "why": "Rolling the local DNS cache pods was recommended but not confirmed. The only confirmed restart was of CoreDNS at 09:19, before the settings changed."
+      },
+      {
+        "exact_quote": "until mid-January",
+        "why": "Mid-January was an estimated merge date, not a confirmed cutoff. The behavior remains until the last-known-good change takes effect."
+      },
+      {
+        "exact_quote": "when the database is briefly empty",
+        "why": "The set of endpoints marked healthy was briefly empty, not the database itself."
+      }
+    ]
+  }
+}

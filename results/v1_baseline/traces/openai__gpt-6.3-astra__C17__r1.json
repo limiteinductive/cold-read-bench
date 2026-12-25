@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C17__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Victor, we’re spending $18,000 a month keeping containers ready because customer webhook plugins take 1.44 seconds to start. We’re planning to replace most of those containers with a lightweight, isolated execution environment. Preliminary benchmarks show startup time dropping to 120 milliseconds (12× faster) and memory use falling from 92 MB to about 4 MB per plugin, with an 8% throughput trade-off.\n\nThe main catch is that four enterprise customers rely on software libraries the new environment doesn’t support. We’ll keep them on the existing system and gradually migrate the other 94% of customers, with a quick rollback option if errors rise. We expect substantial monthly savings, but we still need to validate production capacity and confirm the exact amount.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

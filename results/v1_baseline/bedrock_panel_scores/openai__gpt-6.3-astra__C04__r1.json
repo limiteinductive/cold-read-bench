@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C04__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The orders database had switched over successfully, but a sensitive health check kept flagging it as unavailable, and the naming system remembered each of those temporary failures for up to five minutes. As a result checkout couldn't find the database for 22 minutes after the network recovered.",
+        "correct": true,
+        "reason": "Both answers explain that repeated false health-check failures refreshed cached database lookup failures for up to five minutes at a time, keeping checkout down for over 20 minutes despite a successfu"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The naming system's memory of failures was cut from five minutes to five seconds, and health checks now require three consecutive failures instead of one before flagging the database as unavailable.",
+        "correct": false,
+        "reason": "It captures the TTL and health-check changes but omits that the TTL changed in both DNS layers, that the second cache made the restart ineffective, and that the last-known-good fix was still pending."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't find the orders database for 22 minutes after the network recovered. The note gives no other impact figures, such as lost orders or revenue.",
+        "correct": false,
+        "reason": "It captures the 22-minute post-recovery period but wrongly says there were no other impact figures, omitting the 31 health-check flaps and roughly 50-fold surge in cached 'not found' responses."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Checkout can still lose track of the database during a failover, but this is expected to be a brief interruption of potentially around 20 seconds per occurrence rather than a prolonged outage. The fix to retain the last known address is still under review, targeting mid-January.",
+        "correct": true,
+        "reason": "Both answers say checkout can briefly lose database resolution during a failover before the fix lands, with interruptions of roughly 20 seconds per flap rather than many minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident and its checkout impact up front, explains in plain words why the outage dragged on (an over-sensitive health check plus a naming system that remembered failures for five minutes), and gives the fix, before/after numbers, and remai",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly frames the checkout database incident, explains how sensitive health checks and cached failures prolonged it, and provides the fixes, expected improvement, and remaining failover risk without requiring debugging-session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

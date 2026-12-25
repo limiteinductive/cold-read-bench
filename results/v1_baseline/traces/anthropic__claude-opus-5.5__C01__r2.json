@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C01__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Alex, quick update on the missing invoice events (INC-2291). Since Tuesday's 08:00 message-system upgrade, about 8% of invoice-created events were silently dropped. The upgrade caused a duplicate-detection check to be rebuilt far too often, and each rebuild was undersized, so it mistook real new invoices for repeats: up to 4 in 10 on the busiest invoice channels. We reverted the triggering setting Thursday at 11:52, and by 12:10 drops were back to the normal ~0.2%. A permanent fix shipped to our main clusters at 15:30. About 61,000 dropped events can be replayed until Friday 08:00, but ~300 are genuine repeats, so invoice consumers must ignore duplicates by invoice ID. Catch: the billing cluster stays frozen until Jan 6, protected only by a temporary setting that a restart would undo. We're adding an alert.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2290,
+  "completion_tokens": 1047,
+  "latency_s": 10.55,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

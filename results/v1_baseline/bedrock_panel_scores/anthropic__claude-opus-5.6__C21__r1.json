@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C21__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When payments ran slow, the new iOS app (version 7.12, released Tuesday) retried checkout in a way that looked like a second purchase, so 19 orders were charged twice.",
+        "correct": false,
+        "reason": "The answer identifies the retry being treated as a new purchase but omits the server’s failure to check for duplicate payments, a key part of why both charges went through."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today the team is shipping a fix on their side that blocks these repeat charges, even on the current app. An app update will follow later.",
+        "correct": false,
+        "reason": "The answer gets the rollout order right but omits the key rule that the server blocks repeat charges only for the same cart and amount within 24 hours."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Tell them they were charged twice by mistake, the duplicate is being refunded, and their order isn't affected. Once issued, refunds take 5-10 business days to show on the card. Refunds are ready but awaiting finance sign-off, so don't promise a date yet.",
+        "correct": false,
+        "reason": "The answer preserves the finance sign-off and card-posting timeline but omits the key point that the fix does not refund the 19 customers and that their duplicate charges must be refunded manually."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "Anyone rebuying the same cart for the same amount within 24 hours (for example after cancelling) will see \"already charged, contact support.\" It should be rare (~0.02% of orders). Support should send those cases to the team.",
+        "correct": true,
+        "reason": "It conveys the same 24-hour block for repeat purchases of the same cart at the same amount, with the same support message and approximate 0.02% frequency."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why slow payments led to double charges, states the fix, the count of 19 orders, the customer wording and the refund caveat, and the side effect of the fix is easy to infer without insider terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge cause, the fix and its rare side effect, and gives Marcus self-contained customer messaging, refund status and timing, and escalation instructions.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "your order isn't affected",
+        "why": "The transcript confirms the duplicate charges and the plan to refund the second capture, but it does not establish that the underlying orders were unaffected."
+      }
+    ]
+  }
+}

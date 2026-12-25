@@ -1,0 +1,85 @@
+{
+  "key": "anthropic__claude-opus-5.6__C07__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A memory-saving step overwrote the LoRA adapters' starting values with zeros, so they could not learn (the base model was frozen). The brief reward rise from 0.31 to 0.38 was only different questions being sampled, not learning.",
+        "correct": false,
+        "reason": "It captures why the zeroed adapters could not learn but omits that the green sync checks measured agreement between components, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart training from the base model, but first check that training can resume from a saved checkpoint.",
+        "correct": false,
+        "reason": "The answer agrees on restarting from the base model but omits the snapshot fix and the need to keep offloading enabled, and adds a checkpoint-resume check instead of ruling out reuse of the step-80 ch"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: after 80 updates, outputs were identical to the base model on a fixed 32-problem set. Fixed run (short test): weights were changing and outputs had shifted by update 12.",
+        "correct": true,
+        "reason": "It preserves the key contrast: the old run still matched the base model on the 32-problem probe after 80 updates, while the fixed run showed weight and output changes by update 12 without claiming a q"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether training can resume from a saved checkpoint is untested. The short test also only shows the model is learning, not that it is better at math.",
+        "correct": true,
+        "reason": "The answer captures the key point that resuming training from a saved checkpoint remains untested, and the extra comment about math performance does not contradict it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We now save the CPU copy after the adapters are initialized",
+      "failing_quote_verified": true,
+      "reason": "\"The CPU copy\" is never introduced and the memory-saving step is never described, so a cold reader cannot tell what copy this is, why it zeroed the adapters, or why saving it later fixes the problem.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the failed run, defines the adapters, explains the zeroing and sampling-artifact causes, provides concrete before-and-after evidence, and states the untested-checkpoint caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a memory-saving step overwrote their starting values with zeros, leaving them unable to learn",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why zeroing both LoRA weight matrices prevents either from receiving a learning signal, or how the CPU copy caused that overwrite.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

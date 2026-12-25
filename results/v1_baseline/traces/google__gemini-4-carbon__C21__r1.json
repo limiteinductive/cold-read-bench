@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C21__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Marcus — update on the double charges. A bug in Tuesday’s iOS 7.12 release plus payment processor lag caused app retries to go through as separate charges.\n\n**The fix:** We’re shipping a server-side block today to stop new duplicates immediately, and submitting a permanent fix in iOS 7.12.1.\n\n**For the 19 customers:** We’ve identified all 19 orders. Once Finance signs off today, we’ll issue the refunds in bulk. You can tell customers we’re refunding the duplicate charge, though it’s pending final Finance approval before triggering and takes 5–10 business days to hit their card.\n\n**One catch:** Our safeguard blocks identical carts and amounts from the same user for 24 hours. Rarely (~0.02% of orders), someone canceling and re-ordering the exact same cart will get an \"already charged, contact support\" error.",
+  "finish_reason": "STOP",
+  "error": ""
+}

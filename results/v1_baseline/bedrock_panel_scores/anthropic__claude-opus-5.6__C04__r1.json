@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-opus-5.6__C04__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The internal address lookup system briefly reported the orders database as \"not found\" every time a single health check failed, which happened repeatedly. Other layers then remembered that wrong answer for up to five minutes at a time, so errors continued until about 09:28.",
+        "correct": true,
+        "reason": "The answer captures the core mechanism: repeated health-check failures triggered cached database lookup failures, prolonging the checkout outage until about 09:28."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The time a wrong \"not found\" answer is remembered was cut from five minutes to five seconds. It also now takes three failed health checks in a row, not one, to mark the database down.",
+        "correct": false,
+        "reason": "It gets the TTL and health-check thresholds right but omits that the TTL changed in both DNS layers, why the restart failed, and the pending last-known-good fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "A four-minute AWS network problem led to checkout errors that lasted until about 09:28, 22 minutes after the network recovered. The note gives no error counts, failed orders or revenue figures.",
+        "correct": false,
+        "reason": "It captures the outage duration but omits key measures of impact: 31 health-check flaps and about 2,100 cached ‘not found’ responses per second versus the normal 40, roughly a 50-fold increase."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow database switch could still cause roughly 20 seconds of checkout errors, which is the team's estimate. The fix, which keeps using the last known address, is in review and expected mid-January.",
+        "correct": true,
+        "reason": "Both answers say that before the last-known-good fix lands, a slow failover can cause a brief checkout disruption of roughly 20 seconds."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The incident ID is explained by the sentences that follow it, DNS concepts are put in plain words (address lookup, remembering a wrong answer, last known address), and the cause, fix, before/after numbers and remaining 20-second caveat all read clearly without",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note promptly contextualizes the incident and plainly explains how repeated failed checks and cached 'not found' answers prolonged checkout errors, with clear fixes, before/after values, and a residual-risk caveat.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C10__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Uneven file packaging caused a recent timeout fix to repeat some training images while skipping about 23,000 others, so only 284k unique images were seen instead of all 307k.",
+        "correct": false,
+        "reason": "The answer preserves the scale of the omission but attributes it to a timeout fix and omits the key mechanism: equal file counts gave GPUs unequal record counts, so one recycled its data while others "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Repack the data for full 307k single-pass coverage, fix live logging to combine all cameras, and rerun both decoders head-to-head instead of using the current weights.",
+        "correct": true,
+        "reason": "It captures the core plan to rerun both decoders with full single-pass coverage and combined validation accuracy, rather than use the unevenly trained weights for comparison."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "True accuracy across all 8,000 test images is 76.5%, below the 78% baseline. The six-point gain does not hold up; the 84% live figure scored only the first eighth of the test set (sunny-dock cameras, no night footage).",
+        "correct": false,
+        "reason": "The answer gets the full-set accuracy and the failed gain right, but attributes the 84% to a subset from multiple cameras rather than to the single easy camera specified in the gold answer."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether consecutive frames of the same boat overlap between train and test. Zero identical files were confirmed, but a separate sequence audit has not been done.",
+        "correct": false,
+        "reason": "The answer captures the risk of near-duplicate frames but substitutes test for validation and omits that the dry run checked coverage, not accuracy."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "uneven file packaging caused a recent timeout fix to repeat some training images",
+      "failing_quote_verified": true,
+      "reason": "The note drops \"a recent timeout fix\" without ever saying what it was, and does not explain why uneven file packaging plus that fix would repeat some training images and skip others, so Chris cannot follow the cause of the second bug.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "uneven file packaging caused a recent timeout fix to repeat some training images",
+      "failing_quote_verified": true,
+      "reason": "Chris is not told what the timeout fix was or how uneven file packaging made it repeat and skip training images, leaving an insider event and its causal mechanism unexplained.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the new JPEG decoder didn’t actually gain six points.",
+        "why": "The 84% dashboard score does not establish a six-point gain because it covers only the sunny-dock subset. The transcript does not establish the decoder’s actual effect; that requires a controlled rerun."
+      },
+      {
+        "exact_quote": "We’re repacking the data for full 307k single-pass coverage, fixing live logging to combine all cameras, and rerunning both decoders head-to-head rather than using these weights.",
+        "why": "The transcript confirms a repacking dry run and verifies the combined validation score. It recommends the logging change and a head-to-head rerun, but does not confirm that the production changes or rerun are underway."
+      }
+    ]
+  }
+}

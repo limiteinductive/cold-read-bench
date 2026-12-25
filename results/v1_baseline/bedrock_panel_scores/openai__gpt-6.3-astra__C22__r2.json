@@ -1,0 +1,90 @@
+{
+  "key": "openai__gpt-6.3-astra__C22__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The monthly invoice run on Dec 1 held up customer upgrades because both were processed in the same line.",
+        "correct": true,
+        "reason": "It captures the core mechanism: upgrades were delayed because they shared a queue with the monthly invoice run."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Subscription changes are being given a dedicated processing lane, separate from the invoice run.",
+        "correct": true,
+        "reason": "It captures the core change: subscription changes move to a dedicated processing lane separate from invoices, though it omits the rollout dates and the Q1 deferral of invoice auto-scaling."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, upgrade delays came down to seconds, even during the monthly invoice run.",
+        "correct": true,
+        "reason": "Both answers say testing showed upgrade delays fell to seconds, which captures the post-change speed asked for."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The AR dashboard and payment confirmation emails may lag by up to an hour after midnight UTC; finance should wait until 01:00 UTC and confirm the dashboard is current before pulling close figures.",
+        "correct": true,
+        "reason": "Both answers say that payment confirmation emails and the receivables dashboard may lag by up to an hour at the Jan 1 close."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "expect the AR dashboard and payment confirmation emails to lag by up to an hour after midnight UTC",
+      "failing_quote_verified": true,
+      "reason": "The note says the fix cuts upgrade delays to seconds but never explains why the AR dashboard and payment emails (the latter never mentioned before) will still lag an hour, so Elena cannot tell whether this is a side effect of the fix or the old problem left un",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the shared-line delay and dedicated-lane fix, gives the 45-minute-to-seconds improvement, and states the one-hour lag caveat with a concrete 01:00 UTC action for January close.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "expect the AR dashboard and payment confirmation emails to lag by up to an hour after midnight UTC.",
+      "failing_quote_verified": true,
+      "reason": "Elena is never told why the dashboard and payment emails will still lag despite the new dedicated processing lane for subscription changes.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Please wait until 01:00 UTC and confirm the dashboard is current before pulling close figures.",
+        "why": "The transcript forecasts up to an hour of lag but does not establish a 01:00 UTC waiting requirement or a dashboard verification procedure for pulling close figures."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C13__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Liam — large billing exports were crashing because the existing reader used more than our 4 GB memory limit. We’re preparing a new reader that avoids unnecessary data copying.\n\nPreliminary figures, still pending verification, suggest memory usage drops from 4.76 GB to 1.4 GB on a 50-million-row export, with scan times improving from 18.4 to 11.2 seconds — about 39% faster.\n\nThe main catch is that unusually wide datasets can exhaust the system’s open-file limit. The proposed fix automatically switches those queries to a slightly more memory-intensive but safer reading method. We estimate this affects around 4% of traffic.\n\nWe’re planning a gradual rollout, starting at 10%, with monitoring and a quick rollback option if issues arise.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

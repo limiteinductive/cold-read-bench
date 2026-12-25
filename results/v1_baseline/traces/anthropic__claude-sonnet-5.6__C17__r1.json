@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C17__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Victor, we pay $18k a month to keep standby servers running because customer webhook plugins are slow to start. We plan to move to a much lighter way of running them.\n\nIn benchmarks, slowest-typical (95th percentile) startup fell from 1.44 seconds to 0.12, and memory per plugin from 92 MB to about 4 MB. Processing throughput is about 8% lower. Tests with runaway plugins showed they're safely cut off.\n\nThe catch: 4 enterprise customers use code the new system can't run. They'll stay on the old setup, so we can shrink the standby servers but not remove them yet. We haven't sized the savings.\n\nNext: a staged 10-day rollout to everyone else, with a switch to revert instantly to the old setup.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

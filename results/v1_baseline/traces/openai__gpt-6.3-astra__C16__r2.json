@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C16__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hannah, we’ve identified a likely cause of the desktop freezes users experience when waking their computers and syncing large workspaces. The app was pausing to save accumulated database changes to disk, rather than slowing down because of search indexing.\n\nWe’re planning to move that work into the background. Preliminary figures suggest this could cut severe freezes from 740 milliseconds to just 14 milliseconds—an improvement of 98%, making them practically imperceptible.\n\nThe main trade-off is slower recovery after an unexpected crash: roughly 1.45 seconds instead of 0.18 seconds. Normal restarts should remain unaffected.\n\nWe’ll roll this out gradually, starting with 5% of beta users, and monitor responsiveness, recovery times, and disk usage before expanding availability.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

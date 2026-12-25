@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C21__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Marcus, quick update on the double charges.\n\n**What happened:** A bug in the iOS app update (7.12) that went out Tuesday caused checkout to retry when our payment provider was slow, and each retry was treated as a brand-new charge. 19 customers were charged twice.\n\n**What's fixed:** A server-side fix ships today that blocks duplicate charges regardless of app version. A corrected iOS app (7.12.1) is in App Store review.\n\n**For the 19 customers:** We've confirmed every duplicate and will refund the second charge. Refunds are pending finance sign-off, so please don't promise a date yet. Once issued, they take 5-10 business days to appear on cards.\n\n**Heads up:** Customers re-buying the exact same cart within 24 hours will be blocked with an \"already charged, contact support\" message. That should be rare, but those are legitimate orders.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1387,
+  "completion_tokens": 360,
+  "latency_s": 4.6,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

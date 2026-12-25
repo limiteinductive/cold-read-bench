@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C01__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hopper is the service that receives billing events and delivers them to consumers. A safety feature there tries to discard accidental producer retries by remembering recent invoice IDs in a compact “seen before” table. In the bad state, when an event stream moved between Hopper servers, that table was rebuilt much smaller than needed. As it filled up, ordinary new invoice IDs started matching old entries, so valid invoice.created events were incorrectly treated as duplicates and never delivered. False duplicate matches rose from about 0.2% to roughly 40% on affected streams, causing around 8% missing events. We stopped the frequent server moves, bringing the rate back to about 0.2%, and a permanent sizing fix is shipping. Catch: billing-events still has only a temporary workaround during freeze; replay is possible, but consumers must deduplicate.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "a duplicate-detection filter was rebuilt too small after partitions moved between brokers",
+    "failing_quote_verified": true,
+    "reason": "The note never explains why an undersized duplicate-detection filter would cause valid invoice.created events to be flagged as duplicates (nor what \"Hopper\" is), so a cold reader cannot follow the core cause-and-effect behind the 0.2% -> 40% false-duplicate sp",
+    "insider_traps_in_note": []
+  }
+}

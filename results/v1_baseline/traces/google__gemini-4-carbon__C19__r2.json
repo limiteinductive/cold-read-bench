@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C19__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana — quick update on the \"similar tickets\" issue your pilot agents flagged.\n\nWe found the bug: a recent update stopped removing email headers, old reply chains, and legal footers. On long threads, search was matching tickets on identical legal disclaimers rather than the actual customer problem.\n\nWe're shipping a fix and refreshing all 1.9 million tickets this weekend, so results on long tickets will be back to normal for Monday's expansion. We also tested a smarter ranking upgrade, but it slows search down too much without new hardware, so we're holding that for next quarter.\n\nOne catch to watch for: the cleanup filter occasionally mistakes pasted error logs for quoted replies and trims them. Please have agents flag any odd matches on crash tickets.",
+  "finish_reason": "STOP",
+  "error": ""
+}

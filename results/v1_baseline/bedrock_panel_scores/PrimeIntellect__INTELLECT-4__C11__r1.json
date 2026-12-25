@@ -1,0 +1,114 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C11__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The delay comes from re-reading, not from the tool pause itself. Monday's raise of the concurrent-request limit from 24 to 64 lets other requests evict the long finance threads' cached history during tool calls. When the agent returns, the engine re-reads the whole thread before the first token. The Tuesday tokenizer image is not the cause.",
+        "correct": true,
+        "reason": "Both answers say that raising concurrency from 24 to 64 caused cached history to be evicted during tool calls, forcing the model to reprocess the full history on return; neither blames the tokenizer i"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the concurrent-request limit back at 24 and leave the tokenizer image unchanged (no rollback). Test at 16 requests/sec before promising launch latency or sizing servers.",
+        "correct": false,
+        "reason": "It agrees on restoring the limit to 24 and keeping the new image, but omits the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "At limit 64, slowest time-to-first-token rose from about 500ms to about 1.9s. History reuse from memory fell from 86% to 34%, with about 8,200 tokens re-read per turn, while queue time barely moved. At limit 24, reuse was 86% and slowest first token about 500ms, but the replay only proves this up to 11 requests/sec.",
+        "correct": false,
+        "reason": "It captures the roughly 4× slowdown and near-baseline replay result, but substitutes the slowest response for p95 and omits that the 92% cache-hit figure measured replayed tokens, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The replay only proves the fix up to 11 requests/sec, and the afternoon burst is forecast at 16. It must be tested at 16 before promising launch latency or sizing servers.",
+        "correct": true,
+        "reason": "Both answers say capacity planning cannot rely on the fix until it is tested at the forecast 16 requests per second, since the replay reached only 11, and that latency commitments and replica sizing s"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The Tuesday tokenizer image is fine; no rollback needed.",
+      "failing_quote_verified": true,
+      "reason": "The note opens cold with the unexplained ID \"birch-9\" and leans on session context it never introduces (the Tuesday tokenizer image and a rollback option, \"Support's delay\", the finance threads, \"our replay\"), so Rami can't tell which product or issue this is ",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "birch-9 update",
+      "failing_quote_verified": true,
+      "reason": "The note opens with an unexplained internal identifier and later invokes an unexplained Tuesday tokenizer image and rollback, leaving Rami unsure what system and prior change those refer to.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the agent's two-second tool pause isn't the bug — it exposes one.",
+        "why": "The roughly two-second delay was measured after the tool returned, excluding tool runtime. The traced tool call itself lasted roughly eight seconds."
+      },
+      {
+        "exact_quote": "the engine re-reads the whole thread before the first token",
+        "why": "One traced turn had zero cached tokens, but the replay still reused 34% of queried prompt tokens at limit 64. The transcript does not establish that returning turns generally reprocessed the whole thread."
+      },
+      {
+        "exact_quote": "86% of each thread's history was reused from memory",
+        "why": "The 86% was an aggregate, token-weighted replay metric, not a reuse rate measured for each thread."
+      },
+      {
+        "exact_quote": "slowest time-to-first-token was ~500ms",
+        "why": "The 496 ms figure was the 95th percentile, not the slowest observed time."
+      },
+      {
+        "exact_quote": "~8,200 tokens re-read per turn",
+        "why": "The 8,240 figure was the median number of uncached tokens on returning turns, not a count that applied to every turn."
+      },
+      {
+        "exact_quote": "slowest first token ~1.9s",
+        "why": "The 1,921 ms figure was the 95th percentile, not the slowest observed time."
+      },
+      {
+        "exact_quote": "Shipping limit 24, image unchanged.",
+        "why": "The transcript recommends restoring limit 24 and keeping the image, but does not confirm a rollout decision or deployment."
+      },
+      {
+        "exact_quote": "our replay only proves the fix to 11 requests/sec",
+        "why": "The replay peaked at 11 requests per second. It showed improvement on that arrival trace, not that the lower limit can sustain 11 requests per second."
+      }
+    ]
+  }
+}

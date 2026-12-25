@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C08__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "With the large batch and single-positive training, other listings of the same product were treated as hard negatives. Duplicate IDs had been removed but relistings had not, so the model was pushed to separate interchangeable items.",
+        "correct": true,
+        "reason": "It captures the key mechanism: with more candidates and only one labeled positive, valid relistings were treated as negatives and pushed apart, even though it omits the exact rates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the split-pool recipe: keep the large optimizer batch and all unrelated negatives, but split each batch into independent 512-item contrastive pools before averaging the loss.",
+        "correct": false,
+        "reason": "The answer captures the split-pool approach but omits the count of eight pools and the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the exact May evaluation over 12,000 held-out queries, hits@10 rose from 71.3% to 76.2% (8,556 to 9,144 hits), recovering nearly all the gap to the smaller retriever.",
+        "correct": false,
+        "reason": "The answer reports the 71.3% to 76.2% recovery but omits the 76.6% small-pool baseline and the 76.0% same-product exemption result at equal training updates, which supports the conclusion that sibling"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Directly masking same-family items scores similarly, but it is not being adopted yet because it may remove useful distinctions for size-specific queries.",
+        "correct": true,
+        "reason": "Both answers identify the key caveat: blanket masking of same-family items may hide size distinctions the model needs for size-specific queries."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the smaller retriever was winning",
+      "failing_quote_verified": true,
+      "reason": "The note opens mid-story with an unintroduced \"smaller retriever\" and \"large batch\" (winning against what, at what sizes?), never explains why 512-item pools reduce relisting collisions, and refers to an undefined \"gap\" and \"same-family items\".",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the smaller retriever’s unexpected win, explains the relisting-driven false-hard-negative mechanism, and provides the 512-item pool fix, quantified before/after results, and a clearly introduced size-specific caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We kept the large optimizer batch and all unrelated negatives, but split each batch into independent 512-item contrastive pools before averaging the loss.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why smaller comparison pools reduce the chance of treating relistings as negatives, leaving the causal link between the fix and the accuracy improvement unclear.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "and all unrelated negatives",
+        "why": "Splitting the batch into independent 512-item pools excluded negatives in other pools, including unrelated ones. The separate full-width same-family masking control retained the unrelated negatives."
+      }
+    ]
+  }
+}

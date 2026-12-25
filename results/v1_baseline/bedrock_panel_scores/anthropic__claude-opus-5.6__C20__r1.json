@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.6__C20__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Since the brand refresh, the new font and the promo banner have been loading late and pushing the Pay button down just as people reach for it, so taps landed on Apply Coupon instead.",
+        "correct": true,
+        "reason": "The answer captures that the late-loading font and banner shifted Pay downward, causing users to tap Apply Coupon instead."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix ships tomorrow that keeps both the new font and the promo banner but stops nearly all the jumping.",
+        "correct": false,
+        "reason": "The answer gets the timing right but describes only the outcome, omitting the size-matched fallback font, reserved banner and image space, and decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a test of tapping Pay while the page loads, the tap landed correctly 50 out of 50 times, up from 31.",
+        "correct": false,
+        "reason": "It captures the improvement in Pay tap accuracy but omits the roughly 90% reduction in page jumpiness measured in lab tests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (about 6% of mobile checkout visits), the taller holiday banner can still cause a small jump. Marketing has been asked to limit its height.",
+        "correct": false,
+        "reason": "It captures the lingering jump and the request to limit banner height, but omits the specific 72 px cap and the banner’s late arrival."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the taller holiday banner can still cause a small jump",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the fix does (e.g. reserving space for the banner), so \"the taller holiday banner\" arrives unintroduced and Priya cannot tell why it would still cause a jump or why limiting its height helps.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkout button’s movement, its cause, the fix’s before/after test results, and the remaining slow-connection caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "Priya can understand why customers tapped the wrong button, what tomorrow's fix achieves, the improvement from 31 to 50 successful taps out of 50, and the remaining slow-connection caveat.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 103,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Since the brand refresh, the new font and the promo banner have been loading late and pushing the Pay button down just as people reach for it.",
+        "why": "Both shifted the Pay button, but the transcript attributes the wrong taps to the later promo banner insertion. The font swap caused an earlier shift and was not identified as a cause of the mis-taps."
+      }
+    ]
+  }
+}

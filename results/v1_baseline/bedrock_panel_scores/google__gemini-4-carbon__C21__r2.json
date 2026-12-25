@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C21__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug in Tuesday's iOS 7.12 app release, combined with slowness at the payment processor, caused timed-out checkouts to retry as brand-new charges.",
+        "correct": false,
+        "reason": "The answer explains why the app retried payments as new charges but omits the server’s failure to detect duplicates, which allowed both charges to go through."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server fix ships today to block duplicate charges immediately; iOS 7.12.1 is being submitted to Apple in parallel.",
+        "correct": false,
+        "reason": "The answer omits the same-cart, same-amount, 24-hour limit and app-version independence, and mentions iOS submission without stating that the corrected update follows app review."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "All 19 refunds are queued and will run as soon as Finance signs off today. Customers can be told the extra charge is being refunded now and will show on their statement in 5–10 business days.",
+        "correct": false,
+        "reason": "The gold says the fix does not issue refunds and a manual refund step awaits Finance approval, while the cold answer says refunds are queued and tells customers they are already being processed."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "The fix blocks repeat charges for the exact same cart and dollar amount for 24 hours, so rarely a customer who cancels and legitimately re-orders the same cart that day will see an \"already charged, contact support\" error.",
+        "correct": true,
+        "reason": "It captures the rare blocking of a legitimate same-cart, same-amount reorder within 24 hours and the support message, though it omits the exact rate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the double-charge issue, explains the cause in plain words (slow processor led to timed-out checkouts retrying as new charges), and states the fix, the 19 refunds with timing, and the 24-hour same-cart caveat without unexplained jargo",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the double-charge issue, explains the timeout-and-retry cause, gives the fixes and refund timing for all 19 customers, and explains the 24-hour duplicate-block caveat in terms Marcus can relay to customers.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "All 19 refunds are queued up and ready to run as soon as Finance signs off today.",
+        "why": "The transcript confirms only a dry run. No refunds were queued; someone must run the script manually after Finance signs off. The transcript does not say that Finance will sign off today."
+      },
+      {
+        "exact_quote": "You can tell affected customers we’re refunding the extra charge now",
+        "why": "This implies refunds are already underway, but they have not been initiated and still require Finance sign-off and manual execution."
+      }
+    ]
+  }
+}

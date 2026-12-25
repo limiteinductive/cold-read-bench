@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C07__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The startup code took a CPU copy of the master weights before adapter matrix A was randomly initialized, then restored that copy over the live weights, wiping A back to zero. B also starts at exactly zero, so with both matrices zero no gradient could flow and the adapters never changed. The apparent reward gain was noise.",
+        "correct": false,
+        "reason": "It correctly identifies the zero-weight restore and resulting lack of gradients, but omits why the sync checks looked healthy: they verified agreement, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Run a clean evaluation to check whether quality actually improved. The note states this as something still needed; the snapshot-after-initialization fix is already in place.",
+        "correct": false,
+        "reason": "The cold reader recommends evaluation instead of restarting from the base model with the snapshot fix and offloading enabled, without reusing the step-80 checkpoint or optimizer."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: no measured figures are given; the note only says A and B were both zero and the adapters never changed. Fixed run: A keeps its initial RMS of 0.00902, B grows to RMS 0.0013 by update 12, and outputs differ from the base model by up to 0.19 in logit terms.",
+        "correct": false,
+        "reason": "The cold reader captures movement by update 12 but incorrectly says the old run had no measured figures, omitting the zero weights after 80 steps and unchanged outputs on the 32-problem probe."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether quality actually improved. The results prove learning is occurring, not that the model got better; a clean evaluation is still needed.",
+        "correct": false,
+        "reason": "The cold reader discusses unverified model quality, while the gold answer says checkpoint recovery is unverified because no training update has been tested after reloading."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the project, defines the adapters and the A/B matrices, explains why zeroing both blocks gradient flow, and gives the fix, the post-fix numbers and a clear caveat; the brief mention of an \"apparent reward gain\" is inferable enough for an ML lea",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the fine-tune, defines the adapter matrices, explains how the pre-initialization restore blocked gradients and learning, and provides the fix, supporting measurements, and evaluation caveat in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the apparent reward gain was noise",
+        "why": "The transcript establishes that the peak came from a single rollout batch and that the questions varied across steps. It does not establish that the increase was noise."
+      },
+      {
+        "exact_quote": "B — which measures how much the adapter has actually learned — grows to RMS 0.0013 by update 12",
+        "why": "The reported RMS was for B on one inspected expert. It shows that those weights changed, not how much the adapter learned."
+      }
+    ]
+  }
+}

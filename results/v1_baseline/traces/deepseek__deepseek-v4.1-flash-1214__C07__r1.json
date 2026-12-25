@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C07__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Run-7c, the math tool-use run, wasn’t learning. A CPU-offload step restored the adapters from a master copy made before random initialization, wiping them to zero; because the paired adapter matrix starts at zero, gradients stayed zero. Green sync checks only showed rollout and trainer agreed, and the reward bump was batch noise. We now snapshot the master after initialization, keep offload on, and reran with the same seed. Before, adapter scale was 0 at first forward; now it’s .009. After 12 updates the second matrix is nonzero (.0013), and fixed-probe logits differ from base (max .19). That’s movement, not quality. Catch: restart from base rather than reusing the step-80 optimizer; checkpoint restore after an update is still untested.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1092,
+  "completion_tokens": 1675,
+  "latency_s": 5.54,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

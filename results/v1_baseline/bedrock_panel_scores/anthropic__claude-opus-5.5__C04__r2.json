@@ -1,0 +1,91 @@
+{
+  "key": "anthropic__claude-opus-5.5__C04__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The network blip moved the orders database to another data center. While it settled, the internal address directory briefly reported it as missing 31 times. The lookup caches remembered each \"doesn't exist\" answer for 5 minutes, so the errors kept getting extended.",
+        "correct": true,
+        "reason": "Both answers explain that repeated “database name not found” responses refreshed five-minute DNS cache entries, prolonging checkout failures beyond the brief network blip."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Lookup caches now remember \"missing\" for 5 seconds instead of 5 minutes, and the health check needs 3 failures in a row instead of 1. Each glitch now costs about 20 seconds of errors instead of up to several minutes.",
+        "correct": false,
+        "reason": "It captures the cache timeout and health-check changes but omits that both DNS layers were changed, why the restart failed, and the pending last-known-good fix, while adding an unsupported 20-second e"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "A 4-minute AWS network blip at 09:02 left checkout unable to find the orders database until 09:28, which was 22 minutes after the network recovered. The directory reported the database missing 31 times. The note gives no customer, order or revenue figures.",
+        "correct": false,
+        "reason": "It captures the outage and recovery timing but omits the roughly 50-fold spike in cached 'not found' responses (2,100/s versus 40/s) and misidentifies the 31 health-check flaps as missing-database rep"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow failover can still cause a checkout outage of about 20 seconds. That remains the case until the directory is changed to return the last known address, which is expected mid-January.",
+        "correct": true,
+        "reason": "Both answers say a slow failover can still interrupt checkout for about 20 seconds until the last-known-good address fix is in place."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the health check needs 3 failures in a row instead of 1",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces a health check or what it does in the problem description, so a cold reader cannot tell which health check this is or why requiring 3 failures helps.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note promptly explains the checkout database outage, how cached “missing” answers prolonged it, the fixes and before/after impact, and the remaining slow-failover caveat in self-contained language.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Hi Tomás, quick summary of INC-3307.",
+      "failing_quote_verified": true,
+      "reason": "The opening introduces an unexplained incident ID without identifying the checkout outage in the same sentence, and the later health-check change never explains what it checks or why three failures reduce outages.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

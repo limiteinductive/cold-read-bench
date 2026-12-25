@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C14__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "**Chloe — quick note on the billing-tier column rename before Q1 pricing.**\n\nThe obvious fix (rename the column in place) fails. Postgres does it instantly, but our servers take ~20 minutes to finish rolling out, and any older server still serving traffic errors out the moment the rename lands. We reproduced that on staging: checkout was broken for about 20 minutes.\n\nInstead we add the new column beside the old one, keep them mirrored automatically, then shift reads and writes gradually behind switches we can flip off. Backfilling 180M rows in small chunks keeps replica lag under 0.5s (limit 1.5s) and takes ~5 hours.\n\nCatch: both columns coexist for at least three days after launch. Rollback is one switch flip, no data repair.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1530,
+  "completion_tokens": 2384,
+  "latency_s": 4.91,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

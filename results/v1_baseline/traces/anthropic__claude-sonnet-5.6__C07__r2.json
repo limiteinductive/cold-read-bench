@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C07__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Maya, our math tool-use training run (run-7c, on a mixture-of-experts model) never actually learned anything through 80 steps. We train only small add-on weights, called adapters. A memory-saving feature copied them to CPU before they were initialized, then restored those zeros over the initialized values. With both halves zero, they couldn't update. The apparent reward rise, .31 to .38, came from one batch of questions.\n\nWe now take that copy after initialization, keeping the memory saving on. Previously, the trained model's outputs exactly matched the original's on 32 fixed problems. After 12 updates with the fix, they differ (maximum raw-score difference 0.19).\n\nThe catch: this shows learning machinery is moving, not that answers improved. We must restart from the original model, and resuming from a saved checkpoint remains untested.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

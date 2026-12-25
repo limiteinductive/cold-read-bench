@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C20__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Priya — the checkout jumps appear to come from the new brand font loading and the promo banner popping in late, moving Pay just as customers tap it. That could explain the accidental Apply Coupon taps. Tomorrow’s fix keeps both the font and banner, but reserves their space upfront and stops the card logos from moving things around. We expect a much steadier checkout and fewer wrong taps, though the improvement still needs verification. One remaining catch: on slow connections, taller holiday banners could still cause a small jump. We’ll ask Marketing to cap their height.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C19__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Dana — quick update on the \"similar tickets\" complaints.\n\nWhat was wrong: our new ticket import stopped cleaning up long tickets, so email headers, quoted reply chains and legal footers were being indexed as if they were the problem description. On long tickets that junk was most of the text, so the search matched tickets on shared boilerplate instead of the actual issue. Short tickets were fine.\n\nWhat changes Monday: we're turning on a cleanup step that removes that boilerplate, and we're rebuilding the search index over the weekend. Long tickets should start surfacing genuinely related tickets again.\n\nWhat we're not doing yet: adding a second-pass relevance model. It helps, but needs hardware we don't have budgeted yet.\n\nOne thing to watch: a small number of tickets where a customer pasted a stack trace may have that pasted text partly removed. If an agent sees a ticket that looks truncated, have them flag it to us.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1037,
+  "completion_tokens": 421,
+  "latency_s": 1.84,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

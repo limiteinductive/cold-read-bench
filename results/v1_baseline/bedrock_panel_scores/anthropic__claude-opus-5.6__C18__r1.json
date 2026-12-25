@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C18__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each of the 24 edge servers reserves small blocks of a customer's allowance and counts locally instead of waiting on the central database for every request. Customers with small limits stay on the exact central check because an early version let one through at 12 times its limit.",
+        "correct": true,
+        "reason": "It captures the core mechanism of reserving small batches and counting requests locally, and explains that small tenants retain per-request central checks because batching caused a 12× overshoot."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It is not live yet. It will first be measured in production for 24 hours without enforcing it, then rolled out gradually over 48 hours if overshoot stays within 10%. It can be switched off without a restart.",
+        "correct": false,
+        "reason": "It captures the shadow period, threshold, and rollout duration, but omits the 10%/50%/100% stages and does not say that a live config change instantly restores the old per-request check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests at peak traffic, the delay added to 99% of requests fell from up to 3.8 ms to about 0.2 ms, and central database CPU fell from 84% (yesterday's peak) to about 11%.",
+        "correct": false,
+        "reason": "The answer captures the approximate p99 latency and CPU improvements but omits the 94% drop in central Redis operations, from 180k to 10.8k per second."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes, customers can briefly exceed their limits, by up to 8.5% in testing. Rollout proceeds only if overshoot stays within 10%. Customers with small limits stay on the exact central check.",
+        "correct": true,
+        "reason": "Both answers say tenants can briefly exceed their limits by about 8.5%, which is the key quantitative point."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames rate limiting in plain words, explains the central-database bottleneck and the local-counting fix, and gives before/after numbers, the overshoot caveat and the rollout plan without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces rate limiting in plain language, explains the local-counting fix and overshoot trade-off, provides clear before/after metrics and caveats, and outlines the rollout and disable option.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 159,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "key": "openai__gpt-6.3-astra__C07__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A memory-saving feature overwrote the adapters' random initialization with zeros, leaving them unable to learn. The note does not describe any healthy-looking checks.",
+        "correct": false,
+        "reason": "The answer captures why zeroing the adapters prevented learning, but omits that the green sync checks verified agreement between components, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart training from the base model rather than reusing the step-80 checkpoint.",
+        "correct": false,
+        "reason": "The answer captures the restart decision but omits the initialization snapshot fix and the requirement to keep offloading enabled."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: after 80 updates, predictions were identical to the base model's on 32 fixed problems, and the reward rise from 31% to 38% was consistent with batch variation. Fixed run: in a 12-update test, the adapters started learning and prediction scores changed by up to 0.19.",
+        "correct": false,
+        "reason": "The answer omits that every adapter weight was exactly zero after 80 steps and substitutes an unsupported 0.19 score change for the finding that the fixed run’s probe outputs differed from the base mo"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The main outstanding check is whether training continues correctly after restoring a checkpoint. The 12-update test also does not show that math accuracy has improved.",
+        "correct": true,
+        "reason": "The answer captures the key point that continued training after restoring a checkpoint remains unverified; the math accuracy comment does not contradict it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A memory-saving feature overwrote the adapters",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the adapters\" and an unnamed \"memory-saving feature\" without ever saying what they are or that the run trains adapters on a frozen base model, so a cold reader cannot follow why zeroing them stops learning.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A memory-saving feature overwrote the adapters’ random initialization with zeros, leaving them unable to learn.",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain what the run-specific adapters are or why zero-initializing them prevents learning, leaving its central mechanism dependent on missing context.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "without increasing GPU memory requirements",
+        "why": "The transcript says the fix kept CPU offload enabled, but it does not establish that GPU memory requirements stayed the same."
+      }
+    ]
+  }
+}

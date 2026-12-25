@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C19__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana, quick update on the \"similar tickets\" problem your agents flagged.\n\n**What broke:** A recent change stopped us from cleaning up long tickets before matching. Email signatures, legal footers and old reply chains were left in, so long tickets were matching each other on shared boilerplate instead of the actual problem.\n\n**What changes Monday:** We've restored the cleanup and are reprocessing all tickets this weekend. Suggestions for long tickets should be back to their earlier quality.\n\n**What we're not doing yet:** A further upgrade that would improve results more, but it's currently too slow. We're pricing it for next quarter.\n\n**One thing to watch:** If a customer pastes an error log, it can occasionally get stripped out. Please flag any you spot; a fix is in progress.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1447,
+  "completion_tokens": 351,
+  "latency_s": 4.41,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

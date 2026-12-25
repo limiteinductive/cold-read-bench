@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C04__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Tomás—quick update on this morning's checkout outage (INC-3307). A 4-minute AWS network blip triggered a clean database failover, yet checkout couldn't find the database for 22 minutes after the network recovered. While the database stabilized, 31 brief health-check hiccups caused our internal directory to temporarily report the database as nonexistent. Our lookup layers then remembered that \"not found\" error for 5 minutes at a time, turning tiny blips into a long outage.\n\nWe've cut that error memory from 5 minutes to 5 seconds and now require 3 failed health checks instead of 1 before removing the database.\n\nOne catch: until a mid-January update returns the last-known address instead of \"not found,\" a slow failover can still cause a ~20-second blackout—down from 22 minutes, not yet zero.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1622,
+  "completion_tokens": 3695,
+  "latency_s": 39.04,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

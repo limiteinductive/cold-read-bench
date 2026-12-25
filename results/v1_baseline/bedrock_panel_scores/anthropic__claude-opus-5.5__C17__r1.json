@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C17__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Runaway plugins are stopped in under 2 ms without affecting other customers. The note does not state the mechanism behind this.",
+        "correct": false,
+        "reason": "The answer omits the WebAssembly sandbox and its CPU and memory limits, and the under-2-ms stopping time is not supported by the gold answer."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lighter sandbox that runs webhook plugins directly inside the service, replacing containers. Everyone except 4 enterprise customers moves over in stages across 10 days. Rollback is by one switch.",
+        "correct": false,
+        "reason": "The answer captures the staged migration and switch-based rollback but omits the 10%, 50%, and 100% rollout waves and does not state that rollback can be global or per tenant and returns traffic to th"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Startup dropped from 1.4 seconds to about 0.12 seconds, and memory per plugin fell from about 92 MB to 4 MB. Throughput stays within 8% of today. The old containers also cost roughly $18k/month in spare containers kept running to hide the startup delay.",
+        "correct": false,
+        "reason": "The performance figures are roughly equivalent, but the answer only states the old warm pool’s cost and omits that the new runtime allows most of it to be eliminated."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from 4 enterprise customers that use add-ons the new sandbox can't run. They stay on a small container pool until a Q3 migration.",
+        "correct": false,
+        "reason": "It preserves the four-tenant count and temporary pool arrangement, but omits the native C extension dependency and substitutes a Q3 migration for the legacy Docker pool’s Q3 retirement."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the topic (webhook plugins), explains why slow container startup costs $18k/month, describes the lighter sandbox in plain words with clear before/after numbers, and states the enterprise-customer caveat and rollout plan without unexpl",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin startup and cost problem, explains the lighter in-service sandbox and its before/after results, and states the unsupported-add-on caveat and rollout plan without requiring insider knowledge.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "until a Q3 migration",
+        "why": "The transcript sets Q3 as the deprecation milestone for the legacy container runtime. It says the affected tenants will receive migration guides, but does not schedule their migration for Q3."
+      }
+    ]
+  }
+}

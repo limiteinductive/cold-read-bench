@@ -1,0 +1,94 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C12__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A text-processing update made the automated judge read past the end of answers, which skewed which responses it preferred (it chose concise answers far less often). The note gives no further detail on the mechanism.",
+        "correct": false,
+        "reason": "The answer gets the direction of the preference shift right but omits the key mechanism: the tokenizer made padding indistinguishable from the end-of-answer token, so the scorer used the last padding "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The training answers must be rescored, the model retrained, and the model reevaluated, including human checks. Until then it is being held back from human review.",
+        "correct": false,
+        "reason": "It omits the key fix to where the scorer reads the answer and confuses holding back promotion with holding back human review."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Across 200 comparisons, human reviewers chose the concise answer 164 times. The judge chose concise 58 times with the bug and 151 times with the fix, matching its earlier behavior. The reported 68.1% win rate over the previous model is considered unreliable.",
+        "correct": false,
+        "reason": "The cold answer captures the 58-to-151 restoration but calls the 68.1% win rate unreliable without stating the key distinction that it came from the faulty scorer, not human judgments of correctness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The model's true performance is not yet known. The team also still has to decide how to handle answers cut off by the length limit, which the fix currently rejects.",
+        "correct": true,
+        "reason": "Both answers say that length-truncated responses are currently excluded and that the team has not decided how to handle them."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "answers cut off by the length limit, which the fix currently rejects",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the fix actually does or why reading past the end of answers turned the judge against concise ones, so a cold reader cannot tell why the fix would reject answers cut off by a length limit that is itself never introduced.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the unreliable model result, explains the judging bug and its training impact, provides understandable before/after validation numbers, and states the remaining performance and truncated-answer caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly connects the judge's reading error to unreliable model performance, quantifies the fix against human preferences, and explains the remaining uncertainty and length-limit caveat without requiring pipeline knowledge.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we're holding the new model back from human review",
+        "why": "The transcript recommends setting aside the 68.1% result and rerunning evaluation with a human check. It does not document a decision to withhold the checkpoint from human review."
+      },
+      {
+        "exact_quote": "answers cut off by the length limit, which the fix currently rejects",
+        "why": "The audit excluded all length-truncated answers. The new assertion rejects a truncated answer only if it lacks an end-of-answer token, not simply because it was truncated."
+      }
+    ]
+  }
+}

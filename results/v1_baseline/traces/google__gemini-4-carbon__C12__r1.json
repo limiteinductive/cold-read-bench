@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C12__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Tessa, we’re holding the new model from human review after catching a scoring bug. A recent update made our automated judge mistake empty padding for the end of an answer. Shorter answers had more padding, hurting their scores and making the judge favor wordy boilerplate—corrupting training labels and inflating the automated win rate to 68.1%.\n\nOn 200 benchmark prompts where humans preferred concise answers 164 times, the bugged judge picked concise just 58 times. Fixing it to read each answer’s true end restored this to 151, matching our prior baseline exactly. Keeping the existing judge weights, we’re scrapping this model, rescoring our training data, retraining, and re-evaluating. One catch: the fix rejects answers cut off by length limits, so we still need a rule for truncated outputs.",
+  "finish_reason": "STOP",
+  "error": ""
+}

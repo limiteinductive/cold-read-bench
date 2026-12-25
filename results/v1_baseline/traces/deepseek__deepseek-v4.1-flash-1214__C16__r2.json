@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C16__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hannah — quick update on the 600–900 ms wake-up freezes. They weren’t caused by search reindexing. The real culprit was database cleanup running during big syncs and blocking the UI.\n\nWe’ve changed it to run in the background and raised the cleanup threshold. In benchmarks, worst-case UI stalls dropped from ~740 ms to ~14 ms. The tradeoff: after an unclean crash, startup recovery can take up to ~1.45 s instead of ~180 ms; normal restarts are unchanged.\n\nOne caveat: a long-lived search view can delay cleanup and grow the database file. We cap that at 128 MB and force cleanup if needed. Rolling out gradually to beta first, watching stall and recovery metrics.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1336,
+  "completion_tokens": 926,
+  "latency_s": 2.84,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

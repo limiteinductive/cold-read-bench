@@ -1,0 +1,90 @@
+{
+  "key": "openai__gpt-6.3-astra__C13__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Unusually wide datasets can exhaust the system's open-file limit. The proposed fix automatically switches those queries to a slightly more memory-intensive but safer reading method; this is estimated to affect about 4% of traffic.",
+        "correct": false,
+        "reason": "It captures open-file exhaustion and the automatic fallback, but omits both the per-column-per-partition handles that caused the failure and the fix that shares those handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader for large billing exports that avoids unnecessary data copying. It is planned as a gradual rollout starting at 10%, with monitoring and a quick rollback option if issues arise; the specific rollback mechanism is not stated.",
+        "correct": false,
+        "reason": "It substitutes billing exports for analytics batch scans, omits the 48-hour hold and 50% and 100% rollout stages, and misses that turning off the feature flag rolls back instantly without restarts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Preliminary figures, still pending verification: memory drops from 4.76 GB to 1.4 GB on a 50-million-row export, and scan time improves from 18.4 to 11.2 seconds, about 39% faster.",
+        "correct": false,
+        "reason": "The cold reader labels the figures preliminary and pending verification, so it does not state the result with the certainty required by the rubric."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Unusually wide datasets can exhaust the open-file limit, so those queries (around 4% of traffic, estimated) are switched to a safer reading method that uses slightly more memory.",
+        "correct": false,
+        "reason": "It captures the roughly 4% fallback rate and higher memory use, but omits that the fallback peaks at about 1.9 GiB under four concurrent wide scans, still far below the old 4.76 GiB."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "unusually wide datasets can exhaust the system’s open-file limit",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why the new reader involves open files or what makes a dataset \"wide\", so Liam cannot tell why the caveat arises from a change described only as avoiding data copying.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "unusually wide datasets can exhaust the system’s open-file limit",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why wide datasets make the reader open enough files to hit that limit, leaving the caveat and why the fallback reading method is safer unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Preliminary figures, still pending verification",
+        "why": "The transcript reports these figures as measured staging benchmark results and does not say verification is pending."
+      },
+      {
+        "exact_quote": "our 4 GB memory limit",
+        "why": "The transcript specifies a 4 GiB limit, not 4 GB. Those units represent different byte counts."
+      },
+      {
+        "exact_quote": "memory usage drops from 4.76 GB to 1.4 GB",
+        "why": "Both benchmark values are in GiB. Relabeling them as GB without converting the numbers understates the measured memory usage."
+      }
+    ]
+  }
+}

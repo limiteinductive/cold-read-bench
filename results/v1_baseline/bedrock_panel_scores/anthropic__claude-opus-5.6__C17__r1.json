@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C17__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It runs plugins with strict limits so one customer's runaway code can't affect others. The note does not say what those limits are.",
+        "correct": false,
+        "reason": "The answer gives the isolation goal but omits the WebAssembly sandbox and the hard CPU and memory caps that trigger clean termination."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new, lighter way to run customer webhook plugins. It is not live yet. The plan is a staged rollout over 10 days, with a switch back to the old system as the rollback.",
+        "correct": false,
+        "reason": "It captures the 10-day staged rollout and a return to the old system, but omits the roughly 94% tenant scope, the 10%/50%/100% waves, and the global or per-tenant flag rollback to the old Docker pool "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, slow-end startup fell from 1.44 seconds to 0.12 seconds, and memory per plugin fell from 92 MB to about 4 MB. Peak throughput is about 8% lower.",
+        "correct": false,
+        "reason": "It captures the approximate startup and memory gains but omits that most of the $18,000-per-month warm pool can be removed and states a throughput direction the gold answer does not specify."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins used by four enterprise customers won't run on the new system; the note does not say which plugins or why. They stay on the old system while the team helps them migrate, so only most of the $18k a month is saved for now.",
+        "correct": false,
+        "reason": "The answer preserves that four customers remain on the old system but omits the native C extension dependency and the legacy Docker pool’s planned Q3 retirement."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front what webhook plugins are, links the slow container startup to the $18k spent on spares, and gives the fix, before/after numbers, rollout plan, and enterprise-customer caveat in plain language with no unexplained jargon or insider referen",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the plugin system, connects slow container startup to the cost of keeping spares running, and provides understandable before/after results, tradeoffs, rollout plans, and compatibility caveats without insider referents.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Peak throughput is about 8% lower.",
+        "why": "The benchmark measured steady-state throughput, not peak throughput. The roughly 8% decrease is supported only for steady-state throughput."
+      }
+    ]
+  }
+}

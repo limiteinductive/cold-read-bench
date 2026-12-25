@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C20__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Priya, we found why people were tapping Pay and hitting Apply Coupon. Since the rebrand, the new font and the promo banner have been loading late and pushing the Pay button down just as people reach for it.\n\nA fix ships tomorrow that keeps both but stops nearly all the movement. In our test of tapping Pay while the page loads, the tap landed correctly 50 out of 50 times, up from 31.\n\nOne catch: on very slow connections (about 6% of mobile checkout visits), a taller holiday banner can still cause a small jump. We've asked marketing to cap its height.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

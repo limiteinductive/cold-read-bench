@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C18__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each proxy borrows a chunk of quota locally instead of consulting Redis on every request. Small free-tier tenants (under 600 requests per minute) are excluded because every proxy borrows quota at once, which could over-admit them up to 12x; they keep the old direct-to-Redis path.",
+        "correct": true,
+        "reason": "It captures the core mechanism of leasing quota locally to avoid per-request Redis calls and explains that tenants under 600 requests per minute retain the old check because leases across proxies can "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shadow mode for 24 hours to verify real-world behavior, then gradual enforcement, with instant rollback if over-admission exceeds 10%. The note does not state how the rollback is performed.",
+        "correct": false,
+        "reason": "The answer omits the 10% → 50% → 100% ramp over 48 hours and the live config rollback to the old per-request check, and misstates the 10% shadow-mode threshold as a rollback trigger."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests at peak traffic, Redis CPU dropped from 84% to 11% and added delay dropped from 3.8 ms to under 0.2 ms per request.",
+        "correct": false,
+        "reason": "The answer captures the CPU and approximate latency reductions but omits the 94% drop in Redis operations and does not identify the latency figure as p99."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Small free-tier tenants (under 600 requests per minute) could be over-admitted up to 12x under the new scheme, so they stay on the old path. The expected over-admission for other tenants is not stated; the note only says rollback triggers if over-admission exceeds 10%.",
+        "correct": false,
+        "reason": "The cold reader omits the 8.5% worst-case over-admission across all 24 proxies and the rejection of the larger batch setting that allowed up to 34%, citing a separate free-tier case and a rollback thr"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (per-request rate-limit checks overloading Redis), explains the fix, before/after numbers, why small tenants are over-admitted, and the rollout plan in plain words, with no unexplained flags, IDs, or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the rate-limiting bottleneck, explains how local quota reduces Redis load and why low-traffic tenants risk over-admission, and provides self-contained before/after metrics, caveats, and rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "adding 3.8 ms delay to every request",
+        "why": "The 3.8 ms figure is added p99 latency, not a fixed delay incurred by every request."
+      },
+      {
+        "exact_quote": "added delay down from 3.8 ms to under 0.2 ms per request",
+        "why": "Both figures describe added p99 latency. The load test did not establish that every request incurred less than 0.2 ms of added delay."
+      },
+      {
+        "exact_quote": "small free-tier tenants (under 600 requests per minute) could be over-admitted up to 12x",
+        "why": "The transcript reports roughly 12x over-admission in one test of a tenant limited to 20 requests per minute. It does not establish 12x as an upper bound for tenants below 600 requests per minute."
+      },
+      {
+        "exact_quote": "instant rollback if over-admission exceeds 10%",
+        "why": "The 10% threshold is a condition for starting enforcement after shadow mode. The transcript describes an instant rollback mechanism but does not specify exceeding 10% as its trigger."
+      }
+    ]
+  }
+}

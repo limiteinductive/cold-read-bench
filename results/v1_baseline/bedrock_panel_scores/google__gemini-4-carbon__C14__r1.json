@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C14__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A direct 3 AM rename tested in staging broke checkout for about 20 minutes. Servers still draining during a deploy kept querying the old column name, and an unthrottled data copy lagged checkout reads.",
+        "correct": true,
+        "reason": "Both answers identify the key reason a direct rename fails: for about 20 minutes during deployment, old servers still query the old column name."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Add the new column (`billing_plan_code`) alongside the old one (`acct_tier`), keep both automatically synced in real time, and copy existing accounts in the background. Reads and writes then shift gradually behind feature flags, which give instant rollback. The rollout takes 24 hours, followed by a 72-hour safety soak, so both columns coexist for about 4 days before final cleanup.",
+        "correct": false,
+        "reason": "The cold answer substitutes a 24-hour rollout for the specified sequence of deploying, waiting at least 20 minutes, switching writes, waiting another 20 minutes, and switching reads."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The background copy is paced to take 5.2 hours instead of 1.9 hours. This cut database read delay from 4.8 seconds to under 0.4 seconds, well under the 1.5-second checkout limit, and reduced checkout downtime from 20 minutes to zero.",
+        "correct": false,
+        "reason": "The copy times match, but the answer confuses replica lag with read latency and adds an unsupported claim that checkout downtime fell from 20 minutes to zero."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not explicitly say what must not be rushed. The closest it gives is the background copy: paced at 5.2 hours it keeps read delay under 0.4 seconds, whereas the 1.9-hour pace caused a 4.8-second delay, above the 1.5-second checkout limit. It also lists 20-minute deploy-drain pauses (draining servers still query the old column), a 24-hour rollout and a 72-hour safety soak before cleanup, without saying these cannot be shortened.",
+        "correct": false,
+        "reason": "It mentions the 20-minute drain and 72-hour soak but treats them as optional timings rather than required waits that prevent old-server failures or stale writes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front what is being renamed and why now, explains in plain words why the direct rename broke checkout, describes the safer approach without unexplained jargon, anchors the before/after numbers to the 1.5-second checkout limit, and states the ~",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the account-column rename, explains both causes of the checkout outage, describes the safer rollout in plain terms, provides self-contained before/after metrics, and clearly states the roughly four-day dual-column caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 150,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "an unthrottled data copy lagged checkout reads",
+        "why": "The faster backfill was still throttled: it copied 25,000 rows per transaction and paused 10 ms between batches. The transcript does not report an unthrottled run."
+      },
+      {
+        "exact_quote": "reducing checkout downtime from 20 minutes to zero",
+        "why": "The nearly 20 minutes of staging checkout downtime came from the direct rename, not the faster backfill. Slowing the backfill reduced replica lag, and the transcript does not report a measured zero-downtime outcome."
+      }
+    ]
+  }
+}

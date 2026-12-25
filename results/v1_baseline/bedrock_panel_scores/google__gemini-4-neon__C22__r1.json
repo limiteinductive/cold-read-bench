@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-neon__C22__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At midnight UTC on Dec 1, the month-end batch of ~310k invoices went into the same processing line as live upgrades, so upgrades backed up behind the invoices. The note ties the ~45-minute figure to the AR dashboard lag; it does not give a specific duration for the upgrade delay.",
+        "correct": false,
+        "reason": "It identifies the shared queue and invoice backlog but contradicts the premise by attributing the 45-minute figure to dashboard lag and denying a stated upgrade-delay duration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "By Dec 28, upgrades and plan changes move to their own dedicated fast lane, separate from the invoice batch.",
+        "correct": false,
+        "reason": "The answer captures the Dec 28 fast-lane cutover but omits cancellations and the decision to defer invoice auto-scaling to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Upgrades will unlock in seconds.",
+        "correct": true,
+        "reason": "The answer captures the key post-change timescale of seconds, consistent with the roughly six-second delay observed in the replay."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Upgrades will unlock in seconds, but invoice processing and the AR dashboard will still lag up to an hour after midnight UTC while the batch clears. A Q1 follow-up is planned to speed that up.",
+        "correct": true,
+        "reason": "It preserves the core expectation that invoice processing and the receivables dashboard may lag by up to an hour at the Jan 1 close, though it omits the invoice-paid emails."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 billing lag up front, explains in plain words that invoices and upgrades shared one processing line, and states the separate-lane fix, the numbers and the Jan 1 caveat without unexplained jargon or referents.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing incident, explains how the shared invoice backlog delayed upgrades and the AR dashboard, and states the fix, expected January timings, and remaining limitation in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "No revenue or data was lost.",
+        "why": "The transcript confirms that no events were dropped, but it does not establish whether the upgrade delays caused any revenue loss."
+      }
+    ]
+  }
+}

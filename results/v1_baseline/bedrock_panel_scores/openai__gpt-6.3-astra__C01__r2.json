@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C01__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug made the messaging system mistake new invoices for duplicates and silently discard them, while producers still received successful acknowledgments.",
+        "correct": true,
+        "reason": "It captures the key mechanism: genuine invoice events were misclassified as duplicates, acknowledged as successful, and silently discarded."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A configuration setting change stopped the loss, bringing the duplicate detection rate on an affected partition from 41% back to 0.2%. A permanent fix was also deployed to the core US and European clusters.",
+        "correct": false,
+        "reason": "The answer says a configuration change stopped the loss and a fix shipped, but omits both the restored 5-minute idle override and the broker patch that sizes the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Roughly 8% of invoice creation events were not reaching consumers since Tuesday's release. On an affected partition the duplicate detection rate was 41%, against a normal level of about 0.2%.",
+        "correct": true,
+        "reason": "It gives the same affected-partition comparison of 41% duplicates versus about 0.2% normally, and the separate 8% figure does not contradict that comparison."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two risks remain. billing-events is still on the affected version under a change freeze until January 6, so it relies on the temporary fix. It is also still unverified how many historical events were missed and whether they can be recovered without processing invoices twice.",
+        "correct": false,
+        "reason": "It omits that a broker restart clears the live override and that a duplicate-rate alert is the only guard, while replacing the confirmed need to deduplicate replayed events with uncertainty about reco"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "billing-events is still running the affected version",
+      "failing_quote_verified": true,
+      "reason": "\"billing-events\" is an internal name dropped without saying what it is, and the note never explains why new invoices were mistaken for duplicates or what the unnamed \"configuration setting\" changed, leaving Alex with jargon like \"partition\" and no causal link ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "billing-events is still running the affected version under its change freeze until January 6",
+      "failing_quote_verified": true,
+      "reason": "The note never identifies what billing-events is or how it relates to the core clusters, leaving a key remaining risk tied to an unexplained internal referent.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

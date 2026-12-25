@@ -1,0 +1,104 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C04__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The failed database address lookup was remembered by the cluster's lookup system for five minutes at a time. Health checks kept briefly failing, and each blip re-remembered the failure, so checkout couldn't find the database for ~25 minutes even after the network recovered.",
+        "correct": true,
+        "reason": "It captures the core mechanism: repeated health-check failures refreshed the five-minute cached negative database lookup, preventing checkout from finding the database for roughly 25 minutes."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The memory window for failed lookups was cut from 5 minutes to 5 seconds, and health checks were made less twitchy. A permanent fix that keeps serving the last known good address is in review, expected mid-January.",
+        "correct": false,
+        "reason": "It captures the cache timing and pending fix but omits that the timing changed in both DNS layers, that health checks now require three failures instead of one, and that the second cache made the rest"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkouts couldn't find the database for ~25 minutes. The note gives no figures for failed orders, affected customers or revenue.",
+        "correct": false,
+        "reason": "The roughly 25-minute checkout outage captures the overall duration but omits the four-minute network blip, the 22-minute recovery lag, the 31 health-check flaps, and the roughly 50-fold spike in cach"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A repeat blip should cause ~20 seconds of errors instead of about half an hour, but a slow failover can still cause a short outage until the permanent fix lands.",
+        "correct": true,
+        "reason": "Both answers say a repeat failover can still briefly disrupt checkout until the fix lands, with interruptions lasting roughly 20 seconds per flap rather than many minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Health checks briefly failed over and over, so each blip re-remembered the failure",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the health checks check or why their failing makes the database address lookup fail again, and the closing caveat about \"a slow failover\" refers to a failover that was never introduced.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the checkout database-lookup incident and its prolongation in plain language, then clearly states the fix, before/after impact, permanent-fix timeline, and remaining outage risk.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tomás — quick summary of INC-3307.",
+      "failing_quote_verified": true,
+      "reason": "The opening gives an unexplained incident ID, and the note never explains why failed health checks renewed the five-minute lookup failure or what a slow failover means.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "so each blip re-remembered the failure",
+        "why": "Each health-check flap could refresh the cached failure if a lookup received a negative answer during that flap. The transcript does not establish that every flap refreshed it."
+      },
+      {
+        "exact_quote": "checkouts couldn't find the database for ~25 minutes even after the network recovered",
+        "why": "The network recovered at 09:06 and lookup failures lasted until about 09:28, roughly 22 minutes after recovery. The roughly 25-minute duration runs from the 09:03 failover, not from network recovery."
+      },
+      {
+        "exact_quote": "a repeat blip should cause ~20 seconds of errors instead of half an hour",
+        "why": "The transcript estimates roughly 20 seconds of lookup failures per health-check flap with the shorter cache settings, compared with up to roughly 5–10 minutes per flap before. The near-half-hour incident involved repeate"
+      }
+    ]
+  }
+}

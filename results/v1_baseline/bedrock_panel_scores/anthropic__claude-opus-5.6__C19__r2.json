@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C19__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change stopped removing email headers, quoted replies and legal footers, so the search matched tickets on that boilerplate instead of the customer's actual problem.",
+        "correct": true,
+        "reason": "Both answers say that a change left email boilerplate in tickets, causing matches based on that boilerplate rather than the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: a fix, with all 1.9 million tickets refreshed this weekend so long tickets show relevant matches again from Monday. Deferred: an extra step that improves results further but is too slow for now; it will be revisited next quarter.",
+        "correct": false,
+        "reason": "It captures the rollout and deferral timing but omits the key mechanisms: the fix strips boilerplate, and the deferred step re-ranks results."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Long tickets should bring up relevant matches again, about as good as before the pilot. No specific figure is given.",
+        "correct": false,
+        "reason": "It describes recovery for long tickets but omits the key result that overall test-set search quality returned to near the pre-regression production level."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets where a customer pastes in a long error log: it may occasionally be mistaken for a quoted reply and ignored. If matches look off on one of those, send the ticket number to the note's author.",
+        "correct": true,
+        "reason": "Both answers tell agents to report tickets where a pasted error log appears to have been ignored because it was mistaken for a quoted reply."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "about as good as before the pilot",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the pilot\" without ever saying what pilot it is or how it relates to the \"recent change\", so Dana cannot tell what baseline the results are returning to.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "about as good as before the pilot",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the pilot was, so its quality baseline is an unintroduced insider reference for a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

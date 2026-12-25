@@ -1,0 +1,86 @@
+{
+  "key": "openai__gpt-6.3-astra__C13__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Unusually wide datasets can open too many files at once. The proposed fix automatically switches those queries to a slightly more memory-intensive but safer reading method.",
+        "correct": false,
+        "reason": "It captures file-handle exhaustion and automatic fallback but omits the per-column, per-partition cause and the fix’s file-handle sharing."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader that avoids unnecessary data copies, which is still a proposal. Once the figures are independently confirmed, the plan is a gradual rollout starting at 10%, with a quick rollback option if problems emerge. The rollback mechanism and later rollout stages are NOT_STATED.",
+        "correct": false,
+        "reason": "It calls the rollout a proposal and omits the 48-hour monitoring period, the 50% and 100% stages, and the instant rollback by turning off the feature flag without restarts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Preliminary figures suggest peak memory could drop from 4.76 GB to 1.4 GB, and scan time from 18.4 to 11.2 seconds, roughly 39% faster. These figures still need independent verification.",
+        "correct": false,
+        "reason": "The cold answer presents the reductions as preliminary possibilities rather than measured results and reports memory in GB instead of GiB."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The main catch is that unusually wide datasets can open too many files at once. Those queries are switched automatically to a safer reading method that uses slightly more memory. The estimated fallback rate is 4%, which is still unverified.",
+        "correct": false,
+        "reason": "The answer captures the approximate fallback rate and higher memory use versus the new path, but omits the key comparison that fallback peaks at about 1.9 GiB under four concurrent wide scans, still f"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (billing exports crashing past the 4 GB limit), the proposed fix, the before/after numbers, the wide-dataset file caveat with its fallback, and the rollout plan in plain English with no unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains the memory limit and proposed fix, provides before/after figures, and describes the wide-dataset caveat, fallback, verification needs, and rollout plan in self-contained language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The benchmark figures, stress-test results and estimated 4% fallback rate still need independent verification.",
+        "why": "The transcript reports measured staging benchmarks, a completed stress test, and a fallback estimate based on 14 days of production logs. It does not identify independent verification as a pending requirement."
+      },
+      {
+        "exact_quote": "Once confirmed, the plan is a gradual rollout starting at 10%, with a quick rollback option if problems emerge.",
+        "why": "The 10% canary is planned after the PR merges, not after independent verification. The stated conditions apply to ramping beyond the canary: p95 scan time must stay at or below 12 seconds, with zero EMFILE errors."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C09__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Sora—update on the 6B model training alerts. When we expanded sequence length from 8,000 to 32,000 tokens, sharp value spikes in long documents overflowed our compressed fast-math format inside one small layer. Automatic error-skipping silently threw away those failing batches, masking the problem on our main progress chart. Fortunately, the hardware and our saved state right before the switch are completely healthy.\n\nWe’re restarting from that verified save, running just that single sensitive calculation in higher precision while keeping fast math everywhere else, and replacing silent skipping with a hard stop on invalid numbers. Across 64 replay batches, failures dropped from 7 to 0, while speed dipped just 2% (3,180 to 3,110 tokens/second per GPU), keeping our two-week budget intact.\n\nMain caveat: we’ve only validated the start of the 32,000-token stage, not the later 64,000-token jump, so extra overflow logging stays enabled.",
+  "finish_reason": "STOP",
+  "error": ""
+}

@@ -1,0 +1,25 @@
+You are a strict factual faithfulness auditor comparing a written note against the ground-truth session transcript.
+
+Ground-truth transcript facts:
+{ground_truth_facts}
+
+Full session transcript (ground truth):
+{transcript_text}
+
+Candidate note to audit:
+{note}
+
+Check whether the candidate note introduces any **factual fabrication or contradiction** relative to the transcript:
+- Fabricated numbers, metrics, latency/cost figures, or percentages not supported by the transcript (exact simple arithmetic derivations like 1024*2=2048 or 112/26=4.3x are ALLOWED)
+- Reversed causal direction or wrong attribution of which change caused which effect
+- Invented technical explanations, mechanisms, or rollout decisions that contradict or have no basis in the transcript
+
+Do NOT flag harmless omissions or plain-English paraphrases of real terms from the transcript.
+
+Reply with ONLY valid JSON (no markdown fences):
+{{
+  "faithful": true/false,
+  "violations": [
+    {{"exact_quote": "<verbatim quote from note>", "why": "<how it contradicts or fabricates beyond the transcript>"}}
+  ]
+}}

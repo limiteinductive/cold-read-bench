@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C24__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Sam — quick heads-up on yesterday's search outage. For about 38 minutes some searches returned incomplete results with no error shown, so customers could've seen a partial catalog and assumed items were out of stock.\n\nWe're shipping a safety switch this sprint: when search results might be incomplete, the API will either serve a cached copy marked `stale: true` with an `as_of` timestamp, or return an error with `Retry-After`.\n\nWhat you need to build on the results page:\n1. If `stale: true`, show a banner like \"Results may be out of date\" using `as_of`.\n2. On the error, show a \"try again shortly\" state instead of an empty page.\n\nCatch: cached data can be up to an hour old, deep pages (beyond ~5) will error, and rare queries will error rather than show partial results. Backend merges Thursday — can your changes land by then?",
+  "finish_reason": "stop",
+  "prompt_tokens": 945,
+  "completion_tokens": 360,
+  "latency_s": 1.57,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

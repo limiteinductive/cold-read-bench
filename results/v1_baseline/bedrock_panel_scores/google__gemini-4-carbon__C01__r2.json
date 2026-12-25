@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-carbon__C01__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's messaging upgrade made quiet queues shift between servers every 30 seconds instead of every 5 minutes, raising handoffs from ~40/day to ~15,000/day. On each handoff a sizing bug overloaded the duplicate-checker, which silently dropped ~40% of events on affected queues. The note does not explain why no errors were raised.",
+        "correct": false,
+        "reason": "It captures the increased handoffs and roughly 40% loss rate, but omits that the broker acknowledged genuine messages and discarded them as duplicates, which is why no errors were raised."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "At 12:10 today the 5-minute handoff timer was restored, which brought drop rates back to the normal 0.2% baseline. A permanent software fix was also deployed to the core clusters.",
+        "correct": false,
+        "reason": "The answer captures the timer rollback but omits what the shipped patch actually changed—sizing the rebuilt filter to the actual data—and does not mention the replay of dropped messages."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 40% of events on affected queues were dropped, against a normal baseline of 0.2%. That came to roughly 8% of all invoice.created volume, or ~61,400 events.",
+        "correct": true,
+        "reason": "The cold answer preserves the key comparison of roughly 40% loss versus 0.2% normally (about 200 times normal), affecting about 61,000 events."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two risks remain. The ~61,400 events must be replayed from logs before they expire Friday 08:00 UTC, and the replay will include ~300 genuine duplicates, so downstream consumers must safely ignore repeat invoice IDs. The billing cluster is under change freeze until Jan 6 and only has a temporary live setting, which will reset if a server restarts; alerts are being added to catch that.",
+        "correct": false,
+        "reason": "The answer captures the restart-sensitive override and replay deduplication, but omits that the cluster remains on the buggy version and that the alert specifically monitors the duplicate rate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "duplicate-checker, silently dropping ~40% of events on affected queues",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a \"sizing bug\" overloading a duplicate-checker would make it discard valid events (i.e. mistake them for duplicates), and the later \"temporary live setting\" on the billing cluster is also left unexplained.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a sizing bug overloaded the system's duplicate-checker, silently dropping ~40% of events on affected queues",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what was mis-sized or why an overloaded duplicate-checker would discard valid events, leaving the central cause of the missing events unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 153,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "shifting quiet queues between servers every 30 seconds instead of 5 minutes",
+        "why": "The upgrade shortened the idle time required before a handoff from five minutes to 30 seconds. It did not change a fixed handoff schedule; before the upgrade, handoffs were rare, not once every five minutes."
+      },
+      {
+        "exact_quote": "roughly 8% of all `invoice.created` volume (~61,400 events)",
+        "why": "The 8% was a consumer-reported estimate, not an audited share of all invoice.created traffic. The 61,400 figure counts messages flagged as duplicates on two partitions, including about 300 genuine duplicates. The transcr"
+      },
+      {
+        "exact_quote": "At 12:10 today, we restored the 5-minute handoff timer—bringing duplicate-drop rates from ~40% back to the normal 0.2% baseline—and deployed a permanent software fix to our core clusters.",
+        "why": "The runtime override was applied at 11:52. Partition 17 was back near baseline by 12:10, and the software fix was deployed to the two core clusters at 15:30."
+      },
+      {
+        "exact_quote": "before they expire Friday at 08:00 UTC",
+        "why": "Friday at about 08:00 UTC is when the earliest Tuesday records begin to expire under the 72-hour retention policy, not when all 61,400 flagged records expire. The audit window extends through Thursday at 12:10 UTC."
+      }
+    ]
+  }
+}

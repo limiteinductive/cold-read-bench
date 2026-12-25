@@ -1,0 +1,21 @@
+{
+  "key": "anthropic__claude-opus-5.6__C09__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "invalid",
+  "axis1_exam": {
+    "status": "invalid",
+    "exam_acc": 0.0
+  },
+  "axis2_panel": {
+    "status": "invalid",
+    "consensus_pass": false
+  },
+  "axis3_guardrails": {
+    "status": "invalid",
+    "faithful": false,
+    "in_budget": false
+  }
+}

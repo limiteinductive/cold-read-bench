@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C07__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The LoRA adapters were training as zeros. The pinned CPU master snapshot predated adapter init, so every offload restore wiped the random init and left A and B both zero. With both zero no gradient can flow (B's needs Ax, A's needs B), so the model was effectively the frozen base model for the whole run. The note does not mention any healthy-looking checks.",
+        "correct": false,
+        "reason": "The answer correctly explains why the zeroed adapters could not learn, but omits why the checks looked healthy: they measured agreement between components, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart the run from base with the fix (snapshot the master after adapter init, keep offload on), and do not reuse the step-80 state. The note adds that the queue closes at six.",
+        "correct": true,
+        "reason": "It recommends restarting from the base model, taking the snapshot after adapter initialization, keeping offloading enabled, and discarding the step-80 state."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: A and B were both zero and probe logits matched base exactly (no number given beyond that); minute-conversion mistakes never improved. Fixed rerun: A nonzero at first forward, B RMS .0013 by update 12, and probe logits moved max abs .19 vs base. The note says this shows movement, not quality yet.",
+        "correct": true,
+        "reason": "It preserves the core contrast: the old run had zero adapter weights and matched the base model, while the fixed run showed nonzero weights by update 12 and changed probe outputs, demonstrating moveme"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Restore-after-reload is untested: no update has been taken after reloading a checkpoint. Quality of the fixed run is also not yet shown, only movement.",
+        "correct": true,
+        "reason": "The cold reader preserves the key point that checkpoint recovery remains unverified because no training update has been taken after reloading."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The pinned CPU master snapshot predated adapter init, so every offload restore wiped the random init",
+      "failing_quote_verified": true,
+      "reason": "The note relies on unexplained insider referents (the \"pinned CPU master snapshot\" and \"offload restore\" mechanism, \"minute-conversion mistakes\", \"busts 80GB\", \"step-80 state\", \"Queue closes at six\"), so a reader new to this codebase cannot follow the cause, c",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Queue closes at six.",
+      "failing_quote_verified": true,
+      "reason": "The closing line introduces an unspecified queue and an ambiguous deadline, leaving a cold reader unsure what resource or cutoff it refers to.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "pinned CPU master snapshot",
+        "why": "The transcript confirms that the master copy was on the CPU, but not that it was in pinned memory. Pinning was mentioned only in the user's speculation about optimizer state."
+      },
+      {
+        "exact_quote": "every offload restore wiped the random init",
+        "why": "The transcript shows that the first restore erased A's Kaiming initialization before the first forward pass. It does not establish that every restore erased a fresh initialization."
+      }
+    ]
+  }
+}

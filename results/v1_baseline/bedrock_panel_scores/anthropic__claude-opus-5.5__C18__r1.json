@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.5__C18__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each proxy server reserves a small batch of quota in advance and counts it locally instead of checking the shared database on every request. Small customers stay on the old method, but the reason they are excluded is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures local batch leasing but omits why small tenants are excluded: batches leased across multiple proxies could let them far exceed their limits."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It will be measured silently in production for 24 hours before being enforced, and the team can switch back to the old method instantly. How the switch-back is done is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the 24-hour shadow period and instant rollback but omits the 10% over-admission threshold and the 10%/50%/100% ramp over 48 hours, and incorrectly marks the live-config rollback me"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added delay fell to about 0.18 ms, against about 3.8 ms on the slowest requests at yesterday's production peak. Database CPU fell to roughly 11%, against 84% at that peak. This may let the team avoid expanding the database.",
+        "correct": false,
+        "reason": "The answer preserves the latency and CPU improvements but omits the 94% drop in Redis operations, from 180k to 10.8k per second."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes, customers can briefly exceed their limits. Mid-sized customers near the small-customer cutoff may overshoot more than tests showed. By how much is NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader says the amount is NOT_STATED, omitting the 8.5% worst-case overshoot and the rejected setting's 34% overshoot."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "mid-sized customers near that cutoff may still overshoot more than tests showed",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"that cutoff\" and to overshoot that \"tests showed\" without ever introducing either, and never explains why local batch counting lets customers exceed limits or why small customers are kept on the old method.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the rate-limiter database bottleneck, explains the local quota-batching fix with clear before-and-after metrics, and states the overshoot risk, affected customers, observation period, and rollback option.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The catch is that customers can briefly exceed their limits.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why reserving quota in advance and counting it locally allows customers to exceed their limits, leaving Grace without the causal link behind the key reliability risk.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "but mid-sized customers near that cutoff may still overshoot more than tests showed.",
+        "why": "The transcript identifies temporary over-admission as a general risk for tenants eligible for local leasing, but gives no evidence that tenants near the cutoff are especially likely to exceed the over-admission observed "
+      }
+    ]
+  }
+}

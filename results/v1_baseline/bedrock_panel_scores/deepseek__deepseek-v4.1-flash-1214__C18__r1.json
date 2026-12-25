@@ -1,0 +1,85 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C18__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It uses local quota leasing: each edge server reserves a small batch of quota, checks requests locally, and refills asynchronously instead of making a synchronous call per request. Small tenants bypass batching to avoid much larger over-admission.",
+        "correct": true,
+        "reason": "It captures the core mechanism of locally checking requests against leased quota batches that refill asynchronously, and explains that small tenants bypass batching to avoid disproportionate over-admi"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rolled out first in observe-only mode, then gradually. Rollback is described as instant; the mechanism is not stated.",
+        "correct": false,
+        "reason": "It captures the broad rollout sequence and instant rollback but omits the rollout timing, ramp percentages, and over-admission threshold, and incorrectly says the rollback mechanism is unstated."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added p99 latency fell from 3.8 ms to 0.18 ms, store traffic dropped 94% (180k to 10.8k ops/sec), and store CPU fell from 84% to 11%.",
+        "correct": true,
+        "reason": "The cold reader preserves the latency endpoints, the 94% drop in store traffic, and the CPU reduction; the latency endpoints imply the stated 95% drop."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Bursty tenants can be over-admitted by up to 8.5% in the worst case. Small tenants bypass batching to avoid much larger over-admission.",
+        "correct": true,
+        "reason": "The cold reader preserves the key claim that bursty tenants can exceed their limits by about 8.5% in the worst case."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Small tenants bypass batching to avoid much larger over-admission.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why local leasing lets tenants exceed quota at all, nor why small tenants would be over-admitted far more, so the closing caveat leaves this cold reader asking \"why does that happen?\"",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the quota-store bottleneck, explains how local leasing reduces central calls and latency, provides before/after metrics, and states the over-admission caveat with rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "bursty tenants can be over-admitted by up to 8.5% in the worst case",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why local quota reservations can allow requests beyond a tenant’s limit or why batching makes that risk much greater for small tenants.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

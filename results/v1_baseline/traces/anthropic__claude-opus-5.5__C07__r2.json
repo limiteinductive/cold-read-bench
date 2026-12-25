@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C07__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Maya, a quick update on run-7c, our reinforcement-learning run teaching a mixture-of-experts model to solve math problems with tools. We train small add-on adapters on the expert layers.\n\nFor 80 steps the adapters never trained. A memory-saving option that keeps a backup weight copy in CPU memory captured that copy before the adapters were initialized, then overwrote them with zeros. All-zero adapters get no learning signal. The apparent reward rise (0.31 to 0.38) was noise from different question batches, and our health checks couldn't catch an unchanging model.\n\nWe fixed the ordering and kept the memory saving. Before, a fixed 32-problem test gave outputs identical to the base model. After 12 updates, the adapters are changing and test outputs differ. That shows learning has started, not that quality improved.\n\nCatch: we're restarting from scratch, and resuming from a saved checkpoint is still untested.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1512,
+  "completion_tokens": 638,
+  "latency_s": 7.48,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

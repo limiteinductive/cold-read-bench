@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C07__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Maya, our math tool-use training run (run-7c) never actually trained. We were adding small trainable layers to a frozen model, but a memory-saving step that parks a copy in CPU memory saved that copy before the layers were initialized. Restoring it zeroed both halves, so neither could learn. The apparent reward bump from .31 to .38 was just variation between question batches.\n\nWe moved the copy to after initialization. In a fresh rerun, the weights survived loading and, after 12 updates, the model's outputs on fixed test problems differed from the original's (largest score change 0.19, previously exactly zero).\n\nThe catch: this shows learning is happening, not that answers improved, including the minute-conversion mistake. We must restart from scratch, and resuming from a saved checkpoint remains untested.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

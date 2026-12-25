@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C18__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Servers reserve small batches of quota and check requests locally instead of contacting the central system every time. Customers below 600 requests per minute keep strict checks; the note does not explicitly say why, only that the main tradeoff is that traffic bursts could exceed customer limits.",
+        "correct": false,
+        "reason": "The answer captures local quota batching and the 600-request cutoff but does not explain that batches across 24 proxies could let small tenants exceed their limits many times over."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The new approach runs alongside existing controls for 24 hours, and a gradual rollout proceeds only if excess traffic stays within 10%. A rollback option is available, but how it works is not stated.",
+        "correct": false,
+        "reason": "The answer omits the 10%, 50%, and 100% rollout stages over 48 hours and the live configuration change that instantly restores the old per-request check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Preliminary estimates, still needing verification, suggest CPU could drop from 84% to 11% and latency added to the slowest 1% of requests from 3.8 ms to 0.18 ms (current figures measured at a peak of 180,000 requests per second).",
+        "correct": false,
+        "reason": "The answer qualifies the latency and CPU reductions as unverified estimates and omits the 94% drop in Redis load from 180,000 to 10,800 operations per second."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes, traffic bursts could exceed customer limits. The actual amount is not stated; the team will only proceed if excess traffic stays within 10% during the 24-hour trial.",
+        "correct": false,
+        "reason": "The cold reader confirms that tenants can exceed their limits but substitutes a 10% trial threshold for the stated 8.5% worst-case overage and omits the rejected setting that allowed up to 34%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the rate-limiter problem in plain terms, explains the local-quota fix and why it reduces load, labels the before/after figures as unverified estimates, and states the overage tradeoff and rollout safeguards without unexplained jargon or insider",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the central rate limiter’s performance problem, the local-quota proposal and its burst-risk tradeoff, before/after estimates, and the verification and rollout safeguards without relying on insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Preliminary estimates suggest this could reduce CPU usage to 11% and added latency to 0.18 milliseconds, though those figures still need verification.",
+        "why": "The transcript reports 11% Redis CPU and 0.18 milliseconds of added proxy p99 latency as measured load-test results, not preliminary estimates. The planned production shadow phase is intended to verify over-admission."
+      }
+    ]
+  }
+}

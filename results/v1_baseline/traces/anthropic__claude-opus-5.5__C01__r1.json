@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C01__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Alex, update on the missing invoice events (INC-2291):\n\nSince Tuesday's 08:00 broker upgrade, about 8% of invoice.created events were silently dropped. A new setting made servers hand quiet invoice queues back and forth every ~30 seconds. Each handoff rebuilt the duplicate-checker too small, so up to 41% of new invoices on those queues were wrongly discarded as duplicates, with no errors.\n\nWe reverted that setting at 11:52. Drops fell to the normal ~0.2% by 12:10. A permanent fix shipped to the two main clusters at 15:30.\n\nCaveats: the billing cluster is frozen until Jan 6 and relies on a temporary setting that a server restart would undo. We're adding an alert. About 61,000 lost events can be replayed until Friday 08:00, but consumers must ignore repeated invoice IDs.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2290,
+  "completion_tokens": 857,
+  "latency_s": 8.79,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

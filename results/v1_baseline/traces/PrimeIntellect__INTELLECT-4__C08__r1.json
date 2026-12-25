@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C08__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "invalid",
+  "note": "",
+  "finish_reason": "length",
+  "prompt_tokens": 1043,
+  "completion_tokens": 8192,
+  "latency_s": 33.59,
+  "error": "empty visible text (finish=length)",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C13__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Liam, quick update on the billing export crashes. Large exports (around 50 million rows) were running out of memory and getting killed at our 4 GiB limit. The cause wasn't the memory settings we tweaked last week. Our file reader was copying every row into memory before sending results. We're shipping a new reader that pulls data straight from the files without those copies. In testing, peak memory dropped from about 4.8 GiB to 1.4 GiB, and exports ran roughly 40% faster (18 seconds down to 11). The catch: very wide tables, like the 640-column ledger, opened too many files at once and crashed. Those queries, about 4% of traffic, now switch to a safer method using about 1.9 GiB. We'll roll out gradually, starting with 10% of servers for 48 hours, with an instant off switch.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2366,
+  "completion_tokens": 852,
+  "latency_s": 8.91,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

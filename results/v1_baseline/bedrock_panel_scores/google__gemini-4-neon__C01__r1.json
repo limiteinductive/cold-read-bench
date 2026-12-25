@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C01__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's messaging upgrade made quiet invoice queues move between servers every 30 seconds instead of every 5 minutes. Each move triggered a bug that undersized the duplicate-checker, so it falsely dropped real messages as duplicates. The note does not explicitly say why no errors appeared.",
+        "correct": false,
+        "reason": "The answer captures the false-duplicate mechanism but omits why the loss produced no errors: the broker acknowledged the messages before discarding them as ordinary duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Around noon the team restored the 5-minute timing, which stopped the loss. A permanent fix shipped to the main clusters at 3:30 PM; the billing cluster is not yet patched.",
+        "correct": false,
+        "reason": "It identifies the restored 5-minute setting but omits what the shipped broker patch changed and that dropped messages are being replayed from the 72-hour log."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 40% of traffic on two queues was falsely dropped (about 8% of all invoices), against a normal rate of 0.2%. Roughly 61,000 messages were missed.",
+        "correct": false,
+        "reason": "The answer captures the approximate loss rate and message count but changes the affected scope from one partition to two queues and adds an unsupported claim about 8% of all invoices."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing cluster is frozen until Jan 6 and its workaround won't survive a restart, so alerts are being added until it is patched. The ~61,000 missed messages can be replayed but only before they expire Friday 8 AM, and about 300 genuine duplicates will come with them, so consumers must ignore duplicate invoice IDs.",
+        "correct": true,
+        "reason": "It captures the core risks: the billing cluster remains frozen until Jan 6 with a restart-sensitive workaround and alerting, and replay will deliver genuine duplicates that invoice consumers must dedu"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "triggered a bug that undersized our duplicate-checker, falsely dropping ~40% of traffic",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-checker would wrongly discard valid invoice events, so Alex cannot follow the core cause; the \"permanent fix\" and the billing cluster's \"frozen\" status and fragile workaround are also left unexplained.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each move triggered a bug that undersized our duplicate-checker, falsely dropping ~40% of traffic on two queues (~8% of all invoices).",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why frequent queue moves or an undersized duplicate-checker would cause valid invoice events to be mistaken for duplicates and dropped, leaving the central causal mechanism unclear.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "made quiet invoice queues move between servers every 30 seconds instead of 5 minutes",
+        "why": "The upgrade changed how long a queue had to be idle before it could move, not a fixed transfer schedule. Before the upgrade, moves were rare, not once every five minutes."
+      },
+      {
+        "exact_quote": "(~8% of all invoices)",
+        "why": "The roughly 8% figure was a report from billing-events consumers about missing invoice.created events, not a measured loss rate across all invoices."
+      },
+      {
+        "exact_quote": "cutting false drops from ~40% back to the normal 0.2%",
+        "why": "The before-and-after figures measure all messages classified as duplicates, including genuine retries. The transcript does not establish a normal false-drop rate of 0.2%."
+      },
+      {
+        "exact_quote": "before they expire Friday 8 AM",
+        "why": "With 72-hour retention, the earliest affected messages start expiring around Friday at 8 AM. Messages accepted later expire later."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C14__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Chloe, quick update on renaming the account plan field before the Q1 pricing launch.\n\n**What went wrong:** On staging, a straight rename broke checkout for about 20 minutes because older app servers kept requesting the old field name until our rolling deploy finished. An early fix also briefly reverted some customers' plan upgrades.\n\n**What we changed:** We're adding the new field alongside the old one, keeping both in sync automatically, and moving reads and writes over gradually behind feature flags. Copying existing data quickly delayed our read copies by 4.8 seconds (our limit is 1.5), causing stale checkout reads. A slower copy keeps the delay under 0.4 seconds but takes about 5 hours.\n\n**Catch:** Full cutover takes several days, ending with a clean 72-hour run before we remove the old field. If anything looks wrong, we just switch the flags back. No data repair needed.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2372,
+  "completion_tokens": 875,
+  "latency_s": 9.7,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

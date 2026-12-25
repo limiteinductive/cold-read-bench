@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C15__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read has not answered quickly, the client sends one backup copy of the same read and uses whichever result comes back first. The first prototype was unsafe: it guessed which calls were safe from method names and could have duplicated an inventory action. This was fixed so only explicitly approved read-only APIs are eligible.",
+        "correct": false,
+        "reason": "It captures the hedging mechanism and safety fix, but omits the 45 ms threshold and describes the 1.8% duplicate reservations observed in staging as only a possibility."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED. The note describes only a prototype of hedged requests (approved read-only APIs only, backups capped during incidents). It gives no shipping or rollout plan, and mentions a kill switch without saying how it works.",
+        "correct": false,
+        "reason": "The cold reader answers NOT_STATED and omits the shipping decision, staged rollout, and live-config shutoff mechanism."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, p99 latency improved from about 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, at a cost of about 4% more backend load.",
+        "correct": true,
+        "reason": "The answer gives both latency improvements and rounds the 4.2% backend load increase to about 4%, preserving the core trade-off despite omitting the rejected 15 ms trigger."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Backup attempts are capped during incidents, and the team must monitor overload risk and keep the kill switch ready. The specific cap and how it works are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the 10% per-client cap and the automatic shutoff when that budget runs out during a broad slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-latency problem and its cause, explains hedged requests in plain words, says why the first prototype was unsafe and how it was fixed, and gives before/after numbers, load cost and a caveat an engineering manager can follow without hi",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-latency problem, explains hedging and the safety fix in plain terms, and provides clear before/after latency, added-load, and overload caveats.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "uses whichever result comes back first",
+        "why": "The transcript says the first non-retriable response wins. A retriable response does not win merely because it arrives first."
+      }
+    ]
+  }
+}

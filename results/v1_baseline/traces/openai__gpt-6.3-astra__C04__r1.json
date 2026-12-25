@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C04__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tomás — during today’s AWS network disruption, the orders database switched over successfully, but checkout couldn’t find it for another 22 minutes after the network recovered. A sensitive health check repeatedly flagged the database as unavailable, and our naming system remembered those temporary failures for up to five minutes at a time.\n\nWe’ve reduced that memory from five minutes to five seconds and changed health checks to require three consecutive failures instead of one.\n\nWe expect this to turn prolonged outages into brief interruptions, potentially around 20 seconds per occurrence. The remaining risk is that checkout can still lose track of the database during a failover. A fix to retain its last known address is under review, targeting mid-January.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

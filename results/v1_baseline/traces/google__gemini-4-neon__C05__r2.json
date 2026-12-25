@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C05__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Kenji—quick update on INC-3412, the daily 14:02 UTC tickstream disconnects.\n\nWe found the cause: a recent networking upgrade made routine daily security-certificate renewals forcibly drop open connections. Because a prior security-key update synced every server to renew during the same minute, subscribers were kicked off fleet-wide—causing nearly 1,900 forced drops per server and ~3 seconds of missed ticks.\n\nToday we rolled back that upgrade so renewals happen silently, and staggered renewals across a 6-hour window instead of one minute. Today’s 14:02 window passed with zero drops and zero disconnects.\n\nTwo caveats: the rollback has a rare certificate-reload glitch we’ll monitor closely until a fix ships after Jan 4, and tickstream will still miss ticks on any future disconnect (like deploys) until we add resume-from-sequence support.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1452,
+  "completion_tokens": 3531,
+  "latency_s": 37.85,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

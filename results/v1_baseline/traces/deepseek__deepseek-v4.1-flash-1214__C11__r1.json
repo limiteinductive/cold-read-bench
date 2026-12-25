@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C11__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "We found the slowdown wasn’t the Tuesday tokenizer image. Raising the concurrent-request limit from 24 to 64 made returning finance-agent turns lose reusable prompt history between tool calls, forcing much more text to be reprocessed before responding. The 95th-percentile time to first token rose from about 0.5s to 1.9s; prompt-token reuse fell from 86% to 34%. Queueing barely changed. This affects long finance threads, not single-shot chat.\n\nWe’re restoring the limit to 24 and keeping the new image. Replay shows time to first token back near 0.5s and reuse restored to 86%.\n\nCatch: replay peaked at 11 requests/sec, while the afternoon burst is forecast at 16. We need to test that rate before promising launch latency; we may need more replicas.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1098,
+  "completion_tokens": 1926,
+  "latency_s": 5.09,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

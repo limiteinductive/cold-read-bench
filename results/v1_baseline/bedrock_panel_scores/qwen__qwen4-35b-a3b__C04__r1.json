@@ -1,0 +1,102 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C04__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database moved to a backup zone correctly, but the name service marks it \"gone\" after a single failed health check, and it failed briefly during the move. \"Not found\" answers were remembered for five minutes and every new failure restarted that timer, so checkout couldn't find the database by name for 22 minutes.",
+        "correct": true,
+        "reason": "Both answers explain that repeated health-check failures refreshed five-minute negative DNS cache entries, keeping checkout from resolving the database name for over 20 minutes despite a successful fa"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The time \"not found\" answers are remembered was cut from five minutes to five seconds, and health checks were made stricter.",
+        "correct": false,
+        "reason": "It gives the correct cache duration change but omits that it applied to both DNS layers and does not specify that the health check now requires three failures instead of one."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout couldn't find the database by name for 22 minutes. Bad lookups reached about 2,100/sec against a normal of about 40/sec, and have since returned to normal. Worst-case impact is said to drop from ten minutes to about twenty seconds.",
+        "correct": false,
+        "reason": "It matches the lookup rates but treats the 22-minute period after the blip as the entire outage and omits the 4-minute blip and 31 health-check flaps."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow failover could still cost about 20 seconds, until a pending change lands mid-January.",
+        "correct": true,
+        "reason": "Both answers say a slow failover can still cause about 20 seconds of disruption before the pending fix lands."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "until a pending change lands mid-January",
+      "failing_quote_verified": true,
+      "reason": "The caveat depends on a \"pending change\" that is never explained, and the \"ten minutes\" worst case is not tied to the 22-minute outage or the five-minute timer, so Tomás cannot tell what remains at risk or why.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "made health checks stricter",
+      "failing_quote_verified": true,
+      "reason": "The note says one briefly failed health check caused the database to be marked 'gone,' but never explains how making those checks stricter prevents that, leaving the central fix causally unclear.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Tuesday's",
+        "why": "The transcript gives the incident times but never identifies the day of the week."
+      },
+      {
+        "exact_quote": "every new failure restarted that timer",
+        "why": "A flap could start a new five-minute cache period if a lookup received a fresh NXDOMAIN response. The transcript does not establish that every failure reset the timer."
+      },
+      {
+        "exact_quote": "Bad lookups fell from ~2,100/sec back to a normal ~40/sec",
+        "why": "These figures are denial-cache hits during the incident versus the normal baseline, not a measured drop after the fix. Most baseline hits are expected results of DNS search-path lookups, not checkout lookup failures."
+      },
+      {
+        "exact_quote": "worst-case impact drops from ten minutes to about twenty seconds",
+        "why": "The transcript gives a per-flap estimate of about 20 seconds versus up to roughly 5–10 minutes, not an overall worst-case outage duration."
+      },
+      {
+        "exact_quote": "until a pending change lands mid-January",
+        "why": "Mid-January was the estimated merge date for an open PR, not a confirmed landing date."
+      }
+    ]
+  }
+}

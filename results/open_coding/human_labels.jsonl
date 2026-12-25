@@ -1,0 +1,32 @@
+{"blind_id": "T001", "split": "train", "case_id": "C20", "workflow": "interactive_30s", "verdict": "pass", "critique": ""}
+{"blind_id": "T002", "split": "dev", "case_id": "C13", "workflow": "pr_arch_handoff", "verdict": "pass", "critique": ""}
+{"blind_id": "T003", "split": "dev", "case_id": "C07", "workflow": "ml_debug_note", "verdict": "fail", "critique": "the adapters were training nothing <- ??? which adapters"}
+{"blind_id": "T004", "split": "test", "case_id": "C19", "workflow": "interactive_30s", "verdict": "pass", "critique": ""}
+{"blind_id": "T005", "split": "test", "case_id": "C02", "workflow": "incident_postmortem", "verdict": "pass", "critique": ""}
+{"blind_id": "T006", "split": "train", "case_id": "C02", "workflow": "incident_postmortem", "verdict": "pass", "critique": ""}
+{"blind_id": "T007", "split": "dev", "case_id": "C07", "workflow": "ml_debug_note", "verdict": "pass", "critique": ""}
+{"blind_id": "T008", "split": "dev", "case_id": "C14", "workflow": "pr_arch_handoff", "verdict": "pass", "critique": ""}
+{"blind_id": "T009", "split": "test", "case_id": "C20", "workflow": "interactive_30s", "verdict": "fail", "critique": ""}
+{"blind_id": "T010", "split": "test", "case_id": "C14", "workflow": "pr_arch_handoff", "verdict": "pass", "critique": ""}
+{"blind_id": "T011", "split": "train", "case_id": "C13", "workflow": "pr_arch_handoff", "verdict": "fail", "critique": ""}
+{"blind_id": "T012", "split": "dev", "case_id": "C08", "workflow": "ml_debug_note", "verdict": "fail", "critique": ""}
+{"blind_id": "T013", "split": "dev", "case_id": "C08", "workflow": "ml_debug_note", "verdict": "fail", "critique": ""}
+{"blind_id": "T014", "split": "test", "case_id": "C14", "workflow": "pr_arch_handoff", "verdict": "fail", "critique": ""}
+{"blind_id": "T015", "split": "test", "case_id": "C02", "workflow": "incident_postmortem", "verdict": "fail", "critique": "Cause: a dependency bump (v2.2.4→v2.3.0) <- which package? why is there a depency bump?"}
+{"blind_id": "T016", "split": "train", "case_id": "C19", "workflow": "interactive_30s", "verdict": "fail", "critique": " pilot expansion? i dont understand anything"}
+{"blind_id": "T017", "split": "dev", "case_id": "C07", "workflow": "ml_debug_note", "verdict": "pass", "critique": ""}
+{"blind_id": "T018", "split": "dev", "case_id": "C02", "workflow": "incident_postmortem", "verdict": "pass", "critique": ""}
+{"blind_id": "T019", "split": "test", "case_id": "C19", "workflow": "interactive_30s", "verdict": "fail", "critique": "similar tickets? whats that?"}
+{"blind_id": "T020", "split": "test", "case_id": "C14", "workflow": "pr_arch_handoff", "verdict": "fail", "critique": "Main catch: don't skip those waits, and if parity alerts fire we flip flags off instantly — rollback needs no data repair since the old column stays synced. <- this part is quite confusing"}
+{"blind_id": "T021", "split": "train", "case_id": "C13", "workflow": "pr_arch_handoff", "verdict": "fail", "critique": "open file handles <- whats this?"}
+{"blind_id": "T022", "split": "dev", "case_id": "C07", "workflow": "ml_debug_note", "verdict": "pass", "critique": ""}
+{"blind_id": "T023", "split": "dev", "case_id": "C01", "workflow": "incident_postmortem", "verdict": "fail", "critique": " and each swap rebuilt a duplicate-check filter that was too small <- it starts the get confusing here\n"}
+{"blind_id": "T024", "split": "test", "case_id": "C01", "workflow": "incident_postmortem", "verdict": "fail", "critique": "this is lop "}
+{"blind_id": "T025", "split": "test", "case_id": "C01", "workflow": "incident_postmortem", "verdict": "fail", "critique": "quiet queues  <- whats  a \"quiet queue\""}
+{"blind_id": "T026", "split": "train", "case_id": "C08", "workflow": "ml_debug_note", "verdict": "pass", "critique": ""}
+{"blind_id": "T027", "split": "dev", "case_id": "C20", "workflow": "interactive_30s", "verdict": "fail", "critique": "After the brand refresh, the page jumped while loading: the new font arrived late and reshuffled the order summary, then the marketing banner popped in above Pay. Pay moved down as people tapped, so they hit Apply Coupon. <- this is way too out of context - really confusing to read"}
+{"blind_id": "T028", "split": "dev", "case_id": "C01", "workflow": "incident_postmortem", "verdict": "fail", "critique": "reassign idle partitions far more aggressively <- ????"}
+{"blind_id": "T029", "split": "test", "case_id": "C08", "workflow": "ml_debug_note", "verdict": "fail", "critique": " a much smaller effective comparison pool. <- what does it mean?"}
+{"blind_id": "T030", "split": "test", "case_id": "C13", "workflow": "pr_arch_handoff", "verdict": "pass", "critique": ""}
+{"blind_id": "T031", "split": "train", "case_id": "C19", "workflow": "interactive_30s", "verdict": "fail", "critique": "Heads up on the pilot: <- what pilot?"}
+{"blind_id": "T032", "split": "dev", "case_id": "C20", "workflow": "interactive_30s", "verdict": "fail", "critique": "we've asked them to cap it at 72px. <- but why?"}

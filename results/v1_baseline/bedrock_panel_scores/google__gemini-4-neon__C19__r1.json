@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C19__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change stopped removing email headers, quoted reply chains, and legal footers from incoming tickets. On long threads that clutter drowned out the real problem, so unrelated tickets with matching signatures surfaced together.",
+        "correct": true,
+        "reason": "Both answers explain that an import change left shared email boilerplate in long tickets, causing unrelated tickets to match on that boilerplate rather than the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: a fix, plus a refresh of the ticket history over the weekend, so similar tickets on long threads should be accurate again by Monday morning with no slowdown. Deferred: a bigger quality upgrade, saved for next quarter because it needs extra server hardware to stay fast.",
+        "correct": false,
+        "reason": "The answer gets the timing right but leaves out boilerplate stripping and the extra re-ranking step, and adds an unsupported hardware requirement."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Poor matches on technical tickets, because pasted error logs can occasionally look like quoted emails and get trimmed out. Agents should report these to the team.",
+        "correct": true,
+        "reason": "The answer captures that pasted error logs can occasionally be mistaken for quoted replies and removed, and that agents should report affected tickets."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the similar-tickets issue up front, explains in plain words why unremoved email clutter caused bad matches, gives the fix and Monday timing, introduces the deferred upgrade with its reason, and states a clear caveat, all without unexplained jarg",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the similar-tickets issue, explains how email clutter caused poor matches, describes the fix and Monday outcome, and gives an understandable reason for deferring the larger upgrade plus a clear error-log caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

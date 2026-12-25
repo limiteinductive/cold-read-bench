@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C23__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Jordan — quick heads up before Friday's board update: we need to hold off on sharing the +4.2% pricing win.\n\nWe found a test setup bug. Our bot filter worked on the old pricing page but missed bots on the new one—and some of those crawlers autofilled the trial signup form, inflating the results. Once we strip out the fake traffic, the lift drops to around 1%, which could just be normal noise.\n\nThe new page isn't hurting anything, so we're keeping it live, fixing the filter, and rerunning a clean 14-day test. You'll have a real read by Jan 9. One catch: if the true lift really is tiny, two weeks might still come back inconclusive since we can only reliably spot a bigger jump (~7%+).",
+  "finish_reason": "stop",
+  "prompt_tokens": 1128,
+  "completion_tokens": 1990,
+  "latency_s": 20.87,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C19__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A change to how tickets are loaded stopped removing email signatures, legal disclaimers and copied earlier replies, so long tickets were matched on that repeated text instead of the actual problem.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: an import change left repeated email boilerplate in long tickets, causing matches on that text rather than on the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "For Monday: the clutter (signatures, disclaimers, copied earlier replies) is being removed again, with a plan to reprocess all tickets over the weekend. Deferred to next quarter: an extra step to make matches even better, because it is currently too slow.",
+        "correct": true,
+        "reason": "Both answers say the boilerplate removal fix ships for Monday after weekend reprocessing, while the extra ranking step is deferred to next quarter because it is too slow."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The note only says that in testing, results were back to roughly the level of the current live system. It gives no figure.",
+        "correct": true,
+        "reason": "Both answers say the fix restored test-set search quality to roughly production levels, though the cold reader omits the exact scores and the larger recovery for long tickets."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Occasionally, error text pasted by a customer gets mistaken for a copied reply and removed. If matches look odd on a ticket with a long error message, send the ticket number to the note's author.",
+        "correct": true,
+        "reason": "Both answers tell agents to report tickets where pasted error text may have been mistakenly stripped as a quoted reply; the exact frequency and filed fix are secondary details."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "results were back to roughly the level of the current live system",
+      "failing_quote_verified": true,
+      "reason": "The note never says the broken \"similar tickets\" is a new or pilot version distinct from the live system, nor what happens Monday, so Dana cannot tell what \"the current live system\" refers to or how good the fix is.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the similar-tickets problem, why leftover repeated text causes bad matches, the weekend cleanup and reprocessing plan, the delayed improvement, and the error-text caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "In testing, results were back to roughly the level of the current live system.",
+      "failing_quote_verified": true,
+      "reason": "Dana cannot tell whether the current live system is the one showing junk or a healthy comparison point, so it's unclear whether the fix actually improved matches.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "email signatures",
+        "why": "The transcript says the ingestion change stopped stripping email headers, not email signatures. Headers and signatures are different parts of an email."
+      }
+    ]
+  }
+}

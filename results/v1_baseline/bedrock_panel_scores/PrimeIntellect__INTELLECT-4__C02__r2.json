@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C02__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgraded database driver library silently ignored the setting that disables prepared statements behind the legacy connection pooler. Queries then failed with \"prepared statement does not exist\" errors, and the retry logic amplified those failures and flooded the connection pool.",
+        "correct": true,
+        "reason": "Both answers identify the same causal chain: the upgrade silently ignored the setting that kept statement caching off, queries failed behind the pooler, and retries overwhelmed the connection pool."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The fix was setting the new equivalent flag at 14:12; errors stopped by 14:15. The team also stopped retrying those specific errors and cleaned up leaked statements on the pool. Why they did not roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the main mitigation steps but gives NOT_STATED for why rollback was blocked: the same build contained an urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "99th-percentile latency rose from 40ms to 2.8s, and roughly 6% of requests returned 5xx between 13:20 and 14:15. Errors have stopped and latency is back to 45ms; the fix itself costs about 0.6ms.",
+        "correct": false,
+        "reason": "It matches the latency, failure rate, and latency recovery, but omits two key measures of severity: attempts rose from 1.02 to 3.7 per query, and roughly 900 clients were left waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services carry the same upgrade and will hit this on their next deploy unless the fix PR lands first. Their owners are tagged but have not acknowledged yet.",
+        "correct": true,
+        "reason": "Both answers identify the same two services and warn that their next deployments will trigger the same failure unless the compatibility fix lands first."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The upgrade silently ignored our setting that disables prepared statements behind the legacy connection pooler",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what prepared statements are or why they break behind a connection pooler, so a reader without pooler knowledge cannot follow why the ignored setting caused the errors, the \"leaked statements\", or the 0.6ms cost of the fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The upgrade silently ignored our setting that disables prepared statements behind the legacy connection pooler, causing queries to fail with \"prepared statement does not exist\" errors.",
+      "failing_quote_verified": true,
+      "reason": "Marco is not told why prepared statements are incompatible with the legacy connection pooler, so the central cause of the missing-statement errors is not self-contained.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Yesterday at 13:05",
+        "why": "The transcript supports the 13:05 deployment time but does not establish that it happened the day before the update."
+      },
+      {
+        "exact_quote": "roughly 6% of requests returned 5xx between 13:20 and 14:15",
+        "why": "The transcript reports roughly 6% 5xx at incident onset and says the prepared-statement errors were gone by 14:15. It does not establish a 6% error rate for the full interval."
+      },
+      {
+        "exact_quote": "We also stopped retrying those specific errors",
+        "why": "The transcript confirms that the retry change was merged, but not that it was deployed and had taken effect."
+      },
+      {
+        "exact_quote": "will hit this on their next deploy unless the fix PR lands first",
+        "why": "The transcript explicitly gives another way to avoid the issue: the services can set PGKIT_EXEC_MODE=exec before deploying. The note incorrectly makes the PR the only way to prevent it."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C05__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Since Thursday, market-data subscribers were dropping every day around 14:02 UTC because a fleet-wide certificate rotation was causing network proxies to close existing connections. On the first bad day we saw about 1,900 connections closed and roughly 1,600–1,700 requests/streams reset.\n\nWe backed out the mesh change that made cert rotation disruptive, then spread future certificate rotations across a 6-hour window. After today’s 14:02 UTC test window, sampled sidecars showed zero connection drains and no tickstream disconnects.\n\nRemaining caveat: tickstream still does not resume mid-stream after a connection loss, so any future restart or network reset can cause a short data gap until replay/resume support exists.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1408,
+  "completion_tokens": 536,
+  "latency_s": 1.66,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

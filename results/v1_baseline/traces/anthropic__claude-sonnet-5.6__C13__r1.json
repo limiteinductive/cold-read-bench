@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C13__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Liam, large billing exports were crashing because our old file reader held too much data in memory, exceeding the 4 GiB limit.\n\nWe have a new, leaner reader in review (not yet merged). In testing on a 50-million-row billing export, peak memory fell from 4.8 to 1.4 GiB, and scan time (95th percentile) from 18 to 11 seconds.\n\nThe catch: the new reader initially crashed when two very wide exports ran together, because it opened too many files at once. Very wide exports, about 4% of recent production scans, now use a backup method. It survived four simultaneous runs using about 1.9 GiB, but we haven't reported its speed, so don't assume those exports are faster.\n\nAfter merging, it stays off until we gradually enable it, starting at 10%. We can switch it off instantly.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

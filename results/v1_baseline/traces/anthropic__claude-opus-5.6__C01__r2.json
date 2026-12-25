@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C01__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Alex, an update on the missing invoice events. A message broker release on Tuesday at 08:00 made the system mistake new messages for duplicates and silently drop them. About 8% of invoice-created events never arrived.\n\nA settings change on Thursday stopped it: wrongful drops on the worst-hit stream fell from about 41% to the normal 0.2% by 12:10. A permanent fix is now live on our two core clusters.\n\nAbout 61,000 dropped messages are still stored and recoverable, but not yet resent. The oldest start expiring Friday around 08:00, so we need to replay them before then. Your invoice systems must safely ignore repeats first.\n\nMain catch: the billing cluster is frozen until January 6 and has only the temporary setting. A restart there could bring the problem back.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

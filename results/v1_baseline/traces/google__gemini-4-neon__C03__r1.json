@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C03__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Nina — quick update on today’s dashboard incident. At 15:30, a performance update accidentally let our network reuse personalized data across users, showing some customers another person’s name and org on their dashboard summary. Clearing stored data at 17:02 spiked server traffic from 1,200 to 19,000 requests per second, causing ~6 minutes of errors as cached requests dropped from 93% to 11%.\n\nAt 17:20, we stopped storing signed-in web responses, ending the web leak (now back to 87% cached), and a full rollback is in review. Two caveats: because logs sample 1 in 10 requests, we estimate ~410 mismatched summary views rather than an exact user list; and until the rollback ships, legacy 4.x mobile apps (~3% of mobile sessions) can still leak role-filtered team data.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1507,
+  "completion_tokens": 4338,
+  "latency_s": 42.21,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

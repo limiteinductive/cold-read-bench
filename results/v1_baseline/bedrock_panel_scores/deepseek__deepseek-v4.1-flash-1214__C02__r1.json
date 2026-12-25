@@ -1,0 +1,98 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C02__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgrade silently stopped honoring a setting the team relies on to work with its database connection pooler. The pooler spreads each transaction across different database connections, so the library's cached query plans broke. Retry logic then kept retrying errors that would never succeed, which backed up requests.",
+        "correct": true,
+        "reason": "Both answers identify the same causal chain: the upgrade ignored the setting that disabled statement caching, caching caused queries to fail behind the pooler, and retries amplified the failures and s"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restoring the setting at 14:12 fixed it; a retry fix was also shipped and a library patch is in review. Why they did not just roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the pooler cache flush and marks the rollback reason as NOT_STATED, missing that the build contained an urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Ledger latency rose from 40ms to 2.8s with about 6% errors. After the fix, latency is back to about 45ms and errors are gone.",
+        "correct": false,
+        "reason": "It captures the latency and failure figures but omits the retry surge and roughly 900 clients waiting for connections, and claims errors disappeared even though the gold answer only confirms latency r"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services have the same upgrade pending and will hit this on their next deploy unless patched first. Their owners have been notified.",
+        "correct": true,
+        "reason": "The cold answer preserves the core operational claim that two other services face the same failure on their next deploy unless a fix is applied first."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident, explains in plain words how the pooler broke the library's cached query plans and why retries backed up requests, gives before/after numbers and the fix, and states a clear caveat without unexplained codenames or IDs.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The pooler spreads each transaction across different database connections, so the library's cached query plans broke",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that cached query plans are tied to specific connections, so Marco cannot tell why spreading a transaction across connections would break them.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The pooler spreads each transaction across different database connections, so the library's cached query plans broke",
+      "failing_quote_verified": true,
+      "reason": "Marco is not told that cached query plans are tied to specific database connections, so he cannot understand why switching connections breaks them.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 114,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Yesterday's ledger slowdown",
+        "why": "The transcript gives the incident time but does not establish that it happened the day before the update."
+      },
+      {
+        "exact_quote": "The pooler spreads each transaction across different database connections",
+        "why": "The pooler assigns one database connection to each transaction. Successive transactions can land on different connections; an individual transaction is not split across them."
+      },
+      {
+        "exact_quote": "We also shipped a retry fix",
+        "why": "The transcript confirms that the retry fix was merged, but not that it was deployed."
+      }
+    ]
+  }
+}

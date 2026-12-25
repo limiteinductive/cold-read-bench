@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C03__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Nina — quick update on today’s security incident (SEC-0912). At 3:30 PM, a performance release accidentally stored and shared signed-in account data, letting some web users see another person’s name and org on the dashboard. Because our logs sample 10% of traffic, we estimate ~410 mismatched responses between 3:30 and 5:20 PM, so we can’t pull an exact list of affected users. An emergency cache wipe at 5:02 PM also spiked server traffic from 1,200 to 19,000 requests/second, causing ~6 minutes of errors. We shipped a fix for web users at 5:20 PM; traffic handled by our cache has recovered from 11% to 87% (normally 93%). One catch remains until our full rollback ships: older mobile apps (~3% of mobile traffic) can still cross-share role-restricted team member data.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1507,
+  "completion_tokens": 4798,
+  "latency_s": 42.05,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

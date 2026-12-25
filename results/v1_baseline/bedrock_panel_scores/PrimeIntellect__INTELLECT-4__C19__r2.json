@@ -1,0 +1,77 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C19__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new ticket import process kept old email headers, reply chains, and legal footers attached to tickets, so similar-tickets matched on that boilerplate instead of the actual problem. Long tickets were hit hardest.",
+        "correct": true,
+        "reason": "Both answers say the import change retained email boilerplate, causing long tickets to match on that boilerplate rather than on the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Monday: junk (headers, reply chains, legal footers) is cleaned out before tickets are indexed, and all existing tickets are reindexed over the weekend. Deferred to next quarter: the extra reranking step, because it adds cost and latency.",
+        "correct": true,
+        "reason": "Both answers say the boilerplate-stripping fix ships Monday with a weekend reindex, while the extra reranking step is deferred to next quarter because it adds too much latency."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets missing details: occasionally a customer's pasted stack trace looks like a quoted reply and a real line or two may be stripped. Agents should flag any such ticket.",
+        "correct": true,
+        "reason": "Both answers tell agents to flag tickets where pasted error details appear to be missing because the system occasionally mistakes them for quoted replies."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick heads-up before the pilot expands Monday",
+      "failing_quote_verified": true,
+      "reason": "The note opens by referring to an unexplained \"pilot\" and later mentions \"the extra reranking step\" without ever saying what it is, so Dana is left wondering what both refer to.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick heads-up before the pilot expands Monday.",
+      "failing_quote_verified": true,
+      "reason": "The opening refers to an unexplained “pilot,” so Dana cannot tell what is expanding Monday or how it relates to the ticket-import changes.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

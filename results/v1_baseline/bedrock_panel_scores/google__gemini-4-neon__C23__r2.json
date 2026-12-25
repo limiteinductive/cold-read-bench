@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-neon__C23__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A test setup bug: the bot filter worked on the old pricing page but missed bots on the new one, and some crawlers autofilled the trial signup form, inflating the new page's results.",
+        "correct": false,
+        "reason": "The cold reader attributes the uplift to bots submitting forms on the new page, whereas the gold answer attributes the skew to uneven bot removal after assignment, which left the groups split 53/47 in"
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "After removing the fake traffic, the lift drops to around 1%, which could just be normal noise.",
+        "correct": true,
+        "reason": "Both answers say that removing bot traffic reduces the lift to about +1%, a result indistinguishable from normal noise."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Holding off on sharing it at Friday's board update; keeping the new page live (it isn't hurting anything), fixing the bot filter, and rerunning a clean 14-day test, with a real read by Jan 9.",
+        "correct": false,
+        "reason": "It captures the decision to withhold the result and rerun the 14-day test, but omits the bot-filter ordering fix and automatic imbalance alert and treats Jan 9 as a deadline rather than the earliest r"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "If the true lift is tiny, the two-week test might still come back inconclusive, because it can only reliably detect a bigger jump (around 7% or more).",
+        "correct": false,
+        "reason": "The answer captures the two-week test’s roughly 7% detection threshold but says a tiny lift might lead to an inconclusive result rather than stating that a lift of about 1% would likely do so."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front (hold the +4.2% pricing page result from Friday's board update), explains in plain words why the number was inflated (bots missed on the new page autofilled trial signups), and gives the corrected ~1% lift, the plan, the Jan ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the pricing-page test, explains how bot-generated signups inflated the apparent +4.2% lift to a corrected ~1%, and states the rerun plan and ~7% detection caveat in self-contained language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "You'll have a real read by Jan 9.",
+        "why": "Jan 9 is the earliest possible readout, not a guaranteed deadline. Saying 'by Jan 9' turns the earliest date into a promise."
+      }
+    ]
+  }
+}

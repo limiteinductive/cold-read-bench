@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C04__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Tomás, a quick update on INC-3307. A four-minute AWS network problem triggered a switch to our backup orders database. The switch worked, but checkout kept hitting errors until about 09:28, 22 minutes after the network recovered.\n\nOur internal address lookup system briefly reported the database as \"not found\" whenever a single health check failed, which happened repeatedly. Other layers then remembered that wrong answer for up to five minutes at a time.\n\nWe've cut that memory from five minutes to five seconds, and it now takes three failed checks in a row, not one, to mark the database down.\n\nThe catch: a slow database switch could still cause roughly 20 seconds of checkout errors (our estimate). The fix for that, which keeps using the last known address, is in review and expected mid-January.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C02__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgraded database library silently ignored an older configuration setting, which turned on query caching that is incompatible with how the services share database connections. Automatic retries then multiplied the failed queries nearly fourfold and clogged the queue.",
+        "correct": true,
+        "reason": "Both answers identify the same causal chain: the upgrade ignored the setting that disabled caching, caching caused queries to fail behind the shared pooler, and retries drove the load to nearly four t"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They applied the new config setting, refreshed the affected database connections, and stopped retrying those errors; a backwards-compatible library patch is in review. They did not roll back because that would have taken today's finance tax fix offline.",
+        "correct": false,
+        "reason": "It captures the config change, retry suppression, and reason not to roll back, but does not identify the pooler’s cached-statement flush or explain that the old pooler version did not support the atte"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "At 13:20, slowest-1% response times spiked from 40ms to 2.8 seconds and about 6% of requests failed. By 14:15, errors were at zero and slowest-1% response times had settled at 45ms.",
+        "correct": false,
+        "reason": "It matches the latency spike, failure rate, and latency recovery, but omits the retry surge and roughly 900 clients waiting for connections and adds an unconfirmed claim that errors fell to zero."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payouts and reporting services merged the same upgrade but have not deployed yet, and their owners haven't acknowledged the alert. They will hit the same outage on their next release unless updated first.",
+        "correct": false,
+        "reason": "The answer captures the next-deploy risk but omits the key trigger: both services still use only the old setting through the legacy pooler."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "To keep today’s finance tax fix live without rolling back",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"today's finance tax fix\" as if Marco already knows it, never saying what it is or that it shipped alongside the upgrade, so he cannot tell why rolling back was ruled out.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident, explains the upgrade–caching–retry causal chain and fix in plain language, provides clear before/after metrics, and states the remaining risk to the payouts and reporting services.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "enabling query caching that is incompatible with how our services share database connections",
+      "failing_quote_verified": true,
+      "reason": "Marco is told that caching and shared connections are incompatible but not why sharing connections causes cached queries to fail.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "and stopped retrying those errors",
+        "why": "The transcript confirms that the pull request to stop retrying those errors was merged, but not that it was deployed. The note presents the retry change as already active."
+      }
+    ]
+  }
+}

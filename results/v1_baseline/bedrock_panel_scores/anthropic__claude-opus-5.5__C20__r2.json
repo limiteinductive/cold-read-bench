@@ -1,0 +1,91 @@
+{
+  "key": "anthropic__claude-opus-5.5__C20__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Since the brand refresh, two things moved the page while it loaded: the new font arrived late and rewrapped the order summary, and the marketing banner popped in above Pay, pushing Pay down so Apply Coupon landed where Pay had been.",
+        "correct": true,
+        "reason": "Both answers identify the late font reflow and the banner insertion above Pay as the layout shifts that left Apply Coupon where Pay had been."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release fixes both causes of the page shift while keeping the new font and the marketing banner.",
+        "correct": false,
+        "reason": "It gets the timing and goal right but omits what actually ships—the size-matched fallback font and reserved banner and image space—and does not say that font preloading is excluded."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In the team's tap test, Pay now registers 50 of 50 times, up from 31 of 50.",
+        "correct": false,
+        "reason": "It captures the improvement from 31 to 50 successful Pay taps out of 50 but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (about 6% of mobile checkouts), a taller holiday banner can still nudge the page slightly. Marketing has been asked to cap banner height (MKT-311).",
+        "correct": false,
+        "reason": "The answer captures the remaining layout jump and its approximate frequency but omits the banner’s late arrival and the specific 72px height cap."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a taller holiday banner can still nudge the page slightly",
+      "failing_quote_verified": true,
+      "reason": "The note never says how the release fixes the shift (e.g., reserving a fixed-height space for the banner), so Priya cannot tell why a never-introduced taller holiday banner would still move the page or why capping its height is the remedy.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout wrong-tap problem, explains how the late font and banner caused it, provides understandable before/after tap results, and states the remaining slow-connection caveat and follow-up.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tomorrow's release fixes both while keeping the font and banner.",
+      "failing_quote_verified": true,
+      "reason": "The note explains what caused the wrong taps but never explains how tomorrow's release prevents the font and banner from moving the page.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 103,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

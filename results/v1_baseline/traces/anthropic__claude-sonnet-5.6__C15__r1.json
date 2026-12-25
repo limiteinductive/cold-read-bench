@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C15__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Omar, search is missing its 250 ms speed target because catalog service copies occasionally pause, stalling requests. Our fix, not yet in production: if a read is slow, send a second copy and use whichever answers first.\n\nIn testing, the slowest 1% of catalog reads improved from over 312 ms to over 131 ms, and the slowest 0.1% from 890 to 245 ms, for about 4% more load.\n\nAn early version also duplicated some stock reservations in staging. Now only operations explicitly marked as safe reads qualify, and a replay showed no duplicates. Extra requests are also capped. We'll ship it switched off, then enable it gradually, with a quick off switch.\n\nThe catch: during a widespread slowdown, the cap limits this help. It won't fix an outage.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

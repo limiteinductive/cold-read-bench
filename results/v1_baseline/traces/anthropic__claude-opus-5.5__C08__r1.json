@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C08__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Devon, quick update on the product-search retriever. Our big-batch training recipe was scoring worse than a small test run someone forgot to stop. The cause: our catalog has many relistings of the same product under different IDs. Deduplication only catches identical IDs, so in large batches the model was often penalized for ranking a near-identical listing above the \"correct\" one. That happened for about 29% of queries in big batches, versus 4% in small ones. On 12,000 held-out searches, exact-item top-10 hit rate went from 71% to 76% when we kept the large batch but scored each query against smaller groups of 512 candidates. We're shipping that into the next relevance trial. The catch: some product families mix sizes, so we haven't yet confirmed we aren't losing size distinctions.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1453,
+  "completion_tokens": 501,
+  "latency_s": 5.98,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

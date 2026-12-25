@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.5__C01__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's 08:00 message-system upgrade caused a duplicate-detection check to be rebuilt far too often, and each rebuild was undersized. It therefore mistook real new invoices for repeats and dropped them, up to 4 in 10 on the busiest invoice channels.",
+        "correct": false,
+        "reason": "It captures the undersized filter and roughly 40% loss rate but omits that the broker acknowledged the messages before discarding them as duplicates, which explains why no errors appeared."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Reverting the triggering setting on Thursday at 11:52 stopped the loss, with drops back to normal by 12:10. A permanent fix shipped to the main clusters at 15:30; the note does not say what the fix consists of.",
+        "correct": false,
+        "reason": "The answer captures the rollback and recovery timing but omits the old 5-minute live override, the shipped patch’s filter-sizing change, and the replay from the broker’s 72-hour log."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 8% of invoice-created events were dropped, against a normal rate of about 0.2%. On the busiest invoice channels it reached up to 4 in 10, and about 61,000 dropped events can be replayed.",
+        "correct": false,
+        "reason": "The answer gives 8% as the headline loss rate and attributes the roughly 40% rate to the busiest invoice channels rather than identifying it as the duplicate-discard rate on the affected partition."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing cluster stays frozen until Jan 6 without the permanent fix, protected only by a temporary setting that a restart would undo; an alert is being added. Separately, dropped events can only be replayed until Friday 08:00, and about 300 are genuine repeats, so invoice consumers must ignore duplicates by invoice ID.",
+        "correct": true,
+        "reason": "It captures the unfixed cluster under a freeze until Jan 6, the restart-sensitive override backed by an alert, and the need for invoice consumers to deduplicate replayed events."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "each rebuild was undersized, so it mistook real new invoices for repeats",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-detection check would mistake new invoices for repeats, and it also leaves \"the triggering setting\", the \"frozen\" billing cluster and the Friday replay deadline unexplained for a reader who doesn't know broke",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "each rebuild was undersized, so it mistook real new invoices for repeats",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain what was undersized or why that would make the duplicate-detection check classify genuinely new invoices as repeats, leaving the central causal mechanism opaque to a cold reader.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "on the busiest invoice channels",
+        "why": "The transcript identifies partitions 17 and 22 as affected and describes their invoice traffic as bursty, but does not establish that they were the busiest invoice channels."
+      },
+      {
+        "exact_quote": "by 12:10 drops were back to the normal ~0.2%",
+        "why": "The 0.2% figure was partition 17's deduplication hit rate, which includes genuine repeats. It was not a measured rate of lost new invoice events."
+      }
+    ]
+  }
+}

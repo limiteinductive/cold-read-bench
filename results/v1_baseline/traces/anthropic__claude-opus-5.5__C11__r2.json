@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C11__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Rami, quick update on the birch-9 slowdown. Since Monday, the agent has paused about two seconds after each tool call on long finance threads. The cause was Monday's change raising how many requests each server handles at once (24 to 64), not Tuesday's tokenizer update. With more active requests, the server discarded saved conversation history during tool waits and had to reread the whole thread when the agent resumed. We're restoring the limit to 24 and keeping the new tokenizer. In a replay of Monday's traffic, the slowest 5% of first responses improved from about 1.9 seconds to 0.5 seconds, with only slightly more waiting in line (78 vs 55 milliseconds). The catch is that we tested up to 11 requests per second, and this afternoon's burst is forecast at 16. We'll test that rate before committing to latency targets or replica counts.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1559,
+  "completion_tokens": 560,
+  "latency_s": 6.97,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

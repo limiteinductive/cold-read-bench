@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C22__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Elena, on Dec 1 the month-end invoice run (about 310k invoices) jammed the line that also handles plan upgrades. Some customers waited up to 45 minutes for new seats and features, and 212 upgrades took over 10 minutes. Your AR dashboard was running behind for the same reason. Nothing was lost, just delayed.\n\n**Before Jan 1:** we're giving upgrades, downgrades and cancellations their own separate line, live Dec 28.\n\n**At the Jan 1 close:** plan changes should take effect within seconds (6 seconds in testing). Invoices will still be slow, so expect the AR dashboard and \"invoice paid\" emails to lag by up to about an hour after the run starts at midnight UTC. Please allow for that before relying on the numbers. Speeding this up is on our Q1 list.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

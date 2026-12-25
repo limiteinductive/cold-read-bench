@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.5__C19__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change stopped removing email clutter (old reply chains, signatures, the legal footer). On long tickets that clutter drowned out the actual problem, so unrelated tickets looked alike because they shared the same footer.",
+        "correct": true,
+        "reason": "Both answers say a change left email boilerplate in long tickets, causing similarity matching to favor shared clutter over the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the cleanup fix, with every ticket reprocessed this weekend so long-ticket suggestions should be back to normal by Monday morning. Deferred: a further accuracy boost that was tested but is too slow for now; it is planned for next quarter.",
+        "correct": true,
+        "reason": "Both answers say the cleanup fix ships for Monday after weekend reprocessing, while the slower ranking improvement is deferred to next quarter."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets where a customer pasted error logs may occasionally get odd matches; if agents spot one, they should send the ticket number to the team.",
+        "correct": false,
+        "reason": "The cold reader mentions reporting odd matches but misses the key issue: the stripper can mistake pasted error logs for quoted replies and remove them."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the issue up front, explains in plain words why shared email clutter made unrelated tickets look alike, and states the fix, Monday timing, deferred improvement and caveat without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the similar-ticket suggestion problem, why email clutter caused bad matches, the cleanup and reprocessing fix with Monday timing, the deferred improvement, and the error-log caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "old reply chains, signatures, the legal footer",
+        "why": "The transcript says the ingestion change stopped stripping email headers, quoted reply chains, and legal footers. It does not say that it stopped stripping signatures, which are distinct from email headers."
+      }
+    ]
+  }
+}

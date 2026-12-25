@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C19__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Dana — quick heads-up before Monday's expansion. We found the culprit on the \"similar tickets\" complaints: the new ticket ingestion path was keeping email headers, reply chains, and legal footers, so long tickets were matching on boilerplate instead of the actual problem. Search was basically comparing junk to junk.\n\nOver the weekend we're stripping that clutter and reindexing all 1.9M tickets. Monday your agents should see relevant similar tickets again on long threads — quality back to where it was before.\n\nOne thing to watch: a few stack traces that look like quoted blocks might get stripped (about 3 in 200). If anyone sees a ticket missing its error trace, flag it — we're fixing that next.\n\nWe're holding off on the fancier reranker for now; it's queued for next quarter.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1045,
+  "completion_tokens": 433,
+  "latency_s": 3.15,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

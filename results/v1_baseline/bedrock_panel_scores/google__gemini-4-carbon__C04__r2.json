@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-carbon__C04__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The network blip triggered an Orders database failover. The database recovered in about a minute, but brief health-check hiccups made the internal service directory momentarily report that the database address didn't exist. Two layers of internal lookup caches were set to remember \"not found\" errors for 5 minutes at a time, which repeatedly locked Checkout out until 09:28.",
+        "correct": true,
+        "reason": "Both answers explain that repeated health-check failures refreshed five-minute negative DNS entries in two cache layers, keeping checkout from finding the database until 09:28 despite its earlier reco"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The error-caching window was lowered from 5 minutes to 5 seconds, and health checks now require three consecutive failures instead of one. This cuts worst-case recovery from about 25 minutes to about 20 seconds.",
+        "correct": false,
+        "reason": "It captures the cache TTL and health-check threshold changes but omits that both DNS layers were updated and that the last-known-good fix is still pending, while adding a recovery-time estimate unsupp"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout was locked out for 25 minutes total (from the 09:02 blip until 09:28), with failed lookups spiking about 50x above normal.",
+        "correct": false,
+        "reason": "The answer preserves the roughly 50× spike but omits the key contrast that a four-minute network blip caused checkout lookup failures that persisted for about 22 minutes after it ended."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow failover can still cause a Checkout blip of about 20 seconds, until the service directory is updated in mid-January to return the last known good address during brief gaps.",
+        "correct": true,
+        "reason": "Both answers say a slow failover can still cause a roughly 20-second Checkout disruption until the last-known-good fix is in place."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Checkout outage up front, explains the incident ID and each concept (service directory, lookup caches remembering \"not found\") in plain words, and gives a clear cause chain, fix, before/after numbers and caveat with no unexplained insider r",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the Checkout outage, explains how health-check errors and five-minute error caching prolonged it, and provides the fixes, before/after recovery times, and remaining caveat in self-contained language.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "with failed lookups spiking ~50x above normal",
+        "why": "The roughly 50-fold increase was in negative DNS cache hits, not failed Checkout lookups. The normal cache-hit rate was mostly expected search-path misses, not application errors."
+      },
+      {
+        "exact_quote": "cutting worst-case recovery from ~25 minutes to ~20 seconds",
+        "why": "The 25 minutes describes this incident's total impact across repeated health-check flaps. The roughly 20 seconds is an estimate for a lookup blackout from a single flap after the changes, not a demonstrated or guaranteed"
+      },
+      {
+        "exact_quote": "until our service directory is updated mid-January",
+        "why": "Mid-January was the estimated merge date for an open pull request, not a confirmed date for deploying the service-directory update."
+      }
+    ]
+  }
+}

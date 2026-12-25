@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C11__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Rami, the support agent has been pausing for about two seconds after each tool call in long finance conversations. The cause was Monday's change raising how many requests each server handles at once from 24 to 64. The extra requests pushed paused conversations out of memory, so the server had to reread their history when they resumed.\n\nI recommend going back to 24 and keeping Tuesday's software image, which isn't the cause. In a replay of Monday's traffic on that image, the slowest 5% of returning turns waited at least 1.9 seconds for a reply to start at 64, versus 0.5 at 24. Time spent queuing barely rose.\n\nThe catch: we've tested only up to 11 requests per second, and the afternoon burst is forecast at 16. Please don't commit to launch capacity until we've tested that.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,85 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C03__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A speed change shipped at 15:30 today let the delivery network save one customer's personal data (name and organization on the dashboard card) and show it to other customers.",
+        "correct": true,
+        "reason": "It captures the core mechanism: a performance change caused the CDN to cache one user's personalized dashboard data and serve it to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix at 17:20 stopped the dashboard card leak; the note does not say what the fix was. Separately, clearing all saved copies at 17:02 overloaded the servers, causing errors for about 6 minutes. The share of requests served from saved copies fell from 93% to 11% and is now back to 87%.",
+        "correct": false,
+        "reason": "The answer omits the CDN bypass rule and pending origin revert, and does not explain that logged-in requests were not merged at the CDN, causing origin traffic to jump from about 1.2k to 19k requests "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 410 wrong views, involving at least 17 customers' details. This is an estimate from a 1-in-10 log sample, not an exact count, and the team cannot list everyone affected.",
+        "correct": true,
+        "reason": "It preserves the estimate of about 410 wrong responses from a 1-in-10 log sample, the 17 users identified in that sample, and the inability to produce a complete list of affected users."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Users of the older mobile app (4.x), about 3% of mobile sessions, may still see data meant for someone else, such as team member details. A fix is identified but not stated as applied; a full rollback is in review.",
+        "correct": false,
+        "reason": "It captures the affected app versions, scale, and cross-user exposure, but omits both the header mismatch that lets responses be cached and the other API routes that remain marked public until the ori"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident in plain words (a speed change let the delivery network save and show one customer's data to others), explains each number in context, and states the fix and the remaining older-mobile-app caveat with no unexplained jargon or insid",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a speed change shipped at 15:30 today let our delivery network save one customer's personal data and show it to others",
+      "failing_quote_verified": true,
+      "reason": "Nina is not told what the speed change altered or why it caused private customer data to be saved and shown to other users, leaving the incident's central causal link unexplained.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A 17:20 fix stopped that card leak.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the fix changed to prevent customers from seeing one another’s data or why older mobile users remain at risk.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

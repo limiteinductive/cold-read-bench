@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C16__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Database cleanup work was running on the UI thread while syncing large workspace updates (after waking from sleep), which made the interface stop responding for roughly 600–900 ms.",
+        "correct": true,
+        "reason": "Both answers identify synchronous database maintenance on the UI thread during a large wake-from-sleep sync as the cause of the freeze."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A change that moves the database cleanup to a background task and runs it less aggressively. It will be rolled out gradually while monitoring crashes, startup time, and disk usage. How it would be rolled back: NOT_STATED.",
+        "correct": false,
+        "reason": "It identifies background database cleanup but omits the specific rollout schedule and marks rollback as NOT_STATED, missing that disabling the remote flag restores default behavior on the next app lau"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, the worst UI pause dropped from about 740 ms to 14 ms, so the freeze should disappear in normal use. The trade-off is that startup after an abnormal crash may take about 1.45 seconds instead of 180 ms, because there is more recent work to replay; this is still within target.",
+        "correct": false,
+        "reason": "It captures the latency trade-off but calls p99 the worst pause and omits that the 256 MiB setting was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only after an abnormal crash. Normal restarts stay fast.",
+        "correct": false,
+        "reason": "The cold answer limits the slowdown to crashes, while the gold answer says it follows any unclean exit, including force-kills and power loss."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (desktop freeze after waking from sleep), explains the cause, fix, before/after numbers and crash-startup tradeoff in plain language with no unexplained jargon or IDs, and the closing mention of monitoring disk usage is easily inferre",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop freeze, explains the UI-blocking cause and background-task fix in plain terms, and provides understandable before/after pause and crash-recovery numbers with the startup tradeoff.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "database cleanup work running on the UI thread",
+        "why": "The transcript attributes the freezes to synchronous checkpoints inside write transactions. Lock contention and disk flushes stalled UI reads; the transcript does not say the checkpoint work itself ran on the UI thread."
+      },
+      {
+        "exact_quote": "the worst UI pause dropped from about 740 ms to 14 ms",
+        "why": "Both figures measure the 99th-percentile UI stall, not the worst observed pause."
+      },
+      {
+        "exact_quote": "monitor crashes",
+        "why": "The rollout plan lists monitoring crash-recovery duration, not monitoring crash occurrences or rates."
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-opus-5.6__C10__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The data layout was uneven: one of eight GPUs repeated a small set of images, and about 7% of the training images went unused. The note does not give a deeper root cause.",
+        "correct": false,
+        "reason": "The answer captures the repetition and approximate scale but omits the cause: files were split evenly by count despite unequal record counts, so other GPUs reached the epoch limit before finishing the"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Retrain with both decoders on the corrected data layout, which uses every image once per pass, and score all validation images.",
+        "correct": true,
+        "reason": "The answer captures the core plan to retrain both decoders on a corrected layout that uses each image once per pass and evaluate across the full validation set."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The model scores 76.5% across all 8,000 validation images, versus 78% for the old recipe. The 84% came from only one of eight validation groups (an easy sunny-dock camera), so the gain does not hold up and there is no evidence the new decoder helps. The 76.5% is not a fair verdict on the decoder either, because training was uneven.",
+        "correct": true,
+        "reason": "It gives the same full-set accuracy of 76.5% versus the old recipe’s 78% and explains that the 84% came from one easy camera, so the claimed six-point gain does not hold up."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Near-identical boat scenes shared between training and validation could still inflate scores; only exact duplicates were ruled out. The dry run of the corrected layout confirmed coverage, not accuracy.",
+        "correct": true,
+        "reason": "It captures both unchecked points: the dry run verified coverage rather than accuracy, and ruling out exact duplicates did not establish that validation scenes were genuinely unseen."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front which model and number it concerns, explains in plain words why the 84% is misleading (one easy validation group of eight) and why 76.5% vs 78% is also inconclusive (uneven training data), and gives the fix, next step and caveat without ",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the boat-model evaluation issue, explains the misleading 84% and uneven training in plain language, provides full-validation comparison numbers and next steps, and states the near-duplicate caveat.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

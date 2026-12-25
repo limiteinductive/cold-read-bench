@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C14__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Chloe—quick update on the billing plan rename. The original plan was a one-line rename at 3 AM, but replaying it on staging broke checkout for ~20 minutes because old app versions still referenced the old column during deploys. We're shipping a safer expand-and-contract rollout instead: add the new column alongside the old one, keep them automatically in sync while both are live, copy existing rows gradually, flip apps over behind feature flags, and remove the old column last. Numbers: the fast copy pushed replica lag past our 1.5-second read limit and triggered stale-read alerts; the throttled version keeps lag under ~0.4 seconds but takes about 5 hours instead of 2. Main catch: during mixed-version deploys old and new pods write different columns, so the sync must detect which column actually changed or a stale value can overwrite a newer one—we fixed that by comparing old vs new values per column. Rollback is flipping flags off; the old column stays in sync so no data repair needed, but each step needs a ~20-minute wait for deploys to drain.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1506,
+  "completion_tokens": 859,
+  "latency_s": 5.23,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

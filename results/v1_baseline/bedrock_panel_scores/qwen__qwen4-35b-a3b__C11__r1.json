@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C11__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Concurrent request capacity was raised from 24 to 64. That made long finance conversations lose their cached context during short tool pauses, so the next turn had to re-read much more of the conversation. The new model/tokenizer image is not the cause.",
+        "correct": true,
+        "reason": "Both answers attribute the delay to the increase from 24 to 64 concurrent requests, which caused cached conversation history to be evicted during tool waits and forced the model to reprocess it, rathe"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Set concurrent request capacity back to 24 and keep the current image. The team is shipping this, but still needs to verify 24 can handle the forecast afternoon burst without a queue.",
+        "correct": false,
+        "reason": "It includes restoring the limit to 24 and keeping the image, but replaces monitoring both queueing time and time to first response with a burst-capacity check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, most users waited about 1.9 seconds for the first response at 64, versus about half a second at 24.",
+        "correct": false,
+        "reason": "It gives roughly the right latency scale but misstates p95 on returning turns as what most users experienced, treats the observed slowdown as a replay result, and omits the cache-hit caveat."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The replay peaked around 11 requests/sec, but the afternoon burst is forecast near 16, so it is still unverified whether 24 can drain that load without creating a queue.",
+        "correct": true,
+        "reason": "Both answers say launch planning cannot rely on the fix yet because the replay peaked at 11 requests per second and queueing risk at the forecast 16 remains untested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We increased concurrent request capacity from 24 to 64, which made long finance conversations lose their cached context during short tool pauses.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why raising concurrency from 24 to 64 makes conversations lose cached context, and it also opens cold with the unexplained \"Birch-9\" and a \"new model/tokenizer image\" suspicion the reader was never told about.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "For Birch-9",
+      "failing_quote_verified": true,
+      "reason": "Birch-9 is never identified, and the note also assumes cache knowledge by not explaining why higher concurrency causes cached context to be lost, so the update is not self-contained for Rami.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 113,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "In replay, at 24, most users waited about half a second for the first response; at 64, that rose to about 1.9 seconds.",
+        "why": "The replay measured p95 time to first token on returning turns, not how long most users waited. The figures mean about 95% of returning turns received a first token within those times, not that most waited approximately "
+      },
+      {
+        "exact_quote": "We’re shipping the setting back to 24 and keeping the current image.",
+        "why": "The transcript recommends restoring the limit to 24 and keeping the image, but does not confirm a rollout decision or say that the change is being shipped."
+      }
+    ]
+  }
+}

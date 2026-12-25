@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C06__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Yesterday morning a routine deploy briefly locked our events table and blocked all writes for about a minute — checkout pages timed out and write latency spiked from 12ms to 9 seconds. We cancelled the deploy step and traffic recovered within a minute; latency is back to 28ms.\n\nRoot cause: a very long analytics query (31 hours) on our read replica had quietly blocked routine database cleanup for weeks, so three large tables built up old data that had to be cleaned urgently today. We stopped that query, turned off the setting that let replica queries block cleanup, and added a 30-minute safety limit so long queries get cancelled rather than stalling the system. The deploy is rescheduled for Jan 3 with a 5-second lock timeout so it can't block writes again.\n\nCaveat: tonight's 6-hour cohort export will likely be cancelled at the 30-minute mark under the new safety limit. Run it on a dedicated replica or export from a snapshot instead.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1464,
+  "completion_tokens": 827,
+  "latency_s": 5.1,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

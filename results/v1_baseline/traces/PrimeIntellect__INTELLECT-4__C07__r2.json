@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C07__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Run 7c was training nothing. The LoRA adapters on the experts' down projections were zero: the pinned-CPU master offload snapshot was taken before adapter init, so restores wiped it. The model stayed identical to base — the .31→.38 reward blip was noise, and the minutes-conversion mistakes persisted because nothing learned. Fix: snapshot masters after device init, offload kept on to stay under 80 GB, same seed. Before: adapter weights exactly zero at step 80; merged checkpoint logit-identical to base. After: init survives first forward (A RMS .009), B gets gradients on first backward; by update 12 B RMS .0013 and probe logits differ from base by max .19 — real movement, not a result yet. Shipping a fresh restart from base, not the zero adapters. Caveat: the smoke-checkpoint restore path is untested after an update — nobody has reloaded and continued training yet, and the queue closes at six.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1100,
+  "completion_tokens": 6593,
+  "latency_s": 32.22,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C09__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Sora, our long training run was hitting numerical overflows when we switched to longer text examples. A speed-saving, low-precision calculation relied on outdated estimates of how large its values would be. The run skipped the failed updates, so the progress chart looked healthier than it was.\n\nOur plan is to restart from a verified save taken before the switch and run only the affected small calculation at higher precision. We'll also stop immediately if invalid numbers reappear.\n\nIn a replay test, failures fell from 7 of 64 batches to 0 of 64. Processing speed was about 2% lower (3,110 versus 3,180 text units per second per processor).\n\nThe catch: this was a short test, and the next increase in text length remains untested. We'll monitor it closely.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

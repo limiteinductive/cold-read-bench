@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C05__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Kenji — update on INC-3412, the daily 14:02 UTC tickstream disconnects.\n\nTuesday’s network-proxy upgrade caused daily certificate renewals to reset live connections instead of updating seamlessly. Wednesday’s security re-keying synchronized every server’s renewal to 14:02 UTC, dropping ~1,870 connections per server and costing streaming clients ~3 seconds of ticks while reconnecting.\n\nToday we rolled the proxy back and staggered future renewals across a 6-hour window. The 14:02 UTC rotation just passed with 0 dropped connections and 0 disconnects. Permanent fixes ship after the January 4 freeze.\n\nCaveats: until January 4, a rare file-timing glitch could make a server skip a renewal (we’re alerting 24 hours before any expiry). Also, until tickstream supports sequence-based resume, normal deploys or restarts will still cause brief reconnect gaps.",
+  "finish_reason": "STOP",
+  "error": ""
+}

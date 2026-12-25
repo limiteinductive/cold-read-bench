@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C18__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The 24 edge servers lease two-second quota batches for high-volume tenants (600+ requests/minute) and count those requests locally instead of checking the central rate-limiting database on every request. Smaller tenants stay on strict central checks; the reason they are excluded is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures local token leasing but marks the reason for excluding small tenants as NOT_STATED, omitting that leases across 24 proxies could let them greatly exceed their limits."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A 24-hour shadow test runs first to confirm over-admission stays under 10%, followed by a 48-hour staged rollout. Rollback is via an instant rollback switch.",
+        "correct": false,
+        "reason": "The answer omits the 10% → 50% → 100% ramp and that a live config change restores the old per-request check, and it incorrectly excludes exactly 10% over-admission."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests at peak scale (180,000 requests/second), database CPU fell from 84% to about 11% and added p99 latency fell from 3.8 ms to 0.18 ms. It also avoids sharding the database.",
+        "correct": false,
+        "reason": "It matches the latency and CPU figures but omits the 94% drop in Redis operations and recasts the 180,000 operations-per-second baseline as request throughput."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Sudden bursts across all 24 servers can briefly let high-volume tenants exceed their limits by up to about 8.5%.",
+        "correct": true,
+        "reason": "Both answers state that a simultaneous burst across all 24 proxies can briefly push a tenant about 8.5% over its limit; the rejected 34% setting is not needed to answer the question."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (per-request checks against the central rate-limiting database overloading it at peak), explains the fix in plain words, gives before/after numbers, and states the over-admission caveat and rollout plan without unexplained insider t",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the rate-limiting database problem, explains the local quota-batching fix and affected tenants, provides before/after CPU and latency numbers, and states the overshoot caveat and rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "confirm over-admission stays under 10%",
+        "why": "The transcript allows over-admission of exactly 10% to pass the shadow test. The note's 'under 10%' wording excludes that value."
+      }
+    ]
+  }
+}

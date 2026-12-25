@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C24__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Sam — quick heads-up on yesterday’s search outage. During the overnight catalog update, search struggled and silently hid chunks of products, making us look out of stock.\n\nThursday we're shipping a fallback that serves an hourly cached snapshot when live search has trouble, so shoppers never see partial results. Two updates needed on the results page by Thursday:\n- If the response has `stale: true`, show a banner using `as_of` (\"Results may be out of date\").\n- On a `503` (includes `Retry-After`), show a \"try again shortly\" state instead of an empty page.\n\nThe catch during fallback: prices/stock can be up to an hour old (product pages still check live), and rare searches or going past page 5 will return that 503.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1039,
+  "completion_tokens": 2266,
+  "latency_s": 19.83,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

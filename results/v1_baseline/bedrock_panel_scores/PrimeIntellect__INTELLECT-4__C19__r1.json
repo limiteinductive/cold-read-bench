@@ -1,0 +1,77 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C19__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new ticket ingestion path was keeping email headers, reply chains, and legal footers, so long tickets matched on boilerplate instead of the actual problem.",
+        "correct": true,
+        "reason": "Both answers say the new import process retained email boilerplate, causing long tickets to match on that boilerplate rather than on the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: stripping the clutter and reindexing all 1.9M tickets over the weekend, ready Monday. Deferred: the fancier reranker (queued for next quarter); the fix for wrongly stripped stack traces comes next.",
+        "correct": true,
+        "reason": "Both answers say the stripping fix ships Monday after a weekend reindex and the extra reranker is deferred to next quarter."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets missing their error/stack trace (about 3 in 200 stack traces that look like quoted blocks may get stripped); agents should flag any they see.",
+        "correct": true,
+        "reason": "The answer captures that the stripper can mistake pasted error logs or stack traces for quoted replies, that this happens roughly 3 in 200 times, and that agents should flag affected tickets."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We're holding off on the fancier reranker for now",
+      "failing_quote_verified": true,
+      "reason": "The note closes on an unexplained \"reranker\" (ranking jargon Dana doesn't know, never introduced earlier) and also opens with \"Monday's expansion\" without saying what is being expanded.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick heads-up before Monday's expansion.",
+      "failing_quote_verified": true,
+      "reason": "Dana is never told what Monday's expansion involves, and the closing \"fancier reranker\" is unexplained ranking jargon, so the update is not self-contained.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

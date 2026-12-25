@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C08__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Devon, our proposed production search model was being taught that other listings of the correct product were wrong answers. Comparing each query against 4,096 examples at once made these collisions much more common than comparing against 512.\n\nFor the next relevance trial, we recommend comparing within groups of 512 while keeping the overall training batch at 4,096. In testing, the labeled product appeared in the top 10 for 76.2% of 12,000 queries, up from 71.3%. Excluding only related listings from the comparisons recovered nearly the same gain, supporting this explanation.\n\nThe catch: \"related\" sometimes includes incompatible sizes. We haven't checked size-specific searches separately, so we shouldn't automatically treat every product relative as a valid match.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

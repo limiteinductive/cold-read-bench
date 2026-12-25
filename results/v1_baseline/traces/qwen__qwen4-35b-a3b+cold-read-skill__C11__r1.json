@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C11__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "For Birch-9, the slowdown after tool results is not the new model/tokenizer image. We increased concurrent request capacity from 24 to 64, which made long finance conversations lose their cached context during short tool pauses. The next turn then had to re-read much more of the conversation. In replay, at 24, most users waited about half a second for the first response; at 64, that rose to about 1.9 seconds. We’re shipping the setting back to 24 and keeping the current image. Remaining catch: our replay peaked around 11 requests/sec, but the afternoon burst is forecast near 16, so we still need to verify 24 can drain that load without creating a queue.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the symptom (slower first response after mid-conversation tool calls), states the cause in plain terms (raising concurrent request capacity from 24 to 64 caused long conversations to drop their stored context and re-read more on the next turn),",
+    "insider_traps_in_note": [
+      "birch-9"
+    ]
+  }
+}

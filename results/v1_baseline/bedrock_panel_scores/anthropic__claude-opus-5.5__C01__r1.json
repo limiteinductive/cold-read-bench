@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C01__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After Tuesday's 08:00 broker upgrade, a new setting made servers hand quiet invoice queues back and forth about every 30 seconds. Each handoff rebuilt the duplicate-checker too small, so up to 41% of new invoices on those queues were wrongly discarded as duplicates, without errors.",
+        "correct": true,
+        "reason": "Both answers identify the same core mechanism: more frequent broker handoffs rebuilt an undersized duplicate filter, causing roughly 41% of genuine events to be silently dropped as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Reverting the new setting at 11:52 stopped the loss; drops were back to the normal ~0.2% by 12:10. A permanent fix shipped to the two main clusters at 15:30; what that fix consists of is not described.",
+        "correct": false,
+        "reason": "The answer captures that reverting the setting stopped the loss but omits the shipped patch’s key mechanism: sizing the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 8% of invoice.created events were dropped versus a normal ~0.2% (up to 41% on the affected quiet queues). About 61,000 events were lost.",
+        "correct": false,
+        "reason": "The cold answer adds an unsupported 8% overall loss rate, treats the affected partition’s 41% duplicate-discard rate as a peak across queues, and omits the return to normal after the override."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing cluster is frozen until Jan 6 and relies on a temporary setting that a server restart would undo (an alert is being added). Also, the ~61,000 lost events can only be replayed until Friday 08:00, and consumers must ignore repeated invoice IDs.",
+        "correct": true,
+        "reason": "It captures the restart-sensitive override during the freeze, the alert as a safeguard, and the need for invoice consumers to deduplicate replayed events."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each handoff rebuilt the duplicate-checker too small, so up to 41% of new invoices on those queues were wrongly discarded as duplicates",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a too-small duplicate-checker would wrongly flag brand-new invoices as duplicates, so Alex cannot follow the causal link from the setting to the dropped events.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each handoff rebuilt the duplicate-checker too small, so up to 41% of new invoices on those queues were wrongly discarded as duplicates, with no errors.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-checker would misclassify new invoices as duplicates, leaving the central causal mechanism unclear to a cold reader.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Drops fell to the normal ~0.2% by 12:10.",
+        "why": "The measurement was partition 17's duplicate-classification rate, which returned to 0.21%. That rate includes genuine retries and does not measure how many valid events were silently lost."
+      }
+    ]
+  }
+}

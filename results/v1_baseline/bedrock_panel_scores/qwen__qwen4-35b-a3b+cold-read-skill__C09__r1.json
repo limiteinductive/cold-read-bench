@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C09__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The low-memory numeric format was the cause, not a bad saved model or node. With longer context, a few values in sensitive layers exceeded what the saved conversion scales expected, producing invalid outputs and skipped updates. A fresh-host test showed the same behavior.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: the switch to longer context pushed some values beyond the range set by existing low-precision scales, producing invalid values and causing updates to be skip"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Resume from the last known-good saved model state and ship a narrow fix: run only the sensitive layer calculations in more accurate standard precision, leaving the expensive matrix operations optimized. Keep out-of-range logging on and stop on any repeat failure.",
+        "correct": false,
+        "reason": "The answer captures the narrow precision change but does not specify the verified pre-switch checkpoint and says to stop on a repeat failure rather than on any bad value."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of the first 64 long-context batches, invalid-output batches dropped from 7 of 64 to 0 of 64, at a cost of about 2% throughput.",
+        "correct": true,
+        "reason": "It preserves the drop from 7 failures to 0 across 64 replayed batches and the roughly 2% throughput cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Anything beyond the first 64 long-context batches; the fix is validated only on those 64.",
+        "correct": false,
+        "reason": "The answer gives the 64-batch limit but omits that testing was at 32k, the jump to 64k remains untested, and overflow monitoring should stay on there."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (long-context training failures) up front, explains the cause, fix, before/after numbers (7 of 64 to 0 of 64, about 2% throughput cost) and caveat in plain words, with no unexplained acronyms, checkpoint names or IDs.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training failure, explains how out-of-range values caused invalid outputs, and clearly states the fix, before/after results, throughput cost, and limited-validation caveat without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "not a bad saved model or node.",
+        "why": "The failure reproduced on another host, showing it was not specific to the original node, but the transcript explicitly says this did not rule out hardware. The checkpoint checks verified the save and its scale history, "
+      },
+      {
+        "exact_quote": "We’ll resume from the last known-good saved model state and ship a narrow fix:",
+        "why": "The transcript recommends rolling back to the verified pre-ramp save and using the narrow bypass, but it does not confirm that either action was approved or committed to."
+      }
+    ]
+  }
+}

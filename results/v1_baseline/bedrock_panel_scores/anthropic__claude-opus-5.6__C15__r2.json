@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-opus-5.6__C15__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a product catalog lookup takes longer than 45 ms, a second copy is sent and whichever answer arrives first is used. In staging, an early version duplicated some stock reservations; now only calls explicitly marked as safe to repeat qualify, and a retest showed no duplicates.",
+        "correct": false,
+        "reason": "It captures the 45 ms backup and first-response rule, but omits the name-matching error and 1.8% duplicate rate, broadens eligibility beyond reads, and adds an unsupported retest result."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that sends a backup copy of slow catalog lookups (over 45 ms), limited to calls marked safe to repeat. It isn't live yet; it will start with 25% of traffic in one region and can be switched off within seconds.",
+        "correct": false,
+        "reason": "It captures the backup mechanism and rapid shutoff, but omits the one-backup-per-request cap, the timed ramp to 100% in us-east-1, the 8% alert threshold, and the live-config flag that requires no dep"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, the slowest 1% of lookups went from 312 ms or more to 131 ms or more, at a cost of about 4% extra traffic.",
+        "correct": false,
+        "reason": "The answer captures the p99 improvement and approximate load cost, but omits the 72% p99.9 improvement and the decision to reject the 15 ms trigger because it added 28.6% load for little additional be"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Duplicates are capped to avoid adding load (the specific cap value is not stated).",
+        "correct": false,
+        "reason": "It mentions a cap but omits the 10% per-client budget and the key behavior that backup requests stop when that budget runs out during a broad slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the search-page latency problem and its cause, explains the send-a-second-copy fix in plain words with the 45 ms trigger, gives before/after numbers and the traffic cost, explains the duplicate-reservation issue and its fix, and state",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains the duplicate-request fix and reservation safeguard in plain language, and provides understandable before/after results, rollout plans, and the whole-service slowdown caveat.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

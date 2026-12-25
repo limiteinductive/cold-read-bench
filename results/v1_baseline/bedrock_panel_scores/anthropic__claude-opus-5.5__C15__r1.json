@@ -1,0 +1,94 @@
+{
+  "key": "anthropic__claude-opus-5.5__C15__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a read takes over 45 ms, a backup request is sent to another server; whichever answers first is used and the other is cancelled. In staging, an early version double-reserved inventory because duplicating is only safe for pure reads.",
+        "correct": false,
+        "reason": "It captures the 45 ms backup and first-response mechanism, but omits the 1.8% duplicate reservation rate and the fix to hedge only reads explicitly marked safe to repeat."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Backup requests for explicitly marked read-only calls that exceed 45 ms, capped at 10% of traffic. It is rolled out gradually and has an instant off-switch.",
+        "correct": false,
+        "reason": "The answer adds an unsupported 45 ms trigger and 10% traffic cap, omits the one-backup-per-request limit, the staged us-east-1 rollout, and the 8% alert threshold, and calls the roughly 10-second shut"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Slowest 1% of requests dropped from 312 ms to 131 ms, and worst cases from 890 ms to 245 ms, at a cost of about 4% extra backend traffic.",
+        "correct": true,
+        "reason": "The answer preserves both tail-latency reductions and the roughly 4% backend load cost; the rejected 15 ms trigger is secondary to the question asked."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Backups are capped at 10% of traffic.",
+        "correct": false,
+        "reason": "It gives the 10% cap but omits that each client stops issuing backup requests when its budget runs out during a broad slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (search latency against a 250 ms target), explains the cause, the backup-request fix, the before/after numbers, the cost and the read-only caveat in plain words, with no unexplained insider terms or missing causal links for an enginee",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains why late retries miss the target and how backup reads help, and provides understandable before/after results plus traffic and safety caveats.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we send a backup request to another server",
+        "why": "The transcript confirms that a backup attempt is sent, but does not establish that it is routed to a different replica."
+      },
+      {
+        "exact_quote": "use whichever answers first, and cancel the other",
+        "why": "The first non-retriable response wins and triggers cancellation. A retriable response does not win merely because it arrives first."
+      },
+      {
+        "exact_quote": "an instant off-switch",
+        "why": "The rollback requires no deploy, but the configuration change can take up to 10 seconds to reach all clients."
+      }
+    ]
+  }
+}

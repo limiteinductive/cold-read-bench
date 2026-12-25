@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C20__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Two causes: the new brand font swapped in mid-load and reflowed the text, and the promo banner loaded late and pushed the Pay button down, so some taps hit Apply Coupon instead.",
+        "correct": true,
+        "reason": "It captures both causes of the layout shift—the late font swap and late banner insertion—and the resulting taps on Apply Coupon instead of Pay."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping tomorrow: a stand-in font closely matched to the new one so nothing moves, plus reserved space where the banner will land.",
+        "correct": false,
+        "reason": "It captures tomorrow’s font fallback and banner space, but omits the image sizing and the decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, tapping Pay landed correctly 50 of 50 times, up from 31 of 50.",
+        "correct": false,
+        "reason": "It preserves the Pay success counts but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (~6% of sessions) a tall holiday banner can still nudge things; marketing has been asked to cap its height (not confirmed as done).",
+        "correct": false,
+        "reason": "It captures the residual layout shift and the request to cap banner height, but omits the 72px cap and does not specify that the 6% refers to mobile checkout sessions."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout page-jump issue, explains both causes and both fixes in plain words, gives clear before/after numbers (31 of 50 to 50 of 50), and states an understandable slow-connection caveat without unexplained insider terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout issue, explains both causes and fixes, provides before/after Pay-tap results, and states the remaining slow-connection banner risk.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 101,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "a stand-in font matched closely enough to the new one that nothing moves",
+        "why": "The transcript says the matched fallback makes the font swap barely move the text, not that it eliminates movement entirely."
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C10__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders clean (trained without repeated images) before making any claim, because the current weights were trained with repeats.",
+        "correct": false,
+        "reason": "It captures the need to rerun both decoders without repeated images, but omits that the current weights are for diagnosis only and that accuracy must be aggregated across all validation data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The offline check on exported weights gives 76.5%, against 78% for the old recipe. The 84% figure is wrong: it came from logging only the first, easier validation chunk (about 7.5 points easier than average). The six-point gain does not hold up; the result is roughly flat.",
+        "correct": true,
+        "reason": "It reports 76.5% versus the old recipe’s 78%, attributes the dashboard’s 84% to an easier subset, and rejects the claimed six-point gain."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Similar-frame leakage between train and validation is not ruled out: no exact overlap was found, but some boats have ~100 near-identical frames. A separate split audit is needed before any unseen-scene claims. The clean reruns of both decoders are also still pending.",
+        "correct": false,
+        "reason": "The answer captures the near-identical frame leakage risk and the need for a separate unseen-scene check, but omits that the rebalancing dry run checked coverage, not accuracy."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "In plain words the note explains why 84% was inflated (only the easier sunny-dock chunk was logged, about 7.5 points above average), gives the true comparison (76.5% vs 78%), the two fixes, and clear caveats, with no shard jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains why the 84% validation result was inflated, gives the corrected 76.5% versus 78% comparison, describes the logging and duplicate-image fixes in plain terms, and clearly states the remaining clean-rerun and similar-frame leakage caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "before combining results across machines",
+        "why": "The dashboard loop never combined validation results. The eight GPU ranks also ran on one host, not across multiple machines."
+      },
+      {
+        "exact_quote": "one machine see repeated training images",
+        "why": "Rank zero, one of eight processes on the same machine, repeated its records. The imbalance was between ranks, not machines."
+      },
+      {
+        "exact_quote": "We've repacked the data so every machine reads each image exactly once",
+        "why": "The repack was tested in a dry run, not confirmed as deployed. Each training image was read once across all ranks collectively, not once by every rank or machine."
+      },
+      {
+        "exact_quote": "fixed the logging to combine all validation results before reporting",
+        "why": "The transcript confirms that the assistant summed the validation counters and shows the proposed reduction, but does not confirm that the dashboard logging fix was deployed."
+      },
+      {
+        "exact_quote": "we're rerunning both decoders clean before any claim",
+        "why": "The assistant recommended rerunning both decoders; the transcript does not establish that the reruns were underway or committed to."
+      }
+    ]
+  }
+}

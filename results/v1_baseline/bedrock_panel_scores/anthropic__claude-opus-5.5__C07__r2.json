@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C07__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A memory-saving option that keeps a backup weight copy in CPU memory took that copy before the adapters were initialized, then overwrote the adapters with zeros. All-zero adapters get no learning signal, so they never trained for 80 steps. The reward rise (0.31 to 0.38) was noise from different question batches, and the health checks could not detect an unchanging model.",
+        "correct": true,
+        "reason": "The answer preserves the core mechanism: restoring the pre-initialization CPU copy zeroed the adapters, blocking learning despite healthy-looking checks."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note gives no explicit recommendation; the only stated plan is that the team is restarting the run from scratch with the ordering fixed and the memory saving kept.",
+        "correct": false,
+        "reason": "The answer describes the restart plan but denies that it is an explicit recommendation and omits the warning not to reuse the step-80 checkpoint or optimizer because the zeroed adapters cannot recover"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: the adapters never trained for 80 steps, and a fixed 32-problem test gave outputs identical to the base model; the reward rise from 0.31 to 0.38 was noise. Fixed run: after 12 updates the adapters are changing and the outputs on that test differ from the base model, which shows learning has started, not that quality improved.",
+        "correct": true,
+        "reason": "It preserves the key comparison: no adapter or probe-output movement after 80 steps, a noisy reward bump, and measurable movement by update 12 after the fix without evidence of improved quality."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Resuming from a saved checkpoint is still untested. The note also says the results do not yet show that quality improved, only that learning has started.",
+        "correct": true,
+        "reason": "The cold reader captures the core claim that resuming from a saved checkpoint remains untested; the added comment about quality does not contradict it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames run-7c and the adapters up front, explains why the pre-initialization backup copy zeroed the adapters and stalled learning, gives before/after evidence with its limits, and states a clear caveat without unexplained insider references.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces run-7c and the adapters, clearly explains the initialization/backup failure and misleading reward signal, provides before/after evidence without overstating quality gains, and states the restart and checkpoint caveats.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 146,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we're restarting from scratch",
+        "why": "The transcript recommends restarting from the base model but does not confirm that the team decided to do so or started the full rerun."
+      }
+    ]
+  }
+}

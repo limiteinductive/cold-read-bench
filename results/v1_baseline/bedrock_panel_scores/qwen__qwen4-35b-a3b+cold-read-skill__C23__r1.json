@@ -1,0 +1,96 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C23__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Part of the \"extra conversions\" came from automated traffic: bots hitting the new page and auto-filling the trial signup form.",
+        "correct": false,
+        "reason": "The cold reader blames bot-generated conversions, but the gold answer says uneven bot filtering after assignment skewed the test groups to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With the bot traffic stripped out, the real lift looks much smaller, and the team can't confidently say there is any lift at all. No corrected number is given.",
+        "correct": false,
+        "reason": "The answer captures that the corrected lift is indistinguishable from zero, but omits the gold answer’s roughly +1% estimate and says no corrected number was given."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "The new page stays live because it isn't hurting anything. The team is fixing the underlying bug and rerunning a clean 14-day test, with a readout on Jan 9.",
+        "correct": false,
+        "reason": "It captures the fix and 14-day retest but omits the decision not to claim the win or report +4.2% to the board, leaves out the imbalance alert, and treats Jan 9 as firm rather than the earliest possib"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "If the true effect is small, the new test may come back with \"no clear answer.\" The note says that is a normal outcome, not wasted time.",
+        "correct": false,
+        "reason": "The answer captures the risk of an inconclusive result but omits the key scale: a 14-day test reliably detects about a 7% lift, so a true 1% lift would likely go undetected."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We're fixing the underlying bug",
+      "failing_quote_verified": true,
+      "reason": "The note describes bot traffic inflating conversions but never introduces any bug, so Jordan can't tell what is broken or being fixed, and the corrected lift is given only as \"much smaller\" with no number.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how bot-generated signups inflated the pricing page's +4.2% conversion result, why it is unsafe to announce, and the next steps and inconclusive-test caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Quick update on pricing-v2 before Friday's board deck.",
+      "failing_quote_verified": true,
+      "reason": "The opening uses the unexplained internal label “pricing-v2” without identifying it as the new pricing page experiment or establishing what the +4.2% measures.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "You'll have a readout Jan 9.",
+        "why": "The transcript gives Jan 9 as the earliest possible readout, not a guaranteed date."
+      }
+    ]
+  }
+}

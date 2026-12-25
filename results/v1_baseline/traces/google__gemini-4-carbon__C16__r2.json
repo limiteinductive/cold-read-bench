@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C16__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Hannah—update on the desktop UI freezes when waking from sleep during large syncs. Profiling showed search indexing wasn’t the culprit; instead, our local database was pausing every few megabytes to flush incoming updates to disk, blocking the interface.\n\nWe’re rolling out a remotely flagged fix (starting at 5% of beta) that moves those disk flushes into the background. Worst-case UI stalls dropped 98% in testing, from a noticeable 740 ms freeze down to an imperceptible 14 ms.\n\nThe main catch: temporary disk usage during heavy syncs grows from ~4 MB to 64 MB (capped at 128 MB), and startup after an unexpected app crash takes 1.45 seconds instead of 180 ms. Normal restarts stay fast, and we can roll back instantly if needed.",
+  "finish_reason": "STOP",
+  "error": ""
+}

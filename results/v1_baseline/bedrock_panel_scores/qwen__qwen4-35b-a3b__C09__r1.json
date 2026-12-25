@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C09__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At the longer sequence length, a small number of late channels exceeded the range assumed by the aggressive scaling, which produced invalid math results and failed updates. It was not a bad checkpoint, a node issue, or corrupted state.",
+        "correct": true,
+        "reason": "Both answers identify the longer-context switch as causing a few values to exceed the scaling range, producing invalid numbers and preventing updates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, bad batches dropped from 7 out of 64 to 0 out of 64, at about a 2% speed cost.",
+        "correct": true,
+        "reason": "The answer preserves both the drop from 7 failures to 0 across 64 replayed batches and the roughly 2% throughput cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Anything beyond the first 64 long-context batches is unvalidated, so overflow checks should stay enabled through the next transition.",
+        "correct": true,
+        "reason": "Both answers say testing stopped after the first 64 batches and overflow monitoring should remain enabled for the untested context-length transition."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "late channels exceeded the range assumed by our aggressive scaling",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what \"aggressive scaling\", \"late channels\", \"gate projections\" or \"the next transition\" are, nor that training runs in reduced precision, so Sora cannot tell why keeping some parts in \"full precision\" fixes the failure.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note gives a self-contained causal chain from longer sequences to out-of-range values and failed updates, explains the selective full-precision fix, and provides the 7/64-to-0/64 replay improvement, roughly 2% speed cost, and limited 64-batch validation ca",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a small number of late channels exceeded the range assumed by our aggressive scaling",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what late channels, aggressive scaling, or gate projections are, leaving Sora unable to connect the training failure to the precision fix.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We found the training break was not a bad checkpoint or node issue.",
+        "why": "Reproducing the failure on another host showed it was not unique to the original node, but the transcript explicitly says hardware was not ruled out."
+      },
+      {
+        "exact_quote": "keep only the sensitive “gate” projections in full precision",
+        "why": "The tested change used BF16 for the gate projections. BF16 is higher precision than FP8, but it is not full precision."
+      }
+    ]
+  }
+}

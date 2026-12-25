@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C07__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Maya, quick update on our mixture-of-experts math run before tonight's GPU allocation.\n\nWe caught a bug blocking all learning. Enabling CPU offloading snapshotted the LoRA master weights before random initialization, overwriting the GPU adapters with zeros before step one. With both adapter matrices zeroed, gradients stayed dead: after 80 steps, every adapter weight was still zero and a 32-problem test set showed zero logit difference from the base model.\n\nWe reordered startup to copy CPU weights after initialization, kept offloading enabled, and are restarting from base. In a 12-step test, gradients flow immediately and test-set logits now shift by up to 0.19.\n\nTwo caveats: this only confirms movement, not better math quality yet, and resuming training from a saved checkpoint remains untested.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1202,
+  "completion_tokens": 4656,
+  "latency_s": 41.79,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

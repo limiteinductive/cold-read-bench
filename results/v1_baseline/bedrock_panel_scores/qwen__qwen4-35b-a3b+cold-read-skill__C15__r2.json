@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C15__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read has not answered quickly, the client sends one backup copy of the same read and uses whichever result comes back first, which avoids waiting out occasional Go garbage-collection pauses. What went wrong: the first prototype guessed which calls were safe from method names and could have duplicated an inventory action. It was fixed so only explicitly approved read-only APIs are eligible.",
+        "correct": false,
+        "reason": "It captures the backup-read mechanism and the fix, but omits the 45 ms threshold and describes the observed 1.8% duplicate reservation rate as only a possibility."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note describes a prototype of hedged requests, limited to explicitly approved read-only APIs with backup attempts capped during incidents; it does not say outright that this is shipping. How it is rolled out: NOT_STATED. Turning it off: a kill switch is mentioned, but how it works is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer does not confirm shipping and omits the one-backup-per-request limit, the staged rollout and alert threshold, and the live-config shutoff that takes about 10 seconds without a deploy."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, p99 latency improved from about 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, at a cost of about 4% more backend load.",
+        "correct": true,
+        "reason": "It gives the same p99 and p99.9 baseline and final latencies and rounds the 4.2% load increase to about 4%; the rejected 15 ms trigger is not needed to answer the question."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Backup attempts are capped during incidents, and the team must monitor overload risk and keep a kill switch ready. The specific cap or how it works is NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader omits the per-client 10% cap and does not state that exhausting the budget automatically stops backup requests."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (search missing its 250 ms target due to GC pauses), defines hedged requests in plain words, explains why the first prototype was unsafe and how it was fixed, and gives before/after numbers, load cost and a caveat without unexplaine",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-latency problem, defines hedged requests, explains the safety fix and overload tradeoff, and provides clear before/after results and a caveat without relying on session-specific context.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "uses whichever result comes back first",
+        "why": "The first response does not necessarily win. The transcript says an attempt wins only when it returns a non-retriable response."
+      }
+    ]
+  }
+}

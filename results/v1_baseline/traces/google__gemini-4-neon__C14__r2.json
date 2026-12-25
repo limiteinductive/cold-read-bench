@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C14__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Chloe—quick update on renaming the account tier field for Q1 pricing.\n\nIn staging, a direct rename broke checkout for ~20 minutes during server rollover. A fast background copy also spiked database delay to 4.8 seconds (tripping checkout's 1.5-second stale-read alerts), and mixed server versions risked overwriting newer plan changes.\n\nInstead, we're shipping a zero-downtime rollout: adding the new billing plan field alongside the old one, syncing whichever field actually changed, and throttling the copy. That drops database delay from 4.8 seconds to under 0.4 seconds and lets us cut checkout over via feature flags with instant rollback.\n\nThe catch is pace: the safer copy takes 5.2 hours (up from 1.9), plus strict 20-minute waits between flag flips and a 72-hour soak before cleanup.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1606,
+  "completion_tokens": 2324,
+  "latency_s": 18.17,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

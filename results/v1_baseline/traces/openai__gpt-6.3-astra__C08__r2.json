@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C08__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Our search retriever was learning to push down relevant products. Larger training batches made it more likely that multiple listings for the same product appeared together, and the model was treating all but one as wrong answers.\n\nFor the next relevance trial, we’re keeping the large training batch but splitting it into smaller groups for comparisons. On the same 12,000 searches against a frozen catalog, the exact target product appeared in the top 10 **76.2% of the time, up from 71.3%**. That’s 588 more successful searches.\n\nA separate test confirmed that competing listings explain nearly all the improvement. The main remaining risk is whether fewer comparisons hurt the model’s ability to distinguish similar products when details like size matter.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

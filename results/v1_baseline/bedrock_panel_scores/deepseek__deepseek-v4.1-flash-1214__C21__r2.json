@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C21__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's iOS update started sending a fresh \"request ID\" on every retry. When the payment provider was slow, a retry looked like a brand-new order and was charged again. Both charges really did settle.",
+        "correct": true,
+        "reason": "Both answers say slow payment processing triggered a retry that was treated as a new transaction rather than a duplicate, so both charges went through."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Fixed today: the payment service now blocks a second charge on the same cart within 24 hours, so there are no new duplicates. What follows: a proper iOS fix, which is currently in app review.",
+        "correct": false,
+        "reason": "The cold answer captures the rollout sequence but omits the same-amount condition, making the server-side block sound broader than it is."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Their second charge is being refunded today, $3,412.87 in total. Refunds take 5–10 business days to appear.",
+        "correct": false,
+        "reason": "The cold answer says refunds are being issued today, but the gold answer says the fix does not issue refunds and the manual refunds are still awaiting finance sign-off."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "Customers who genuinely re-order the same cart at the same amount within 24 hours will be blocked and told to contact support. Expect a few of those.",
+        "correct": false,
+        "reason": "It captures the block and support referral, but “a few” omits the expected rate of about 0.02% of orders (1 in 5,000)."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue for Marcus's 19 tickets, explains in plain words why a fresh request ID on each retry looked like a new order, and gives the fix, refund total, timeline, and caveat without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge cause, interim and permanent fixes, refund total and timing, and the 24-hour legitimate-reorder caveat in language Marcus can understand.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the payment service now blocks a second charge on the same cart within 24 hours, so no new duplicates.",
+        "why": "The transcript says PR #2231 is scheduled to ship today, not that it is already live. The rule applies only when the user, cart, and amount all match within 24 hours; it does not block every second charge on the same car"
+      },
+      {
+        "exact_quote": "A proper iOS fix is in app review.",
+        "why": "The transcript says version 7.12.1 is to be sent to app review in parallel; it does not confirm that it has already been submitted."
+      },
+      {
+        "exact_quote": "the second charge is being refunded today, $3,412.87 total.",
+        "why": "The $3,412.87 total is supported, but the script has only been run in dry-run mode. The refunds require finance sign-off and manual execution, and the transcript does not say they are underway or will be issued today."
+      }
+    ]
+  }
+}

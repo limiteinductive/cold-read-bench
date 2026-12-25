@@ -1,0 +1,96 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C23__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A traffic imbalance let automated bots into the new-pricing group, and some of them filled out the signup form, which inflated the result.",
+        "correct": false,
+        "reason": "The cold reader blames bot signups for inflating the result, while the gold answer blames uneven bot filtering after assignment for skewing the comparison."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "Once the bots are stripped out, the lift is close to zero and we can't tell if there's any real effect.",
+        "correct": true,
+        "reason": "Both answers say that removing bots leaves a near-zero lift that is indistinguishable from no effect."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Fixing the bot filtering so bots never enter the test and rerunning a clean 14-day test; earliest readout is Jan 9.",
+        "correct": false,
+        "reason": "It captures the bot-filter fix, 14-day rerun, and Jan 9 readout, but omits the automatic imbalance alert and the decision to keep the +4.2% result out of the board update and not present it as a win."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Even a clean run may come back inconclusive: 14 days is enough to catch a big win but not a small one, so a small effect would need a longer test.",
+        "correct": false,
+        "reason": "The answer captures the risk of an inconclusive 14-day rerun but omits the key quantitative distinction between a detectable lift of about 7% and a real effect of about 1%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The test had a traffic imbalance that let automated bots into the new-pricing group",
+      "failing_quote_verified": true,
+      "reason": "\"Traffic imbalance\" is never explained, and a cold reader cannot tell why it would let bots into only the new-pricing group; the opener also drops \"pricing-v2 before Friday\" and \"the +4.2% number\" without saying what test, what Friday event, or 4.2% of what.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how bot signups inflated the pricing test’s +4.2% lift to near zero after their removal, and provides the filtering fix, rerun timeline, and small-effect caveat in self-contained language.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Jordan — heads up on pricing-v2 before Friday: we can't use the +4.2% number.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Jordan knows what pricing-v2 is, what happens Friday, and which metric the +4.2% represents without introducing any of them.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The test had a traffic imbalance that let automated bots into the new-pricing group",
+        "why": "This reverses cause and effect. Bots were assigned to both groups before filtering, and the filter removed them more reliably from control than from treatment. That uneven filtering caused the observed imbalance; the imb"
+      }
+    ]
+  }
+}

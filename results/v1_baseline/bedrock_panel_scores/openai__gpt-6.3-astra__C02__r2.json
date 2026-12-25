@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C02__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database library upgrade silently stopped honoring an existing configuration setting, so requests failed. Automatic retries then amplified the load and made it worse. The note does not say which setting.",
+        "correct": false,
+        "reason": "The answer captures retry amplification but omits the key failure mechanism: the ignored setting left statement caching enabled even though it was incompatible with the shared connection pooler."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The previous database behavior was restored at 14:12, without rolling back, which kept the tax rounding fix in place. The note does not explain the reason for avoiding a rollback beyond that. A fix to prevent unnecessary retries has also been merged, and a backward-compatibility fix is under review.",
+        "correct": false,
+        "reason": "The answer explains why rollback was avoided but omits the key recovery steps: enabling the new setting through config without a rebuild and flushing cached statements on the pooler."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "At peak, the slowest 1% of ledger requests took 2.8 seconds instead of 40 milliseconds, and roughly 6% returned server errors. By 14:15 the database errors were gone and response times were back to 45 milliseconds.",
+        "correct": false,
+        "reason": "It captures the latency spike, failure rate, and recovery, but omits two key measures of severity: 3.7 attempts per query versus 1.02 normally and roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Other services upgrading to the same library version could hit the same issue. Their configurations need to be verified before their next deployment.",
+        "correct": false,
+        "reason": "The answer gives a generic upgrade risk but omits that two services have already merged the upgrade and will hit the same failure on deploy because they still use only the old setting through the lega"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "without rolling back the tax rounding fix",
+      "failing_quote_verified": true,
+      "reason": "The note refers to a \"tax rounding fix\" that was never introduced, and it never says which configuration setting was ignored or why ignoring it made requests fail, so Marco cannot follow the cause.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a database library upgrade silently stopped honoring an existing configuration setting, causing requests to fail",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the configuration setting controlled or why ignoring it caused requests to fail, leaving the central mechanism and subsequent restoration too vague for a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

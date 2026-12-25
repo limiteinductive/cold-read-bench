@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C18__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Grace, a quick update on rate limiting, the system that caps how many requests each customer can send. Every request currently waits on one central database, which hit 84% CPU at yesterday's peak and adds up to 3.8 milliseconds to 99% of requests.\n\nWe've built a change that lets each of our 24 edge servers reserve small blocks of a customer's allowance and count locally. In load tests at peak traffic, that delay fell to about 0.2 milliseconds and database CPU to about 11%.\n\nThe catch is that customers can briefly exceed their limits, by up to 8.5% in testing. Customers with small limits stay on the exact central check, because an early version let one through at 12 times its limit.\n\nIt isn't live yet. We'll first measure it in production for 24 hours without enforcing it, then roll out gradually over 48 hours if overshoot stays within 10%. We can switch it off without a restart.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

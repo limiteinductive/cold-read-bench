@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C02__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Yesterday's ledger slowdown (40ms to 2.8s, about 6% errors) came from a library upgrade that silently stopped honoring a setting we rely on to work with our database connection pooler. The pooler spreads each transaction across different database connections, so the library's cached query plans broke, and our retry logic kept retrying errors that would never succeed, which backed up requests.\n\nWe restored the setting at 14:12; latency is back to ~45ms and errors are gone. We also shipped a retry fix and have a library patch in review. Catch: two other services have the same upgrade pending and will hit this on their next deploy unless patched first. Their owners have been notified.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1552,
+  "completion_tokens": 422,
+  "latency_s": 1.8,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

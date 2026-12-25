@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C09__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Sora, update on mica-6b. When training moved from 8k- to 32k-token sequences, a few values inside the model grew far beyond what short sequences produced. Our compact number format can't hold values that large, so they turned invalid instead of being capped. A safeguard then silently skipped those steps, so the loss chart looked healthy while the model consumed data without learning. Hardware and learning rate weren't the cause. Fix: run that one small piece at higher precision, keep everything else fast, restart from the last good save before the switch, and halt on any invalid value. In a replay, failures dropped from 7 of 64 batches to zero, at about 2% lower speed. Caveat: we've tested only the start of the 32k phase, not the later 64k switch.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1562,
+  "completion_tokens": 2013,
+  "latency_s": 18.57,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

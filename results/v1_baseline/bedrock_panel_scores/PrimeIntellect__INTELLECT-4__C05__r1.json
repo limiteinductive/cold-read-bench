@@ -1,0 +1,98 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C05__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A mesh upgrade (meshd 1.14.0) changed how TLS certificates are wired into listeners, so each daily certificate rotation at 14:02 UTC forced connections closed instead of renewing them in place.",
+        "correct": false,
+        "reason": "It explains why certificate renewal dropped connections, but omits why the whole fleet renewed at the same time each day: a simultaneous re-key and renewals without jitter."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The mesh was rolled back to 1.13.4 fleet-wide at 11:00 UTC today, and jitter was added to certificate renewals at 11:30 so rotations no longer sync to one minute.",
+        "correct": false,
+        "reason": "It mentions the rollback and renewal jitter but omits that the rollback preserved open connections, that renewals were spread over six hours, and that the retry fix helped one-off requests but not str"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Since Thursday, tickstream subscribers fleet-wide were dropped daily at 14:02 UTC, saw \"EOF\" errors and lost ~3 seconds of ticks on reconnect; retries didn't help streams. The fix worked: after 14:02 today there were zero drain-closed connections on sampled sidecars (was ~1,900 per sidecar) and zero tickstream disconnects.",
+        "correct": true,
+        "reason": "Both answers describe daily fleet-wide disconnects that cost subscribers about three seconds of data each and report zero disconnects at the next 14:02 renewal after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Cert renewal writes aren't atomic until keymint PR #219 ships Jan 4. If a pod misses two renewals in a row its cert expires; the team is paging on cert-expiry alerts until then.",
+        "correct": true,
+        "reason": "It captures the core risk: inconsistent renewal writes can cause two consecutive failures and certificate expiry before the Jan 4 fix, with expiry alerts in place."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "cert renewal writes aren't atomic until keymint PR #219 ships Jan 4",
+      "failing_quote_verified": true,
+      "reason": "The caveat names \"keymint PR #219\" and \"aren't atomic\" without explaining either or why that would make a pod miss renewals, and \"drain-closed connections on sampled sidecars\" is also unexplained mesh jargon for this reader.",
+      "insider_traps_in_note": [
+        "keymint",
+        "meshd 1.14.0",
+        "PR #219"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "cert renewal writes aren't atomic until keymint PR #219 ships Jan 4",
+      "failing_quote_verified": true,
+      "reason": "The caveat introduces keymint/PR #219 and atomicity jargon without plainly explaining them or connecting that limitation to the stated certificate-expiry risk, so Kenji cannot fully follow the remaining catch.",
+      "insider_traps_in_note": [
+        "keymint",
+        "meshd 1.14.0",
+        "PR #219"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "was ~1,900 per sidecar",
+        "why": "The transcript reports 1,874 drain closes on one sidecar. Rounding to about 1,900 is fine, but the transcript does not establish that count per sidecar across the fleet."
+      },
+      {
+        "exact_quote": "until keymint PR #219 ships Jan 4",
+        "why": "January 4 is when the freeze ends, not a confirmed ship date. The transcript says the fix will ship after January 4."
+      },
+      {
+        "exact_quote": "we're paging on cert-expiry alerts until then",
+        "why": "The supplied facts establish that a certificate-expiry alert was added, and the transcript recommends paging on it. Neither confirms that paging was enabled or that it would end on the stated date."
+      }
+    ]
+  }
+}

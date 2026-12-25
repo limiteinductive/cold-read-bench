@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C14__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Chloe — quick heads-up on renaming `acct_tier` to `billing_plan_code` across our 180M accounts ahead of the Q1 pricing launch. Testing a direct 3 AM rename in staging broke checkout for ~20 minutes because servers still draining during a deploy kept querying the old column name, and an unthrottled data copy lagged checkout reads. Instead, we’re adding the new column alongside the old one, keeping both automatically synced in real time, copying existing accounts in the background, and shifting reads and writes gradually behind feature flags with instant rollback. Pacing the background copy at 5.2 hours instead of 1.9 hours cut database read delay from 4.8 seconds to under 0.4 seconds (well under our 1.5-second checkout limit), reducing checkout downtime from 20 minutes to zero. Main catch: between 20-minute deploy-drain pauses, a 24-hour rollout, and a 72-hour safety soak, both columns will coexist for ~4 days before final cleanup.",
+  "finish_reason": "STOP",
+  "error": ""
+}

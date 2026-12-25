@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C06__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena — quick update on this morning's checkout outage and how our fix affects your reports.\n\nAt 10:47 AM, database writes spiked from 12 milliseconds to 9 seconds, timing out checkouts. A 31-hour Looker query on the analytics database had prevented our main database from clearing old data, forcing an emergency cleanup. A routine code deploy then got stuck behind that cleanup, blocking customer traffic.\n\nWe cancelled the deploy and the 31-hour query, bringing writes back down to 28 milliseconds (final background cleanup finishes around 8:00 PM). To prevent repeats, we capped how long the analytics database can hold onto old data at 30 minutes, down from unlimited.\n\nThe catch: reports running over 30 minutes—including tonight's 6-hour cohort export—will likely auto-cancel. Let's connect on moving long exports to a dedicated snapshot so they run uninterrupted.",
+  "finish_reason": "STOP",
+  "error": ""
+}

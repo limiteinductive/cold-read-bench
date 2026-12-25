@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C22__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Elena, the odd AR dashboard on Dec 1 and the customer upgrade delays had the same cause. At midnight UTC, about 310k month-end invoices entered the same processing line as live upgrades. Some customers waited up to 45 minutes for seats and features they'd bought, and your dashboard ran about 45 minutes behind. Nothing was lost, just delayed.\n\n**Before Jan 1:** upgrades get their own fast lane, going live Dec 28. In testing with Dec 1 traffic, they took seconds.\n\n**At the Jan 1 close:** invoices will still be slow. Expect the AR dashboard and invoice-paid emails to lag by up to about an hour after midnight UTC, so please hold off on relying on AR numbers until around 01:00 UTC. Speeding up invoices is on our Q1 list.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

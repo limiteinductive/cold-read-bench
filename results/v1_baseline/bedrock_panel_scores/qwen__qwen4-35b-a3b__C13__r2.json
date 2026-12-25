@@ -1,0 +1,85 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C13__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Why it failed: NOT_STATED (the note does not say the new reader failed on very wide tables or give a cause). Handling: very wide exports may use a safer buffered fallback at around 1.9 GiB, still under the 4 GiB limit.",
+        "correct": false,
+        "reason": "The cold reader marks the cause as NOT_STATED, omits the file-handle limit and sharing fix, and describes the automatic fallback as merely possible."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader for the query-worker that accesses Parquet data more directly and avoids most intermediate copies. Rollout starts with a small canary (size not stated), and it can be disabled instantly if metrics regress (mechanism not stated).",
+        "correct": false,
+        "reason": "It captures the new reader and instant rollback, but omits the feature flag, the 10% canary for 48 hours, the metrics watched, and the ramp to 50% and then 100%."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On staging, for the standard billing export, peak memory drops from about 4.8 GiB to 1.4 GiB and scan time improves from 18.4 seconds to 11.2 seconds. Very wide exports on the fallback use around 1.9 GiB.",
+        "correct": true,
+        "reason": "The cold answer gives the same memory and scan-time reductions through equivalent before-and-after figures, with the starting memory rounded."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Jemalloc tuning did not help.",
+      "failing_quote_verified": true,
+      "reason": "The note drops \"Jemalloc tuning\" as an unexplained callback to an earlier fix attempt, so a reader who doesn't know Rust or allocators can't tell what it is or why it matters; the \"safer buffered fallback\" for wide exports is similarly unexplained.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing-export issue, explains why memory use exceeded the 4 GiB limit and how the new reader reduces it, and provides clear before/after results plus wide-export and rollout caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Jemalloc tuning did not help.",
+      "failing_quote_verified": true,
+      "reason": "Jemalloc is introduced without explaining what it is or how adjusting it was intended to reduce memory usage.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

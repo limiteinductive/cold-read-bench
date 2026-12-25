@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C09__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Sora — update: the 8k-to-32k switch broke because a few late activations grew beyond what the old saved scaling history could safely represent. That caused invalid math in a small model region, producing bad batches and misleading recovery curves. It was not the learning rate, node 14, or the saved model file. We reproduced it off-node, then shipped a targeted fix: refresh scaling values per block and keep only the small residual-gate calculations in higher precision, leaving the expensive matrix operations fast. Replay: old path had 7 bad batches out of 64; new path had 0, with loss near 2.21. Speed cost is about 2%. Caveat: we have validated only the first 64 training batches at 32k, so keep safety checks on.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1189,
+  "completion_tokens": 2678,
+  "latency_s": 4.19,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

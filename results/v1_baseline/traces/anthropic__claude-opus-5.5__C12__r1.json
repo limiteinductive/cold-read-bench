@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C12__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tessa, quick update on plum-22. Please hold it from human eval. Its 68.1% automated win rate over the base model is invalid.\n\nA tokenizer update made our padding look like the end of an answer. The reward model then scored each answer from the wrong spot, favoring padded, boilerplate-heavy responses. Those scores chose the preferred example in each training pair, so plum-22 learned to be verbose.\n\nOn 200 finance prompts where reviewers preferred the concise answer 164 times, the scorer picked concise 151 times before the update, 58 times after it, and 151 again with our fix. The reward model itself is fine.\n\nWe're relabeling the training pairs, retraining from the base model, and re-evaluating with human checks. Open issue: answers cut off at the length limit lack an end marker, and we haven't decided how to score them.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1532,
+  "completion_tokens": 631,
+  "latency_s": 7.91,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

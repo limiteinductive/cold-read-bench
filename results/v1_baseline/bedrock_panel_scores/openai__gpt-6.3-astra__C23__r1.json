@@ -1,0 +1,85 @@
+{
+  "key": "openai__gpt-6.3-astra__C23__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "There is a potential issue with how bot traffic was counted across the two pages; automated signups may have inflated the new page's numbers, so we can't confidently say the improvement came from real customers.",
+        "correct": false,
+        "reason": "The answer suggests bots inflated the new page’s numbers but misses that uneven bot filtering after assignment skewed the group split to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Fixing how bots are filtered and running a fresh 14-day test, with an early warning if traffic looks uneven again, targeting a Jan 9 readout. The new page stays live for now, but it isn't being called a win.",
+        "correct": true,
+        "reason": "It captures the decision not to call the result a win and the plan to fix bot filtering, rerun a 14-day test with an imbalance warning, and aim for a Jan 9 readout."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two weeks should be enough to spot a bigger improvement, but a smaller, genuine lift could be too subtle to confirm.",
+        "correct": false,
+        "reason": "The answer captures the general tradeoff but omits the key scale: a two-week rerun can reliably detect about a 7% lift and would likely remain inconclusive at 1%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "with an early warning if traffic looks uneven again",
+      "failing_quote_verified": true,
+      "reason": "\"Uneven again\" calls back to a traffic imbalance the note never described, so Jordan cannot tell what was actually observed or why bots are suspected of inflating the new page's result beyond a vague \"potential issue.\"",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly connects the +4.2% pricing-page result to possible bot-driven signup inflation, explains the filtering fix and fresh 14-day test, and clearly states the caveat that a smaller genuine lift may remain unconfirmed.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the +4.2% pricing win",
+      "failing_quote_verified": true,
+      "reason": "The note never specifies what improved by 4.2%—signup count, conversion rate, or revenue—so Jordan cannot tell exactly what result is being withheld from the board.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

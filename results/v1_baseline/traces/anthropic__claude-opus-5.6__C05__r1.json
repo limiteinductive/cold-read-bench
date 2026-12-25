@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C05__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Kenji, an update on the daily tickstream disconnects (INC-3412). Since Thursday, subscribers everywhere were cut off at about 14:02 UTC each day and missed roughly 3 seconds of ticks while reconnecting. A network software upgrade last Tuesday had made routine security certificate renewals drop live connections, and every server renewed at the same minute.\n\nThis morning we rolled back that upgrade and set renewals to spread over six hours. At 14:02 today, we saw no tickstream disconnects; before the fix, one server we checked had closed about 1,900 connections.\n\nThe main catch is that tickstream can't replay missed data, so any future dropped connection, such as during a deploy, can still leave a gap. Closing that needs a resume feature in tickstream, which isn't scheduled yet.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

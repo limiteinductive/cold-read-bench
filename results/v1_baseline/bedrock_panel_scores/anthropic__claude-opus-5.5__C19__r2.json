@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C19__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change stopped long tickets from being cleaned up before matching. Email signatures, legal footers and old reply chains were left in, so long tickets matched each other on shared boilerplate instead of the actual problem.",
+        "correct": true,
+        "reason": "Both answers say a change left boilerplate in long tickets, causing the matcher to prioritize shared boilerplate over the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the cleanup is restored and all tickets are being reprocessed this weekend, with the change taking effect Monday. Deferred: a further upgrade that would improve results more but is currently too slow; it is being priced for next quarter.",
+        "correct": false,
+        "reason": "The answer captures the Monday rollout and weekend reprocessing, but it describes the deferred re-ranking step only as a generic upgrade being priced for next quarter, not as a decision to defer it un"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Error logs pasted by customers can occasionally get stripped out. Agents should flag any cases they spot; a fix is in progress.",
+        "correct": true,
+        "reason": "It captures the key operational point: pasted error logs can occasionally be stripped out, and agents should flag affected tickets."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why long tickets were mismatching (leftover signatures and footers), and states the fix, the deferred upgrade and the error-log caveat without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the similar-tickets problem, why leftover repeated text caused poor matches, the cleanup and reprocessing fix, and the error-log caveat without relying on unexplained insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Email signatures",
+        "why": "The transcript identifies email headers, not email signatures, as content the new ingestion path stopped stripping. Headers and signatures are distinct."
+      },
+      {
+        "exact_quote": "a fix is in progress.",
+        "why": "The transcript confirms that SRCH-1182 was filed with a proposed fix, but does not establish that implementation has begun."
+      }
+    ]
+  }
+}

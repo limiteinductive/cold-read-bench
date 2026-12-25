@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C18__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "At yesterday’s peak, our edge rate limiter was using the shared Redis service too heavily: about 180k requests/sec drove it to 84% CPU, and checking every request synchronously added roughly 3.8 ms to customer-facing p99 latency.\n\nWe’re shipping a safer batching approach: each edge pod leases a small local allowance, enforces it in-process, and only refills from the shared service periodically. Small tenants with low limits bypass this and keep exact per-request checks.\n\nIn load tests, shared-service traffic dropped about 94%, CPU fell from 84% to about 11%, and added latency dropped from 3.8 ms to about 0.18 ms.\n\nMain caveat: batching can let bursty traffic exceed the intended limit by up to about 8.5% for eligible high-volume tenants, so we’ll validate in shadow mode first, then ramp gradually with immediate rollback available.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1435,
+  "completion_tokens": 417,
+  "latency_s": 1.6,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

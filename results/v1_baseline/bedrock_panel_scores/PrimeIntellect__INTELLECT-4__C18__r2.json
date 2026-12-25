@@ -1,0 +1,77 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C18__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each proxy server borrows a batch of quota from Redis ahead of time, counts requests locally, and refreshes batches in the background. Very small customers (under 2% of traffic) stay on the old direct-to-Redis path because batching could let up to 12x too many requests through for them.",
+        "correct": false,
+        "reason": "It captures local batching and why small tenants are excluded, but replaces the cutoff of 600 requests per minute with a different criterion of under 2% of traffic."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It is rolled out gradually, watching real-world over-admission first, and can be reverted instantly if needed. The specific stages and the revert mechanism are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures gradual rollout and instant rollback but marks the rollout stages and rollback mechanism as NOT_STATED and omits the 24-hour shadow run and 10% over-admission threshold."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added delay for the worst 1% of requests drops from 3.8 ms to about 0.2 ms, and Redis CPU falls from 84% to roughly 11%.",
+        "correct": false,
+        "reason": "The answer captures the latency and CPU improvements but omits the 94% drop in Redis operations per second, a key quantitative result."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Sudden bursts could briefly let about 8% more requests through than limits allow. Very small customers could have seen up to 12x too many with batching, so they are kept on the old direct-to-Redis path.",
+        "correct": false,
+        "reason": "The roughly 8% overshoot matches the gold answer, but the cold reader omits the rejected larger batch setting’s 34% overshoot and instead gives a different 12× figure and mitigation."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the edge-proxy rate limiter, explains the problem (a Redis round trip per request), the fix (local counting from pre-borrowed quota batches), the before/after numbers, and the caveats in plain words, with no unexplained flags, IDs, or ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces the rate-limiter problem, explains the batching fix and its tradeoffs in plain language, and provides clear before/after metrics, caveats, and rollout safeguards without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

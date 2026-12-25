@@ -1,0 +1,100 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C23__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Some of the extra trial signups came from automated web crawlers (bots), not customers, and they landed unevenly between the two versions, which made the new page look better than it was.",
+        "correct": false,
+        "reason": "The cold answer blames bot signups for inflating the result, but the gold answer blames uneven bot removal after assignment for skewing the group comparison."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "The new page stays live with no claims attached, since it isn't hurting anything. The bot-filtering bug has been fixed and a clean test is running now, with a readout on January 9.",
+        "correct": false,
+        "reason": "It presents the fix and rerun as already underway or complete, omits the 14-day duration and automatic imbalance alert, and treats January 9 as firm rather than the earliest possible readout."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "If the real lift is small, the new test may come back as \"no difference\" rather than a win.",
+        "correct": false,
+        "reason": "The answer captures the risk of missing a small lift but omits the key scale: the 14-day test can reliably detect about a 7% lift, so a 1% lift would likely leave the rerun inconclusive."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The +4.2% number turned out not to be real.",
+      "failing_quote_verified": true,
+      "reason": "The note opens on the internal label \"pricing-v2\" and a bare \"+4.2% number\" without saying what was measured or that it came from an A/B test, then refers to \"the two versions\" and \"the filtering bug\" as if already introduced.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains how uneven bot traffic inflated the new pricing page's apparent +4.2% result and clearly states the decision, filtering fix, retest date, and small-lift caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Quick update on pricing-v2 before Friday's board deck. The +4.2% number turned out not to be real.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Jordan knows that pricing-v2 is a new pricing page test and what the reported +4.2% measures, rather than explicitly introducing the comparison and metric.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We've fixed the filtering bug so bots never get counted, and a clean test is running now.",
+        "why": "The transcript describes the fix in PR #771, requests a merge and rerun, and confirms that an alert was configured for pricing-v2b. It does not confirm that the fix was deployed or that the rerun had started."
+      },
+      {
+        "exact_quote": "Readout January 9.",
+        "why": "January 9 was given as the earliest possible readout, not a confirmed readout date."
+      }
+    ]
+  }
+}

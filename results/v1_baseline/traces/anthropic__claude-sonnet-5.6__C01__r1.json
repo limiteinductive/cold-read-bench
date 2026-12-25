@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C01__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Alex, since Tuesday's messaging system upgrade, some new invoice notifications were mistaken for repeats and silently discarded, with no errors raised. A sizing bug in the duplicate check caused it, and a more aggressive background setting in the upgrade exposed it.\n\nWe reverted that setting, and wrongly flagged messages on affected sections fell from about 40% to the normal 0.2%. A permanent fix is now on our two core clusters.\n\n**Urgent:** about 61,000 flagged messages still need replaying. The oldest expire Friday 08:00. About 300 are real repeats, so billing must ignore already-processed invoices.\n\n**Catch:** the billing cluster is frozen until January 6 and has only a temporary setting. Any server restart there brings the problem back.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,104 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C23__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A chunk of the extra trial signups came from automated web crawlers (bots), not customers, and they landed unevenly between the two versions, which made the new page look better than it was.",
+        "correct": false,
+        "reason": "The cold answer blames bot signups for inflating the result, while the gold answer says uneven bot removal after assignment skewed the group split and invalidated the comparison."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Not announcing it. The new page stays live with no claims attached, the filtering bug has been fixed so bots are never counted, and a clean test is running now with a readout on January 9.",
+        "correct": false,
+        "reason": "It omits the 14-day duration and automatic imbalance alert, presents the filter fix and rerun as already underway or complete, and treats January 9 as a firm readout rather than the earliest possible "
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "If the real lift is small, the new test may come back \"no difference\" rather than a win.",
+        "correct": false,
+        "reason": "It captures the risk of missing a small lift but omits the key scale: a 14-day test can reliably detect about a 7% lift, so a true lift of about 1% would likely leave the rerun inconclusive."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The +4.2% number turned out not to be real.",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the internal label \"pricing-v2\" and a \"+4.2% number\" without ever saying what it measures or that an A/B test was run, and later cites \"the filtering bug\" as if it had already been introduced.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how unevenly distributed bot signups inflated the pricing page’s +4.2% result, what was fixed, what happens next, and the caveat that a small real improvement may not produce a statistically clear win.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Quick update on pricing-v2 before Friday's board deck. The +4.2% number turned out not to be real.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Jordan knows that pricing-v2 is a test of the new pricing page and what the +4.2% figure measures, without explicitly introducing either.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The +4.2% number turned out not to be real.",
+        "why": "The transcript establishes that bot traffic made the +4.2% estimate unreliable, not that the true lift was definitively ruled out at that value."
+      },
+      {
+        "exact_quote": "We've fixed the filtering bug so bots never get counted, and a clean test is running now.",
+        "why": "The transcript records an instruction to merge PR #771 and rerun the test, plus confirmation that an alert was configured. It does not confirm that the PR was merged or that the rerun started. Moving the filter upstream "
+      },
+      {
+        "exact_quote": "Readout January 9.",
+        "why": "January 9 was the earliest possible readout, not a confirmed readout date."
+      }
+    ]
+  }
+}

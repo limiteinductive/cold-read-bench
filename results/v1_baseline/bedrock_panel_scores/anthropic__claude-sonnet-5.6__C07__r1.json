@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C07__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A memory-saving step saved a CPU copy of the model before the small trainable layers were initialized. Restoring that copy zeroed both halves of the layers, so neither could learn. The apparent reward bump from .31 to .38 was just variation between question batches.",
+        "correct": false,
+        "reason": "It captures why the zeroed adapters could not learn, but omits that the green sync checks measured agreement rather than learning and substitutes an unsupported explanation about reward variation."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart training from scratch, with the copy step now moved to after initialization.",
+        "correct": false,
+        "reason": "The answer captures the fresh restart and the snapshot timing fix, but omits the requirement to keep offloading enabled to stay within GPU memory."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In the old run, the change in the model's outputs on fixed test problems was exactly zero, and the reward move from .31 to .38 was only batch variation. In the fixed rerun, the weights survived loading and after 12 updates the largest score change against the original model was 0.19.",
+        "correct": false,
+        "reason": "The answer captures the old-versus-fixed movement but omits the key weight measurements—exactly zero after 80 steps and nonzero by update 12—and adds a 0.19 score change not stated in the gold answer."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether answers actually improved, including the minute-conversion mistake, is not shown; the rerun only shows learning is happening. Resuming from a saved checkpoint is also untested.",
+        "correct": true,
+        "reason": "The cold reader states the core claim that resuming from a saved checkpoint is untested; the additional point about answer quality does not contradict it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "including the minute-conversion mistake",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the minute-conversion mistake\" as if the reader already knows it, but never introduces it (and \"both halves\" is similarly undefined), so a cold reader cannot tell what it refers to.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the minute-conversion mistake",
+      "failing_quote_verified": true,
+      "reason": "The note invokes a specific minute-conversion mistake without ever introducing what it was, leaving Maya with an unexplained callback to prior context.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Restoring it zeroed both halves, so neither could learn.",
+        "why": "The restore erased the initialized A weights. B was already zero by design. Both being zero blocked learning, but the restore did not zero both."
+      }
+    ]
+  }
+}

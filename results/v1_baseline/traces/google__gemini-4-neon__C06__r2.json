@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C06__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Lena — quick update on today’s 10:47 AM checkout outage and its analytics impact.\n\nCheckout save times jumped from 12 milliseconds to 9 seconds when a deploy collided with mandatory database maintenance, triggered because a 31-hour Looker export kept our main database from clearing old records.\n\nWe canceled the deploy (rescheduled for Jan 3 with a 5-second safety limit), ended the Looker export, and restored checkout by 10:59 AM. Save times are down to 28 milliseconds and should normalize around 8 PM once cleanup finishes.\n\nGoing forward, reporting queries can no longer block main-database maintenance and get a 30-minute grace period before canceling. The catch: tonight’s 6-hour cohort export will almost certainly fail, and future runs over 30 minutes are at risk. Let’s move long exports to a dedicated reporting copy or daily snapshot.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1646,
+  "completion_tokens": 5690,
+  "latency_s": 44.01,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C11__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Rami,\n\nWe found why the finance agent paused for two seconds after tool calls. It wasn’t Tuesday’s tokenizer update—it was Monday’s change raising concurrent requests per server from 24 to 64. At 64, active traffic crowds out saved conversation history during tool calls, forcing the model to re-read long threads from scratch.\n\nWe’re keeping Tuesday’s update and lowering the limit back to 24. In replay tests, 95th-percentile time to first word drops from 1.9 seconds to 0.5 seconds, while queuing rises only slightly (55ms to 78ms).\n\nOne catch for launch capacity: our test peaked at 11 requests per second against a forecast burst of 16. We need to test that peak before guaranteeing latency or finalizing server count.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1228,
+  "completion_tokens": 4135,
+  "latency_s": 43.68,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

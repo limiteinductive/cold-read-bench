@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-neon__C09__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The fast, low-precision math mode was using outdated scaling from shorter documents, so rare spikes deep in the longer (32k) inputs overflowed its range, producing invalid numbers and silently skipped updates. It was not broken hardware.",
+        "correct": true,
+        "reason": "The answer captures the core mechanism: stale short-context scaling caused rare spikes at 32k to overflow the low-precision range, producing invalid values and silently skipped updates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from the last clean save before the switch, move just one sensitive step per layer back to standard precision (keeping fast math otherwise), and add a hard stop on invalid math.",
+        "correct": false,
+        "reason": "The rollback and hard stop match, but raising precision for one step per layer is not the same as raising precision only for the affected gate layers."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Replaying the transition, failed batches dropped from 7 of 64 to 0 of 64, at a cost of about 2% throughput (3,110 vs. 3,180 tokens/sec per GPU).",
+        "correct": true,
+        "reason": "Both answers report that failures fell from 7 of 64 batches to zero on replay, with throughput dropping from 3,180 to 3,110 tokens per second per GPU, a roughly 2% cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The upcoming 64k jump is untested; validation covered only 64 batches at 32k, so overflow monitoring stays on.",
+        "correct": true,
+        "reason": "Both answers state that testing covered only 64 batches at 32k and that overflow monitoring should stay on for the untested jump to 64k."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (training alerts after moving to longer documents), explains in plain words why the fast low-precision mode overflowed, and gives the fix, before/after numbers, throughput cost and 64k caveat without unexplained acronyms, IDs or check",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the long-document training issue, explains the overflow mechanism and fix in plain language, and provides clear before/after results, throughput cost, and validation caveat without relying on insider names or acronyms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "It wasn't broken hardware",
+        "why": "The failure reproduced on another host, but the transcript explicitly says that this did not rule out hardware."
+      },
+      {
+        "exact_quote": "we're restarting from the last clean save before the switch, moving just one sensitive step per layer back to standard precision, and adding a hard stop on invalid math.",
+        "why": "The narrow precision change was tested in replay. Restarting with that change and a hard stop was recommended, but the transcript does not establish that the rollout was underway."
+      }
+    ]
+  }
+}

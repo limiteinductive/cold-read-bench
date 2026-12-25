@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C06__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena, checkout was timing out from 10:47 to 10:59 today because a database change got stuck behind urgent maintenance on our main database. A quarterly cohort report, running for 31 hours on an analytics copy, had been holding back routine cleanup, making that maintenance necessary.\n\nWe cancelled the change, stopped the report, and set that copy so long reports can't hold up the main database. The slowest 1% of writes went from 12 milliseconds to 9 seconds, and are now at 28. Cleanup should finish around 20:00. The change is rescheduled for January 3, with a 5-second limit on waiting.\n\nThe catch: reports over about 30 minutes on that copy may now be cancelled, and your 6-hour nightly export will almost certainly fail tonight. It needs a dedicated copy or a snapshot; neither is set up yet.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

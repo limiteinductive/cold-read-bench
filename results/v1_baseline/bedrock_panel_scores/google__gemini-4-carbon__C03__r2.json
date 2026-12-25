@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-carbon__C03__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance update at 15:30 accidentally told the outer servers to save and reuse private API responses across different users, so some customers saw someone else's name and organization on their dashboard.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: a performance change caused shared servers to cache private dashboard API responses and serve them to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "All saved data was cleared at 17:02 to flush the bad responses, and at 17:20 a rule was deployed that stops the sharing for web and modern mobile users, which fixed the dashboard. A full rollback of the 15:30 change is still in review. Clearing everything backfired because traffic to the main servers spiked from 1,200 to 19,000 requests per second, causing about six minutes of errors. Server caching fell from 93% to 11% and is now back to 87%.",
+        "correct": false,
+        "reason": "The answer gives the correct traffic spike and error duration but omits that the CDN did not merge logged-in requests, which explains why the purge backfired, and does not identify the rule as bypassi"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "It happened roughly 410 times. That figure is an estimate based on 10% log sampling, so an exact list of affected users cannot be pulled. The number of distinct users affected is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer preserves the estimated total and its sampling caveat, but says the distinct-user count is not stated even though the gold answer reports 17 users in the sample."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older mobile apps (version 4.x, about 3% of mobile sessions) authenticate differently and can still see mismatched role-based data such as team member lists. This remains until the full rollback ships or the block rule is expanded.",
+        "correct": false,
+        "reason": "It identifies the affected 4.x sessions but omits that an uncovered login header allows cross-user caching and that other API routes remain marked public until the origin revert ships."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains the cause, fix, numbers and the older-app caveat in plain words (\"save and reuse\" responses, \"outer servers\"); the \"Server caching\" percentage is slightly loose but inferable from the preceding sentences.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the dashboard incident and explains the cause, impact, mitigation, fix, and remaining older-mobile-app risk in plain language with adequately contextualized numbers and callbacks.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 172,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": true,
+    "violations": []
+  }
+}

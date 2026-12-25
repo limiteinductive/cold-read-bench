@@ -1,0 +1,81 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C20__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After the brand refresh, the new brand font loads late and makes text rewrap, and the promo banner appears after load, pushing the Pay button down just as people tap. This caused the Apply Coupon mis-taps.",
+        "correct": true,
+        "reason": "Both answers attribute the checkout jump and Apply Coupon mis-taps to late font loading that rewrapped text and a late banner that shifted the Pay button."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release ships three fixes: the font loads without text jumping, the banner gets reserved space so it no longer pushes the button, and card logos are sized properly.",
+        "correct": false,
+        "reason": "The answer matches the release timing and banner fix, but gives only the font fix’s intended effect, omitting the size-matched fallback and the decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Jumping drops about 90%, and mis-taps are gone in testing.",
+        "correct": true,
+        "reason": "It captures both key results: page jumping fell by about 90%, and no mistaps occurred in testing."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (about 6% of mobile checkout), a taller holiday banner could still nudge the button a bit. Marketing has been asked to cap banner height at 72px (ticket MKT-311).",
+        "correct": true,
+        "reason": "Both answers identify the remaining small banner-induced shift on slow mobile checkout connections affecting about 6% of sessions and the requested 72px height cap."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "cap banner height at 72px",
+      "failing_quote_verified": true,
+      "reason": "The note never says the reserved banner slot is 72px tall, so Priya cannot tell why that cap matters; it also says the release \"fixes all three\" when only two causes were introduced and card logos were never mentioned as a problem.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "cap banner height at 72px",
+      "failing_quote_verified": true,
+      "reason": "The note never says that the reserved banner slot is 72px tall, so Priya cannot tell why this specific cap prevents a taller holiday banner from moving the Pay button.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 113,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

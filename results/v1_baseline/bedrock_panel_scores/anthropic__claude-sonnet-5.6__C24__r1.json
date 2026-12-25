@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C24__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Part of search went down overnight for about 38 minutes. Some searches errored, and many others silently showed only part of the catalog, so products looked missing.",
+        "correct": false,
+        "reason": "It captures the duration and symptoms but omits the cause: the nightly search-index rebuild overloaded part of the search cluster."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this sprint: a fallback that serves saved copies of popular results when search is unhealthy (backend targets Thursday), plus Sam's results-page changes (stale banner with the `as_of` time, and a 'Please try again shortly' message on 503), which must land by Thursday. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader captures the interim fallback but marks what waits as NOT_STATED, omitting that the rebuild on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "During a fallback, prices and stock can be up to an hour old, and pages past 5 or rare searches will get the 503 error instead of results.",
+        "correct": true,
+        "reason": "The answer captures all three catches: prices and stock can be up to an hour stale, deep pages fail, and rare searches return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and its user-visible symptoms, explains the fallback in plain words, gives Sam two concrete frontend tasks with self-explained fields and a deadline, and states a caveat that follows from serving saved copies of popular results.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search outage, explains the saved-results fallback, gives Sam concrete UI changes with clear triggers, and states the freshness and coverage limitations without relying on hidden context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

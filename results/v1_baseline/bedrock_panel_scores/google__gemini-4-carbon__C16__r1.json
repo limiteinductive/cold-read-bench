@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C16__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During large wake-up syncs, the local database paused UI queries every few megabytes to flush buffered updates to disk. Search indexing was not the cause.",
+        "correct": true,
+        "reason": "The answer captures the cause: during large wake-from-sleep syncs, synchronous database flushes every few megabytes blocked the UI."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves the database cleanup into the background. It ships behind a remote feature flag, starting with 5% of beta. How it is rolled back: NOT_STATED.",
+        "correct": false,
+        "reason": "It identifies the background cleanup and initial 5% beta rollout but omits the rollout timing, the stable rollout, and the rollback mechanism."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, worst-case UI stalls during heavy syncs dropped 98%, from 740 ms to 14 ms, eliminating visible stutter. Trade-offs: temporary disk usage during big syncs rises from ~4 MB to 64 MB (capped at 128 MB), and startup after an unexpected crash or power loss takes ~1.5 seconds instead of 0.2 seconds.",
+        "correct": false,
+        "reason": "It captures the UI improvement and approximate recovery slowdown, but omits the decision to reject the 256 MiB setting because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only on startup after an unexpected crash or power loss, while unfinished updates replay (~1.5 s instead of 0.2 s). Normal app restarts stay fast.",
+        "correct": true,
+        "reason": "Both answers say slower startup occurs only after an unclean exit and that normal restarts remain fast."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front (desktop freezes on wake), explains the cause in plain words (the local database pausing UI queries to flush updates to disk), and gives the fix, the before/after numbers and the trade-offs with their reasons, without unexpla",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop wake-from-sleep freeze, explains why disk flushing stalled the UI and how the background fix helps, and provides the rollout, before/after stall numbers, and quantified trade-offs in self-contained language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "worst-case UI stalls during heavy syncs dropped 98%, from 740 ms down to 14 ms",
+        "why": "The benchmark measured the 99th-percentile UI stall, not the longest observed stall. The figures and percentage are supported, but describing them as worst-case is not."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C19__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana — quick update for the pilot. The new ticket ingestion path was keeping too much email noise: headers, quoted replies, signatures, and legal footers. For long tickets, that pushed unrelated “similar” tickets to the top. We’re fixing it before Monday by cleaning that noise out during reindexing, so agents should see more relevant similar tickets again, especially on longer conversations. We are not adding the extra ranking model yet; that needs more cost planning first. One thing to watch: tickets that contain code or technical error text may occasionally lose a useful match because part of the message can look like quoted text. If agents see that, please send us the ticket IDs.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1207,
+  "completion_tokens": 333,
+  "latency_s": 1.6,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

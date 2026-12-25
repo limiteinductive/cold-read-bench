@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C13__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Liam — quick update on the billing export OOMs. Queries were dying because the reader copied every row into memory before returning results, peaking at 4.76 GiB on 50M-row scans. We're shipping a new reader that reads the Parquet files in place instead of copying. On staging, peak memory drops to about 1.4 GiB and scan time falls from 18.4s to 11.2s. One catch: very wide tables (many columns) exhaust file handles, so roughly 4% of production queries — mostly wide ledger and audit exports — fall back to a slower path using about 1.9 GiB. Still well under the limit. Rollout is a 10% canary for 48 hours, then full, with a one-switch rollback.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1539,
+  "completion_tokens": 324,
+  "latency_s": 1.21,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

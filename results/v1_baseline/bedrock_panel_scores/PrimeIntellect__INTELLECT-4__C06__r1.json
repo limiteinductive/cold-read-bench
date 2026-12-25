@@ -1,0 +1,106 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C06__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A 31-hour analytics query on the read replica blocked routine database cleanup for weeks, which a setting allowed, so three large tables built up old data that needed urgent cleanup. A routine deploy then briefly locked the events table and blocked all writes for about a minute. The note calls the long query the root cause but does not explain exactly how the cleanup backlog led to the deploy's lock.",
+        "correct": false,
+        "reason": "It omits the key lock chain: the migration waited behind mandatory cleanup, and inserts queued behind the waiting migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The deploy step was cancelled, which restored traffic, and the long analytics query was stopped. The setting that let replica queries block cleanup was turned off, and a 30-minute safety limit was added so long queries get cancelled. The deploy was rescheduled for Jan 3 with a 5-second lock timeout. The built-up old data in three large tables had to be cleaned urgently.",
+        "correct": false,
+        "reason": "The answer captures the cancellation, rescheduling, and replica setting change, but omits that writes recovered within a minute and that two cleanups finished while the third was 61% complete and expe"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write latency spiked from 12ms to 9 seconds, and all writes were blocked for about a minute, with checkout pages timing out. Traffic recovered within a minute of cancelling the deploy step, and latency is now back to 28ms.",
+        "correct": false,
+        "reason": "It matches the 12 ms to 9 s spike but replaces the documented 12-minute slowdown with a claim that all writes were blocked for about a minute."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Long queries will now be cancelled at a 30-minute safety limit, and replica queries can no longer block cleanup. Tonight's 6-hour cohort export will likely be cancelled at the 30-minute mark, so it should be run on a dedicated replica or exported from a snapshot instead.",
+        "correct": false,
+        "reason": "The cold reader mistakes the 30-minute replica lag limit for a query timeout; the gold answer says queries can be cancelled when they conflict with updates, not when they reach 30 minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "so three large tables built up old data that had to be cleaned urgently today",
+      "failing_quote_verified": true,
+      "reason": "The note never explains how the cleanup backlog caused the deploy to lock the events table and block writes, and a 31-hour query blocking cleanup \"for weeks\" does not add up, so Lena cannot follow the root cause.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a very long analytics query (31 hours) on our read replica had quietly blocked routine database cleanup for weeks, so three large tables built up old data that had to be cleaned urgently today",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain what a read replica is, why its query could block cleanup, or how the resulting urgent cleanup caused the deploy to lock the events table, leaving Lena without a self-contained causal chain.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 162,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Yesterday morning",
+        "why": "The transcript gives the time of day but does not establish that the incident happened yesterday."
+      },
+      {
+        "exact_quote": "a routine deploy briefly locked our events table and blocked all writes for about a minute",
+        "why": "The deploy's ALTER never acquired the lock. Writes to events queued behind its pending lock request from about 10:47 until it was cancelled at 10:58, with recovery by 10:59. The one minute was the recovery time after can"
+      },
+      {
+        "exact_quote": "a very long analytics query (31 hours) on our read replica had quietly blocked routine database cleanup for weeks",
+        "why": "The query had run for 31 hours, so it cannot account for weeks of blockage on its own. Routine cleanup continued to run; the query's snapshot limited which transaction IDs it could freeze."
+      },
+      {
+        "exact_quote": "had to be cleaned urgently today",
+        "why": "Crossing the threshold triggered automatic cleanup, but the transcript explicitly says the remaining transaction age was not an emergency and does not establish a same-day deadline."
+      },
+      {
+        "exact_quote": "a 30-minute safety limit so long queries get cancelled rather than stalling the system",
+        "why": "The setting limits how long the replica can delay replay because of recovery conflicts. It is not a general runtime limit for long queries, and replay can still be delayed."
+      },
+      {
+        "exact_quote": "so it can't block writes again",
+        "why": "A five-second lock timeout limits how long the ALTER can wait for a lock; writes can still queue behind it during that wait."
+      },
+      {
+        "exact_quote": "tonight's 6-hour cohort export will likely be cancelled at the 30-minute mark under the new safety limit",
+        "why": "The transcript supports a high risk of cancellation, but not at 30 minutes into the export. Cancellation depends on a conflict with replica replay, not on the export's elapsed runtime."
+      }
+    ]
+  }
+}

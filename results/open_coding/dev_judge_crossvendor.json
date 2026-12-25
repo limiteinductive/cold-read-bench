@@ -1,0 +1,440 @@
+{
+  "z-ai/glm-5.4": {
+    "metrics": {
+      "n": 13,
+      "tp": 2,
+      "tn": 6,
+      "fp": 0,
+      "fn": 5,
+      "tpr": 0.2857,
+      "tnr": 1.0,
+      "accuracy": 0.6154,
+      "kappa": 0.2697
+    },
+    "invalids": 0,
+    "details": [
+      {
+        "blind_id": "T002",
+        "case_id": "C13",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the billing export crash up front, explains the cause (copying every row into memory exceeding the stated 4 GB limit), gives clear before/after numbers (4.8 GB to 1.4 GB, 18.4s to 11.2s), and self-containedly explains the wide-table caveat (too many files opened at once under concurrent runs) and the fallback tradeoff, with no unexplained insider references."
+      },
+      {
+        "blind_id": "T003",
+        "case_id": "C07",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "the adapters were training nothing <- ??? which adapters",
+        "judge_quote": "",
+        "judge_reason": "The note frames the run up front (run-7c, MoE math tool-use), fully explains the causal chain (pre-init master snapshot restored over the freshly initialized weights, zeroed both adapter matrices, zero gradients, checkpoint identical to base, reward bump was noise), and states the fix, verification numbers, and caveats in terms an AI research lead can follow without unexplained insider references."
+      },
+      {
+        "blind_id": "T007",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note self-containedly explains the failure mechanism (memory-offload snapshot restoring zeros over the adapters' random initialization, so LoRA updates got no gradient signal), the fix (taking the master snapshot after adapter initialization while keeping offload for memory), the smoke-run evidence (gradients flowing, 0.19 max logit deviation by step 12), and a clear caveat, all in terms an AI research lead can follow without hidden session context."
+      },
+      {
+        "blind_id": "T008",
+        "case_id": "C14",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note opens by framing the checkout account-field rename, explains in plain causal terms why a direct rename fails (old and new pods querying different field names during a rolling deploy), and gives self-contained steps, before/after numbers (replica delay 4s to 0.4s, 180M rows, ~5 hours), and a clearly explained caveat."
+      },
+      {
+        "blind_id": "T012",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the retriever training issue up front, explains in plain words why relisted products under different IDs survived dedup and caused 29% vs 4% collisions, gives self-contained before/after numbers (71% to 76% top-10 hits on 12,000 queries), and clearly states the size-mixing caveat."
+      },
+      {
+        "blind_id": "T013",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the problem (production retrieval training losing to an old experiment), fully explains the causal chain (same-product relistings slipping past dedup and being pushed apart as negatives, which small 512-item pools avoid), gives self-contained before/after numbers on 12,000 held-out queries, and justifies the size-specific caveat in plain terms."
+      },
+      {
+        "blind_id": "T017",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the run up front, explains the zero-snapshot mechanism and why zeroed LoRA matrices killed gradients, gives clear before/after evidence (no weight change over 80 steps vs. weights updating with 0.19 logit shift in a 12-step check), and states caveats in terms an AI research lead can follow without hidden context."
+      },
+      {
+        "blind_id": "T018",
+        "case_id": "C02",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the outage up front, explains the full causal chain (library upgrade ignoring a setting \u2192 unwanted query caching \u2192 proxy incompatibility \u2192 retry pile-up \u2192 queue jam), gives clear before/after numbers, justifies the fix choice, and states the deploy caveat in plain self-contained language."
+      },
+      {
+        "blind_id": "T022",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note immediately explains run-7c in plain words, lays out the full causal chain (pre-init CPU copy restored as zeros, zeros get no gradient, so adapters never trained), gives self-contained before/after numbers, and states the caveat clearly, so a cold AI research lead can follow it without unexplained referents or missing 'why'."
+      },
+      {
+        "blind_id": "T023",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": " and each swap rebuilt a duplicate-check filter that was too small <- it starts the get confusing here\n",
+        "judge_quote": "each swap rebuilt a duplicate-check filter that was too small. Result: ~8% of invoice.created events were wrongly treated as duplicates and silently dropped",
+        "judge_reason": "The note never explains why a too-small duplicate-check filter would falsely flag valid events as duplicates, so a cold reader without message-broker knowledge cannot connect the mechanism to the outcome."
+      },
+      {
+        "blind_id": "T027",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "After the brand refresh, the page jumped while loading: the new font arrived late and reshuffled the order summary, then the marketing banner popped in above Pay. Pay moved down as people tapped, so they hit Apply Coupon. <- this is way too out of context - really confusing to read",
+        "judge_quote": "",
+        "judge_reason": "The note frames the checkout wrong-tap issue up front, explains the cause (late-loading font and banner shifting the Pay button so taps hit Apply Coupon), the plain-word fixes, clear before/after numbers (31/50 to 50/50), and the slow-connection caveat without any unintroduced jargon or missing causal links."
+      },
+      {
+        "blind_id": "T028",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "reassign idle partitions far more aggressively <- ????",
+        "judge_quote": "that rebuild has always been sized too small for real traffic. An oversized filter wrongly marks new invoices as duplicates and drops them silently",
+        "judge_reason": "The note asserts a filter 'sized too small' causes new invoices to be dropped as duplicates without ever explaining why a too-small filter produces false positives (and even contradicts itself by calling it 'oversized'), so a reader without message-broker knowledge cannot follow the core causal link."
+      },
+      {
+        "blind_id": "T032",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "we've asked them to cap it at 72px. <- but why?",
+        "judge_quote": "",
+        "judge_reason": "The note frames the checkout jumping issue up front, explains each cause and fix in plain words (late fonts and banner pushing the Pay button, reserved space stopping the shift), gives self-contained before/after mis-tap numbers, and ties the 72px cap explicitly to the reserved banner slot in the slow-connection caveat."
+      }
+    ]
+  },
+  "moonshotai/kimi-k3.1-pro": {
+    "metrics": {
+      "n": 13,
+      "tp": 4,
+      "tn": 6,
+      "fp": 0,
+      "fn": 3,
+      "tpr": 0.5714,
+      "tnr": 1.0,
+      "accuracy": 0.7692,
+      "kappa": 0.5517
+    },
+    "invalids": 0,
+    "details": [
+      {
+        "blind_id": "T002",
+        "case_id": "C13",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the billing-export crashes, explains the 4 GB limit and memory-copy cause, provides before/after results, and describes the wide-table file-limit caveat and fallback in self-contained terms."
+      },
+      {
+        "blind_id": "T003",
+        "case_id": "C07",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "the adapters were training nothing <- ??? which adapters",
+        "judge_quote": "the adapters were training nothing",
+        "judge_reason": "The opening blames run-specific adapters without explaining what they are or their role in run-7c, leaving Maya unable to identify the central component before the note builds its causal account."
+      },
+      {
+        "blind_id": "T007",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly explains the dead-adapter symptom, how zero-valued snapshots caused it, the initialization-order fix, concrete smoke-run evidence, and the caveat that trainability does not yet establish accuracy improvement."
+      },
+      {
+        "blind_id": "T008",
+        "case_id": "C14",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the checkout rename, explains why a direct rename would cause errors during rolling deploys, and clearly lays out the phased fix, backfill numbers, runtime, and old-field removal caveat."
+      },
+      {
+        "blind_id": "T012",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "so we won't simply exclude sibling listings until size-specific queries are checked",
+        "judge_reason": "The caveat abruptly rejects excluding sibling listings without previously introducing that alternative or defining the term, leaving Devon unsure what proposed action is being deferred."
+      },
+      {
+        "blind_id": "T013",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the retrieval ranking problem, explains how relisted same-product negatives escaped dedup and distorted training, describes and validates the 512-item pool fix, reports before/after top-10 hits on 12,000 queries, and makes the sibling-variant and exact-match caveats understandable."
+      },
+      {
+        "blind_id": "T017",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the training run, clearly explains the zero-initialization/offload failure and fix, provides before/after training evidence, and states the remaining quality and checkpoint-restore caveats."
+      },
+      {
+        "blind_id": "T018",
+        "case_id": "C02",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the ledger outage, explains the upgrade-caching-retry causal chain, describes the fix and before/after metrics, and identifies the undeployed services still at risk."
+      },
+      {
+        "blind_id": "T022",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note introduces run-7c and its purpose, clearly explains how the premature CPU copy zeroed the adapters and prevented training, and provides self-contained validation results and caveats."
+      },
+      {
+        "blind_id": "T023",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": " and each swap rebuilt a duplicate-check filter that was too small <- it starts the get confusing here\n",
+        "judge_quote": "each swap rebuilt a duplicate-check filter that was too small",
+        "judge_reason": "The note never explains why an undersized duplicate-check filter falsely classifies valid events as duplicates, leaving the central data-loss mechanism opaque to a reader without message-broker internals."
+      },
+      {
+        "blind_id": "T027",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "After the brand refresh, the page jumped while loading: the new font arrived late and reshuffled the order summary, then the marketing banner popped in above Pay. Pay moved down as people tapped, so they hit Apply Coupon. <- this is way too out of context - really confusing to read",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the checkout wrong-tap problem, explains how the late font and banner moved Pay, and provides the fix, 31/50-to-50/50 test improvement, and slow-connection caveat without unexplained references."
+      },
+      {
+        "blind_id": "T028",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "reassign idle partitions far more aggressively <- ????",
+        "judge_quote": "and that rebuild has always been sized too small for real traffic. An oversized filter wrongly marks new invoices as duplicates and drops them silently",
+        "judge_reason": "The note contradicts itself about whether the filter was too small or oversized and never explains why its sizing causes false duplicate detection, leaving the core failure mechanism unclear."
+      },
+      {
+        "blind_id": "T032",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "we've asked them to cap it at 72px. <- but why?",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the checkout jumping issue, explains its causes and fixes, provides understandable before/after mis-tap results, and explains the remaining slow-connection banner caveat."
+      }
+    ]
+  },
+  "google/gemini-4-carbon": {
+    "metrics": {
+      "n": 13,
+      "tp": 6,
+      "tn": 5,
+      "fp": 1,
+      "fn": 1,
+      "tpr": 0.8571,
+      "tnr": 0.8333,
+      "accuracy": 0.8462,
+      "kappa": 0.6905
+    },
+    "invalids": 0,
+    "details": [
+      {
+        "blind_id": "T002",
+        "case_id": "C13",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the billing export crashes against the 4 GB memory limit, explains the zero-copy file reader fix and before/after metrics in plain English, and makes the wide-table file-limit caveat and fallback completely self-contained."
+      },
+      {
+        "blind_id": "T003",
+        "case_id": "C07",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "the adapters were training nothing <- ??? which adapters",
+        "judge_quote": "run-7c (MoE math tool-use) update: the adapters were training nothing.",
+        "judge_reason": "The note assumes Maya already knows this run and session history, dropping unintroduced insider references like \"run-7c\", \"the adapters\" (and later \"B weight scale\" without naming LoRA), \"the .31\u2192.38 reward bump\", \"the minutes-conversion mistakes\", and \"step-80\"."
+      },
+      {
+        "blind_id": "T007",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "fail",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "Maya, quick status: the long run looked healthy because rollout/sync checks were passing, but the trained expert adapters were effectively dead.",
+        "judge_reason": "The note opens abruptly with unintroduced insider references to \"the long run\" and \"the trained expert adapters\" without framing what model, task, or training job is being discussed for a reader from another group who has never seen this run."
+      },
+      {
+        "blind_id": "T008",
+        "case_id": "C14",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the checkout account-field rename and explains why a direct rename fails during rolling deploys, how the phased backfill works with concrete latency/runtime metrics, and the cleanup caveat without any unintroduced jargon or internal IDs."
+      },
+      {
+        "blind_id": "T012",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "so we won't simply exclude sibling listings",
+        "judge_reason": "The caveat abruptly refers to 'sibling listings' and the unintroduced alternative of excluding them without ever explaining what sibling listings are or what they would be excluded from."
+      },
+      {
+        "blind_id": "T013",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "Caveat: not blanket-masking same-family items yet \u2014 on size-specific queries a sibling variant may be exactly the distinction we want learned. Exact-match eval stays; merchandising won't accept family match.",
+        "judge_reason": "The caveat abruptly pushes back against unintroduced session proposals\u2014blanket-masking \"same-family items\" and switching to a \"family match\" eval\u2014without ever introducing product families (only relistings of the same product were mentioned) or why changing the eval was on the table, alongside never stating the 4,096 big-batch size before referencing \"eight 512 pools\"."
+      },
+      {
+        "blind_id": "T017",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the training run for an AI research lead and walks through the zero-initialization offload bug, dead-gradient mechanism, fix, before/after probe metrics, and remaining caveats without relying on unintroduced codebase jargon."
+      },
+      {
+        "blind_id": "T018",
+        "case_id": "C02",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The update clearly frames the ledger outage, explains the caching and retry failure mechanism, states the fix and before/after latency and error metrics, and flags the remaining deploy risk in plain English without service codenames or pooler jargon."
+      },
+      {
+        "blind_id": "T022",
+        "case_id": "C07",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly introduces run-7c and its goal, explains the exact causal chain from premature CPU weight snapshotting to zero-gradient LoRA adapters, contextualizes the noisy reward numbers and validation check, and states the fix and checkpoint caveat in self-contained terms."
+      },
+      {
+        "blind_id": "T023",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": " and each swap rebuilt a duplicate-check filter that was too small <- it starts the get confusing here\n",
+        "judge_quote": "each swap rebuilt a duplicate-check filter that was too small. Result: ~8% of invoice.created events were wrongly treated as duplicates and silently dropped.",
+        "judge_reason": "The note states that an undersized duplicate-check filter caused valid events to be treated as duplicates without explaining the causal mechanism (such as hash collisions in a probabilistic filter) for a reader unfamiliar with message-broker internals, and also leaves 'a proper fix' completely unspecified."
+      },
+      {
+        "blind_id": "T027",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "After the brand refresh, the page jumped while loading: the new font arrived late and reshuffled the order summary, then the marketing banner popped in above Pay. Pay moved down as people tapped, so they hit Apply Coupon. <- this is way too out of context - really confusing to read",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the checkout issue, explains the layout jump and fixes in plain English without web-performance jargon, provides clear before/after tap test numbers, and states the edge-case caveat cleanly."
+      },
+      {
+        "blind_id": "T028",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "reassign idle partitions far more aggressively <- ????",
+        "judge_quote": "that rebuild has always been sized too small for real traffic. An oversized filter wrongly marks new invoices as duplicates",
+        "judge_reason": "The note contradicts itself on whether the duplicate-check filter is too small or oversized and never explains why filter sizing causes valid invoices to be falsely flagged as duplicates, while also opening cold on INC-2291 and broker partition jargon and dropping 'billing-events' without explanation."
+      },
+      {
+        "blind_id": "T032",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "we've asked them to cap it at 72px. <- but why?",
+        "judge_quote": "on very slow connections, if marketing sends a taller holiday banner than the reserved slot, there's still a small bump \u2014 we've asked them to cap it at 72px.",
+        "judge_reason": "The note drops a \"cap it at 72px\" constraint without ever stating that the reserved banner slot is 72px tall or explaining why slow connections specifically trigger a bump when a banner exceeds that slot."
+      }
+    ]
+  }
+}

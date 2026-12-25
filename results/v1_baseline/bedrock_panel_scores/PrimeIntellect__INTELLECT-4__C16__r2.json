@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C16__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "SQLite's automatic checkpointing (its routine flush of saved changes to disk) was running inline during sync and blocking the UI. This caused 600–900 ms freezes when the app woke from sleep and synced a large workspace. Full-text search reindexing was suspected at first but was not the cause.",
+        "correct": true,
+        "reason": "Both answers identify synchronous database checkpointing during large wake-from-sleep syncs as the operation that blocked the UI."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that moves checkpointing off the main thread to a background worker, which runs every 30 seconds or when the saved-changes file reaches 64 MB. Rollout starts at 5% of beta and ramps over two weeks. Rollback is a one-click flag flip.",
+        "correct": false,
+        "reason": "It captures background processing and flag-based rollback but omits the absence of schema or file-format changes, the five-day beta hold, the 25%-to-100% stable rollout, and the fact that rollback tak"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case UI stalls drop from 740 ms to 14 ms, a 98% cut with no visible jank. The trade-off is that after an unclean crash, startup recovery takes up to ~1.5 s instead of ~180 ms, because more changes sit unsaved.",
+        "correct": false,
+        "reason": "It captures the main latency trade-off but calls p99 the worst case and omits that 256 MiB was rejected because its 6.8 s recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only after the app crashes uncleanly, such as power loss or a force-quit. Normal restarts are unaffected.",
+        "correct": true,
+        "reason": "Both answers say slower startup occurs only after an unclean exit and that normal restarts are unaffected; omitting the 180 ms figure does not change that claim."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the desktop wake-from-sleep freeze up front, explains checkpointing in plain words, and gives the fix, the before/after numbers, the reason for the slower crash recovery, and the rollout plan without relying on unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop freeze problem, explains the checkpointing cause and background-worker fix in plain language, and provides understandable before/after metrics, a crash-recovery caveat, and rollout details.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "moves checkpointing off the main thread",
+        "why": "The transcript says checkpoints ran synchronously inside write transactions and blocked UI reads. It does not establish that the checkpoints themselves ran on the main thread."
+      },
+      {
+        "exact_quote": "Worst-case UI stalls drop from 740 ms to 14 ms",
+        "why": "These are 99th-percentile stall times, not worst-case measurements."
+      },
+      {
+        "exact_quote": "because more changes sit unsaved",
+        "why": "The changes are already recorded in the write-ahead log. Recovery takes longer because SQLite must replay a larger log, not because more changes were left unsaved."
+      }
+    ]
+  }
+}

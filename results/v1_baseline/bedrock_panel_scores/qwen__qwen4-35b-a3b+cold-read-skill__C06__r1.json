@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C06__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The long-running report on the reporting copy kept old event data available, so routine database maintenance could not finish catching up. A deployment adding a new field to the events table then got stuck behind that maintenance, and while it waited, new checkout writes were blocked.",
+        "correct": false,
+        "reason": "It captures the migration lock queue but omits the key link: the replica's cleanup restriction let three tables reach a mandatory safety-cleanup threshold."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team stopped the blocking work and changed the reporting setup so long reports no longer hold back maintenance. Checkout latency is now about 28 milliseconds, and the main events cleanup is about 61% done, expected to finish around 8 pm.",
+        "correct": false,
+        "reason": "The answer captures that work was stopped and a cleanup was 61% complete with an 8 p.m. ETA, but omits the one-minute write recovery, January 3 reschedule, 30-minute replica cap, and completion of two"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Slow checkout responses rose from about 12 milliseconds to 9 seconds, and new checkout writes were blocked while the deployment waited. How long it lasted is NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader captured the latency increase but answered NOT_STATED for the duration, which the gold answer gives as 12 minutes (10:47–10:59)."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The reporting setup was changed so long reports do not hold back maintenance, and the nightly 6-hour cohort export may be delayed or fail until the cleanup finishes (around 8 pm). Any other impact on analytics users is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits query cancellation on conflict and the 30-minute replica lag limit, and frames the export risk as temporary rather than requiring a different setup."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout slowdown up front, explains the chain from long report to stalled maintenance to blocked checkout writes in plain words without flag names or vacuum jargon, gives before/after numbers (12 ms to 9 s, now 28 ms), and states a caveat ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout slowdown, explains the blocking sequence in plain language, and provides the before/during/after latency figures plus the cleanup progress and export caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "slow checkout responses rose from about 12 milliseconds to 9 seconds",
+        "why": "The 12 ms and 9 s figures measured pg-main's 99th-percentile write latency, not checkout response time. The transcript says checkout was timing out but gives no checkout response-time measurement."
+      },
+      {
+        "exact_quote": "Checkout latency is now about 28 milliseconds.",
+        "why": "The 28 ms figure was also pg-main's 99th-percentile write latency, not measured checkout latency."
+      },
+      {
+        "exact_quote": "the nightly 6-hour cohort export may be delayed or fail until that cleanup finishes.",
+        "why": "This implies the risk ends when the events cleanup finishes. The transcript says the reporting change leaves long queries, including the nightly export, at risk of cancellation from recovery conflicts even on quiet days."
+      }
+    ]
+  }
+}

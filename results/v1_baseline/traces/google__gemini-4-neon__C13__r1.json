@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C13__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Liam, quick update on the billing export crashes. Our 50-million-row exports were running out of memory because the query service copied entire datasets into memory before exporting, peaking at 4.8 GB against our 4 GB limit.\n\nWe’re shipping a new data reader that processes files directly without those extra copies. In testing, peak memory dropped from 4.8 GB to 1.4 GB, and scan times fell from 18.4 to 11.2 seconds.\n\nThe main caveat is that very wide tables (hundreds of columns) can hit system limits on open files. To prevent crashes, the roughly 4% of queries hitting wide ledger or audit tables automatically use a safer fallback mode peaking around 1.9 GB. We’ll start a 10% rollout for 48 hours and can revert instantly if needed.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1665,
+  "completion_tokens": 3397,
+  "latency_s": 35.13,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

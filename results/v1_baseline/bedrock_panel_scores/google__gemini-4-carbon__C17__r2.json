@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-carbon__C17__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It enforces strict per-customer CPU/memory limits. The note gives no further detail on the mechanism.",
+        "correct": false,
+        "reason": "The answer mentions resource limits but omits the key mechanism: the sandbox cleanly stops a plugin that exceeds its per-run CPU or memory budget without affecting other tenants."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new lightweight sandbox engine is shipping to replace the isolated containers used for customer webhook plugins. It is being rolled out over the next 10 days, and an instant rollback switch backs it. The note does not describe rollout stages or how the switch works.",
+        "correct": false,
+        "reason": "The answer identifies the sandbox migration and 10-day window but omits the roughly 94% tenant scope, the 10%/50%/100% rollout waves, and the global or per-tenant flag rollback to the old Docker pool "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Plugin startup drops from 1.44s to 0.12s (12x faster) and memory per plugin drops from 92 MB to about 4 MB (22x smaller). Throughput stays within 8%, and strict per-customer CPU/memory limits are enforced. It also removes most of the $18k/month spent keeping idle standby servers warm.",
+        "correct": true,
+        "reason": "It preserves the roughly 12x startup improvement, 22x memory reduction, throughput within 8%, and ability to cut most of the $18k/month warm pool."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins for 4 of the 68 customers (enterprise accounts) can't move because they rely on specialized Python libraries that aren't compatible yet. They stay on a tiny legacy server pool until they migrate in Q3.",
+        "correct": false,
+        "reason": "The answer preserves the four-tenant legacy fallback but substitutes incompatible Python libraries for the native C-extension limitation and treats a Q3 migration as confirmed when the gold states onl"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains why slow container startup forced the $18k/month standby cost, gives the fix and before/after numbers in plain words, and states the four-customer caveat without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin infrastructure problem, explains why warm standby servers were necessary, provides understandable before/after metrics, and states the four-customer compatibility caveat and legacy-pool plan without requiring sandbox ",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "memory per plugin drops from 92 MB to ~4 MB",
+        "why": "The baseline was 92 MiB, which is about 96.5 MB, not 92 MB."
+      },
+      {
+        "exact_quote": "strict per-customer CPU/memory limits",
+        "why": "The CPU and memory caps apply to each plugin invocation, not to a customer's combined usage."
+      },
+      {
+        "exact_quote": "until they migrate in Q3",
+        "why": "Q3 is the planned deprecation date for the legacy runtime. The transcript does not say the four customers will migrate in Q3."
+      },
+      {
+        "exact_quote": "eliminate most of that $18k/month bill immediately",
+        "why": "The transcript ties the savings to shrinking the warm pool as tenants move over in a 10-day phased rollout. It does not establish that most of the savings will be realized immediately."
+      }
+    ]
+  }
+}

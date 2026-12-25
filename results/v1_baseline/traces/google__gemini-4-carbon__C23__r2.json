@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C23__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Jordan — heads up that we should hold off on putting the +4.2% `pricing-v2` lift in Friday's board deck.\n\nSanity-checking the data turned up a bug: the new page accidentally bypassed our bot filter while the old page blocked bots normally. Automated crawlers got through on the new page and auto-filled the signup form, inflating trial starts. Stripping out that bot traffic drops the lift to ~1%, which we can't tell apart from normal day-to-day noise.\n\nSince the new page isn't hurting real conversions, we're keeping it live, fixing the filter today, and starting a clean 14-day rerun. Earliest readout is Jan 9—though fair warning, two weeks of traffic is only enough to confirm a big jump (~7%+), so a smaller gain will likely still come back inconclusive.",
+  "finish_reason": "STOP",
+  "error": ""
+}

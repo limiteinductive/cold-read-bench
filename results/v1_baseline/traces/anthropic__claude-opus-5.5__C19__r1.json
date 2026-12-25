@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C19__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Dana, quick update on the \"similar tickets\" issue your agents flagged.\n\n**What was broken:** A recent change stopped removing email clutter (old reply chains, signatures, the legal footer). On long tickets that clutter drowned out the actual problem, so unrelated tickets looked alike just because they shared the same footer.\n\n**What changes Monday:** We've fixed the cleanup and are reprocessing every ticket this weekend. Suggestions for long tickets should be back to normal by Monday morning.\n\n**Not doing yet:** We tested a further accuracy boost, but it's too slow for now. It's planned for next quarter.\n\n**One thing to watch:** Tickets where a customer pasted error logs may occasionally get odd matches. If agents spot one, please send us the ticket number.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1447,
+  "completion_tokens": 645,
+  "latency_s": 6.55,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

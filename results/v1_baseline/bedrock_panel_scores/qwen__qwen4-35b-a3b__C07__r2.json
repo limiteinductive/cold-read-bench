@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C07__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The LoRA adapters on the MoE expert down-projections were silently zeroed at startup. The CPU-offload \"master copy\" was created from empty adapter slots and then restored over the initialized weights, so updates could not move those adapters. The run looked healthy in W&B, but the apparent reward bump was just noise.",
+        "correct": true,
+        "reason": "Both answers identify the core failure: restoring the CPU copy taken before initialization zeroed the adapters and prevented learning despite healthy-looking checks."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Run a clean eval before trusting the next long run.",
+        "correct": false,
+        "reason": "A clean evaluation is not the recommended restart from the base model with the snapshot fix and offloading enabled, without reusing the step-80 checkpoint or optimizer."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: the important projection's RMS dropped to 0. Fixed rerun: it stayed at RMS 0.00902, produced gradients, reached RMS 0.0013 by update 12 (the note does not say what quantity this RMS measures), and the fixed probe logits moved up to 0.19 from base.",
+        "correct": false,
+        "reason": "The answer shows movement in the fixed run but omits the key evidence that the old run did not move: every adapter weight was exactly zero after 80 steps and all 32 probe outputs matched the base mode"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Final quality. The rerun proves the adapters move, not that the result is good; a clean eval has not yet been done.",
+        "correct": false,
+        "reason": "The cold reader identifies unverified final quality, while the gold answer identifies untested checkpoint recovery, specifically whether training can take an update after reloading."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The apparent reward bump was just noise.",
+      "failing_quote_verified": true,
+      "reason": "The note never says what run or model this is and refers to things it never introduced (a \"reward bump\", \"the important projection\", \"fixed probe logits\"), and its RMS figures (0.00902 then 0.0013) are confusing without context.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the training-run adapter bug, the CPU-offload mechanism causing it, the snapshot fix, and the rerun evidence, while clearly caveating that movement does not yet establish final model quality.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the run looked healthy in W&B, but the actual LoRA adapters on the MoE expert down-projections were being silently zeroed during startup.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Maya knows which training run is being discussed and what the targeted adapters do, while the note never explains why zeroing them prevents subsequent gradient updates.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the important projection stayed at RMS 0.00902 instead of dropping to 0, produced gradients, and reached RMS 0.0013 by update 12",
+        "why": "This conflates two adapter factors. A retained an RMS of 0.00902 at the first forward pass, while B received a gradient on the first backward pass and reached an RMS of 0.0013 by update 12. Neither number describes the p"
+      },
+      {
+        "exact_quote": "the fixed probe logits moved up to 0.19 from base",
+        "why": "The reported 0.19 was the maximum absolute difference from the base model's logits, not a logit value or evidence that the logits moved upward."
+      }
+    ]
+  }
+}

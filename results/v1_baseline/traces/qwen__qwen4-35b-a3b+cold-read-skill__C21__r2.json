@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C21__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "@Marcus heads up on the double-charge tickets you're seeing since Tuesday.\n\n**What happened:** a bug in the iOS app caused some checkout payments to be submitted twice when the payment service was slow. The customer's order went through once, but their card got charged two times. ~19 orders affected, amounts identical, seconds apart.\n\n**Fixed:** we shipped a server-side fix today that blocks duplicate charges from going through. The app fix is in review next week.\n\n**The 19 customers:** apologize, confirm we've refunded the duplicate — refunds take 5-10 business days to appear depending on their bank. Don't refund the original charge; that one is valid.\n\n**Heads-up:** if a customer says they tried to reorder the same cart today and got blocked, that's the new safeguard being over-cautious — have them contact you and we'll process manually.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the issue up front (double-charge tickets since Tuesday), explains in plain words why cards were charged twice, states the interim server-side fix and pending app fix, gives concrete support actions with refund timing, and its closing caveat ab",
+    "insider_traps_in_note": []
+  }
+}

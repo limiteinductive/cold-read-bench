@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C23__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The test was skewed by bots. The filter removed bots much better from the old page than the new one, and some bots filled in the trial signup form, so they were counted as conversions for the new page.",
+        "correct": false,
+        "reason": "Both answers mention uneven bot filtering, but the cold reader blames bots counted as conversions rather than explaining that filtering after assignment left the groups imbalanced at 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With rough after-the-fact cleanup, the gain shrinks to about 1%, which could easily be random noise.",
+        "correct": true,
+        "reason": "Both answers say the corrected lift shrinks to about +1%, which is too small to distinguish from noise."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Leaving the +4.2% out of Friday's board update and not claiming the new page is better (it can stay live). The bot filtering is being fixed and the test rerun for 14 days, with the first readout January 9 at the earliest.",
+        "correct": false,
+        "reason": "It captures the decision not to claim a win and the 14-day rerun timeline, but omits the automatic imbalance alert and does not specify that the bot-filter order is what will be fixed."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The rerun may also be inconclusive: it can reliably spot an improvement of around 7%, but one as small as 1% would likely be missed.",
+        "correct": false,
+        "reason": "The answer preserves the 7% versus 1% distinction, but its use of “may” and “likely” triggers the instruction to grade uncertain answers incorrect."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "In plain English the note tells Jordan why the +4.2% shouldn't go to the board (bots inflated the new page's signups), the corrected figure (~1%, possibly noise), the rerun plan and date, and the sensitivity caveat, with no unexplained jargon or insider refere",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how uneven bot filtering inflated the new page’s apparent conversion gain, revises the result from 4.2% to about 1%, and gives the rerun plan and detection-limit caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

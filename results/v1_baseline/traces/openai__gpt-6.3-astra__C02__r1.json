@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C02__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Marco — a database library update silently ignored an existing setting, causing errors in our financial ledger service. Automatic retries made things worse, nearly quadrupling database traffic. At peak, response times for the slowest 1% of requests jumped from 40 milliseconds to 2.8 seconds, and about 6% of requests failed.\n\nWe corrected the configuration without rolling back the required tax-rounding fix. By 14:15, the database errors had stopped and response times were back to 45 milliseconds.\n\nWe've also merged a change to prevent unnecessary retries, and a backward-compatibility fix is under review.\n\nThe main remaining risk is that other services upgrading the same library could hit this issue. We need to verify their configurations before their next deployment.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

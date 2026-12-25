@@ -1,0 +1,85 @@
+{
+  "key": "google__gemini-4-carbon__C19__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent update stopped removing email headers, old reply chains, and legal footers. On long threads, search then matched tickets on identical legal disclaimers instead of the actual customer problem.",
+        "correct": true,
+        "reason": "Both answers say a change left email boilerplate in long tickets, causing matches based on shared boilerplate rather than the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the fix, plus a refresh of all 1.9 million tickets this weekend, ahead of Monday's expansion. Deferred to next quarter: a smarter ranking upgrade, because it slows search too much without new hardware.",
+        "correct": true,
+        "reason": "Both answers say the fix ships for Monday after a weekend reindex, while the extra ranking step is deferred to next quarter because it makes search too slow."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The cleanup filter occasionally mistakes pasted error logs for quoted replies and trims them. Agents should flag any odd matches on crash tickets.",
+        "correct": true,
+        "reason": "It captures the occasional misclassification and removal of pasted error logs and tells agents to flag suspected cases, though it omits the exact rate and filed fix."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the \"similar tickets\" issue up front, explains in plain words why search matched on legal boilerplate, states the weekend fix, describes the deferred ranking upgrade and its reason, and gives a clear caveat; \"Monday's expansion\" is slightly loo",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Monday's expansion",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the pilot or Monday's expansion involves, leaving an internal rollout event undefined for a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "for Monday's expansion",
+      "failing_quote_verified": true,
+      "reason": "The note assumes Dana knows what the pilot involves and what is expanding on Monday without explaining either.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C06__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena — a database change this morning got stuck behind routine maintenance, blocking checkout writes. Write times jumped from 12 milliseconds to 9 seconds, causing checkout timeouts. We cancelled the change, and writes recovered within a minute. They’re now at 28 milliseconds, still slightly above normal while maintenance finishes.\n\nWe’ve rescheduled the change for January 3 with a five-second timeout to prevent another prolonged blockage. We’ve also changed the reporting database settings so long-running reports can no longer hold up maintenance on the main database.\n\nThe trade-off is that your six-hour nightly cohort export may now be interrupted. We’ll need to agree on a dedicated reporting database or a snapshot-based export to support these longer reports reliably.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

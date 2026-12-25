@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C01__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Alex — quick update on the missing invoice.created events.\n\nOur event system keeps a compact list of recently seen invoice IDs, so producer resends don't create duplicate work. A release Tuesday morning caused that list to be rebuilt much more often, and the rebuild sized it for far fewer IDs than it actually contained. Once such a list is that full, almost any new ID collides with something already recorded, so genuinely new invoices looked like duplicates and were silently discarded. On the affected invoice streams, up to 41% of events were being dropped this way; that is now back to the normal ~0.2%. Roughly 61,000 events need re-sending.\n\nTwo catches: billing's environment is under change freeze until Jan 6, so it runs on a temporary setting that won't survive a restart, and re-sending will include a few genuine retries, so consumers must ignore repeated invoice IDs.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "its duplicate-protection cache was rebuilt too small, so new invoices were wrongly treated as repeats and silently skipped",
+    "failing_quote_verified": true,
+    "reason": "The core mechanism is asserted without any explanation of why a *smaller* duplicate cache would cause new invoices to be flagged as repeats (which reads as backwards), and terms like \"frozen billing cluster\" and \"replay\" are used without ever being introduced,",
+    "insider_traps_in_note": []
+  }
+}

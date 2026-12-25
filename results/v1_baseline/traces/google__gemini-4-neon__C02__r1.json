@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C02__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Marco—quick update on today's ledger incident.\n\nA routine database library upgrade silently dropped a config flag that disabled query caching. Because our older database proxy can't handle cached queries, requests failed; automatic retries then nearly quadrupled query volume, queuing up traffic. Tail latency spiked from 40ms to 2.8 seconds with 6% errors.\n\nWe rolled out the new flag and reset proxy connections—errors cleared and latency is back to 45ms. We also stopped retrying these errors, and a library patch restoring the old flag is in review.\n\nMain catch: our hourly payout job and reporting service already merged this upgrade. Until they update their config or take the patch, their next deploy will fail the same way—we've alerted both teams, with no reply yet.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1673,
+  "completion_tokens": 3452,
+  "latency_s": 34.55,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

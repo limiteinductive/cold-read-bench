@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C20__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Priya — quick update on the checkout jumping and wrong taps. The new brand font loads late and rewraps the order summary, and the promo banner drops in late above Pay; together they push Pay down so Apply Coupon lands where Pay was. Shipping tomorrow: a fallback font that matches the brand font's spacing, reserved space for the banner, and logo sizing. Typical mobile page jump drops from 0.31 to ~0.02, and in our tap test correct Pay taps went from 31/50 to 50/50. Catch: on slow connections (~6% of sessions), a taller holiday banner can still nudge slightly; we've asked marketing to cap it at 72px.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1016,
+  "completion_tokens": 379,
+  "latency_s": 1.57,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

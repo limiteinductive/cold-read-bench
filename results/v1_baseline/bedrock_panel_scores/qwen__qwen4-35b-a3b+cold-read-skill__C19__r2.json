@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C19__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent change to how tickets are processed left email clutter (headers, quoted replies, signatures, legal footers) in the indexed text. On long tickets that clutter outweighed the actual problem description, so unrelated results came up.",
+        "correct": true,
+        "reason": "Both answers say a processing change left email boilerplate in long tickets, causing similarity matching to favor that clutter over the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: the clutter is being stripped out while the search index is rebuilt for all 1.9 million tickets over the weekend, before Monday. Deferred: an additional ranking step that could improve things further, pending cost approval.",
+        "correct": false,
+        "reason": "The shipping plan matches, but the cold reader omits the next-quarter timing and incorrectly attributes the deferral to cost approval rather than the search speed limit."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Quality returns to roughly where it was before the change, with the biggest improvement on long tickets. No specific figure is given.",
+        "correct": true,
+        "reason": "It captures the near-return to pre-regression quality and the largest recovery on long tickets, even though it omits the exact scores."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickets containing code or error text may occasionally lose a useful match, because that text can look like quoted material. Send the ticket IDs if you spot it.",
+        "correct": true,
+        "reason": "Both tell agents to report tickets where error text appears to have been ignored because it was mistaken for quoted material."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search testing and Monday expansion up front, explains in plain words why email clutter caused unrelated results, and introduces the fix, the deferred ranking step and the code-text caveat with their reasons, leaving no unexplained referent",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the help-center search update, explains how email clutter caused unrelated similar-ticket results and how removing it fixes the problem, and provides an understandable caveat about code or error text being mistaken for quoted material.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 164,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the help-center search your team uses every day",
+        "why": "The transcript describes a similar-ticket search pilot for support agents. It does not identify the feature as help-center search or establish that Dana's team uses it every day."
+      },
+      {
+        "exact_quote": "signatures",
+        "why": "The transcript identifies email headers, quoted reply chains, and legal footers as the retained clutter. It does not say that signatures were part of the problem or the stripping fix."
+      },
+      {
+        "exact_quote": "pending cost approval",
+        "why": "The reranker was deferred to next quarter because it exceeded the search latency limit. A GPU cost estimate was requested, but no cost approval requirement was stated."
+      }
+    ]
+  }
+}

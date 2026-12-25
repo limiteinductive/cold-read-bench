@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C22__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At midnight on the 1st the billing provider sent a large batch of month-end invoices all at once, and customer upgrades got queued behind them.",
+        "correct": true,
+        "reason": "Both answers identify the same cause: upgrade notifications waited behind a large batch of month-end invoice messages in a shared queue."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The two streams (invoices and upgrades) will be split so that upgrades are handled first.",
+        "correct": false,
+        "reason": "The answer captures the lane split but omits downgrades and cancellations, the December deployment and cutover dates, and the deferral of invoice auto-scaling to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Upgrades should go through within seconds.",
+        "correct": true,
+        "reason": "The cold answer preserves the key point that post-change upgrades take seconds, consistent with the roughly six-second delay measured in the replay."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Invoice records will still take up to about an hour to catch up, so the AR dashboard may look behind early that morning. It will reconcile itself, and no action is needed from finance.",
+        "correct": false,
+        "reason": "It captures the roughly one-hour invoice processing and dashboard lag but omits that invoice-paid emails may also be delayed."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words that month-end invoices flooded the same line as upgrades (45-minute waits), states the fix (upgrades handled first, done within seconds) and gives a clear caveat about the AR dashboard lagging about ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how the invoice backlog delayed upgrades and affected the AR dashboard, gives the fix and before/after timing, and states the Jan 1 reporting caveat in self-contained language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "At midnight on the 1st, our billing provider sent a large batch of month-end invoices all at once.",
+        "why": "The transcript says the month-end batch finalized invoices and generated invoice events that entered the internal queue. It does not say the billing provider sent a batch of invoices; it says the provider's webhook deliv"
+      },
+      {
+        "exact_quote": "or charged incorrectly",
+        "why": "The transcript confirms that no events were dropped, but it does not establish whether any customers were charged incorrectly."
+      }
+    ]
+  }
+}

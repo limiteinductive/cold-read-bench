@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C10__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chris, the apparent six-point boat accuracy gain from the new image decoder (84% versus 78%) isn't real. The dashboard scored only one-eighth of the validation images, an unusually favorable slice. On all 8,000, the new model scores 76.5%.\n\nTraining was also uneven. Our changed data loading repeated some images while missing others: a one-epoch replay covered 92.5% of the collection.\n\nNothing new is ready to ship. A trial of rebalanced data covered every image exactly once, without measuring accuracy. Next, we'll rerun both decoders that way and score all validation images.\n\nSo we don't yet know whether the new decoder helps or hurts. We found no identical images shared between training and validation, but haven't checked for near-identical frames of the same scene.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

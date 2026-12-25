@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C02__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database library update changed how it used PostgreSQL prepared statements, and the old environment setting for disabling them was silently ignored. Queries failed and the service retried them heavily, which caused the latency and errors.",
+        "correct": false,
+        "reason": "The answer captures the ignored setting and retries but omits the key mechanism: statement caching was incompatible with the shared connection pooler, and retries overwhelmed that pool."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The fix was explicitly setting the safe database query mode, plus reconnecting stale pooled connections. A retry-classification fix is merged and a library compatibility fix is in review. Why a rollback was not used: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the urgent finance fix that blocked rollback and does not clearly state that the team flushed cached statements and stopped retries for these errors."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 6% of requests errored, p99 latency rose from roughly 40 ms to 2.8 seconds, and retries were about 3.7x normal. By 14:15 the errors were gone and p99 was back to about 45 ms.",
+        "correct": true,
+        "reason": "The answer captures the core severity and recovery: about 6% of requests failed, p99 rose from 40 ms to 2.8 s, and it recovered to about 45 ms, despite omitting the connection backlog and imprecisely "
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services have the same risky dependency bump but have not deployed it yet. If they deploy without the same setting or the library fix, the problem could recur.",
+        "correct": false,
+        "reason": "It identifies the pending deployments and library fix but leaves out that both services still use only the old setting through the legacy pooler and must adopt the new setting if the fix does not land"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The old environment setting for disabling them was silently ignored, so the service retried failing queries heavily.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why prepared statements being left on makes queries fail (the connection pooler's role is omitted), and later drops \"stale pooled connections\" and a \"retry-classification fix\" without introducing either.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a routine database library update changed how it used PostgreSQL prepared statements",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why that prepared-statement change made queries fail, leaving the central cause of the errors and subsequent retry-driven latency unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "made retries about 3.7x instead of normal",
+        "why": "The 3.7 figure was average total attempts per logical query, including the initial attempt, compared with 1.02 normally. It was not a 3.7x increase in retries."
+      }
+    ]
+  }
+}

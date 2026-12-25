@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C14__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Old checkout pods still query the old column during the 20-minute rolling deploy. Staging showed a direct rename breaks checkout for about 20 minutes.",
+        "correct": true,
+        "reason": "Both answers explain that old code still uses the old column name during the roughly 20-minute rollout, so a direct rename would cause errors."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: add the new column, keep old and new values synchronized, backfill existing rows, then switch reads/writes only after every pod is updated. The old column is removed after a 72-hour soak. Rollback: turn the flags off.",
+        "correct": false,
+        "reason": "The answer omits both required 20-minute waits and the writes-before-reads sequence, and it does not state that rollback is instant and requires no data repair."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The backfill takes about 5.2 hours in total using 5k-row batches, with 380ms replica lag, which is under the 1.5s SLO. The earlier 25k-row batches caused 4.8s lag and breached the SLO.",
+        "correct": false,
+        "reason": "It captures the 5.2-hour backfill and the lag breach but omits the 1.9-hour runtime for larger batches, which is key to the speed-versus-lag trade-off."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two waits must not be rushed: 20 minutes after each deploy/flag flip, and a 72-hour soak before removing the old column. The note does not explicitly give the reason; it implies the 20-minute wait matches the rolling deploy, during which old pods still query the old column. No reason is given for the 72-hour soak.",
+        "correct": false,
+        "reason": "The answer identifies both waits but omits the key reason: rushing them can cause old servers to fail on the missing column or write stale data."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Rollback is just turning flags off.",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"flags\" (and a \"flag flip\") that it never introduces, so Chloe can't tell what is being turned off, and \"replica lag\" and \"soak\" are also dropped in without explanation.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Q1 pricing column rename, explains why a direct rename would break checkout, and clearly covers the safer migration, before/after backfill metrics, operational caveats, and rollback.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Main caveat: we must wait 20 minutes after each deploy/flag flip and soak 72 hours before removing the old column. Rollback is just turning flags off.",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces what the flags control, why turning them off reverses the change, or why a 72-hour waiting period is necessary.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we must wait 20 minutes after each deploy/flag flip",
+        "why": "The transcript specifies two 20-minute waits: at least 20 minutes after deploying the cutover code before enabling new writes, and another 20 minutes after enabling new writes before enabling new reads. It does not requi"
+      }
+    ]
+  }
+}

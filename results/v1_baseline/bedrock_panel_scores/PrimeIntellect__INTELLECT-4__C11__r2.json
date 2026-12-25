@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C11__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's raise of the concurrent-request cap from 24 to 64 let too many conversations crowd memory. Long agent threads lose their saved history while waiting on tool calls, so on return the model re-reads the whole conversation instead of resuming. That pushed p95 time to first token to ~1.9s. The Tuesday tokenizer image is not the cause.",
+        "correct": true,
+        "reason": "Both answers say that raising concurrency from 24 to 64 caused cached conversation history to be evicted during tool waits, forcing the model to reprocess the full history on return, and both rule out"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Roll the concurrent-request cap back to 24 and keep the tokenizer image. Test at the forecast burst rate of 16 requests/sec before promising latency or sizing replicas.",
+        "correct": false,
+        "reason": "The cold answer preserves the rollback to 24 and the decision to keep the image, but substitutes burst testing for explicitly monitoring both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Time to first token at p95 jumped ~4x, from ~0.5s to ~1.9s. With the fix, history reuse recovers from ~34% to ~86%, the re-read per turn drops from ~8,200 to ~1,400 tokens, and first-token p95 returns to ~0.5s.",
+        "correct": false,
+        "reason": "It captures the roughly 4× slowdown and the return to about 0.5 seconds, but omits that the recovery was measured in a replay with the old limit and that the 92% cache-hit figure counted replay tokens"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. Replay only proves the fix up to 11 requests/sec, and the afternoon burst forecast is 16. Queue wait and first-token time are untested at that rate, so test before promising latency or sizing replicas.",
+        "correct": true,
+        "reason": "Both answers say the 11 requests/sec replay is insufficient for the forecast 16 requests/sec burst and that queueing and latency must be tested before making latency commitments or sizing replicas."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick birch-9 update",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the internal label \"birch-9\" without ever saying what it is, and later drops \"the tokenizer image rolled Tuesday\" and \"replay\" with no explanation of what they are or why they matter, so Rami has to guess at the context.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "birch-9",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what \"birch-9\" refers to, so Rami cannot identify the product, system, or run being discussed.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "prompts are byte-identical.",
+        "why": "The comparison established identical token IDs on 200 sampled turns, not byte-for-byte identity of the prompt text."
+      },
+      {
+        "exact_quote": "Long agent threads lose their saved history while waiting on tool calls, so on return the model re-reads the whole conversation instead of resuming.",
+        "why": "The trace showed a complete cache miss for one returning turn. At the higher cap, the replay still reused 34% of queried tokens, so full reprocessing was not the general outcome."
+      },
+      {
+        "exact_quote": "What we're shipping: roll the cap back to 24, keep the image.",
+        "why": "The transcript recommends restoring the cap and keeping the image, but does not confirm that the recommendation was adopted as a rollout decision."
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "key": "openai__gpt-6.3-astra__C15__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If the first request takes longer than 45 ms, a second request is sent to another server and whichever finishes last is cancelled. In testing, an early version accidentally duplicated inventory reservations; this was fixed by restricting the feature to explicitly approved read-only operations, and staging then showed zero duplicates.",
+        "correct": false,
+        "reason": "The answer captures the 45 ms hedge and the restriction to approved reads, but omits the 1.8% duplicate reservation rate and adds an unsupported claim that staging later showed zero duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping a change that sends a backup request to another server when the first exceeds 45 ms, restricted to approved read-only operations. It will be rolled out gradually with an immediate rollback option; the specific rollout stages and turn-off mechanism are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer identifies backup requests for approved reads but omits the one-backup limit, the specific rollout and alert threshold, and the live-config flag that disables the feature in about 10 second"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging, the slowest 1% latency threshold dropped from 312 ms to 131 ms and the slowest 0.1% threshold dropped from 890 ms to 245 ms, at a cost of 4.2% more backend traffic.",
+        "correct": true,
+        "reason": "The cold reader gives the same p99 and p99.9 latency improvements and 4.2% backend cost; the rejected 15 ms trigger is a separate trade-off."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Additional traffic is capped at 10%, alongside a gradual rollout and an immediate rollback option.",
+        "correct": false,
+        "reason": "The answer mentions the 10% cap but omits that each client stops sending backup requests once it exhausts that budget during a broad slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (catalog server pauses pushing search pages past the 250 ms target), explains the duplicate-request fix in plain words, and gives before/after numbers, the duplicate-reservation fix and the outage-load caveat without unexplained jar",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains the duplicate-request mechanism and read-only safeguard, and provides understandable before/after metrics plus the remaining load-risk caveat.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "sends a second request to another server",
+        "why": "The transcript establishes that a second attempt is sent, but does not establish that it is routed to a different server."
+      },
+      {
+        "exact_quote": "then cancels whichever finishes last",
+        "why": "The middleware cancels the other attempt while it is still pending when one attempt returns a non-retriable response. It does not cancel based on completion order alone."
+      },
+      {
+        "exact_quote": "with an immediate rollback option",
+        "why": "Rollback requires no deploy, but the configuration change can take up to 10 seconds to reach all clients."
+      }
+    ]
+  }
+}

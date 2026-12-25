@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C15__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Omar—quick update on search latency. Search pages were missing our 250 ms goal because server pauses pushed the slowest 1% of catalog reads to 312 ms (and 0.1% to 890 ms).\n\nWe’re shipping a fix that sends a backup request if a read takes over 45 ms, using the faster reply and canceling the slower one. Testing cut those slowest reads to 131 ms and 245 ms for just 4.2% extra backend load.\n\nDuring staging, an early version duplicated a misnamed stock-reserving call because it guessed safe reads by name. We replaced that with strict opt-in read-only labels plus a 10% extra-traffic cap to avoid worsening outages. The main caveat: only explicitly labeled endpoints benefit, and we’re rolling out gradually with an instant off switch.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1469,
+  "completion_tokens": 3877,
+  "latency_s": 40.09,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

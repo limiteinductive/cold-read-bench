@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C13__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "On very wide tables with hundreds of columns (~4% of queries, mostly wide ledger and audit exports), the faster method opens too many files at once. Those queries automatically switch to a buffered fallback that uses ~1.9 GiB, still under the 4 GiB limit.",
+        "correct": false,
+        "reason": "It captures the open-file failure and automatic buffered fallback, but omits the per-column, per-partition handle mechanism and the fix that shares file handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "An updated file scanner that reads data directly without extra in-memory copies. It starts at 10% of traffic for 48 hours and can be toggled back instantly if needed.",
+        "correct": false,
+        "reason": "It captures the new reader, initial 10% rollout, and instant rollback, but omits monitoring open files and memory and the planned ramp to 50% and 100%."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On billing exports, peak memory drops from 4.8 GiB to 1.4 GiB, and scan times drop 39% (18.4 seconds to 11.2 seconds).",
+        "correct": true,
+        "reason": "The answer preserves the peak-memory reduction with rounding and gives the same 39% scan-time reduction, though it omits the 50M-row and p95 qualifiers."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very wide tables (~4% of queries) the faster method can't be used, so those queries fall back to a buffered method using ~1.9 GiB, which is slightly more than the 1.4 GiB of the fast path but still safely under the 4 GiB limit.",
+        "correct": false,
+        "reason": "The answer captures the fallback rate and higher memory use than the new path, but substitutes the 4 GiB limit for the key comparison with the old path’s 4.76 GiB peak."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing export crashes up front, explains the cause (redundant in-memory copies pushing 4.8 GiB past the 4 GiB limit), gives the fix and before/after numbers, and introduces the wide-table file caveat, fallback and rollout in plain words wi",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains the memory cause and 4 GiB limit, provides before/after results, and contextualizes the wide-table file-opening caveat and automatic fallback.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We’re starting at 10% of traffic for 48 hours",
+        "why": "The transcript specifies a 48-hour canary on 10% of analytics-read pods, not 10% of query traffic. It does not establish what share of traffic those pods serve."
+      }
+    ]
+  }
+}

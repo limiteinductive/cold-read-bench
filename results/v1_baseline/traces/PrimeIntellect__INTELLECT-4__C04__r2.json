@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C04__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "During INC-3307 (Sept 9 network blip), checkout couldn't reach the database for 22 minutes even though the database itself failed over fine within seconds. Root cause: a brief health-check hiccup made the service directory briefly answer \"no such database\" — and every DNS cache in the path held that wrong answer for up to 5 minutes per hiccup. There were 31 hiccups in 15 minutes, so the bad answer kept refreshing itself.\n\nWe cut the cache time for \"doesn't exist\" answers from 5 minutes to 5 seconds in both DNS layers, and raised the health-check failure threshold so a single blip won't trigger it. During the incident, \"doesn't exist\" lookups ran roughly 50x normal.\n\nCatch: until a code fix merges mid-January, a failover can still briefly return \"no such database\" — worst case ~20 seconds of checkout errors, not 22 minutes.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1485,
+  "completion_tokens": 1150,
+  "latency_s": 5.94,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

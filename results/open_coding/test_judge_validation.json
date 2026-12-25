@@ -1,0 +1,274 @@
+{
+  "deepseek/deepseek-v4.1-flash-1214": {
+    "metrics": {
+      "n": 12,
+      "tp": 5,
+      "tn": 3,
+      "fp": 1,
+      "fn": 3,
+      "tpr": 0.625,
+      "tnr": 0.75,
+      "accuracy": 0.6667,
+      "kappa": 0.3333
+    },
+    "invalids": 0,
+    "details": [
+      {
+        "blind_id": "T004",
+        "case_id": "C19",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note is self-contained: it explains the similar-tickets issue, the email-clutter cause, the Monday fix, the delayed accuracy boost, and the error-log caveat in plain language for a support operations reader."
+      },
+      {
+        "blind_id": "T005",
+        "case_id": "C02",
+        "human": "pass",
+        "judge": "fail",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "so finance's tax fix stayed live",
+        "judge_reason": "The note refers to an unexplained \u201cfinance's tax fix\u201d and a rollback tradeoff that a cold reader cannot understand without prior session context."
+      },
+      {
+        "blind_id": "T009",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the mobile checkout mis-tap issue, explains the font/banner cause, states the fix and before/after test numbers, and gives a plain-English slow-connection caveat."
+      },
+      {
+        "blind_id": "T010",
+        "case_id": "C14",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the pricing-launch field rename, explains why a direct rename broke checkout, describes the safer dual-field rollout and record-copy slowdown with clear before/after numbers, and states the pacing caveat and rollback in plain terms."
+      },
+      {
+        "blind_id": "T014",
+        "case_id": "C14",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the account-plan field rename, explains the staging checkout breakage and rollout cause, describes the dual-field sync and feature-flag fix, gives the copy-time and lag numbers against the 1.5-second limit, and states the overlap caveat clearly."
+      },
+      {
+        "blind_id": "T015",
+        "case_id": "C02",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "Cause: a dependency bump (v2.2.4\u2192v2.3.0) <- which package? why is there a depency bump?",
+        "judge_quote": "Behind the connection pooler this broke nearly every query",
+        "judge_reason": "The note invokes a connection pooler and prepared-statement caching without explaining why the ignored setting breaks queries behind the pooler, so a cold reader cannot follow the causal link."
+      },
+      {
+        "blind_id": "T019",
+        "case_id": "C19",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "similar tickets? whats that?",
+        "judge_quote": "before Monday's pilot expansion",
+        "judge_reason": "The note refers to a pilot expansion without ever explaining what pilot is being expanded, so a cold reader cannot tell what event Monday refers to."
+      },
+      {
+        "blind_id": "T020",
+        "case_id": "C14",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "Main catch: don't skip those waits, and if parity alerts fire we flip flags off instantly \u2014 rollback needs no data repair since the old column stays synced. <- this part is quite confusing",
+        "judge_quote": "keep both in sync automatically while old and new code coexist",
+        "judge_reason": "The note says the earlier attempt to sync old and new columns corrupted data when old and new code wrote at the same time, then proposes keeping both columns in sync automatically while old and new code coexist without explaining what changed to prevent the same corruption."
+      },
+      {
+        "blind_id": "T024",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "this is lop ",
+        "judge_quote": "each handoff rebuilt the duplicate checker too small, so it mistook ~40% of new invoices on two partitions for repeats.",
+        "judge_reason": "A cold reader cannot tell why rebuilding a duplicate checker 'too small' would make it mistake new invoices for repeats, and terms like 'handoff' and 'partitions' are dropped without explanation."
+      },
+      {
+        "blind_id": "T025",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "quiet queues  <- whats  a \"quiet queue\"",
+        "judge_quote": "Each shift rebuilt our duplicate-checker undersized, silently dropping ~40% of messages on two invoice queues (~8% overall).",
+        "judge_reason": "A cold reader cannot tell why an undersized duplicate-checker would cause valid messages to be dropped rather than merely fail to catch duplicates."
+      },
+      {
+        "blind_id": "T029",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": " a much smaller effective comparison pool. <- what does it mean?",
+        "judge_quote": "",
+        "judge_reason": "The note is self-contained: it explains the retrieval-pool issue, why same-family listings became harmful hard negatives, gives clear before/after numbers, and states the caveat without relying on hidden session context."
+      },
+      {
+        "blind_id": "T030",
+        "case_id": "C13",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the billing export crash, explains the memory-copy cause and fix, gives clear before/after memory and speed numbers against the 4 GB limit, and states the wide-table file-limit caveat and rollout plan in plain language."
+      }
+    ]
+  },
+  "anthropic/claude-fable-5.2": {
+    "metrics": {
+      "n": 12,
+      "tp": 6,
+      "tn": 3,
+      "fp": 1,
+      "fn": 2,
+      "tpr": 0.75,
+      "tnr": 0.75,
+      "accuracy": 0.75,
+      "kappa": 0.4706
+    },
+    "invalids": 0,
+    "details": [
+      {
+        "blind_id": "T004",
+        "case_id": "C19",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note names the feature up front, explains in plain words why shared email clutter made unrelated tickets look similar, and states the Monday fix, the deferred accuracy boost and the error-log caveat without unexplained jargon or callbacks."
+      },
+      {
+        "blind_id": "T005",
+        "case_id": "C02",
+        "human": "pass",
+        "judge": "fail",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "so finance's tax fix stayed live",
+        "judge_reason": "The note refers to \"finance's tax fix\" without ever introducing it or saying it shipped in the same release, so Marco cannot tell what it is or why avoiding a rollback mattered."
+      },
+      {
+        "blind_id": "T009",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the mobile checkout mis-tap issue up front, explains in plain words why the late font and banner pushed Pay down, glosses both IDs in context, and gives clear before/after numbers and a caveat Priya can follow in one read."
+      },
+      {
+        "blind_id": "T010",
+        "case_id": "C14",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the topic up front, explains in plain words why the direct rename broke checkout and why the copy was slowed (with the 1.5-second limit as the threshold), and gives the fix, the before/after numbers and the pacing caveat without unexplained jargon or internal IDs."
+      },
+      {
+        "blind_id": "T014",
+        "case_id": "C14",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note says up front what is being changed and why, explains each cause in plain words (old-code servers requesting the old field name; fast copy exceeding the stated 1.5-second replica delay limit), and gives the fix, before/after numbers and remaining caveat without unexplained jargon or internal IDs."
+      },
+      {
+        "blind_id": "T015",
+        "case_id": "C02",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "Cause: a dependency bump (v2.2.4\u2192v2.3.0) <- which package? why is there a depency bump?",
+        "judge_quote": "Behind the connection pooler this broke nearly every query",
+        "judge_reason": "The note never explains why prepared-statement caching breaks queries behind a connection pooler, which Marco cannot infer without pooler internals, and it later mentions \"the new mode\" without ever introducing it."
+      },
+      {
+        "blind_id": "T019",
+        "case_id": "C19",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "similar tickets? whats that?",
+        "judge_quote": "before Monday's pilot expansion",
+        "judge_reason": "The note opens by referencing a \"pilot expansion\" without ever saying what the pilot is or what is being expanded, so a cold reader must guess at the context."
+      },
+      {
+        "blind_id": "T020",
+        "case_id": "C14",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "Main catch: don't skip those waits, and if parity alerts fire we flip flags off instantly \u2014 rollback needs no data repair since the old column stays synced. <- this part is quite confusing",
+        "judge_quote": "if parity alerts fire we flip flags off instantly",
+        "judge_reason": "The closing caveat relies on \"parity alerts\" and \"flags\" that are never introduced, and the note also never explains why the first column-sync attempt corrupted data while the new plan's automatic sync will not."
+      },
+      {
+        "blind_id": "T024",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "this is lop ",
+        "judge_quote": "each handoff rebuilt the duplicate checker too small, so it mistook ~40% of new invoices on two partitions for repeats",
+        "judge_reason": "The note never explains why a too-small duplicate checker would mistake new invoices for repeats, and it also leaves \"quiet partitions\", \"that setting\" and the Friday 08:00 replay deadline unexplained for a reader who doesn't know broker internals."
+      },
+      {
+        "blind_id": "T025",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "quiet queues  <- whats  a \"quiet queue\"",
+        "judge_quote": "Each shift rebuilt our duplicate-checker undersized, silently dropping ~40% of messages",
+        "judge_reason": "The note never explains why an undersized duplicate-checker would mistake valid messages for duplicates and drop them, so the core causal link is missing for a reader who doesn't know broker internals."
+      },
+      {
+        "blind_id": "T029",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": " a much smaller effective comparison pool. <- what does it mean?",
+        "judge_quote": "retrieval setup looked better: it accidentally used a much smaller effective comparison pool",
+        "judge_reason": "The note opens by calling back to a \"smaller\" setup that \"looked better\" without saying what was run, what was smaller or why it was accidental, and it later drops \"the exact May evaluation\" and \"the original recipe\" as unexplained insider referents."
+      },
+      {
+        "blind_id": "T030",
+        "case_id": "C13",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the billing export crashes up front, explains the cause (an extra data copy against a 4 GB limit), gives the fix and before/after numbers, and states the wide-table file-limit caveat and rollout plan in plain words with no unexplained jargon or IDs."
+      }
+    ]
+  }
+}

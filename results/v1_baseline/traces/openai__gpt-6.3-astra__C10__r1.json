@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C10__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris, the new JPEG decoder’s apparent six-point gain on boats doesn’t hold up. The dashboard showed 84% accuracy versus 78% for the old setup, but it counted only the sunny dock. Across all eight locations, the new model scored 76.5%.\n\nWe also found that training repeated 23,040 images’ worth of examples while skipping 23,040 others. We’ve corrected the evaluation to count all locations and verified in a dry run that the revised training setup covers every image exactly once per epoch.\n\nWe’ll rerun both decoders under the same conditions before drawing conclusions. We found no exact image duplicates between training and evaluation, but we haven’t ruled out near-identical frames from the same scene appearing in both.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

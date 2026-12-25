@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C19__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Dana! We’ve tracked down why “Similar Tickets” was showing unrelated results, especially on longer tickets. The new system was matching email signatures, legal disclaimers and old reply chains instead of focusing on the customer’s actual problem.\n\nWe’re rolling out a fix and updating all 1.9 million tickets over the weekend. By Monday, agents should see more relevant suggestions, particularly on long email threads, with no change to how they work.\n\nWe’re holding off on a more advanced ranking upgrade until next quarter because it would slow down searches.\n\n**One thing to watch for:** the fix can occasionally mistake technical error logs for old email replies. If agents notice poor suggestions on tickets containing error logs, please send us the ticket numbers.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

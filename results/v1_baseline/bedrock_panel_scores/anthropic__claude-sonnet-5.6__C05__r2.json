@@ -1,0 +1,85 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C05__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A Tuesday upgrade to the software that secures traffic between services made every security certificate renewal cut live connections, and all renewals happened in the same minute (14:02 UTC).",
+        "correct": true,
+        "reason": "The answer captures the core mechanism: after the upgrade, synchronized certificate renewals at 14:02 UTC cut live streams."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The upgrade was rolled back today, and from tomorrow certificate renewals will be spread across six hours.",
+        "correct": false,
+        "reason": "The answer captures the rollback and six-hour renewal window but omits that the previous mesh version preserves open connections during renewals and that the retry fix helped only one-off requests, no"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Tickstream subscribers were disconnected daily at 14:02 UTC since Thursday and lost about 3 seconds of data; one server had cut 1,874 connections in an earlier incident reading. After the rollback, sampled servers showed no disconnects at today's 14:02.",
+        "correct": false,
+        "reason": "The answer captures the daily disconnects and three-second data loss, but omits that the outages hit the fleet simultaneously and reports rollback success only for sampled servers."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Streams can still drop during deploys or restarts, and subscribers lose data because they can't resume where they left off; retries don't fix that. A rare certificate-update glitch also remains until its fix ships after January 4; an alert for it is recommended.",
+        "correct": false,
+        "reason": "It adds an unrelated stream-loss risk, omits that two consecutive renewal failures on one server could let its certificate expire and break secure connections, and treats the active expiration alert a"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains the mesh upgrade and certificate renewals in plain words with a clear cause, fix, before/after figure and caveats; the final \"rare certificate-update glitch\" is thin on impact but is introduced as a new item with a ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Also, a rare certificate-update glitch remains until its fix ships after January 4; we recommend an alert for it.",
+      "failing_quote_verified": true,
+      "reason": "The closing glitch is never described or tied to a symptom, so Kenji cannot tell what still fails, why it survives the rollback, or what the alert should detect.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Also, a rare certificate-update glitch remains until its fix ships after January 4; we recommend an alert for it.",
+      "failing_quote_verified": true,
+      "reason": "The note introduces a separate certificate-update glitch without explaining what goes wrong, how it affects subscribers, or what the proposed alert would detect.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

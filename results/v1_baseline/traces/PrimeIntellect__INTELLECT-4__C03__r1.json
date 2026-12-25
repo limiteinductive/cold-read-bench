@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C03__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "At 3:30pm a performance change accidentally made API responses shareable across users — that's why some customers saw someone else's name and org on their dashboard summary card. We stopped it at 5:20pm by turning caching off for those requests; the original change is being reverted now.\n\nBefore, origin handled ~1,200 requests/sec; a full cache reset at 5:02pm spiked it to ~19,000, pinning API servers and causing errors for ~6 minutes. Cache hit rate fell from 93% to 11%, back to 87% now. We estimate ~400 users saw mismatched data (sampled logs, so an estimate, not exact).\n\nCaveat: the older mobile app (4.x) sends its session differently, so some per-team member lists could still show wrong data for those users until the revert ships; a fix goes out today.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1336,
+  "completion_tokens": 2087,
+  "latency_s": 9.76,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

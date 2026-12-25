@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C17__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lighter, isolated way to run customer webhook-transform plugins, replacing one container per plugin. It is working in staging. The plan is to move customers over in stages across 10 days, with a switch to go back if problems appear.",
+        "correct": false,
+        "reason": "The answer captures the sandbox migration and 10-day rollout but omits the 94% tenant scope, the 10%/50%/100% waves, and that disabling the flag globally or per tenant restores the old Docker pool wit"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, startup fell from about 1.4 seconds to 0.12 seconds and memory per plugin from 92 MB to about 4 MB, but peak throughput was roughly 8% lower. Runaway test plugins were stopped without affecting other customers.",
+        "correct": false,
+        "reason": "The answer captures the startup, memory, and throughput comparisons but omits the key operational benefit: most of the old $18,000-per-month warm pool can be removed."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from four enterprise customers that use components the new system can't run. They stay on the old setup while they migrate, so much but not all of the $18k a month is saved for now.",
+        "correct": false,
+        "reason": "The answer captures that four enterprise customers remain on the old setup, but omits the native C extension dependency and replaces the Q3 retirement deadline with an unspecified migration."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (customer webhook plugins), explains why slow container startup costs $18k a month, describes the fix in plain words with before/after numbers, and states the rollout plan and enterprise caveat without unexplained jargon or insider re",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the plugin startup-cost problem, explains the lighter replacement with before/after benchmarks and a throughput tradeoff, and describes the staged rollout, rollback option, and unsupported-component savings caveat in self-contained term",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "roughly 8% lower peak throughput",
+        "why": "The roughly 8% decrease was measured in steady-state throughput (11,200 vs. 12,150 operations per second). The transcript does not report peak throughput."
+      }
+    ]
+  }
+}

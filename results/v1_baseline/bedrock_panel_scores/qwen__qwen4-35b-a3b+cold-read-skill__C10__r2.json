@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C10__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Training data was distributed unevenly, so part of the run saw fewer unique images and repeated some. The note does not give a deeper cause.",
+        "correct": false,
+        "reason": "It captures uneven distribution and repetition but omits the key mechanism: files were split evenly by count, not by record count, so some GPUs stopped before processing all their images."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both configurations (old and new decoder) under the corrected setup, with fixed validation averaging and a balanced, non-repeating data layout, before claiming any decoder win.",
+        "correct": true,
+        "reason": "It captures the key decision to rerun both decoders on balanced, non-repeating data with corrected validation aggregation rather than draw a conclusion from the current runs."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The correct overall accuracy is 76.5% (6,120 correct out of 8,000 images) on the same exported model. The six-point gain does not hold up: the 84% figure measured only the sunny-dock validation group, not all eight groups, so it was not a real improvement over the earlier 78%.",
+        "correct": true,
+        "reason": "Both answers give 76.5% accuracy across all 8,000 images and reject the six-point gain because the 84% subset score was not comparable to the earlier 78% full-set score."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether the new decoder actually helps is still unconfirmed until both configurations are rerun under the corrected setup. Near-duplicate frames may also still need stricter splitting.",
+        "correct": false,
+        "reason": "It mentions near-duplicates but substitutes decoder validation for the gold answer’s key distinction that the dry run checked coverage, not accuracy, and omits the separate check needed for unseen-sce"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Near-duplicate frames may still need stricter splitting.",
+      "failing_quote_verified": true,
+      "reason": "The note ends by dropping \"near-duplicate frames\" and \"stricter splitting\" without ever introducing what frames these are, what is being split, or why they matter, so a cold reader cannot interpret the final caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the decoder evaluation issue, explains the subset-versus-overall measurement error and uneven training data, provides the corrected accuracy and counts, and states the fixes and remaining caveats in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Near-duplicate frames may still need stricter splitting.",
+      "failing_quote_verified": true,
+      "reason": "The final caveat does not explain which datasets need to be separated or why nearly identical images appearing in both training and validation could inflate accuracy.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the apparent jump to 84% was not a real improvement from the new JPEG decoder.",
+        "why": "The transcript establishes that 84% measured only the sunny-dock group and did not demonstrate a decoder gain. It does not establish that the decoder provided no real improvement; that requires a controlled rerun."
+      },
+      {
+        "exact_quote": "We are shipping corrected validation averaging and a balanced, non-repeating data layout;",
+        "why": "The transcript reports a corrected validation calculation and a dry run of the balanced layout, but does not establish a decision to ship either change."
+      }
+    ]
+  }
+}

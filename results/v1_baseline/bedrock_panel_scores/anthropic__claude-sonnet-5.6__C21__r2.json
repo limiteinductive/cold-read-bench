@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C21__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "On Tuesday and Wednesday the payment provider was slow. The new iOS app (7.12) gave up waiting and retried, and the retry was treated as a new purchase.",
+        "correct": true,
+        "reason": "Both answers say slow payment processing caused the new iOS app to time out and retry, and the retry was treated as a new payment rather than a duplicate."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a server-side block ships to stop new double charges. An app fix is also going to Apple review.",
+        "correct": false,
+        "reason": "The answer captures the rollout sequence but omits that the server-side block applies to repeat charges for the same cart and amount within 24 hours, regardless of app version."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Tell them they were charged twice due to an error on our side, that a refund of the extra charge is being arranged, and that once issued it takes 5–10 business days to appear on their card. Refunds still need finance sign-off, so don't say they've been sent.",
+        "correct": true,
+        "reason": "Both answers say the extra charge requires a separate refund pending finance sign-off and that it will appear on customers’ cards 5–10 business days after issuance."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "A customer genuinely reordering the same cart at the same price within 24 hours (e.g. after cancelling) will be blocked and told to contact support.",
+        "correct": true,
+        "reason": "It preserves the core side effect: a genuine repeat purchase of the same cart at the same price within 24 hours is blocked and the customer is directed to support, though it omits the exact message an"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause in plain words (slow provider, app retried, retry counted as a new purchase), and gives the fix, the 19-customer count, a customer script, the refund caveat and the reorder catch without unex",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the slow-provider and app-retry cause, the 19 affected customers, the immediate fixes, the pending-refund status and customer wording, and why some legitimate reorders within 24 hours may be blocked.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

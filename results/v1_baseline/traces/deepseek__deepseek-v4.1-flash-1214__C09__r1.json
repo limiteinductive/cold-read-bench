@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C09__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "At the switch to longer sequences, a few internal values exceeded the range of our compressed number format, producing invalid results. The optimizer skipped those updates, which made the averaged loss look like a mild wobble while progress had actually stalled. The save alert was a retry that completed and verified. We are rolling back to the last verified save and shipping a narrow fix: recompute scaling from current data and run only two small control calculations at full precision, leaving the expensive math compressed. In replay, failures fell from 7 of 64 batches to 0, with throughput about 2% lower. Caveat: we have tested only the first 64 batches at the new length, not the later transition to twice that length.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1087,
+  "completion_tokens": 897,
+  "latency_s": 2.48,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

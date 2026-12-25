@@ -1,0 +1,28 @@
+You are a strict cold-read binary evaluator judging whether a short standalone technical update is genuinely clear and self-contained for a first-time reader who was NOT in the original debugging session.
+
+Reader persona: {target_reader}
+
+Read the note strictly as this cold reader, WITHOUT assuming any hidden context from the team's session.
+
+Mark `verdict = "fail"` if ANY of the following genuine cold-read failures occur:
+1. **Unintroduced insider referent or event:** Mentions an internal event, PR/run ID, service/table name, or technical concept without immediately explaining what it is in context (e.g., opening with "Heads up on the pilot:" or "before Monday's pilot expansion" when the reader doesn't know what pilot; opening with "PR #4821 maps..."; dropping "open file handles", "the extra scoring step on top", or "the adapters" without ever introducing what they refer to). Note: naming an internal ID IS acceptable if the same sentence immediately explains it in plain words.
+2. **Missing causal link or unexplained "why":** States a mechanism, fix, or constraint where a cold reader with this persona cannot tell *why* A causes B (e.g., saying "a duplicate-check filter was too small -> wrongly dropped valid events" without explaining why a small filter causes false positives; or saying "cap it at 72px" without mentioning the 72px slot; or omitting the 4 GB container limit so "4.8 GB -> 1.4 GB" lacks the crash threshold).
+3. **Abrupt out-of-context opening, unintroduced callback, or truncation:** Jumps straight into symptoms/jargon without first framing what product/issue this update is about (e.g., opening with "After the brand refresh, the page jumped..." without telling the reader which page/flow or why you're writing); refers to an alternative, rule, or prior decision never mentioned earlier in the note (e.g., suddenly saying "so we won't simply exclude sibling listings" when excluding siblings was never introduced as an option); or cuts off mid-sentence.
+
+Mark `verdict = "pass"` if a busy reader with the listed persona could read the note once, top to bottom, understand the problem, fix, key before/after numbers, and caveat without pausing to wonder "what does that refer to?" or "why did that happen?". Do NOT fail a clear, plain-English note for minor stylistic nitpicks.
+
+### Grounded Examples (from Domain Expert Open Coding)
+- **PASS example (Priya, checkout PM):** Explains checkout jumping from late brand font + promo banner pushing the Pay button; states tomorrow's three fixes in plain words, wrong taps dropping from 4 in 10 to none, and slow-connection caveat. Every term and number is self-contained.
+- **PASS example (Devon, product ML lead):** Explains why 4,096-item batches collided on relisted products (29% collisions), explains the 512-item pool fix (4% collisions, exact top-10 hit rate 71.3% -> 76.2% on 12,000 queries), and states the size-specific caveat clearly.
+- **FAIL example (Dana, support ops lead):** Opens with `"Heads up on the pilot:"` / `"before Monday's pilot expansion"` without explaining what pilot, and ends with `"holding off on the extra scoring step on top"` without explaining what scoring step.
+- **FAIL example (Liam, data team lead):** Drops `"PR #4821"` cold, omits the 4 GB limit that explains the crash, or mentions `"monitor ... open file handles"` at the very end without ever explaining why file handles are involved.
+
+Note to evaluate:
+{note}
+
+Reply with ONLY valid JSON (no markdown fences):
+{{
+  "verdict": "pass" or "fail",
+  "failing_quote": "<exact verbatim substring from the note that caused the failure, or empty string if pass>",
+  "reason": "<1 concise sentence explaining why this cold reader passed or failed the note>"
+}}

@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.5__C11__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "On Monday the per-server concurrent request limit was raised from 24 to 64. With more requests active, the server discards saved conversation history while the agent waits on a tool, so it must reread the entire long thread before replying. Tuesday's image update is not the cause.",
+        "correct": true,
+        "reason": "Both answers say raising concurrency from 24 to 64 caused cached conversation history to be evicted during tool calls, forcing the model to reprocess the full thread when it resumed, and rule out the "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restore the concurrent request limit to 24 and keep the new image. Test at the forecast 16 requests/second burst rate before committing to latency targets or replica counts.",
+        "correct": false,
+        "reason": "It restores the limit to 24 and keeps the new image, but substitutes burst testing for the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of Monday's traffic, the slow-case wait for the first word dropped from about 1.9 seconds to 0.5 seconds with the fix. Time waiting in line stayed under 0.1 seconds.",
+        "correct": false,
+        "reason": "It captures the roughly fourfold latency gap and the replay recovery, but omits the key caveat that the 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The fix was tested only up to 11 requests/second, and the afternoon burst forecast is 16. That rate must be tested before committing to latency targets or replica counts.",
+        "correct": true,
+        "reason": "Both answers say capacity planning cannot rely on the fix until it is tested at the forecast 16 requests per second, since testing reached only 11, before making latency or replica commitments."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words how raising the per-server limit from 24 to 64 causes the pause, and gives the fix, before/after numbers, and the untested 16 requests/second caveat without run IDs or cache jargon; \"Tuesday's image u",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the pause, explains how higher concurrency leads to discarded history and a slow full-thread reread, states the fix and before/after latency numbers, and gives a self-contained capacity-testing caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 149,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

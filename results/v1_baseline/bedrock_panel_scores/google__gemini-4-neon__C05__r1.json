@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-neon__C05__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A Tuesday networking update changed how security certificates refresh, which accidentally forced active connections to close during renewals. Wednesday's system-wide security reset then aligned every server's daily renewal to 14:02 UTC, so all subscribers were disconnected at the same moment each day.",
+        "correct": true,
+        "reason": "It captures both key causes: the networking update made certificate renewals close active streams, and a fleet-wide reset synchronized those renewals around 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today the team rolled back the Tuesday networking update and staggered certificate renewals across a 6-hour window.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the restored mesh version kept open connections intact during renewals and that client-side retries helped only one-off requests, no"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Impact: all tickstream subscribers disconnected simultaneously at 14:02 UTC and lost about 3 seconds of market data each day. The fix worked: at 14:02 UTC forced connection drops fell from about 1,870 per server to zero, with no tickstream disconnects.",
+        "correct": true,
+        "reason": "Both answers report simultaneous daily disconnects affecting all subscribers, about three seconds of data loss per subscriber, and zero forced disconnects at the 14:02 renewal after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The rollback brings back a rare certificate-renewal glitch; the team is alerting early until a permanent fix ships after the Jan 4 freeze. Also, tickstream still can't resume mid-stream, so future deploys or restarts will still cause brief gaps.",
+        "correct": false,
+        "reason": "The answer mentions the renewal glitch but omits the key risk that two consecutive missed renewals on one server could let its certificate expire and break secure connections, and it adds an unrelated"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains in plain words why the certificate-renewal change plus the aligned 14:02 timing dropped every subscriber at once, and gives the fix, the before/after numbers and understandable caveats without relying on unexplai",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident, plainly explains how synchronized certificate renewals caused the simultaneous disconnects, and gives the fix, before/after results, and residual caveats without requiring session-specific knowledge.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "all subscribers disconnected simultaneously and lost ~3 seconds of market data each day.",
+        "why": "The transcript reports fleet-wide disconnects around 14:02 UTC and a roughly three-second gap on stream reconnects after the retry hotfix. It does not establish that every subscriber lost that amount of data every day."
+      },
+      {
+        "exact_quote": "Today we rolled back that networking update and staggered renewals across a 6-hour window.",
+        "why": "The six-hour jitter was configured that day, but the 14:02 renewal was already scheduled and still occurred in sync. Renewals would start spreading out the following day; the rollback prevented that day's connection drai"
+      },
+      {
+        "exact_quote": "forced connection drops fell from ~1,870 per server to zero",
+        "why": "The baseline was 1,874 drain-related connection closes on one observed sidecar, not a confirmed per-server count. The zero count was observed on all sampled sidecars."
+      },
+      {
+        "exact_quote": "so future deploys or restarts will still cause brief gaps.",
+        "why": "The transcript says streams will drop if a future event drains the listener. It does not say every deploy or restart will cause a drain and a gap."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C09__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "When we increased Mica’s training length from 8,000 to 32,000 tokens, a few unusually large values exceeded the range our low-precision calculations could handle. Training skipped the failed batches, so the loss chart looked healthier than the run was.\n\nWe’ll restart from the verified save just before the switch, using higher precision only for the affected calculations. In a replay of the same 64 batches, failures fell from 7 to zero. Processing speed dropped about 2% compared with successful batches under the old settings.\n\nWe’ve only tested the first 64 batches at 32,000 tokens. The move to 64,000 is still untested, so we’ll keep monitoring for overflows and stop training rather than silently skip failed batches.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

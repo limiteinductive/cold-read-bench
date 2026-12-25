@@ -1,0 +1,100 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C23__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The test was contaminated: automated crawlers got into the new pricing page but were filtered out of the old one, and some auto-filled trial signups, so part of the \"win\" was bots, not real users. The traffic split between the two versions was also off.",
+        "correct": true,
+        "reason": "It captures the core mechanism: bots were filtered unevenly across test groups, leaving an imbalanced split and skewing the measured uplift."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Holding off on the announcement. The root cause is fixed (bots are now filtered before assignment) and a clean test is being rerun starting now, with an alert on day 2 if anything looks off. Earliest readout is Jan 9.",
+        "correct": false,
+        "reason": "It captures the hold, rerun, and Jan 9 readout, but omits the 14-day duration, replaces the automatic imbalance alert with a generic day-2 alert, and treats the bot-filter fix as already complete."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The real effect may be small, so the new test might come back inconclusive, with no clear winner either way. If so, the team will say so plainly rather than stretch the numbers.",
+        "correct": false,
+        "reason": "It captures the risk of an inconclusive rerun but omits the key quantitative point that a 14-day test can reliably detect a lift of about 7%, not an effect of about 1%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The traffic split between the two versions was also off.",
+      "failing_quote_verified": true,
+      "reason": "The note never says how the split was off or why that matters, and it also leaves \"pricing-v2's +4.2%\" without a metric and \"filtered before assignment\" as unexplained jargon, so a cold CEO reader has to guess.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the pricing-page test and board decision, plainly explains how bots inflated the result, describes the fix and clean rerun timing, and clearly states the inconclusive-result caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we're holding off on announcing pricing-v2's +4.2%.",
+      "failing_quote_verified": true,
+      "reason": "The opening introduces an internal version label without explaining it and never specifies what the 4.2% increase actually measures, leaving Jordan without a clear result to report to the board.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We fixed the root cause (bots now get filtered before assignment)",
+        "why": "The transcript identifies PR #771 as the fix and records the instruction to merge it, but does not confirm that it was merged or deployed. The note presents the new filter ordering as already live."
+      },
+      {
+        "exact_quote": "rerunning a clean test starting now",
+        "why": "The transcript confirms that the rerun was requested and its alert configured, but does not confirm that the test had started."
+      }
+    ]
+  }
+}

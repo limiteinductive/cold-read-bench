@@ -1,0 +1,96 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C17__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Hard CPU and memory caps make runaway plugins trap cleanly instead of taking down hosts.",
+        "correct": true,
+        "reason": "It captures the key mechanism: hard CPU and memory limits stop a runaway plugin cleanly before it can harm the host or other tenants."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A WebAssembly sandbox (PR #2055) is replacing the Docker sidecar warm pool for webhook plugins. It is being rolled out in waves, with instant rollback via a feature flag.",
+        "correct": false,
+        "reason": "It captures the sandbox migration and flag-based rollback, but omits the 94% tenant scope, the 10%/50%/100% rollout over 10 days, and the return to the old Docker pool without redeployment."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Cold starts drop from 1.44 seconds to 120 ms (~12x faster), memory per instance falls from ~92 MiB to ~4 MiB (~22x less), and steady throughput stays within 8% of native. Runaway plugins now trap cleanly under hard caps instead of taking down hosts. The old Docker warm pool cost $18k/mo.",
+        "correct": false,
+        "reason": "The cold reader matches the main performance figures but only states the warm pool’s cost, omitting that the new runtime lets most of it be removed."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Python plugins with native C-extensions from four enterprise tenants can't run under WebAssembly yet. They stay on the legacy Docker runtime while being migrated, before the warm pool is fully retired.",
+        "correct": false,
+        "reason": "It captures the four tenants’ legacy Docker fallback but omits the Q3 retirement deadline and adds an unsupported claim that migration is underway."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The Docker sidecars were costing us a fortune just to hide 1.44-second cold starts",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the \"warm pool\" or \"Docker sidecars\" are or how keeping them running hides cold starts and costs $18k/mo, and it adds unexplained jargon like \"within 8% of native\" and \"trap cleanly\", so Victor has to guess at the core problem.",
+      "insider_traps_in_note": [
+        "PR #2055"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the warm-pool cost and cold-start problem, explains the WebAssembly replacement and its benefits with clear before/after metrics, describes the rollout safeguards, and plainly states which tenants must remain on Docker and why.",
+      "insider_traps_in_note": [
+        "PR #2055"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Victor — quick update on the webhook plugin warm pool ($18k/mo). The Docker sidecars were costing us a fortune just to hide 1.44-second cold starts.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Victor knows what a warm pool and Docker sidecars are without explaining that plugin environments were kept running in advance to avoid startup delays, which is why they cost $18,000 per month.",
+      "insider_traps_in_note": [
+        "PR #2055"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Runaway plugins now trap cleanly under hard CPU/memory caps instead of taking down hosts.",
+        "why": "The transcript confirms that runaway plugins trapped cleanly without affecting host threads or neighboring tenants in stress tests. It does not establish that runaway plugins previously took down hosts, as the contrast i"
+      }
+    ]
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "google/gemini-4-carbon": {
+    "metrics": {
+      "n": 11,
+      "tp": 5,
+      "tn": 4,
+      "fp": 0,
+      "fn": 2,
+      "tpr": 0.7143,
+      "tnr": 1.0,
+      "accuracy": 0.8182,
+      "kappa": 0.6452
+    },
+    "invalids": 1,
+    "details": [
+      {
+        "blind_id": "T004",
+        "case_id": "C19",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note frames the 'similar tickets' issue in plain, jargon-free language and clearly explains why email clutter broke matching on long tickets, what Monday's fix restores, why the extra accuracy boost is deferred, and what caveat agents should watch for."
+      },
+      {
+        "blind_id": "T005",
+        "case_id": "C02",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The update clearly frames the ledger service incident, explains the library setting issue and retry amplification in plain English without connection-pooler jargon or service codenames, provides clear before-and-after metrics, and states the follow-up risk for other services cleanly."
+      },
+      {
+        "blind_id": "T009",
+        "case_id": "C20",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The update clearly frames the mobile checkout issue, explains the layout-jump cause and fixes in plain non-jargon terms, gives self-contained before/after tap numbers, and explains both internal ticket IDs inline."
+      },
+      {
+        "blind_id": "T010",
+        "case_id": "C14",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The update clearly frames the Q1 pricing field rename, explains why a direct rename broke checkout and how dual-syncing plus paced backfilling stays within the 1.5-second checkout limit, and avoids unintroduced database jargon or internal IDs."
+      },
+      {
+        "blind_id": "T014",
+        "case_id": "C14",
+        "human": "fail",
+        "judge": "pass",
+        "agree": false,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The note clearly frames the account plan field rename, explains why a one-step rename broke checkout, outlines the synced dual-field rollout in plain language without trigger or PR jargon, provides complete threshold and timing numbers, and explains the overlapping-server caveat."
+      },
+      {
+        "blind_id": "T015",
+        "case_id": "C02",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "Cause: a dependency bump (v2.2.4\u2192v2.3.0) <- which package? why is there a depency bump?",
+        "judge_quote": "Behind the connection pooler this broke nearly every query",
+        "judge_reason": "The note never explains why prepared-statement caching breaks queries behind a connection pooler (which Marco's persona does not know), nor does it explain which dependency changed or what 'the new mode' refers to."
+      },
+      {
+        "blind_id": "T019",
+        "status": "invalid",
+        "error": "bad verdict: {\n  \"verdict\": \"fail\",\n  \"failing_quote\": \"Hi Dana, quick update on similar tickets before Monday's pilot expansion.\n\nWe"
+      },
+      {
+        "blind_id": "T020",
+        "case_id": "C14",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "Main catch: don't skip those waits, and if parity alerts fire we flip flags off instantly \u2014 rollback needs no data repair since the old column stays synced. <- this part is quite confusing",
+        "judge_quote": "A first attempt to sync old and new columns together also silently corrupted data when old and new code wrote at the same time.",
+        "judge_reason": "The note never explains why syncing the columns during concurrent writes corrupted data or how the replacement fix ('keep both in sync automatically while old and new code coexist') differs from the failed sync attempt."
+      },
+      {
+        "blind_id": "T024",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "this is lop ",
+        "judge_quote": "each handoff rebuilt the duplicate checker too small, so it mistook ~40% of new invoices on two partitions for repeats",
+        "judge_reason": "For a reader unfamiliar with message-broker internals, the note never explains why a 'too small' duplicate checker mistakes valid new invoices for repeats (nor why replay has a Friday 08:00 deadline or what partitions are)."
+      },
+      {
+        "blind_id": "T025",
+        "case_id": "C01",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": "quiet queues  <- whats  a \"quiet queue\"",
+        "judge_quote": "Each shift rebuilt our duplicate-checker undersized, silently dropping ~40% of messages on two invoice queues (~8% overall).",
+        "judge_reason": "The note omits the causal links explaining both why faster server shifts caused the duplicate-checker to rebuild undersized and why an undersized duplicate-checker falsely drops valid messages."
+      },
+      {
+        "blind_id": "T029",
+        "case_id": "C08",
+        "human": "fail",
+        "judge": "fail",
+        "agree": true,
+        "human_critique": " a much smaller effective comparison pool. <- what does it mean?",
+        "judge_quote": "We found why the \u201csmaller\u201d retrieval setup looked better",
+        "judge_reason": "The note opens abruptly with an unintroduced reference to 'the \u201csmaller\u201d retrieval setup' (and later drops 'the exact May evaluation') without framing what retrieval experiment, product, or benchmark is being discussed for a reader outside the session."
+      },
+      {
+        "blind_id": "T030",
+        "case_id": "C13",
+        "human": "pass",
+        "judge": "pass",
+        "agree": true,
+        "human_critique": "",
+        "judge_quote": "",
+        "judge_reason": "The update clearly frames the billing export crashes in plain English and explains the extra-copy root cause, the new reader fix, key memory and speed numbers relative to the 4 GB limit, the wide-table file-limit fallback, and the gradual rollout without any unexplained jargon or insider references."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C22__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Elena — quick update on the Dec 1st AR dashboard lag and upgrade delays.\n\n**What happened:** At midnight UTC, ~310k month-end invoices flooded the same processing line used for live customer upgrades and AR reporting. Nothing was lost or misbilled, just backed up for ~45 minutes.\n\n**What’s changing:** By Dec 28, live plan changes move into a dedicated fast lane separate from bulk invoicing (we’ve verified ledger numbers stay accurate).\n\n**Jan 1st expectations:** Customer upgrades will go through in seconds, even mid-close. However, bulk invoices will still take ~55 minutes to clear after midnight UTC, so expect the AR dashboard and paid-invoice emails to lag up to an hour before catching up. Speeding up invoice processing is slated for Q1.",
+  "finish_reason": "STOP",
+  "error": ""
+}

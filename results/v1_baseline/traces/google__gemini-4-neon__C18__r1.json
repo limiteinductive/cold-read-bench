@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C18__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Grace, quick update on our rate-limiting bottleneck. Yesterday at 180,000 requests per second, checking our central database on every request pushed CPU to 84% and added 3.8 milliseconds to our slowest traffic.\n\nTo avoid splitting the database, we’re shipping local batching: edge servers will borrow 2-second quota blocks for large customers and track usage locally. Load testing cut database CPU from 84% to about 11% and dropped added delay from 3.8 to under 0.2 milliseconds.\n\nThe main caveat is burst accuracy: large customers could briefly exceed limits by up to 8.5% during sudden spikes. Smaller accounts under 600 requests per minute still check centrally to prevent abuse. We’ll run a 24-hour shadow test first to verify accuracy, with instant rollback if needed.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1488,
+  "completion_tokens": 3799,
+  "latency_s": 37.75,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

@@ -1,0 +1,102 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C12__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A tokenizer change made padding tokens look identical to the end-of-sentence marker. For short answers the scorer then read garbage hidden states past the end instead of the real end, so short correct answers were mis-scored while verbose ones scored correctly. Training itself was clean; only scoring was affected.",
+        "correct": true,
+        "reason": "Both answers identify the tokenizer’s padding/end-marker collision as causing the scorer to read past the real end of short answers, biasing it toward longer answers."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not state promotion criteria explicitly. It says to hold the DPO checkpoint before human eval; the eval is being rerun with the fixed scorer and a fresh human check is pending.",
+        "correct": false,
+        "reason": "The answer captures the promotion hold and re-evaluation but omits setting aside the 68.1% result and the required rescoring, training-pair rebuild, and retraining from the supervised checkpoint."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the 200 finance pairs, the broken scorer gave concise 58 wins and verbose 142. The fixed scorer gives concise 151 wins, close to the human reviewers' 164. The 68.1% win rate vs SFT was inflated and is quarantined; no corrected figure is given.",
+        "correct": false,
+        "reason": "It matches the 58 and 151 counts but omits that the fix exactly reproduced the pre-change results with zero disagreements and does not explicitly distinguish the faulty scorer’s 68.1% win rate from hu"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Answers cut off at the token budget have no end marker and are excluded pending a scoring decision. The rerun eval with the fix and the fresh human check are still in progress, so there is no corrected win rate yet.",
+        "correct": true,
+        "reason": "The cold reader captures the core unresolved issue: answers cut off at the budget were excluded from the audit, and the team has not decided how to score them."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Hold the DPO checkpoint before human eval.",
+      "failing_quote_verified": true,
+      "reason": "The note opens with an unframed command about an unexplained \"DPO checkpoint\" and later leans on things it never introduces (the padded essay that beat \"12.\", \"the 200 finance pairs\", the 68.1% win rate vs SFT), so a cold reader cannot tell what project or res",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Hold the DPO checkpoint before human eval.",
+      "failing_quote_verified": true,
+      "reason": "The note opens with a specific, unexplained DPO checkpoint without identifying the model or alignment pipeline, so Tessa lacks the context needed to understand what artifact is being held.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 152,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "read garbage hidden states past the end of short answers instead of their real end",
+        "why": "The scorer read padded positions for both short and verbose answers. The transcript says those hidden states were not guaranteed to be meaningful, not that they were definitively garbage."
+      },
+      {
+        "exact_quote": "Verbose answers scored correctly; short correct ones didn't",
+        "why": "The faulty pooling affected both answers. The audit measured pairwise preferences and did not establish that verbose answers received correct scores or that only short answers were mis-scored."
+      },
+      {
+        "exact_quote": "Training itself was clean; scoring only.",
+        "why": "The inspected batch showed that the DPO loss included the terminal token, but that does not establish that training was unaffected: the faulty scorer supplied the preference labels used to train DPO."
+      },
+      {
+        "exact_quote": "rescored with pooling at the last real token, rebuilt labels from stored candidates, reran DPO from the supervised checkpoint",
+        "why": "The pooling fix was tested on the frozen pairs. Rescoring the stored candidates, rebuilding the labels, and rerunning DPO were recommended next steps, not reported as completed."
+      },
+      {
+        "exact_quote": "The 68.1% win rate vs SFT was inflated — quarantined, eval rerunning with the fix and a fresh human check.",
+        "why": "The faulty judge made the automated win rate unreliable, but no corrected evaluation established that it was inflated. Quarantining the result and rerunning evaluation with a human check were recommended, not reported as"
+      },
+      {
+        "exact_quote": "answers cut off at the token budget have no end marker and are excluded pending a scoring decision.",
+        "why": "The audit excluded budget-truncated answers. The transcript only says the assertion would reject them if they lacked an end marker, and it leaves their treatment outside the audit undecided."
+      }
+    ]
+  }
+}

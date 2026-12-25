@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C18__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each edge pod leases a small local allowance, enforces it in-process, and only refills from the shared Redis service periodically. Small tenants with low limits bypass this and keep exact per-request checks; the note does not explicitly state why they are excluded.",
+        "correct": false,
+        "reason": "The answer captures local token leasing but omits why small tenants are excluded: leases across multiple proxies could let them far exceed their limits."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It is validated in shadow mode first, then ramped gradually with immediate rollback available. The rollback mechanism and the ramp steps are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the 24-hour shadow period and 10% over-admission threshold, the 10%/50%/100% ramp over 48 hours, and the live config change that instantly restores the old per-request check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, shared-service traffic dropped about 94%, CPU fell from 84% to about 11%, and added p99 latency fell from 3.8 ms to about 0.18 ms.",
+        "correct": true,
+        "reason": "It preserves the 94% traffic reduction and the CPU and p99 latency changes, despite omitting the Redis throughput figures."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Batching can let bursty traffic exceed the intended limit by up to about 8.5% for eligible high-volume tenants. Small tenants with low limits keep exact per-request checks.",
+        "correct": true,
+        "reason": "Both answers state that burst traffic can exceed the configured limit by up to about 8.5%; the omitted 34% figure applies only to a rejected setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (edge rate limiter overloading the shared Redis service), explains the batching fix in plain words, gives clear before/after numbers, and states the overshoot caveat and rollout plan without unexplained insider terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the edge rate limiter’s shared-service CPU and latency problem, explains how local allowances reduce synchronous checks, and provides before/after metrics plus the overshoot caveat and rollout safeguard.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

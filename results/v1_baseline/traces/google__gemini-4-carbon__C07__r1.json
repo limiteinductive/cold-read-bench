@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C07__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "truncated",
+  "note": "Hi Maya, quick update before re-queuing our MoE math tool-use run on eight H100s.",
+  "finish_reason": "MAX_TOKENS",
+  "error": ""
+}

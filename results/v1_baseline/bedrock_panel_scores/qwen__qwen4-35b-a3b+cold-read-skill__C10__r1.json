@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C10__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The data pipeline fed some images to the model twice while others never got their share, so the run trained on less unique footage than intended. The note gives no deeper cause, and says this is now fixed and verified.",
+        "correct": false,
+        "reason": "The answer describes the symptom but omits the cause: files were split evenly by count, not by record count, so one GPU recycled its data while others left records unread."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Do a session-level split audit and a clean head-to-head rerun before crediting the decoder with a win.",
+        "correct": false,
+        "reason": "The cold reader calls for a rerun but omits the rebalanced layout that exposes both decoders to every image once, the pooled validation accuracy, and the diagnostic-only use of the current weights."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Measured properly, the new decoder is at 76.5% versus 78% for the previous recipe. The gain does not hold up: the 84% figure came from one easy slice of test footage (sunny-dock clips), not the whole held-out set.",
+        "correct": true,
+        "reason": "Both answers say the new recipe scores 76.5% overall versus 78% for the old recipe, and that the 84% figure came from an easier subset, so the claimed six-point gain does not hold up."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether training and test footage overlap visually, since many boats have around 100 near-identical frames. The session-level split audit has not been done yet.",
+        "correct": false,
+        "reason": "The answer captures the risk of near-identical frames crossing splits, but omits that the dry run checked coverage rather than accuracy and refers to the test set instead of the validation set."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains in plain words why the 84% was wrong (one easy slice instead of the full test set), gives the true 76.5% vs 78% comparison, describes the data-duplication issue and both fixes without dataloader jargon, and states a",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the boat-classifier issue, explains both bugs and their fixes, gives the corrected 76.5% versus 78% comparison, and makes the near-duplicate-frame caveat and next steps understandable.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Both are fixed and verified: logging now reports one consistent number over the full test set, and the data distribution gives every image exactly once.",
+        "why": "The full-set accuracy was verified by summing the validation counts and matching the offline result, but the transcript does not establish that the dashboard logging fix was deployed. Complete one-pass training coverage "
+      },
+      {
+        "exact_quote": "many boats have around 100 near-identical frames",
+        "why": "The transcript says some boats have about 100 frames of the same scene; it does not establish that this is true of many boats."
+      }
+    ]
+  }
+}

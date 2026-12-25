@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C10__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "**Update on the boat-classifier eval curves.**\n\nTwo issues, not one. The dashboard's 84% was never a real accuracy number: it scored only one camera's easy sunny-dock footage rather than all eight, including the difficult night clips. On the same exported weights, the correct figure is 76.5%. Separately, the data pipeline gave the first process much less unique material than the rest, so it re-saw some training images roughly two and a half times. We've fixed reporting to average across all processes, and repacked the data so every process gets an equal, non-repeating share — verified complete.\n\nCaveat: the old recipe's 78% came from the same faulty measurement, so we can't yet call this a loss; both need rerunning on the corrected setup. Near-identical consecutive frames may also straddle train and test.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1139,
+  "completion_tokens": 1362,
+  "latency_s": 3.13,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

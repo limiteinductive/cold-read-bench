@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C09__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Sora—quick update on the alerts after moving our training run to longer inputs. It wasn't a hardware fault. Our fast, low-precision math relies on range limits calibrated on shorter text; spikes on longer inputs exceeded those stale limits and caused invalid numbers, which the run hid by silently skipping failed batches.\n\nRather than slowing the whole two-week run, we're restarting from the last verified save, moving just one small, sensitive calculation back to higher precision while keeping the heavy math fast, and halting immediately if invalid numbers recur.\n\nIn a 64-batch replay, failures dropped from 7 to 0 with only a 2% speed dip (3,110 vs. 3,180 tokens/sec per chip), protecting our budget. Caveat: we've only tested those first 64 batches, not the later jump to even longer inputs, so overflow monitoring stays on.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1224,
+  "completion_tokens": 5612,
+  "latency_s": 56.49,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

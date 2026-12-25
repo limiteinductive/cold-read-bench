@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C08__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The model was being taught that other listings of the correct product were wrong answers. Comparing each query against 4,096 examples at once made these collisions much more common than comparing against 512.",
+        "correct": true,
+        "reason": "It captures the same mechanism: the larger candidate pool made it much more common for training to treat valid alternative listings as wrong."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Compare within groups of 512 while keeping the overall training batch at 4,096.",
+        "correct": false,
+        "reason": "The answer captures the 4,096-candidate batch split into groups of 512 but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, the labeled product appeared in the top 10 for 76.2% of 12,000 queries, up from 71.3%. Excluding only related listings from the comparisons recovered nearly the same gain.",
+        "correct": false,
+        "reason": "The answer omits the 76.6% small-pool baseline and the equal-update control, which is key to attributing most of the recall gap to same-product listings rather than extra training steps."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "\"Related\" listings sometimes include incompatible sizes, and size-specific searches haven't been checked separately, so not every product relative should automatically be treated as a valid match.",
+        "correct": true,
+        "reason": "Both answers say that related products can differ in size incompatibly, that size-specific queries remain untested, and that relatedness alone should not make a listing an automatic match."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (the search model was penalised for other listings of the correct product), explains why 4,096-way comparisons made it worse, gives the 512-group fix with before/after numbers (71.3% to 76.2% on 12,000 queries), and states the size ca",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-model training problem, connects larger comparison groups to more collisions, explains the 512-item fix with clear before/after results, and states the size-related caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

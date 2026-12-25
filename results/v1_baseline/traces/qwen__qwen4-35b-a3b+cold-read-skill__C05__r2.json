@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C05__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Since Thursday, market-data subscribers were dropping every day around 14:02 UTC because a fleet-wide certificate rotation was causing network proxies to close existing connections. On the first bad day we saw about 1,900 connections closed and roughly 1,600–1,700 requests/streams reset.\n\nWe backed out the mesh change that made cert rotation disruptive, then spread future certificate rotations across a 6-hour window. After today’s 14:02 UTC test window, sampled sidecars showed zero connection drains and no tickstream disconnects.\n\nRemaining caveat: tickstream still does not resume mid-stream after a connection loss, so any future restart or network reset can cause a short data gap until replay/resume support exists.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note opens by framing the product impact (market-data subscribers dropping daily near 14:02 UTC), explains the cause in plain terms (a fleet-wide certificate rotation making network proxies close live connections), gives before numbers (~1,900 connections ",
+    "insider_traps_in_note": []
+  }
+}

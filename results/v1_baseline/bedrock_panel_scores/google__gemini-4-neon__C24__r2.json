@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C24__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During the nightly catalog update, search got overloaded. It silently hid huge chunks of products from results pages and threw some errors.",
+        "correct": false,
+        "reason": "It captures the search overload and both symptoms, but misidentifies the search-index rebuild as a catalog update and omits the outage duration and share of searches affected."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Thursday: a fallback that serves saved hourly snapshots of popular searches whenever search struggles. Two results-page updates need to land with it: a \"Results may be out of date\" banner when the response has `stale: true` (using the `as_of` timestamp), and a \"try again shortly\" message on a `503` instead of an empty page. What waits until later: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the fallback and results-page updates but omits that rebuilding on separate machines waits until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "While the fallback is active, prices and stock can be up to an hour old (product pages still live-check). Rare searches and pages past page 5 get a 503 with `Retry-After`.",
+        "correct": true,
+        "reason": "Both answers describe up to an hour of price and stock staleness, a cutoff that causes deep pages to fail, and errors for rare searches."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage in plain words, explains the snapshot fallback, gives Sam two concrete frontend tasks with the relevant response fields, and ties the caveats (hour-old data, 503s on rare searches) back to the hourly popular-search snapshots, with no",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage, explains the snapshot fallback and its freshness tradeoff, gives Sam clear response-handling instructions, and states the coverage caveats in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

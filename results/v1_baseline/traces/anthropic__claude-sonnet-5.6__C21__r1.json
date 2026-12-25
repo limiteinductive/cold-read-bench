@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C21__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Marcus, the double charges happened because the payment system was slow Tuesday and Wednesday, and when the iPhone app (7.12) retried, we treated the retry as a new purchase. Both charges really went through.\n\n**Today:** we're shipping a server block against new duplicates. An app fix (7.12.1) is going to Apple review, which takes 2-4 days.\n\n**Tell the 19 customers:** \"You were charged twice due to an error on our side. We're refunding the second charge. Once issued, it takes 5-10 business days to appear on your card.\" Refunds need finance sign-off first, so please don't say they've been sent.\n\n**The catch:** someone genuinely re-buying the same cart at the same price within 24 hours (e.g. after cancelling) will be blocked and told to contact support. This should be rare.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

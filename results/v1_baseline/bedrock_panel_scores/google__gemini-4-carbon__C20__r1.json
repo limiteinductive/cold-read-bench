@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C20__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Since the brand refresh, the new font resized text mid-load and the promo banner popped in late, pushing the Pay button down just as shoppers reached for it, so they hit Apply Coupon instead.",
+        "correct": true,
+        "reason": "It captures the same causal chain: the late-loading font and banner shifted the Pay button, causing shoppers to tap Apply Coupon instead."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release keeps the font and banner but matches the backup font's sizing and reserves space upfront for the banner and card logos.",
+        "correct": false,
+        "reason": "It gets the release timing and reserved space right, but does not clearly state that the fallback font is sized to match the brand font and omits the decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In tests, tapping Pay worked 50 out of 50 times, up from 31 out of 50.",
+        "correct": false,
+        "reason": "It captures the improvement from 31 to 50 successful taps out of 50 but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "About 6% of mobile shoppers on very slow connections could still see a small jump from taller holiday banners; ticket MKT-311 was filed to cap banner height.",
+        "correct": false,
+        "reason": "It captures the remaining jump and the plan to cap banner height, but omits the 72px cap and changes the 6% denominator from mobile checkout sessions to mobile shoppers."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout mis-tap issue up front, explains in plain words how the late font and banner pushed Pay down, gives the fix, the 31/50 to 50/50 result, and a caveat whose ticket ID (MKT-311) is explained in the same sentence; \"backup font\" and \"ca",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout mis-tap problem, explains how the font and banner caused it and how the fixes prevent it, gives before/after test results, and states the remaining slow-connection caveat and MKT-311’s purpose.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 101,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "~6% of mobile shoppers",
+        "why": "The transcript says slow-3G accounts for about 6% of mobile checkout sessions, not 6% of mobile shoppers. A share of sessions does not establish the same share of shoppers."
+      }
+    ]
+  }
+}

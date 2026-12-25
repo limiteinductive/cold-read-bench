@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.5__C13__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables, such as ledger and audit exports, opened too many files at once and crashed. Those exports (about 4% of the total) now use a safer backup mode that peaks at roughly 1.9 GB, still under the 4 GB limit.",
+        "correct": false,
+        "reason": "It captures the open-file failure and a fallback, but omits the per-column, per-partition cause, file-handle sharing, and the threshold that automatically triggers the buffered reader."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new export reader that skips the full in-memory copy of every row is shipping, with a safer backup mode for very wide tables. It rolls out gradually, starting with 10% of servers, and can be switched off instantly if anything goes wrong.",
+        "correct": false,
+        "reason": "The answer describes an export reader rather than an analytics batch-scan reader, changes the rollout unit from traffic to servers, and omits the 48-hour monitoring window, the 50% and 100% stages, an"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Exports ran about 40% faster in testing (18 seconds down to 11), and peak memory dropped from about 4.8 GB to 1.4 GB.",
+        "correct": true,
+        "reason": "The answer preserves both key improvements: roughly 40% lower scan time and a drop in peak memory from about 4.8 to 1.4, despite omitting benchmark details and using GB rather than GiB."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note calls it a catch, not a trade-off: very wide tables (about 4% of exports) cannot use the new reader and instead run in a safer backup mode at roughly 1.9 GB rather than 1.4 GB, still under the 4 GB limit. The backup mode's speed is not stated.",
+        "correct": false,
+        "reason": "It captures the fallback and its higher memory use relative to the new path, but being under a 4 GB limit does not establish the key comparison with the old path's 4.76 GiB peak."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the issue up front, gives the 4 GB limit that explains the crash, describes the cause, fix, before/after numbers, wide-table caveat and rollout in plain English with no unexplained IDs or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the billing-export problem, the 4 GB crash threshold, the copy-skipping fix, before/after results, and the wide-table fallback clearly enough for a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

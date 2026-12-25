@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C13__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Liam — quick update on the analytics ingestion OOM issue. The large billing exports were crashing because the old scan path was loading too much Parquet data into worker memory during big scans. We’re shipping a new reader that maps the files more efficiently instead of copying everything into memory first. On the 50M-row billing export, peak memory drops from about 4.8 GiB to 1.4 GiB, comfortably under the 4 GiB limit, and scan time improves from about 18 seconds to 11 seconds. The main caveat is very wide exports may use a safer fallback path with higher memory usage, so we’ll roll it out gradually with monitoring and keep a simple off-switch if anything regresses.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1578,
+  "completion_tokens": 389,
+  "latency_s": 1.57,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

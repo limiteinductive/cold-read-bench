@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.6__C04__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "An oversensitive health check repeatedly marked the healthy backup database as down, and the address lookup systems remembered each \"not found\" answer for up to five minutes. This kept errors going until about 09:28, 22 minutes after the network recovered.",
+        "correct": true,
+        "reason": "The answer preserves the core mechanism: repeated false health-check failures refreshed cached DNS ‘not found’ responses, preventing checkout from locating the database until about 09:28."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The \"not found\" memory was cut from up to five minutes to five seconds, and the health check now needs three failures in a row, not one, before marking the database down.",
+        "correct": false,
+        "reason": "It gives the new cache duration and health-check threshold, but omits that the change applied to both DNS layers, why the restart failed, and the pending last-known-good fallback fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "A four-minute network problem was followed by checkout errors lasting until about 09:28, 22 minutes after the network recovered. The note puts this at roughly 25 minutes of errors. Counts of affected orders, customers or revenue are NOT_STATED.",
+        "correct": false,
+        "reason": "It captures the outage and recovery timing but omits the 31 health-check flaps and the roughly 50-fold spike in cached 'not found' responses (2,100/s versus 40/s)."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "An estimated 20 seconds or so of errors per failover, not 25 minutes. Brief errors remain possible until the fix letting the lookup service keep using the last known good address lands; it is in review, expected mid-January.",
+        "correct": true,
+        "reason": "Both answers say that brief lookup failures can still occur until the last-known-good fix lands, with outages lasting roughly 20 seconds per failover rather than many minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident up front, explains in plain words why errors outlasted the outage (an oversensitive health check plus \"not found\" answers remembered for five minutes), and gives the fix, before/after numbers and remaining caveat without u",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident, explains the database switch and cached 'not found' responses in plain language, and clearly states the fixes, estimated improvement, and remaining caveat.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We estimate a repeat would now cause roughly 20 seconds of errors per failover, not 25 minutes.",
+        "why": "The transcript estimates roughly 20 seconds of failed lookups per health-check flap. It says a slow failover could still cause one such blackout, not that a repeat of the incident would cause roughly 20 seconds of errors"
+      }
+    ]
+  }
+}

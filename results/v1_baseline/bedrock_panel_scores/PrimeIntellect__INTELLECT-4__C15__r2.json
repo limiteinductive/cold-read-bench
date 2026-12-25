@@ -1,0 +1,96 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C15__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When a read is slow, the client sends a second copy to another server and uses whichever answers first, so a server paused for garbage collection no longer stalls the request. What went wrong in testing: NOT_STATED.",
+        "correct": false,
+        "reason": "It captures the first-response-wins mechanism but omits the 45 ms threshold and answers NOT_STATED for the staging bug that caused 1.8% duplicate inventory reservations."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "PR #1142, which adds hedged requests for catalog-svc reads. It is limited to explicitly idempotent reads, caps extra traffic at 10%, and cancels the losing attempt immediately. Rollout is staged: 25% of traffic first, then full rollout after 12 hours. It can be rolled back in seconds by flipping a config flag.",
+        "correct": false,
+        "reason": "The answer omits the one-backup-per-request limit and us-east-1 scope, substitutes a 10% cap for the 8% alert, and misses the 24-hour ramp to full rollout."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The slowest 1% of requests (p99) dropped from 312 ms to about 131 ms, and the worst 0.1% (p99.9) from about 890 ms to about 245 ms. The cost was about 4% extra backend load.",
+        "correct": true,
+        "reason": "It gives the same p99 and p99.9 latency reductions and rounds the 4.2% load increase to about 4%; the rejected trigger is secondary to the question."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note says extra traffic is capped at 10%, losing attempts are cancelled immediately, and hedging applies only to explicitly idempotent reads. It does not specifically discuss behaviour during a broad slowdown.",
+        "correct": false,
+        "reason": "It mentions the 10% cap but omits the key mechanism: during a broad slowdown, each client's budget runs out and backup requests stop."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue as search page slowness, explains the cause (garbage-collection pauses stalling reads), defines hedged requests in plain words in the same sentence as the PR number, and gives self-contained before/after numbers and a rollout caveat w",
+      "insider_traps_in_note": [
+        "PR #1142",
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-page issue, explains the garbage-collection cause and hedged-request fix in context, and clearly provides before/after latency, added load, rollout, and rollback details.",
+      "insider_traps_in_note": [
+        "PR #1142",
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "What we shipped:",
+        "why": "The transcript confirms the changes in PR #1142 and describes a rollout plan, but does not confirm that the PR has shipped."
+      },
+      {
+        "exact_quote": "the client sends a second copy to another server and uses whichever answers first",
+        "why": "The transcript does not establish that the second attempt always goes to a different server. It also says the first non-retriable response wins, not simply the first response."
+      },
+      {
+        "exact_quote": "25% traffic first, full rollout after 12 hours",
+        "why": "The plan holds traffic at 25% for 12 hours and then ramps to 100% over 24 hours; it does not reach full rollout at the end of the initial 12 hours."
+      }
+    ]
+  }
+}

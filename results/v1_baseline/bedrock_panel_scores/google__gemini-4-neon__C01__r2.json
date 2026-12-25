@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C01__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's messaging upgrade made quiet invoice queues move between servers every 30 seconds instead of every 5 minutes. Each move hit a bug that undersized the duplicate-checker, which then silently dropped messages on those queues as if they were duplicates.",
+        "correct": true,
+        "reason": "It captures the core causal chain: the upgrade made quiet partitions move more often, and each move left the duplicate filter undersized, causing genuine events to be silently discarded as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restoring the 5-minute threshold stopped the loss, bringing false drops back to normal within 20 minutes. A permanent fix is now live on the core clusters, but not yet on the billing cluster.",
+        "correct": false,
+        "reason": "It correctly identifies what stopped the loss and roughly when, but omits the shipped patch’s key change: sizing the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 40% of messages on affected queues were dropped, versus a normal 0.2%. That was about 8% of all invoices, roughly 61,000 missed events.",
+        "correct": true,
+        "reason": "The cold answer preserves the key scale of the loss: about 40% versus 0.2% normally, or roughly 61,000 affected messages."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The billing cluster is frozen until Jan 6 and has only the temporary setting, which won't survive a server restart; alerts are being added until the fix ships. The ~61,000 missed events must be replayed before they expire Friday morning, and the replay will include ~300 real duplicates that invoice services must safely ignore.",
+        "correct": false,
+        "reason": "It captures the freeze, restart-sensitive override, and need to deduplicate replayed events, but omits that the duplicate-rate alert is the guard against the remaining risk."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each move hit a bug that undersized our duplicate-checker",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-checker would drop valid messages (that it mistakes new messages for duplicates), so Alex cannot follow the central causal link.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each move hit a bug that undersized our duplicate-checker, silently dropping ~40% of messages on those queues (~8% of all invoices) with no errors.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-checker would wrongly discard valid invoice messages, leaving the central cause of the data loss opaque to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "moved quiet invoice queues between servers every 30 seconds instead of every 5 minutes",
+        "why": "The upgrade lowered the idle threshold for a move from five minutes to 30 seconds. Partition 17 did start moving roughly every 30 seconds, but before the upgrade moves were rare, not regularly scheduled every five minute"
+      },
+      {
+        "exact_quote": "(~8% of all invoices)",
+        "why": "Consumers reported that roughly 8% of invoice.created events were missing. The transcript does not establish that 8% of all invoices were affected."
+      },
+      {
+        "exact_quote": "cut false drops from ~40% back to the normal 0.2%",
+        "why": "The measured rate was the share of messages flagged as duplicates, which includes genuine retries. The normal 0.2% was a duplicate-flagging baseline, not a measured false-drop rate."
+      },
+      {
+        "exact_quote": "before they expire Friday morning",
+        "why": "The 72-hour retention window applies to each message separately. The earliest affected messages begin expiring Friday morning; the full replay batch does not expire then."
+      }
+    ]
+  }
+}

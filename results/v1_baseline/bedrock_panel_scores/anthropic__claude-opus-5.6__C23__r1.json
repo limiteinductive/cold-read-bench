@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C23__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Bots skewed the numbers: the filter caught them on the old page but missed many on the new one, and some bots were filling in the trial signup form.",
+        "correct": false,
+        "reason": "The answer mentions uneven bot filtering but omits that it happened after assignment and left the groups imbalanced at 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With bots removed, the lift shrinks to around 1%, which is too small to tell apart from luck.",
+        "correct": true,
+        "reason": "Both answers say that removing bots reduces the lift to about +1%, which is indistinguishable from random noise."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Keeping it out of Friday's board update, leaving the new page up for now, fixing the bot filtering, and running a clean 14-day test with results Jan 9 at the earliest.",
+        "correct": true,
+        "reason": "It captures the core decision to keep the result out of the board update, fix bot filtering, and rerun a clean 14-day test with a Jan 9 earliest readout, though it omits the automatic imbalance alert."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The test can only reliably detect a big improvement, roughly 7-8% or more. If the real gain is nearer 1%, there may still be no clear answer.",
+        "correct": true,
+        "reason": "Both answers say the test reliably detects lifts around 7% but may remain inconclusive if the true lift is only about 1%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the pricing-page result and the board update up front, explains in plain words how missed bots on the new page inflated the lift (4.2% down to about 1%), and gives the next step, date and sensitivity caveat without unexplained jargon or callbac",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how bot signups inflated the apparent pricing-page lift, gives the corrected result and retest timeline, and plainly states the caveat that the test may still miss a small gain.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "roughly 7-8% or more",
+        "why": "The transcript gives about a 7% relative lift as the threshold for 80% power; it does not support an 8% endpoint."
+      }
+    ]
+  }
+}

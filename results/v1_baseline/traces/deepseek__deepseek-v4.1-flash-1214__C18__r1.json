@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C18__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Grace — at yesterday's 180k requests/sec peak, every edge request made a synchronous call to our central quota store. That drove the store to 84% CPU and added 3.8 ms to p99 latency. We're shipping local quota leasing: each edge server reserves a small batch of quota, checks requests locally, and refills asynchronously. In load tests, added p99 fell from 3.8 ms to 0.18 ms, store traffic dropped 94% (180k to 10.8k ops/sec), and CPU fell to 11%. Main caveat: bursty tenants can be over-admitted by up to 8.5% in the worst case, so we're rolling out first in observe-only mode, then gradually, with instant rollback. Small tenants bypass batching to avoid much larger over-admission.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1333,
+  "completion_tokens": 1385,
+  "latency_s": 4.09,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C08__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Devon—we found why the smaller search retriever beat our main production setup.\n\nOur main recipe compared each query against 4,096 items. Exact duplicate IDs are removed, but relistings aren't, so 29% of training queries collided with a same-family listing—usually another valid match—forcing the model to penalize interchangeable products.\n\nKeeping the 4,096 batch for scale, we split comparisons into 512-item pools, cutting collisions to 4%. On our 12,000-query May evaluation, exact top-10 recall jumped from 71.3% to 76.2% (588 more hits).\n\nWe’re shipping this pooled setup to the next relevance trial. One caveat: we aren't directly masking product families yet, since some group incompatible sizes and we haven't tested size-specific queries.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1179,
+  "completion_tokens": 3504,
+  "latency_s": 28.5,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

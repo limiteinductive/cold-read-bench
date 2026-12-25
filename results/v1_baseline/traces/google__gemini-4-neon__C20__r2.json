@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C20__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Priya — update on the mobile checkout mis-taps. The page was jumping because the new brand font and promo banner loaded late, pushing Pay down and sliding Apply Coupon right under shoppers’ thumbs. Tomorrow’s release fixes this by matching the temporary text size, reserving space for the banner, and locking card logo sizes. In testing, Pay taps now land 50/50 times, up from 31/50. One catch: on very slow connections (~6% of mobile sessions), a taller holiday banner can still cause a small jump. We filed MKT-311 asking marketing to cap its height.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1079,
+  "completion_tokens": 2669,
+  "latency_s": 19.19,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

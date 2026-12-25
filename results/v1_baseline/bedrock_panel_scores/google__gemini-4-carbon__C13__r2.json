@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-carbon__C13__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (about 4% of traffic, mostly wide ledger and audit exports) would open too many files at once on the fastest path. They automatically use a safer buffered mode instead, at about 1.92 GiB peak memory, still below the 4 GiB limit.",
+        "correct": false,
+        "reason": "It captures the open-file problem and automatic buffered fallback, but omits that the reader opened a handle per column per partition and that the fix also shares file handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new direct-read scanner that skips the redundant in-memory data copies. It rolls out starting with a 48-hour 10% canary, with instant rollback if needed. The rollback mechanism itself is not described.",
+        "correct": false,
+        "reason": "It identifies the new scanner and initial canary but omits the monitored metrics and later rollout stages, and incorrectly says the rollback mechanism is unspecified: turning off the feature flag roll"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging, peak memory on billing exports dropped from 4.76 GiB to 1.40 GiB, and 95th-percentile scan time improved 39%, from 18.4 seconds to 11.2 seconds.",
+        "correct": true,
+        "reason": "The answer gives the same peak-memory figures, which imply a 3.4-fold reduction, and the same 39% drop in p95 scan time, though it omits the 50M-row benchmark size."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables (about 4% of traffic) cannot use the fastest path and fall back to a buffered mode that uses slightly more memory (about 1.92 GiB versus 1.40 GiB), though still well below the 4 GiB limit.",
+        "correct": false,
+        "reason": "It captures the roughly 4% fallback rate and higher memory use, but replaces the comparison with the old 4.76 GiB peak with a comparison to a 4 GiB limit."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (billing export crashes), explains the cause against the 4 GiB container limit, describes the fix and rollout in plain words, gives clear before/after numbers, and explains the wide-table caveat and its fallback without unexplained in",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains why memory exceeded the 4 GiB container limit, describes the fix with before/after results, and explains the wide-table fallback and its memory caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

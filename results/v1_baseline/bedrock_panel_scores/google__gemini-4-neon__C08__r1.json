@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-neon__C08__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The pipeline deduplicates listing IDs, not separate listings of the same product. With 4,096 in-batch negatives, 29% of training queries collided with a same-family relisting (usually a valid answer), so the model was forced to penalize good matches. In a 512-item pool this happened for only 4% of queries.",
+        "correct": true,
+        "reason": "Both answers explain that the larger pool caused more valid near-duplicate listings to be treated as negatives and penalized, affecting 29% of queries versus 4% in the smaller pool."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the 4,096 global batch size but split the contrastive loss into 512-item pools.",
+        "correct": false,
+        "reason": "The answer captures the batch size and pool split but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the exact 12,000-query May catalog benchmark, top-10 recall rises from 71.3% to 76.2% with 512-item pools. Masking same-family items in the full 4,096 pool reached 76.0%.",
+        "correct": false,
+        "reason": "It reports both intervention results but omits the 76.6% small-pool baseline and the equal-update comparison showing that sibling listings, not extra training steps, explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Masking same-family items in the full 4,096 pool gave almost the same gain (76.0%), but it is not being shipped because some product families mix incompatible sizes and size-specific queries have not been evaluated yet.",
+        "correct": true,
+        "reason": "Both answers identify the key caveat: some families contain incompatible sizes, and size-specific performance has not been evaluated, so blanket same-family masking could obscure important distinction"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains why 4,096-item batches penalize valid relistings (29% vs 4% collisions), states the 512-item pool fix with before/after recall on a named benchmark, and introduces and justifies the masking caveat in plain terms an ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the retrieval problem, explains why large batches penalize valid relisted-product matches, and clearly presents the pooling fix, benchmark gains, and size-specific masking caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 128,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "With 4,096 in-batch negatives",
+        "why": "The 4,096-item pool included one labeled positive per query, leaving 4,095 in-batch negatives, not 4,096."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C08__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Devon, our proposed product-search training recipe was penalizing good answers. Each query had one \"correct\" listing, but other listings for the same product family, often equally valid, were treated as wrong. Comparing against 4,096 products per batch made these collisions common.\n\nFor the next relevance trial, we're moving forward with comparisons in groups of 512 while keeping the overall batch at 4,096. In a controlled offline test, the labeled product appeared in the top 10 results for 76.2% of 12,000 queries, up from 71.3%. Excluding only same-family listings from penalties achieved 76.0%, supporting this explanation.\n\nThe catch: some \"family members\" differ in important ways, such as size. We haven't checked size-specific queries, so we aren't adopting blanket family exclusions.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

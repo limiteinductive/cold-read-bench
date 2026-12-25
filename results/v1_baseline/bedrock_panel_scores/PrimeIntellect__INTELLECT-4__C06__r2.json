@@ -1,0 +1,94 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C06__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A setting let a very long analytics query on the read replica freeze cleanup on the main database, silently preventing it for weeks. Cleanup then became overdue, and a database change from a deploy got stuck behind a long-running cleanup job, which blocked all writes to the events table. The note does not explain the mechanism in more detail than this.",
+        "correct": false,
+        "reason": "It captures the lock queue but omits the mandatory safety-cleanup threshold and incorrectly says the query blocked cleanup for weeks rather than 31 hours."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They cancelled the stuck database change, restarted the cleanup, and turned off the setting that let a long analytics query on the read replica freeze cleanup on the main database.",
+        "correct": false,
+        "reason": "It captures the cancellation and replica setting change, but omits the write recovery, Jan 3 rescheduling, 30-minute cap, and cleanup progress, and adds an unsupported claim that cleanup was restarted"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write latency went from ~12ms to 9 seconds at the worst and is back to ~28ms now. All writes to the events table were blocked for about 11 minutes, and checkouts timed out during that window. Cleanup kept disk busy all afternoon, and the last cleanup finishes around 8pm tonight.",
+        "correct": false,
+        "reason": "It matches the latency spike and roughly the duration, but omits the 300-plus queued inserts, recovery after the migration was cancelled, and the replica-induced cleanup lag that pushed tables past th"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Long-running reports on the read replica (over ~30 minutes) may get cancelled during tonight's cleanup. If the cohort export keeps hitting this, a dedicated replica can be set up on request. Whether cancellations continue after tonight is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer treats cancellations as limited to tonight and misreads the 30-minute lag allowance as a query-duration threshold, missing the ongoing conflict-based cancellations and the need to move the "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout slowdown up front, explains in plain words how a stuck change and a long analytics query blocked cleanup and writes, gives before/after latency numbers, and states a caveat relevant to Lena's reports without unexplained jargon or s",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a very long analytics query on the read replica freeze cleanup on the main database",
+      "failing_quote_verified": true,
+      "reason": "Lena is not told what a read replica is or why a query there could block cleanup on the main database, so the central fix and report-cancellation caveat require insider database context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "turned off a setting that let a very long analytics query on the read replica freeze cleanup on the main database",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what a read replica is, why a report running there could block cleanup on the main database, or why changing the setting puts long-running reports at risk of cancellation.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 170,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "cancelled the stuck change, restarted the cleanup",
+        "why": "The cleanup restarted automatically at 10:53 after Ravi terminated it at 10:52, before the stuck change was cancelled at 10:58. The note presents the restart as a deliberate action taken after the cancellation."
+      },
+      {
+        "exact_quote": "That long query was silently preventing cleanup for weeks.",
+        "why": "The identified query had been running for about 31 hours, not weeks. It pinned the cutoff used for freezing old data, but routine cleanup jobs continued to run."
+      }
+    ]
+  }
+}

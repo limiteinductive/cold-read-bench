@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C15__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read takes longer than 45 ms, a backup request goes to another server; the faster response is used and the other is immediately cancelled. In staging tests a misnamed inventory-write call was caught, so the change was restricted to explicitly verified read-only endpoints.",
+        "correct": false,
+        "reason": "The answer captures the 45 ms backup and first-response rule but omits the 1.8% duplicate reservations caused by name-based matching and replaces explicit safe-to-repeat marking with a read-only restr"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: backup requests for catalog reads that exceed 45 ms, limited to explicitly verified read-only endpoints. Rollout: gradual, with no stages or percentages given. Turning off: a 10% safety cap automatically disables backup requests during widespread slowdowns; any manual off switch is NOT_STATED.",
+        "correct": false,
+        "reason": "It omits the one-backup-per-request limit, the staged us-east-1 rollout, and the 8% alert threshold, and substitutes a 10% automatic cutoff for the live feature flag that disables backups in about 10 "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load testing, 99th-percentile catalog reads dropped from 312 ms to 131 ms and 99.9th-percentile from 890 ms to 245 ms. The cost is 4.2% added baseline catalog traffic.",
+        "correct": false,
+        "reason": "It matches the latency reductions and 4.2% load cost but omits that the 15 ms trigger was rejected because it added 28.6% load for only a small additional improvement."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A 10% safety cap automatically disables backup requests during widespread slowdowns.",
+        "correct": true,
+        "reason": "It preserves the core mechanism: the 10% cap causes backup requests to shut off automatically during a widespread slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product and problem (search pages missing a 250 ms target due to memory-cleanup pauses on catalog servers), explains the backup-request fix and its read-only restriction in plain words, and gives before/after numbers and the traffic caveat ",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces the Search latency problem, explains the server-pause cause and backup-read fix in plain language, and provides clear before/after latency numbers plus understandable traffic and safety caveats.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We’re gradually rolling out a change",
+        "why": "The transcript specifies a staged rollout plan but does not establish that the rollout has begun."
+      },
+      {
+        "exact_quote": "taking the faster response and immediately canceling the other",
+        "why": "The middleware cancels the other attempt when the first non-retriable response arrives, not simply when the faster attempt responds. A retriable response does not trigger cancellation."
+      }
+    ]
+  }
+}

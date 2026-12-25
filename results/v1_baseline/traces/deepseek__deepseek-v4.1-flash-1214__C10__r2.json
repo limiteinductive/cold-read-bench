@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C10__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chris — the six-point boat gain was not real. The dashboard's 84% came from only one of eight validation slices, which happened to be the easy sunny-dock camera; scoring all 8,000 images gave 76.5%, below the old recipe's 78%. Training was also skewed: one of the eight parallel processes repeatedly saw a small subset (15,360 different images across 38,400 draws), while the others saw full data, so the checkpoint is not a clean decoder comparison. We've fixed the metric to combine all validation results and repacked training so every image appears once (307,200 distinct, none missing in a dry run). We're shipping the corrected evaluation and balanced loader. Catch: keep the current checkpoint for diagnosis only; rerun both decoders, and audit near-duplicate frames before claiming unseen-scene gains.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1046,
+  "completion_tokens": 961,
+  "latency_s": 4.06,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

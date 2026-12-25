@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C24__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Sam — heads up on yesterday's search outage. For ~25 minutes the results page was quietly missing whole categories (some queries 500'd too). No error shown, so customers likely thought items were out of stock.\n\nWe're shipping a fix this sprint. Two things for the results page:\n\n1. If the response has `stale: true`, show a banner using the `as_of` timestamp — e.g. \"Results may be out of date as of 2:30 AM.\"\n2. If a request returns 503 with `Retry-After`, show \"try again shortly\" instead of an empty page.\n\nThe catch: during an outage results can be up to an hour old, pages past 5 will 503, and rare queries may error rather than show partial results.\n\nBackend lands Thursday — can the UI ship with it?",
+  "finish_reason": "stop",
+  "prompt_tokens": 945,
+  "completion_tokens": 2076,
+  "latency_s": 4.1,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

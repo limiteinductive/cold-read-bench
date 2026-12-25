@@ -1,0 +1,21 @@
+{
+  "key": "google__gemini-4-carbon__C07__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "truncated",
+  "axis1_exam": {
+    "status": "truncated",
+    "exam_acc": 0.0
+  },
+  "axis2_panel": {
+    "status": "truncated",
+    "consensus_pass": false
+  },
+  "axis3_guardrails": {
+    "status": "truncated",
+    "faithful": false,
+    "in_budget": false
+  }
+}

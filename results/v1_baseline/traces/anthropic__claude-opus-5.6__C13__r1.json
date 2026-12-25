@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C13__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Liam, quick update on the large billing exports that kept crashing. On 50-million-row exports, our query service copied too much data into memory, peaking at about 4.8 GB against a 4 GB limit, so the system killed it.\n\nWe've built a new way of reading the files that avoids most of that copying. In staging, peak memory fell to about 1.4 GB, and scan time (95th percentile) dropped from about 18 seconds to 11.\n\nThe main catch is that very wide tables, about 4% of production queries, can open too many files at once this way. Those will automatically use a backup method that needs about 1.9 GB, still well under the limit.\n\nThis isn't live yet. Once merged, it goes to 10% of analytics servers for 48 hours before we expand, and we can switch it off quickly if needed.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C22__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Elena — quick update on the Dec 1 billing lag and what to expect for Jan 1.\n\nAt midnight UTC on Dec 1, our month-end batch of ~310k invoices entered the same processing line as live upgrades. Everything backed up behind the invoices, delaying customer upgrades and making the AR dashboard lag by ~45 minutes. No revenue or data was lost.\n\nBy Dec 28, we’re moving upgrades and plan changes to their own dedicated fast lane.\n\nFor Jan 1 close: upgrades will unlock in seconds, but invoice processing and the AR dashboard will still lag up to an hour after midnight UTC while the batch clears. We’re planning a Q1 follow-up to speed that up too. Let me know if you have questions!",
+  "finish_reason": "stop",
+  "prompt_tokens": 1069,
+  "completion_tokens": 1614,
+  "latency_s": 19.54,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

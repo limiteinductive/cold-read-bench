@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.5__C02__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The dependency update renamed a database setting and silently ignored the old one. That switched on a query optimization that breaks with the shared database connections the team uses. Retry logic made it worse by repeating every failure several times.",
+        "correct": true,
+        "reason": "It captures the same causal chain: the renamed setting silently enabled caching that was incompatible with shared database connections, and repeated retries amplified the resulting failures."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Updating the setting at 14:12 fixed it; errors were gone by 14:15. They also stopped retrying these errors, and a fix for the old setting name is in review. Why they did not roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the urgent finance fix that blocked rollback and the pooler cache flush that was part of the resolution."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "After the 13:05 deploy, the slowest ledger requests went from 0.04 seconds to 2.8 seconds and about 6% failed. By 14:15 errors were gone and slow requests were back to 0.045 seconds.",
+        "correct": true,
+        "reason": "It captures the core severity and recovery figures—latency rose from about 40 ms to 2.8 s with a 6% failure rate, then returned to about 45 ms—though it omits the retry and connection backlog figures."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payouts batch job and the reporting service have the same update merged but not yet deployed. They will break on their next deploy unless it is fixed first, and their owners have not acknowledged yet.",
+        "correct": false,
+        "reason": "The answer predicts the same next-deploy failure but omits its trigger—using only the old setting through the legacy pooler—and the option to prevent it by adopting the new setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front and gives a plain-English causal chain (renamed setting ignored, optimization switched on that is incompatible with shared connections, retries amplifying failures), with clear before/after numbers, the fix, and a concrete",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger-service incident, explains the dependency-setting cause and retry amplification in plain language, quantifies the impact and recovery, and clearly states the remaining deployment risk and ownership caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

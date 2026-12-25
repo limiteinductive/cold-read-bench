@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C06__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A 31-hour Looker query ran on the analytics database copy, which was configured to protect active reports. That protection stopped the main database from doing routine cleanup. This triggered an emergency cleanup, which collided with a code deploy at 10:47 and stalled customer writes.",
+        "correct": false,
+        "reason": "The answer explains why emergency cleanup began but omits the key lock chain: the schema migration waited behind cleanup, and inserts queued behind the migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The deploy was canceled and the stuck Looker query was stopped. To prevent a repeat, the analytics copy was disconnected from main database cleanup and a 30-minute conflict limit was added.",
+        "correct": false,
+        "reason": "The answer mentions the cancellation and 30-minute limit but omits the rapid write recovery, the Jan 3 reschedule, and the cleanup progress and expected completion time."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Main database write speeds spiked from 12ms to 9 seconds, and checkout timed out for about 12 minutes. Writes are now back down to 28ms while the final background cleanup finishes over the next ~4 hours.",
+        "correct": false,
+        "reason": "It matches the 12 ms to 9 s latency increase but assigns the 12-minute duration to checkout timeouts rather than the write slowdown and omits that writes recovered after the migration was canceled."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A 30-minute conflict limit now applies on the analytics copy, so long queries are likely to be canceled; the team's 6-hour nightly cohort export will likely be canceled tonight. Moving heavy exports to a dedicated reporting copy or a daily snapshot is proposed but still to be discussed.",
+        "correct": false,
+        "reason": "The answer treats 30 minutes as a query-conflict limit rather than the maximum replica lag, and predicts cancellation tonight where the gold answer only says the export is at risk."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident up front, explains in plain words how a long report on the analytics copy blocked cleanup and stalled writes, gives before/after numbers, and makes the 30-minute cap's effect on Lena's 6-hour export clear, with \"conflict l",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident, explains the causal chain and fixes in plain language, provides before/after timings, and clearly states the export caveat and next step.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 154,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "it prevented our main database from doing routine cleanup",
+        "why": "Routine cleanup kept running. The old snapshot held by the report prevented it from freezing newer transaction IDs, not from running at all."
+      },
+      {
+        "exact_quote": "we disconnected the analytics copy from main database cleanup",
+        "why": "The analytics copy still replays the main database's cleanup changes. The configuration change stopped the copy from holding back cleanup on the main database; it did not disconnect the copy from that cleanup."
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C24__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Search broke overnight for about 38 minutes. Some requests errored out, and many quietly returned half-empty results, so customers saw a partial catalog and could have assumed items were out of stock.",
+        "correct": false,
+        "reason": "The answer captures the duration and symptoms but omits that the nightly index rebuild overloaded part of the search cluster and does not preserve the approximate share of searches affected in each wa"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this Thursday: a safety switch in the search API (PR #3318) that stops partial results from reaching the page, with the results-page UI changes (stale banner, 503 'try again shortly' state) due before or with that merge. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer identifies the safety switch and UI changes but omits that the switch serves cached results and that rebuilding on separate machines waits until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Cached results can be up to an hour old, so prices and stock on results pages may lag (the product page still live-checks stock before add-to-cart). Only the top 100 results per query are cached, so pagination past page 5 and rare queries will return a 503 instead of partial data.",
+        "correct": true,
+        "reason": "Both answers say cached prices and stock may be up to an hour stale, only about 100 results per search are cached, and deep pages and rare searches return errors."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Catch: cached results can be up to an hour old",
+      "failing_quote_verified": true,
+      "reason": "The note never says the safety switch falls back to serving cached results, so `stale: true`, `as_of` and \"cached results\" arrive unintroduced and Sam must reverse-engineer why responses would be stale or return 503.",
+      "insider_traps_in_note": [
+        "#3318"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search outage and its customer impact, explains the safeguard and requested UI behavior, and provides self-contained caching, staleness, and pagination caveats.",
+      "insider_traps_in_note": [
+        "#3318"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Only the top 100 results per query are cached — pagination past page 5 and rare queries will 503 instead of returning partial data.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why rare queries lack cached results or how the safety switch chooses between serving stale results and returning a 503.",
+      "insider_traps_in_note": [
+        "#3318"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 174,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We're shipping a safety switch in the search API this Thursday (PR #3318)",
+        "why": "The transcript says the backend merge targets Thursday and the feature is to ship this sprint. It does not confirm a Thursday rollout."
+      }
+    ]
+  }
+}

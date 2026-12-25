@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C16__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Hannah—quick update on the desktop freezes when waking from sleep.\n\nIt wasn’t search indexing after all. Our local database was pausing to save large sync batches directly in the path of the UI. We’re shipping a fix that moves that work to the background, rolling out behind a feature flag to 5% of beta users for five days before ramping to everyone over two weeks.\n\nIn testing, heavy wake-sync UI freezes dropped 98%—from 740 ms down to 14 ms—making the lag unnoticeable.\n\nThe main tradeoff: after an unexpected crash or power loss, reopening the app takes about 1.5 seconds instead of 0.2 seconds (normal restarts aren’t affected), and temporary disk usage rises from 4 MB to 64 MB (capped at 128 MB). We can turn it off remotely if needed.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1457,
+  "completion_tokens": 3401,
+  "latency_s": 34.83,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

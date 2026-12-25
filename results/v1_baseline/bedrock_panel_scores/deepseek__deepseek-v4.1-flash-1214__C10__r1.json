@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C10__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Fix validation to report one score across all cameras, repack training so every image is used once, then rerun both decoders. Until that finishes, treat the new weights as diagnostic only.",
+        "correct": true,
+        "reason": "Both answers call for treating the existing weights as diagnostic only and rerunning both decoders with each training image used once and a single accuracy score across all validation data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The correct overall score is 76.5%, below the old recipe's 78%. The six-point gain was not real: the 84% came from one GPU scoring only the sunny-dock images rather than the full validation set.",
+        "correct": true,
+        "reason": "Both answers give 76.5% as the overall accuracy, below the old recipe’s 78%, and explain that the claimed six-point gain came from comparing a subset’s 84% with a full-set baseline."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical frames from the same boat scenes appear in both training and validation. No exact duplicates were found, but a scene-level check is needed before claiming gains on unseen scenes.",
+        "correct": false,
+        "reason": "It captures the need for a scene-level overlap check but omits that the rebalancing dry run checked coverage, not accuracy."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says in plain words that the 84% came from scoring only a subset of images, gives the corrected 76.5% against the old 78%, and states the fix, the rerun and the remaining caveat without dataloader jargon; \"decoders\" and \"cameras\" are lightly introduce",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the inflated boat evaluation, provides the corrected and baseline scores, describes the training-sampling problem and fixes, and states the remaining near-duplicate-scene caveat without requiring dataloader or shard knowledge.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

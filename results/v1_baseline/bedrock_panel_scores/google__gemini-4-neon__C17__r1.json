@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C17__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new plugin engine is strictly isolated and automatically stops runaway CPU or memory usage. The note gives no further detail on the mechanism.",
+        "correct": false,
+        "reason": "The answer captures automatic stopping but omits the in-process WebAssembly sandbox and the per-run limits of about 150 ms of CPU time and 64 MiB of memory."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lighter, strictly isolated plugin engine for customer webhook plugins is shipping. It rolls out over 10 days and has an instant rollback switch.",
+        "correct": false,
+        "reason": "The answer captures the 10-day timeline and the existence of a rollback switch, but omits the 94% tenant scope, the 10%/50%/100% rollout waves, and that disabling the flag globally or per tenant route"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, startup was 12x faster (1.44 s down to 0.12 s) and memory per plugin was 22x lower (92 MB down to about 4 MB), with throughput staying within 8% of the current level. It should also reclaim most of the $18k a month spent on warm standby servers.",
+        "correct": true,
+        "reason": "The answer preserves the roughly 12× faster cold starts, 22× lower memory use, throughput within 8%, and the ability to cut most of the $18,000 monthly warm-pool cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from 4 enterprise customers that rely on specialized Python libraries are not compatible yet. They stay on a small legacy pool until Q3 while the other 94% move.",
+        "correct": false,
+        "reason": "It preserves the four-tenant legacy fallback through Q3 but omits the defining compatibility issue: dependence on native C extensions, not simply on specialized Python libraries."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (customer webhook plugins), explains in plain words why slow startup costs $18k a month in standby servers, and gives the fix, before/after numbers, rollout plan and Python-library caveat without unexplained jargon or codenames.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin cost and startup problem, explains the new engine and rollout, provides self-contained before/after metrics, and states the Python-library compatibility caveat and legacy-pool plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-neon__C14__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "In staging, a direct rename broke checkout for about 20 minutes during server rollover. The note also says mixed server versions risked overwriting newer plan changes.",
+        "correct": false,
+        "reason": "It reports a checkout outage during server rollover but omits the key mechanism: old servers still use the old column name, so both names must remain usable during the transition."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: add the new billing plan field alongside the old one, sync whichever field actually changed, throttle the data copy, then cut checkout over via feature flags, with 20-minute waits between flag flips and a 72-hour soak before cleanup. Rollback: the feature flags allow instant rollback.",
+        "correct": false,
+        "reason": "The answer omits the required 20-minute wait after deployment before switching writes and does not specify that writes switch before reads."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The throttled copy takes 5.2 hours, up from 1.9 for the fast copy. It keeps database delay under 0.4 seconds, whereas the fast copy spiked it to 4.8 seconds and tripped checkout's 1.5-second stale-read alerts.",
+        "correct": true,
+        "reason": "It preserves the key trade-off: the throttled copy takes 5.2 hours and keeps replica delay below roughly 0.4 seconds, while the 1.9-hour fast copy spikes delay to 4.8 seconds, exceeding the 1.5-second"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The throttled 5.2-hour copy, the strict 20-minute waits between flag flips, and the 72-hour soak before cleanup. The copy is throttled to avoid the database delay spike that trips checkout's alerts; the note gives no specific reason for the 20-minute waits or the 72-hour soak beyond the rollout being safer.",
+        "correct": false,
+        "reason": "The answer gives both wait times but omits the key reason: rushing can cause old servers to fail on the missing column or write stale data."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the field rename for Q1 pricing, explains in plain words what broke in staging (including the 1.5-second alert threshold that makes the 4.8-second delay meaningful), describes the fix and its 4.8s-to-0.4s result, and gives a clear pac",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note establishes the pricing-field rename and checkout context, connects each staging problem to the dual-field, synchronized, throttled rollout, and clearly states the delay improvement, rollback mechanism, and timing caveats without relying on insider re",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "tripping checkout's 1.5-second stale-read alerts",
+        "why": "The transcript identifies 1.5 seconds as the read-replica lag SLO, not the stale-read alert threshold. The 4.8-second spike breached the SLO and also triggered checkout alerts."
+      },
+      {
+        "exact_quote": "strict 20-minute waits between flag flips",
+        "why": "Only one wait is between flag flips. The first wait is at least 20 minutes after code deployment completes, before enabling the write flag; the second is 20 minutes between enabling the write and read flags."
+      }
+    ]
+  }
+}

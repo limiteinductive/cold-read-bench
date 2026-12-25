@@ -1,0 +1,86 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C09__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A few internal values exceeded the range of the compressed number format, producing invalid results. The optimizer skipped those updates, so progress stalled while the averaged loss looked like only a mild wobble.",
+        "correct": true,
+        "reason": "It captures the core mechanism: internal values exceeded the low-precision format’s range, became invalid, and caused updates to be skipped, though it omits the stale scaling and exact values."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Roll back to the last verified save and ship a narrow fix: recompute scaling from current data and run only two small control calculations at full precision, leaving the expensive math compressed.",
+        "correct": false,
+        "reason": "The cold answer captures rollback and selective higher precision but omits the requirement to stop on any bad value rather than silently skip data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, failures fell from 7 of 64 batches to 0; the cost is about 2% lower throughput.",
+        "correct": true,
+        "reason": "The answer preserves both key results: replay failures fell from 7 out of 64 batches to zero, and throughput dropped by about 2%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the first 64 batches at the new length were tested; the later transition to twice that length is untested.",
+        "correct": true,
+        "reason": "The answer preserves the key point that only the first 64 batches were tested and the later doubling of context length remains untested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The save alert was a retry that completed and verified.",
+      "failing_quote_verified": true,
+      "reason": "The note never says which training run it concerns and refers to \"the save alert\" as if Sora already knew about it, so she cannot tell what alert this was or why it matters.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The save alert was a retry that completed and verified.",
+      "failing_quote_verified": true,
+      "reason": "The note calls back to a specific save alert without introducing what alert or training save it means, leaving Sora unsure what that event refers to and how it relates to the rollback.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We are rolling back to the last verified save and shipping a narrow fix: recompute scaling from current data and run only two small control calculations at full precision, leaving the expensive math compressed.",
+        "why": "The transcript recommends a rollback and a narrow BF16 bypass; it does not confirm that either is underway. Recomputing scales from current data was a separate test that made one recorded batch finite, not part of the re"
+      },
+      {
+        "exact_quote": "In replay, failures fell from 7 of 64 batches to 0, with throughput about 2% lower.",
+        "why": "The numbers are supported, but the note presents them as results of the combined fix described just before them. The 64-pack replay and throughput comparison tested the BF16 bypass alone, not the bypass combined with cur"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C16__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database paused to flush a chunk of data to disk during sync, which blocked the interface. It was not search reindexing, as had been suspected.",
+        "correct": true,
+        "reason": "The answer captures the core cause: a synchronous database write during sync blocked the UI, even though it omits the exact checkpoint mechanism, thresholds, and fix."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A change that moves the database flushes onto a background thread and makes them happen less often. It ships behind a flag: 5% of beta first, then a full ramp over two weeks. One remote setting turns it off again, with no data migration needed.",
+        "correct": false,
+        "reason": "The answer captures the flagged background database change but omits the five-day beta period, the stable rollout from 25% to 100%, and the fact that rollback takes effect on the next app launch."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Interface stalls drop from roughly 740 ms to 14 ms, which is no longer perceptible. The trade-off is that after an unexpected crash or power loss, reopening the app takes about 1.45 seconds instead of 0.2 seconds, judged acceptable against the 3-second startup target.",
+        "correct": false,
+        "reason": "It captures the stall reduction and slower crash recovery but omits the decision to reject the 256 MiB setting because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when reopening the app after an unexpected crash or power loss, while it catches up on unsynced work.",
+        "correct": true,
+        "reason": "Both answers say startup is slower only after an unclean exit, with crashes and power loss as examples, not after a normal quit."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The title frames the issue, and the cause, fix, before/after numbers (740 ms to 14 ms), rollout plan, and crash-recovery trade-off against the 3-second startup target are all explained in plain language without unexplained jargon or IDs.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the desktop wake-from-sleep issue, plainly explains the disk-flush cause and background-thread fix, and provides clear before/after numbers, rollout details, and the crash-recovery trade-off.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "while it catches up on unsynced work",
+        "why": "The delay comes from replaying database changes already recorded in the write-ahead log but not yet copied into the main database file. The transcript does not attribute the delay to unfinished workspace sync or to work "
+      }
+    ]
+  }
+}

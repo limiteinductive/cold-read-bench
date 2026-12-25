@@ -1,0 +1,100 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C24__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During the nightly rebuild, some searches silently returned only half the catalog with no error. Customers saw missing products and assumed they were out of stock (INC-6620).",
+        "correct": false,
+        "reason": "The answer captures silent missing results but omits the cluster overload, the roughly 38-minute duration, and the fact that about a quarter of searches errored, while adding an unsupported half-catal"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this sprint: a safety switch in search-api that, when tripped, serves results from a snapshot cache instead of live data. The backend merge is Thursday, and the results-page UI (stale banner and 503 'try again shortly' state) must land before or with it. What waits or is deferred: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the safety switch shipping this sprint but omits that the proper fix—rebuilding on separate machines—is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Cached results can be up to an hour old, so prices and stock on the results page may lag (the product page still live-checks stock before add-to-cart). Only the top 100 results per query are cached, so pagination past page 5 returns the 503, and rare queries may error.",
+        "correct": true,
+        "reason": "The answer preserves all three core catches: results can be an hour stale, pagination fails beyond the roughly 100 cached results, and rare searches can return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "During the nightly rebuild, some searches silently returned half the catalog with no error",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the \"nightly rebuild\" is or why it made searches return half the catalog, and it never states what makes the safety switch trip, so Sam cannot tell why the outage happened or when to expect `stale: true` or 503 responses.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and customer impact, explains the snapshot-cache fallback and Sam’s required UI behavior, and clearly states the staleness, pagination, rare-query, and delivery-timing caveats.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "When it trips, we serve results from a snapshot cache instead of live data, so customers always see a full page.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what triggers the safety switch or how it detects incomplete search results when the live search returns no error.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 178,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "customers saw missing products and assumed we were out of stock",
+        "why": "The transcript confirms that results omitted products, but describes customers assuming items were out of stock as a concern, not an observed reaction."
+      },
+      {
+        "exact_quote": "so customers always see a full page",
+        "why": "The fallback does not always return results. In replay, 13% of requests missed the cache and returned a 5xx, and pagination beyond the cached top 100 returns a 503."
+      }
+    ]
+  }
+}

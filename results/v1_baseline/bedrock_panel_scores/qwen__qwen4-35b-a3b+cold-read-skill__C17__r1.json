@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C17__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A dual-path rollout is shipping: most tenants move to the new lighter isolated runtime now, a smaller fallback pool is kept for four enterprise customers, and an instant switch back is retained if error rates spike.",
+        "correct": false,
+        "reason": "The answer captures the broad migration and rollback idea but omits the webhook transform plugins, the 10%/50%/100% rollout over 10 days, and the global or per-tenant flag rollback to the old Docker p"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Startup drops from 1.44 seconds to about 0.12 seconds and memory from 92 MB to about 4 MB per instance, with only a small throughput tradeoff. The old setup cost about $18k/month because containers had to be kept pre-warmed to hide slow startup.",
+        "correct": false,
+        "reason": "The answer captures the startup and memory gains and the small throughput difference, but it does not state that the new runtime lets most of the $18k/month warm pool be eliminated."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins that use low-level native libraries, which four enterprise customers depend on, do not run in the new sandbox. They are handled by keeping a smaller fallback pool for those four customers.",
+        "correct": false,
+        "reason": "It captures the sandbox incompatibility and fallback for four tenants but omits that the fallback is the legacy Docker pool scheduled for retirement in Q3."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product and cost problem up front, explains in plain words why pre-warmed containers were needed, gives clear before/after numbers, and states the native-library caveat and fallback plan without codenames or unexplained referents.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook-plugin cost problem, provides before/after startup and memory figures, and explains the native-library compatibility caveat and dual-path fallback plan without relying on insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 112,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

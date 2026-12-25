@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C09__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A few late activations grew beyond what the old saved scaling history could safely represent, causing invalid math in a small region of the model. This produced bad batches and misleading recovery curves. It was not the learning rate, node 14, or the saved model file.",
+        "correct": true,
+        "reason": "Both answers identify the same core mechanism: a few activations exceeded the range supported by older scaling history, producing invalid values and bad batches."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, the old path had 7 bad batches out of 64 and the new path had 0, with loss near 2.21. The speed cost is about 2%.",
+        "correct": true,
+        "reason": "It captures the drop from 7 failures to 0 across 64 replayed batches and the roughly 2% throughput cost."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Anything beyond the first 64 training batches at 32k; only those have been validated, so safety checks should stay on.",
+        "correct": false,
+        "reason": "It gives the tested range but omits the specific untested jump to 64k context and the need to keep overflow monitoring on there."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the 8k-to-32k switch",
+      "failing_quote_verified": true,
+      "reason": "The note opens on an unexplained insider referent (8k-to-32k of what, in which training run?) and later drops \"node 14\", \"old saved scaling history\" and \"recovery curves\" as callbacks to a session Sora never saw.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the 8k-to-32k switch",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Sora knows which training change this refers to and never explains what 8k and 32k measure, so the update lacks essential cold-reader context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "It was not the learning rate, node 14, or the saved model file.",
+        "why": "Reproducing the failure on another host with the optimizer disabled ruled out a learning-rate adjustment for that forward pass and showed that node 14 was not required to reproduce it. The transcript explicitly says this"
+      },
+      {
+        "exact_quote": "then shipped a targeted fix: refresh scaling values per block and keep only the small residual-gate calculations in higher precision",
+        "why": "The transcript reports two separate tests, not a shipped combined fix. Current-block scaling made the single recorded batch finite; higher precision for the residual-gate projections was tested on 64 packs and recommende"
+      },
+      {
+        "exact_quote": "new path had 0, with loss near 2.21.",
+        "why": "Zero failures was the result of the 64-pack higher-precision gate replay. The loss of 2.207 came from the separate single-batch test of current-block scaling, not that replay."
+      }
+    ]
+  }
+}

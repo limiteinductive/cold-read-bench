@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C02__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgrade silently dropped a config flag that disabled query caching. The older database proxy can't handle cached queries, so requests failed. Automatic retries then nearly quadrupled query volume and queued up traffic, which caused the latency spike and errors.",
+        "correct": true,
+        "reason": "Both answers identify the same causal chain: the upgrade silently stopped honoring the cache-disable setting, caching caused failures behind the shared pooler, and retries overloaded the pool, causing"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rolling out the new flag and resetting proxy connections fixed it. They also stopped retrying these errors, and a library patch restoring the old flag is in review. Why they did not just roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader marks the rollback reason as NOT_STATED, omitting that the same build carried an urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Tail latency spiked from 40ms to 2.8 seconds with 6% errors. After the fix, errors cleared and latency is back to 45ms.",
+        "correct": false,
+        "reason": "It captures the latency spike, failure rate, and latency recovery, but omits the retry surge and roughly 900 clients waiting for connections and claims without support that errors cleared."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The hourly payout job and the reporting service have already merged the same upgrade. Their next deploy will fail the same way unless they update their config or take the patch. Both teams have been alerted but have not replied.",
+        "correct": true,
+        "reason": "Both answers say two services have merged the same upgrade and will hit the same failure on their next deploy unless they update their configuration or apply the compatibility fix."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We rolled out the new flag",
+      "failing_quote_verified": true,
+      "reason": "The note says the upgrade \"dropped\" a flag but never introduces a replacement, so a cold reader must guess what \"the new flag\" is and why setting it (and resetting proxy connections) fixes the problem.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We rolled out the new flag",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces a new flag or explains how it differs from the dropped old flag, leaving Marco unsure what configuration change actually fixed the incident.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

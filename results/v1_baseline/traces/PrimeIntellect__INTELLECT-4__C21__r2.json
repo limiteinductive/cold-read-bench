@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C21__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Marcus — quick update on the double charges. Cause: our iOS 7.12 release sent duplicate payment requests when checkout timed out, so 19 customers were charged twice for one order. Fixed today server-side, so no new duplicates going forward; the iOS fix is in app review as 7.12.1.\n\nFor the 19 customers: refunds of the duplicate charge are approved and in progress — tell them money returns to their card in 5–10 business days, no action needed. We're refunding the second charge automatically; amounts match exactly.\n\nOne catch: if any of these customers try to re-order the same cart within 24 hours, they'll get a \"already charged, contact support\" message — that's our new protection working, not a new problem. If they hit it, tell them to wait or reach out and we'll clear it. Thanks for holding the tickets.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1034,
+  "completion_tokens": 260,
+  "latency_s": 1.81,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

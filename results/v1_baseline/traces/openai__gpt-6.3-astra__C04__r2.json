@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C04__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tomás — during the AWS network disruption, the orders database switched over successfully, but checkout couldn’t find it for another 22 minutes after the network recovered. Brief health-check failures caused our internal naming service to report that the database didn’t exist. Those incorrect answers were then cached for up to five minutes at a time.\n\nWe’ve reduced that caching window from five minutes to five seconds and now require three consecutive failed health checks instead of one. We expect similar interruptions to last seconds rather than minutes.\n\nThe remaining risk is that a longer health-check failure can still make the database temporarily undiscoverable. A fix to keep serving its last known address is under review, targeting mid-January.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

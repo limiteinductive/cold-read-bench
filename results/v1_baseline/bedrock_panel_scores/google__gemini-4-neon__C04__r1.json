@@ -1,0 +1,100 @@
+{
+  "key": "google__gemini-4-neon__C04__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During recovery, 31 brief health-check hiccups made the internal directory report that the database didn't exist. Systems remembered each \"not found\" answer for 5 minutes at a time, which kept extending the outage even though the database had switched to its backup cleanly.",
+        "correct": true,
+        "reason": "Both answers identify repeated health-check flaps refreshing cached database-not-found responses as the reason checkout stayed down after failover completed."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The \"not found\" memory was cut from 5 minutes to 5 seconds, and the database is now removed only after 3 failed health checks in a row (about 6 seconds) instead of 1.",
+        "correct": true,
+        "reason": "It captures the two changes that took effect: the negative-cache TTL dropped from 5 minutes to 5 seconds, and the health-check threshold rose from one failure to three."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "After a 4-minute AWS network blip, checkout couldn't find the database address for another 22 minutes, with 31 health-check hiccups involved. Customer or revenue impact is not stated.",
+        "correct": false,
+        "reason": "It captures the outage duration and 31 health-check flaps but omits the roughly 50-fold spike in cached 'not found' responses, from about 40/s to 2,100/s."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow database switch can still cause a roughly 20-second checkout blackout, until the mid-January fix that serves the last known address instead of \"not found.\"",
+        "correct": true,
+        "reason": "Both answers say that a slow database failover can still cause a roughly 20-second lookup outage affecting checkout until the last-known-good fix is in place."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note describes the incident in plain words right after naming its ID, explains why the cached \"not found\" answers prolonged the outage, and gives the fix, before/after numbers and remaining caveat without unexplained jargon.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update on INC-3307",
+      "failing_quote_verified": true,
+      "reason": "The opening names the internal incident ID INC-3307 without immediately explaining in plain words that it refers to the checkout database-switch outage, leaving Tomás with an unintroduced insider referent.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Hi Tomás, quick update on INC-3307.",
+      "failing_quote_verified": true,
+      "reason": "The opening introduces an unexplained incident ID without identifying the checkout outage in the same sentence.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "After a 4-minute AWS network blip, the orders database switched to its backup cleanly",
+        "why": "The database switched at 09:03, during the 09:02–09:06 network blip, not after it ended."
+      },
+      {
+        "exact_quote": "until a mid-January fix serves the last known address instead of “not found,”",
+        "why": "Mid-January was the estimated merge date for an open pull request, not a confirmed date when the fix would take effect."
+      }
+    ]
+  }
+}

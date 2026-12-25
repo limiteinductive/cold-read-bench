@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C02__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Marco—today’s ledger service incident is resolved.\n\nOur 13:05 deploy included a database library update that silently dropped an old config setting, enabling query caching incompatible with our older database router. Failing queries triggered automatic retries that nearly quadrupled database load: worst-case response times jumped from 40ms to 2.8 seconds, with about 6% of requests failing.\n\nTo keep today’s finance tax fix live without rolling back, we applied the renamed config setting, cycled database connections, and stopped retrying those errors. By 14:15, errors hit zero and worst-case latency settled at 45ms. A backward-compatible library patch is in review.\n\nOne catch: our payout and reporting services already merged the same update and will break on their next deploy unless they update their config or take our patch first. We’ve alerted both teams and are awaiting confirmation.",
+  "finish_reason": "STOP",
+  "error": ""
+}

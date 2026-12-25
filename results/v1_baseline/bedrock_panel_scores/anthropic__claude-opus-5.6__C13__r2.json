@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C13__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (about 4% of production exports) made the new reader open too many files at once. Those exports now automatically use a safer method that needs about 1.9 GB, which passed a 30-minute stress test.",
+        "correct": false,
+        "reason": "It captures the too-many-open-files failure and automatic fallback, but omits both the per-column, per-partition cause and the fix that shares file handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader for the export service that avoids most of the in-memory copying. It is not live yet; after merge it goes to 10% of analytics servers for 48 hours, then expands if it stays healthy. It can be switched off immediately if needed.",
+        "correct": false,
+        "reason": "The cold answer describes an export-service reader and a rollout to 10% of servers rather than an analytics batch-scan reader rolled out to 10% of traffic, and omits the 50% and 100% stages."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging, on the same 50-million-row export, peak memory fell from about 4.8 GB to 1.4 GB, and the slower runs (95th percentile) dropped from about 18 to 11 seconds.",
+        "correct": true,
+        "reason": "The answer preserves the approximate scale of both the peak-memory and p95 scan-time reductions on a 50-million-row workload, despite rounding and using GB instead of GiB."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables (about 4% of production exports) can't use the new reader's main path because it opened too many files at once; they use a safer method that needs about 1.9 GB instead of 1.4 GB.",
+        "correct": false,
+        "reason": "The answer captures the roughly 4% fallback rate and its higher memory use, but omits the key comparison that the fallback still uses far less memory than the old 4.76 GiB path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the crashing billing exports up front, gives the 4 GB limit that explains the 4.8 GB crash, and states the fix, before/after numbers, wide-table caveat with its fallback, and rollout plan in plain words with no unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains the memory-limit cause and copying fix, provides before/after results, and describes the wide-table fallback and rollout plan in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "very wide tables, about 4% of production exports,",
+        "why": "The transcript says about 4% of all production scans use the fallback, mostly wide ledger and audit exports. It does not say that very wide tables account for 4% of production exports."
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "key": "anthropic__claude-opus-5.6__C06__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A Looker quarterly cohort report ran for 31 hours on a reporting copy of the database and held up cleanup on the main database, helping build a cleanup backlog. When the cleanup became urgent, a routine deploy got stuck behind it, and checkout timed out. The note gives no more detailed mechanism than this.",
+        "correct": false,
+        "reason": "The answer captures the cleanup delay but leaves out the key lock chain: mandatory cleanup blocked the schema migration, and inserts queued behind the migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team stopped the report and changed the reporting copy so long queries can no longer hold up cleanup on the main database.",
+        "correct": false,
+        "reason": "The answer confuses cancelling the migration with stopping a report, treats the 30-minute replica delay cap as eliminating delays, and omits write recovery, rescheduling, and cleanup progress."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Slow database writes went from 12 milliseconds to 9 seconds, and checkout was timing out from about 10:47 to 10:59 this morning. Writes are now at 28 milliseconds, which is healthy but not fully back to normal until cleanup finishes, likely this evening.",
+        "correct": true,
+        "reason": "It captures the core severity and duration: write latency rose from 12 ms to 9 s, and the acute slowdown lasted about 12 minutes, from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Queries on the reporting copy can now be cancelled if they run past about 30 minutes. The 6-hour nightly cohort export will very likely fail tonight. A separate copy for long exports, or exporting from a snapshot, would fix this, but neither is set up yet.",
+        "correct": false,
+        "reason": "The cold answer mistakes the 30-minute replica lag limit for a query timeout, omits that conflicts with main-database updates trigger cancellations, and overstates the export risk as a likely failure "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains in plain words how the long report held up database cleanup and led to the checkout timeouts, gives before/after numbers and the fix, and spells out the caveat for Lena's nightly export without unexplained jargon",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A Looker quarterly cohort report, running for 31 hours on a reporting copy of the database, had helped cause the cleanup backlog.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains how a long report on a reporting copy could block cleanup on the main database or why that backlog made checkout time out, leaving the central causal chain dependent on database internals Lena does not know.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A Looker quarterly cohort report, running for 31 hours on a reporting copy of the database, had helped cause the cleanup backlog.",
+      "failing_quote_verified": true,
+      "reason": "Lena is never told why a long-running report on a separate database copy could prevent cleanup on the main database and ultimately disrupt checkout.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "queries there can now be cancelled if they run past about 30 minutes.",
+        "why": "The 30-minute limit applies to how long the replica can delay replay when it conflicts with a query, not to how long the query has been running."
+      },
+      {
+        "exact_quote": "but neither is set up yet.",
+        "why": "The transcript suggests a dedicated replica and snapshot exports as options but does not establish whether either is already set up."
+      }
+    ]
+  }
+}

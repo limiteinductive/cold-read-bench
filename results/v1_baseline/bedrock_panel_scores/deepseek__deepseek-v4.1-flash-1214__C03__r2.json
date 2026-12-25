@@ -1,0 +1,82 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C03__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance change made logged-in dashboard responses shareable by the caching layer, so some users briefly saw another customer's name and organization.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: a performance change let a shared cache briefly serve one logged-in user's dashboard data to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team stopped caching those per-user responses. Cleaning up the bad copies briefly overloaded the servers: traffic jumped from about 1,200 to 19,000 requests per second, causing errors for roughly six minutes. Cache efficiency fell from 93% to 11% and is now back to 87%. The note does not explicitly say the whole cache was cleared.",
+        "correct": false,
+        "reason": "The answer captures the cache bypass and traffic spike but omits the origin revert in review and the key reason the full purge backfired: the CDN does not merge logged-in requests."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 410 responses were affected. This is an estimate based on sampled logs, not an exact count. The number of users is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer correctly gives the estimate of about 410 responses but says the user count was not stated, omitting the 17 users observed in the sampled logs."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "An older mobile app version identifies sessions differently, so some team pages aren't fully covered until the rollback ships. That case is being added to the blocklist now.",
+        "correct": false,
+        "reason": "It mentions the legacy app coverage gap but omits the key exposure—responses can be cached and served across users—and fails to note that other API routes remain public until the revert."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "until the rollback ships; we're adding that case to the blocklist now",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the rollback\" and \"the blocklist\" without ever introducing either, and does not explain why an older app identifying sessions differently leaves team pages uncovered, so Nina cannot tell what the remaining risk is.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The main remaining catch: an older mobile app version identifies sessions differently, so some team pages aren't fully covered until the rollback ships; we're adding that case to the blocklist now.",
+      "failing_quote_verified": true,
+      "reason": "The key caveat never explains why different session identification leaves pages uncovered or what the rollback and blocklist refer to, leaving Nina unable to understand the remaining exposure and its fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 107,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we're adding that case to the blocklist now",
+        "why": "The transcript identifies adding X-Session to the cache bypass rule as a possible fix, but does not say that work has started."
+      }
+    ]
+  }
+}

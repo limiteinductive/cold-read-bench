@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C19__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Dana — quick update on the \"similar tickets\" complaints.\n\nWhat was wrong: our new ticket import stopped removing email headers, quoted reply chains and legal footers. On long tickets that boilerplate was most of the text, so search was matching on signatures and disclaimers instead of the actual problem.\n\nWhat changes Monday: the fix ships this weekend and we're re-importing all tickets, so long tickets should return relevant matches again — results should look like they did before the change.\n\nWhat we're not doing yet: a smarter ranking model. It helps, but needs hardware we haven't budgeted; we'll cost it out for next quarter.\n\nOne thing to watch: a few tickets with pasted error logs may get part of the text trimmed. If a description looks cut off, send it my way.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1037,
+  "completion_tokens": 1063,
+  "latency_s": 3.39,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

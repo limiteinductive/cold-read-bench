@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C11__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Rami, quick update on the two-second pause support reported after agent tool calls in long finance threads.\n\n**Cause:** Monday we raised the number of requests each server handles at once from 24 to 64. With more requests active, the server discards saved conversation history while the agent waits on a tool. It then has to reread the entire long thread before replying. Tuesday's image update isn't to blame. Our offline benchmark missed this because it never pauses between turns.\n\n**Fix:** We're restoring the limit to 24 and keeping the new image.\n\n**Numbers:** In a replay of Monday's traffic, slow-case wait for the first word dropped from about 1.9 seconds to 0.5 seconds. Time spent waiting in line stayed under 0.1 seconds.\n\n**Catch:** We only tested up to 11 requests/second. The afternoon burst forecast is 16. We need to test that rate before committing to latency targets or replica counts.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1559,
+  "completion_tokens": 571,
+  "latency_s": 6.22,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

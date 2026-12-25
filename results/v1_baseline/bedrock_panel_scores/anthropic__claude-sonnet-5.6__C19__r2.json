@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C19__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new way of loading tickets stopped removing email signatures, legal disclaimers and copied earlier replies, so on long tickets search often matched on that clutter instead of the actual problem.",
+        "correct": true,
+        "reason": "Both answers explain that an import change left email boilerplate in long tickets, causing matches based on that clutter rather than the actual problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Monday: the cleanup is put back and all tickets are reprocessed over the weekend. Deferred to next quarter: an extra step to sort results more accurately, because it is currently too slow.",
+        "correct": true,
+        "reason": "It conveys the same decision to ship the cleanup fix Monday after weekend reprocessing and defer the extra re-ranking step to next quarter because it is too slow."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The cleanup occasionally removes error logs a customer pasted in. If a ticket with a long error message gets odd matches, send it to the team.",
+        "correct": true,
+        "reason": "Both answers tell agents to report tickets where cleanup may have removed a pasted error log, causing it to be ignored or producing odd matches."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "In testing, results were about on par with what's live today, including a big recovery on long tickets.",
+      "failing_quote_verified": true,
+      "reason": "The note says the new ticket loading gave Dana's agents junk, then calls the fix \"on par with what's live today\" without ever saying what is live versus what was broken, so she cannot tell whether that is good news or what the \"recovery\" is measured against.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the similar-tickets search issue, explains why clutter caused poor matches, and describes the fix, deferred improvement, and error-log caveat in plain language without undefined insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the similar-tickets problem, why it happened, the planned fix, testing results, deferred improvement, and remaining risk in language Dana can understand.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "email signatures",
+        "why": "The transcript says the new ingestion path stopped stripping email headers, not email signatures. Headers and signatures are distinct parts of an email."
+      }
+    ]
+  }
+}

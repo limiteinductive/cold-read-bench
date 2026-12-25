@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C22__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Elena — quick update on the Dec 1 upgrade delays and AR dashboard lag.\n\nAt midnight UTC on the 1st, our month-end batch of ~310k invoices flooded the same processing lane we use for live plan changes. No payments or data were lost, but upgrades waited up to 45 minutes and the AR dashboard fell behind by the same amount.\n\nBy Dec 28, we’re moving upgrades into a dedicated fast lane.\n\nFor Jan 1 close: customer upgrades will unlock in seconds, even during peak billing. Month-end invoices, receipt emails, and the AR dashboard will still take up to an hour after midnight UTC to fully catch up (we plan to speed that up in Q1). Let me know if that affects your close schedule!",
+  "finish_reason": "stop",
+  "prompt_tokens": 1069,
+  "completion_tokens": 1973,
+  "latency_s": 21.75,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C15__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Omar — Search pages have been missing their 250 ms target because brief memory-cleanup pauses on individual catalog servers spike slow reads to 312 ms (99th percentile) and 890 ms (99.9th), while standard 500 ms retries fire too late to help.\n\nWe’re gradually rolling out a change that sends a backup request to another server if a catalog read exceeds 45 ms, taking the faster response and immediately canceling the other. After catching a misnamed inventory-write call during staging tests, we restricted this strictly to explicitly verified read-only endpoints.\n\nIn load testing, 99th-percentile catalog reads dropped from 312 ms to 131 ms, and 99.9th from 890 ms to 245 ms. The main caveat: this adds 4.2% baseline catalog traffic, and a 10% safety cap automatically disables backup requests during widespread slowdowns to prevent overloading the backend.",
+  "finish_reason": "STOP",
+  "error": ""
+}

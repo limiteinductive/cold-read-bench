@@ -1,0 +1,100 @@
+{
+  "key": "anthropic__claude-opus-5.5__C03__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A speed improvement shipped at 15:30 let the content-delivery network store copies of some personal account data. Some users were then shown another customer's dashboard summary.",
+        "correct": false,
+        "reason": "The answer describes the leak but omits the key mechanism: the change overrode private caching protections, and the CDN reused the cached response for the same URL without distinguishing users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "At 17:20 the team stopped storing data for logged-in users, which fixed the dashboard issue. An emergency cache clear at 17:02 caused about six minutes of errors, but the note does not state why it caused them.",
+        "correct": false,
+        "reason": "The answer conflates bypassing the CDN cache with stopping data storage, omits the origin revert under review, and misses that the purge sent unmerged logged-in requests to the origin, driving traffic"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Roughly 410 wrong responses between 15:30 and 17:20. This is an estimate from sampled logs, so no exact list of affected customers can be produced. The number of affected users is not stated.",
+        "correct": false,
+        "reason": "The answer preserves the estimate of roughly 410 wrong responses but incorrectly says no user count was stated: the sampled logs identified 17 affected users across 41 wrong-user responses."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The older mobile app (version 4.x, about 3% of mobile sessions) can still see other users' team-member details. A full rollback, now in review, is expected to close this.",
+        "correct": false,
+        "reason": "The answer captures the affected app versions and session share but omits the uncovered login header that allows cross-user caching and the separate exposure from other API routes remaining public unt"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "our older mobile app (version 4.x, about 3% of mobile sessions) can still see other users' team-member details",
+      "failing_quote_verified": true,
+      "reason": "The note says storing data for logged-in users was stopped and that this fixed the issue, but never explains why the older mobile app is still exposed (nor why the cache clear caused errors), so a cold reader is left wondering why.",
+      "insider_traps_in_note": [
+        "SEC-0912"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the customer-data exposure, explains the caching-related cause and fix in plain language, provides the key impact numbers and timeline, and identifies the remaining older-mobile-app caveat and planned rollback.",
+      "insider_traps_in_note": [
+        "SEC-0912"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "At 15:30 we shipped a speed improvement that let our content-delivery network store copies of some personal account data. Some users were then shown another customer's dashboard summary.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why storing copies of personal data caused different customers to receive the same dashboard summary.",
+      "insider_traps_in_note": [
+        "SEC-0912"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "At 17:20 we stopped storing data for logged-in users, which fixed the dashboard issue.",
+        "why": "The rule fixed the dashboard issue by bypassing the cache for all /api/v2/me/* requests, but it did not cover all logged-in traffic. Legacy clients using X-Session could still receive cached responses on other routes."
+      },
+      {
+        "exact_quote": "Site speed is nearly back to normal.",
+        "why": "The transcript reports that the cache hit ratio recovered to 0.87 from 0.11, compared with 0.93 before the purge. It does not report page speed or latency measurements that establish that site speed returned to near norm"
+      }
+    ]
+  }
+}

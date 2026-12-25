@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C22__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The billing system started processing a huge month-end batch of invoices at midnight, and customer upgrades got stuck behind it.",
+        "correct": true,
+        "reason": "Both answers identify the same cause: upgrade processing had to wait behind a large month-end invoice batch."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Upgrades are being put on a fast lane so they process in seconds even during month-end batches.",
+        "correct": false,
+        "reason": "It mentions a fast lane for upgrades but omits that it also covers downgrades and cancellations, runs separately from invoices, deploys Dec 27 with cutover Dec 28, and leaves invoice auto-scaling unti"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In seconds, even during month-end batches.",
+        "correct": true,
+        "reason": "It captures the key point that upgrades will take seconds, consistent with the roughly six-second delay observed in the replay."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Invoice processing will still take up to about an hour on the 1st, so the AR dashboard may lag again that morning. This is expected and not a problem. Upgrade revenue shouldn't be affected, and upgrades will show up promptly.",
+        "correct": false,
+        "reason": "The answer captures the roughly one-hour processing delay and dashboard lag but omits that invoice-paid emails may also lag by up to an hour."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 incident in plain words (upgrades stuck behind a midnight invoice batch), gives the fix as a separate fast lane with before/after figures (~45 minutes to seconds), and states the caveat that the AR dashboard may still lag about an hou",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the month-end invoice backlog, the resulting upgrade and AR-dashboard delays, the fast-lane fix with before/after timing, and the expected January dashboard-lag caveat without unexplained technical references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The AR dashboard lagged about an hour for the same reason.",
+        "why": "The transcript puts the Dec 1 dashboard lag at about 45 minutes. The up-to-an-hour estimate refers to the expected lag at future month-end closes."
+      },
+      {
+        "exact_quote": "everything caught up.",
+        "why": "The transcript confirms no events were lost, but it does not confirm that the entire Dec 1 backlog cleared."
+      },
+      {
+        "exact_quote": "Upgrade revenue shouldn't be affected; upgrades will show up promptly.",
+        "why": "The replay showed faster processing of upgrade events, but the transcript does not establish the effect on upgrade revenue or when that revenue will appear in finance reporting."
+      }
+    ]
+  }
+}

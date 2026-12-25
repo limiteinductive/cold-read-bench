@@ -1,0 +1,90 @@
+{
+  "key": "openai__gpt-6.3-astra__C10__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders under the same conditions before drawing any conclusions.",
+        "correct": false,
+        "reason": "The answer captures the plan to rerun both decoders but omits the key requirement to rebalance the layout so every image is seen once, as well as the full-validation accuracy tally and diagnosis-only "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Across all eight locations the new model scored 76.5%. The six-point gain does not hold up: the dashboard's 84% (versus 78% for the old setup) counted only the sunny dock.",
+        "correct": true,
+        "reason": "Both answers give 76.5% as the full-validation accuracy and reject the six-point gain because the dashboard’s 84% came from only one location."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical frames from the same scene appear in both training and evaluation. No exact image duplicates were found, but near-duplicates have not been ruled out.",
+        "correct": false,
+        "reason": "It captures the unresolved near-duplicate overlap but omits that the dry run checked coverage, not accuracy, and that claims about unseen scenes require a separate check."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "training repeated 23,040 images’ worth of examples while skipping 23,040 others",
+      "failing_quote_verified": true,
+      "reason": "The note never says why training repeated and skipped images, what the \"revised training setup\" changed, or why the dashboard counted only \"the sunny dock\", and it is unclear whether the old 78% is comparable to the 76.5% across all locations.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains why the 84% versus 78% dashboard comparison was misleading, gives the corrected 76.5% result, describes the repeated/skipped training examples and their fixes in plain language, and states the remaining near-duplicate caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains why the apparent gain was misleading, quantifies both evaluation and training problems, describes the corrections, and states the remaining uncertainty about near-identical images.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Across all eight locations, the new model scored 76.5%.",
+        "why": "The 76.5% accuracy is correct, but the transcript establishes eight validation shards, not eight distinct locations."
+      }
+    ]
+  }
+}

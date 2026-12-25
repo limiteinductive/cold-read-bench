@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C02__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The dependency update quietly stopped honoring a config flag that told the database client not to cache prepared statements. The older connection pooler can't support that caching, so nearly every query failed and retried three times, piling up traffic behind a 100-connection limit.",
+        "correct": true,
+        "reason": "Both answers identify the same causal chain: the upgrade silently ignored the setting that disabled statement caching, the pooler could not support that caching, and retries amplified query failures u"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The fix was turning the setting back on via config at 14:12; errors cleared by 14:15. Why they did not roll back instead: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer mentions the config change but omits flushing cached statements, disabling retries for these errors, and the urgent finance fix that blocked rollback."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "From 13:20, latency rose from 40ms to 2.8 seconds per request and about 6% of calls failed. After the fix, errors cleared by 14:15 and latency is now 45ms, slightly above the original 40ms.",
+        "correct": false,
+        "reason": "The answer captures the latency spike, failure rate, and recovery, but does not identify the latency as p99 or report the retry amplification and roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services use the same library and will break the same way when they next deploy. One runs an hourly batch, so it needs fixing first.",
+        "correct": false,
+        "reason": "It predicts the same failures on the next deploys but omits the trigger—the services still use only the old setting through the legacy pooler—and the fixes that would prevent recurrence."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage up front, explains the cause in plain words (a dependency update ignored a no-caching flag, the older pooler can't handle that caching, and retries piled up behind a 100-connection limit), and gives the fix, before/after numbers and ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger outage, explains the caching incompatibility and retry backlog, and clearly states the config fix, recovery timeline, before/after latency, and remaining risk to other services.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "slowed from 40ms to 2.8 seconds per request",
+        "why": "The figures are 99th-percentile latencies, not per-request latency generally. The wording presents a slowdown at the tail as applying to requests overall."
+      },
+      {
+        "exact_quote": "One runs an hourly batch, so it needs fixing first.",
+        "why": "The transcript says the hourly schedule affects how the failure would first be noticed. It does not establish that this service needs to be fixed before the other one."
+      }
+    ]
+  }
+}

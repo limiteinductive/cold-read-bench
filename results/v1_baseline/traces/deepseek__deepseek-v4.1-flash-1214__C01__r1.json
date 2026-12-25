@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C01__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Alex — INC-2291 update.\n\nA broker upgrade Tuesday made idle invoice partitions get handed between brokers every ~30 seconds. Each handoff rebuilt a duplicate-detection table too small for the traffic, so new invoices were misread as retries and silently dropped — no errors, and producers still got success acks. About 8% of invoice.created never reached consumers.\n\nWe stopped the handoffs on core-use1 at 11:52; the false-duplicate rate fell from 41% to 0.2% in 20 minutes. The real fix is deployed on core-use1 and core-euw1.\n\nCatch: billing-events is frozen until Jan 6 and has only the temporary setting — a broker restart there would bring it back, so we're alerting. We can replay the ~61k dropped messages, but consumers must dedupe on invoice_id.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1617,
+  "completion_tokens": 1132,
+  "latency_s": 3.71,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

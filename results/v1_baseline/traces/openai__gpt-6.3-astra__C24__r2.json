@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C24__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Sam — yesterday’s search outage meant about 25% of searches errored, but the rest silently showed incomplete results, making whole categories look out of stock.\n\nThis sprint, we’re shipping a fallback that serves saved search results when live search is unreliable.\n\n**Two changes needed on the results page by Thursday:**\n- When `stale: true`, show a banner using `as_of`: “Results may be out of date. Last updated at [time].”\n- On a 503, show “Search is temporarily unavailable. Please try again shortly” and respect `Retry-After`. Never show a “no results” state for these errors.\n\nThe catch: saved results can be an hour old, including prices and stock. Rare searches and pages beyond page 5 may get a 503 instead.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

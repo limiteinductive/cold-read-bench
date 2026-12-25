@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C06__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Lena — a database change got stuck behind routine maintenance this morning, blocking checkout writes and causing timeouts. Write latency jumped from 12 milliseconds to 9 seconds. We cancelled the change, and writes recovered within a minute. Latency is now 28 milliseconds, still slightly above normal while maintenance finishes.\n\nWe stopped a long-running analytics report and changed how the reporting database handles maintenance conflicts to protect checkout performance. The January 3 deployment will also include a five-second timeout to prevent another prolonged blockage.\n\nThe main catch for your team: long-running reports can now be interrupted if they delay database updates by more than 30 minutes. Your six-hour nightly cohort export is at risk. We recommend a dedicated reporting environment for these longer jobs.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

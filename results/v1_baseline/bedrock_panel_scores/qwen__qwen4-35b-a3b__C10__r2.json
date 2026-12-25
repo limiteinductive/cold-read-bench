@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C10__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The correct accuracy is 76.5% on the same exported weights, scored across all eight cameras. The dashboard's 84% was not a real accuracy number because it scored only one camera's easy sunny-dock footage. The gain over the old recipe's 78% is not confirmed: that 78% came from the same faulty measurement, so it cannot yet be called a loss (or a gain) until both are rerun on the corrected setup.",
+        "correct": false,
+        "reason": "The cold reader correctly gives 76.5% but incorrectly says the old recipe’s 78% came from the faulty measurement; it covered the full validation set, so the claimed gain does not hold up."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Both the new and old recipes still need rerunning on the corrected setup. It is also unchecked whether near-identical consecutive frames straddle the train and test sets.",
+        "correct": false,
+        "reason": "It captures the risk of near-identical frames crossing the split, but omits that the dry run checked coverage rather than accuracy and that claims about unseen scenes require a separate check."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the old recipe's 78% came from the same faulty measurement",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces an \"old recipe\" or a new-versus-old comparison, so this caveat is an unexplained callback; it also never says what \"processes\" are or why averaging across them fixes a one-camera scoring problem.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the data pipeline gave the first process much less unique material than the rest",
+      "failing_quote_verified": true,
+      "reason": "Chris is not told what these “processes” are or how averaging results across them fixes the one-camera reporting bias, leaving the second problem and its fix dependent on distributed-pipeline context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "including the difficult night clips",
+        "why": "The transcript identifies two validation shards as night footage but does not report their accuracy or establish that they were difficult."
+      },
+      {
+        "exact_quote": "We've fixed reporting to average across all processes, and repacked the data so every process gets an equal, non-repeating share — verified complete.",
+        "why": "The transcript confirms that aggregating the validation counts reproduced 76.5% and that balanced repacking achieved full coverage in a dry run. It does not confirm that either change was rolled out to the training job."
+      },
+      {
+        "exact_quote": "the old recipe's 78% came from the same faulty measurement",
+        "why": "The transcript explicitly says the old run used the offline evaluation, not the faulty dashboard metric that reported only the sunny-dock shard."
+      }
+    ]
+  }
+}

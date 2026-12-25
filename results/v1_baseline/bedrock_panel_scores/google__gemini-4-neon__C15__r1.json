@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C15__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read takes over 45 ms, a backup request is sent; the faster reply is used and the slower one is canceled. In staging, an early version duplicated a misnamed stock-reserving call because it guessed which calls were safe reads by name. That was replaced with strict opt-in read-only labels.",
+        "correct": false,
+        "reason": "It captures the hedging mechanism and opt-in fix but omits the 1.8% duplicate reservation rate and adds an unsupported claim that the slower request is canceled."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix that sends backup requests for reads slower than 45 ms, applied only to endpoints explicitly labeled read-only, with a 10% extra-traffic cap. It is being rolled out gradually and has an instant off switch. Specific rollout stages and the switch mechanism are not stated.",
+        "correct": false,
+        "reason": "It substitutes a 10% traffic cap for the 8% alert threshold, calls shutdown instant rather than about 10 seconds, and omits the one-backup limit, the phased us-east-1 rollout, and the live-config flag"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, the slowest 1% of catalog reads dropped from 312 ms to 131 ms, and the slowest 0.1% from 890 ms to 245 ms. The cost was 4.2% extra backend load.",
+        "correct": true,
+        "reason": "It gives the same tail-latency improvements and 4.2% load cost; the rejected 15 ms trigger is additional context."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A 10% cap on extra traffic, added to avoid worsening outages.",
+        "correct": false,
+        "reason": "It mentions the 10% cap but omits that each client stops sending backup requests once its budget is exhausted during a broad slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (search missing its 250 ms goal), explains the backup-request fix in plain words, gives before/after numbers and the load cost, and explains the staging incident and caveat without unexplained flags, IDs, or jargon.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search-latency problem, explains the backup-request fix and why name-based guessing was unsafe, and clearly states the before/after latency, added load, and opt-in rollout caveat without requiring session-specific context.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "using the faster reply and canceling the slower one",
+        "why": "The first reply wins only if it is non-retriable. A faster retriable response does not trigger cancellation."
+      },
+      {
+        "exact_quote": "an instant off switch",
+        "why": "The rollback setting can take up to 10 seconds to reach all clients; it is not instantaneous."
+      }
+    ]
+  }
+}

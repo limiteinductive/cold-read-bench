@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C09__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "invalid",
+  "note": "",
+  "finish_reason": "content_filtered",
+  "error": ""
+}

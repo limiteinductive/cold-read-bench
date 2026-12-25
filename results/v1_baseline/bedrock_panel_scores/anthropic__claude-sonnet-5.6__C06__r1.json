@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C06__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A 31-hour quarterly cohort query on the reporting copy held back cleanup on the main database. A database change then got stuck behind routine maintenance, which blocked new writes to a key table and timed out checkout. The note gives no further detail on the mechanism.",
+        "correct": false,
+        "reason": "It captures the lock-queue sequence but omits the replica setting that held back cleanup and mischaracterizes the mandatory safety cleanup that blocked the migration as routine maintenance."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They stopped the long query, changed a setting to prevent a repeat, and moved the database change to January 3 with a 5-second give-up limit.",
+        "correct": false,
+        "reason": "It gets the January 3 reschedule right but describes cancelling the migration as stopping a query, gives a 5-second limit instead of the 30-minute replica cap, and omits write recovery and cleanup pro"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The slowest 1% of writes went from 12ms normally to 9 seconds, and checkout timed out. It began at 10:47 and writes recovered by 10:59 (about 12 minutes). The slowest 1% were at 28ms at last check.",
+        "correct": true,
+        "reason": "It matches the core severity and duration: write p99 rose from about 12 ms to 9 seconds at 10:47 and recovered by 10:59, about 12 minutes later."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Reporting queries longer than about 30 minutes on that copy may now be cancelled. The 6-hour nightly export will very likely fail tonight while cleanup continues (finishing around 20:00 or later). A dedicated copy or exporting from a point-in-time snapshot is proposed for discussion but not decided.",
+        "correct": false,
+        "reason": "It mistakes the 30-minute replica lag limit for a query runtime threshold, omits that conflicts with main-database updates trigger cancellations, and adds an unsupported prediction that the export wil"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "which held back cleanup on the main one",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a long query on a reporting copy would hold back cleanup on the main database, or how that cleanup relates to the stuck change and to tonight's export failing, so Lena cannot follow the causal chain that justifies cancelling her que",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a 31-hour quarterly cohort query on a reporting copy of the database, which held back cleanup on the main one",
+      "failing_quote_verified": true,
+      "reason": "Lena is not told how a query on a separate reporting copy could delay cleanup on the main database or how that delay led to checkout writes being blocked, leaving the central causal chain opaque.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

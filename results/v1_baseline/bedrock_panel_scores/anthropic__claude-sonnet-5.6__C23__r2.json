@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C23__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The test was broken: bots were filtered out of the old page's numbers much better than the new page's, and some bots filled in the signup form on the new page and were counted as trials.",
+        "correct": false,
+        "reason": "It mentions uneven bot filtering but omits that bots were assigned before filtering and that their uneven removal skewed the group split to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "After removing bots after the fact, the lift shrinks to about 1%, which could easily be random luck.",
+        "correct": true,
+        "reason": "Both answers say that removing bots reduces the lift to about +1%, a result that cannot be distinguished from random noise."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Leaving it out of Friday's board update, keeping the new page live (no sign it hurts), fixing the bot filtering, and rerunning a clean 14-day test with results January 9 at the earliest.",
+        "correct": false,
+        "reason": "The answer captures the decision to leave the result out of the board update and rerun the test, but omits the automatic imbalance alert and does not specify that the bot-filter order is what needs fi"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The new test can only reliably spot an improvement of around 7%; if the real gain is nearer 1%, we probably still won't be able to tell.",
+        "correct": false,
+        "reason": "The answer preserves the 7% detection threshold and 1% scenario, but uses “probably,” which the grading rule explicitly disqualifies."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens with what Jordan wants to announce, explains in plain words why uneven bot filtering inflated the new page's result (4.2% shrinking to about 1%), and gives a clear decision, next step, date and caveat with no unexplained insider references.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the old-versus-new pricing page test, why uneven bot filtering made the reported +4.2% lift shrink to about 1% after cleanup, and provides the rerun plan, timeline, and 7% detection-limit caveat.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C08__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "We found the “smaller” retriever run was beating the intended production recipe for an explainable reason, not because fewer GPUs are better. The big run put many near-duplicate product listings in the same contrastive batch. When two listings could both satisfy a query, the loss still treated the other as a negative, pushing the model away from useful matches. On the exact May evaluation, we improved top-10 hits from about 71% to 76% when using smaller independent scoring pools, while keeping the same data, steps, and large effective batch. We’re shipping that change into the next relevance trial: keep the big batch, but don’t let same-product siblings compete inside the softmax. Main caveat: we still need to verify size/model-specific queries where similar products are genuinely wrong answers.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the surprise (a smaller retriever run outperforming the production setup), explains in plain terms why near-duplicate listings in the same contrastive batch create false negatives, states the fix (large batch but smaller independent scoring poo",
+    "insider_traps_in_note": []
+  }
+}

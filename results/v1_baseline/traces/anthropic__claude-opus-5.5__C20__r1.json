@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C20__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Priya, update on the checkout wrong-tap issue. After the brand refresh, the page jumped while loading: the new font arrived late and reshuffled the order summary, and the marketing banner popped in above Pay. That pushed Pay down as people tapped, so they hit Apply Coupon. Tomorrow's release keeps the font and banner but saves space for them, so Pay stays put. In testing, taps landed on Pay 50 of 50 times vs 31 of 50 before. One catch: on very slow connections (~6% of mobile checkouts), a taller holiday banner can still nudge things slightly. We've asked marketing to cap its height (MKT-311).",
+  "finish_reason": "stop",
+  "prompt_tokens": 1403,
+  "completion_tokens": 1538,
+  "latency_s": 13.49,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

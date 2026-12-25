@@ -1,0 +1,108 @@
+{
+  "key": "anthropic__claude-opus-5.5__C12__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A tokenizer update made the padding look like the end of an answer, so the reward model scored each answer from the wrong spot, which favored padded, boilerplate-heavy responses. The reward model itself is fine.",
+        "correct": true,
+        "reason": "Both answers attribute the preference for verbose responses to a tokenizer change that made the scorer mistake padding for the answer’s end and read the score from the wrong position."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The note does not give explicit promotion criteria. It says plum-22 is on hold from human eval while the team relabels the training pairs, retrains from the base model, and re-evaluates with human checks.",
+        "correct": false,
+        "reason": "The answer omits the key requirement to fix where the scorer reads the answer, rescore the stored candidates, and set aside the 68.1% result, and it names the base model rather than the supervised che"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 finance prompts, reviewers preferred the concise answer 164 times. The scorer picked concise 151 times before the tokenizer update, 58 times after it, and 151 again with the fix. Separately, plum-22's 68.1% automated win rate over the base model is invalid.",
+        "correct": false,
+        "reason": "The answer matches the 151→58→151 counts but omits the zero disagreements and misidentifies the 68.1% comparison as being against the base model rather than the supervised model."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "How to score answers cut off at the length limit, which lack an end marker, has not been decided.",
+        "correct": true,
+        "reason": "The answer captures the unresolved decision about how to handle length-truncated answers without an end marker, though it omits their prior exclusion from the audit."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames plum-22 as a model to hold from human eval, explains in plain words how the tokenizer change corrupted the reward scores and training labels, gives before/after numbers with a human baseline, and states next steps and the open issue; the unspec",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update on plum-22",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the internal identifier plum-22 without explaining that it is the candidate model, forcing a cold reader to infer the subject from later context.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tessa, quick update on plum-22.",
+      "failing_quote_verified": true,
+      "reason": "The opening introduces an unexplained internal ID without identifying plum-22 as a model or training run, leaving Tessa to infer what is being evaluated.",
+      "insider_traps_in_note": [
+        "plum-22"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Its 68.1% automated win rate over the base model is invalid.",
+        "why": "The 68.1% was measured against the supervised fine-tuned policy, not the base model."
+      },
+      {
+        "exact_quote": "so plum-22 learned to be verbose.",
+        "why": "The audit showed that the faulty scorer favored verbose answers more often on the frozen pairs. It did not establish that those labels caused plum-22 to become more verbose."
+      },
+      {
+        "exact_quote": "We're relabeling the training pairs, retraining from the base model, and re-evaluating with human checks.",
+        "why": "The transcript recommends these steps but does not establish that they are underway. It also specifies rerunning DPO from the supervised checkpoint, not the base model."
+      },
+      {
+        "exact_quote": "answers cut off at the length limit lack an end marker",
+        "why": "The audit excluded length-truncated answers and said the check would reject them if they lacked an end marker. It did not establish that all truncated answers lack one."
+      }
+    ]
+  }
+}

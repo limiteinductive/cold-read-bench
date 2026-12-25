@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C24__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Sam — quick update on last night's search incident. Part of our search index was down for ~40 min during the nightly rebuild. Some searches errored, but worse: most silently returned incomplete results, so customers saw half the catalog and might have assumed we were out of stock.\n\nWe're shipping a fix this week: when search can't return complete results, we serve cached popular results instead, flagged as stale.\n\nWhat I need on the results page:\n1. Response has `stale: true` → show a banner using the `as_of` timestamp.\n2. A 503 → \"try again shortly\" state, not an empty page (respect `Retry-After`).\n\nThe catches: cached results can be up to an hour old, so prices and stock on the results page may lag. Pages past 5 and rare long-tail queries will error out rather than show wrong data — that's deliberate.\n\nBackend merges Thursday; UI needs to land first or alongside. Happy to walk through the payloads.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the incident (partial search index outage during the nightly rebuild), explains the fallback fix in plain words, gives Sam concrete UI actions with self-describing fields (`stale`, `as_of`, 503/`Retry-After`), and states the staleness and deep-",
+    "insider_traps_in_note": []
+  }
+}

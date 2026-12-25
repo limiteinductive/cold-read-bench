@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C08__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Devon — the smaller retriever was winning because the large batch's single-positive training treated other listings of the same product as hard negatives. Duplicate IDs were already removed, but relistings weren't, so the model was pushed to separate interchangeable items. We kept the large optimizer batch and all unrelated negatives, but split each batch into independent 512-item contrastive pools before averaging the loss. On the exact May evaluation over 12,000 held-out queries, hits@10 rose from 71.3% to 76.2% (8,556 to 9,144 hits), recovering nearly all the gap. We're shipping that recipe into the next relevance trial. Catch: directly masking same-family items scores similarly, but we're not adopting it yet because it may remove useful distinctions for size-specific queries.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1035,
+  "completion_tokens": 915,
+  "latency_s": 2.92,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

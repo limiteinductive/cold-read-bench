@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C06__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Lena, quick update on this morning's checkout outage.\n\n**What happened:** A report on the analytics replica had been running for 31 hours. Long-running queries there were holding back routine cleanup on the main database. The backlog forced heavy emergency maintenance, and a deploy got stuck behind it. Saving data slowed from about 0.01 seconds to 9 seconds, and checkout timed out.\n\n**What we changed:** We stopped that long report and changed the replica so its queries can no longer block cleanup on the main database. We're also adding an alert to catch this early.\n\n**Now:** Saves are back to about 0.03 seconds, and should be fully normal by around 8pm.\n\n**The catch:** Queries on that replica running over 30 minutes may now get cancelled. Your 6-hour cohort export will likely fail, especially tonight. Let's discuss a dedicated replica or a data-snapshot approach for it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2099,
+  "completion_tokens": 512,
+  "latency_s": 6.29,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

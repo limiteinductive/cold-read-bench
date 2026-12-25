@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-neon__C20__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new brand font and promo banner loaded late, pushing the Pay button down and sliding Apply Coupon under shoppers' thumbs.",
+        "correct": true,
+        "reason": "Both answers identify the late-loading font and banner as causing Pay to move down and Apply Coupon to take its place, leading to mis-taps."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release ships a fix: matching the temporary text size, reserving space for the banner, and locking card logo sizes.",
+        "correct": false,
+        "reason": "It captures tomorrow’s timing and the layout fixes but omits the explicit decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, Pay taps now land 50 out of 50 times, up from 31 out of 50.",
+        "correct": false,
+        "reason": "It reports the Pay tap improvement but omits the roughly 90% reduction in page jumpiness measured in lab tests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections (~6% of mobile sessions), a taller holiday banner can still cause a small jump. MKT-311 was filed asking marketing to cap the banner's height.",
+        "correct": true,
+        "reason": "It preserves the core unresolved issue and mitigation request: a taller holiday banner can still cause a small jump on very slow connections, and marketing has been asked to cap its height."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (mobile checkout mis-taps), explains in plain words why late-loading font and banner moved the Pay button, gives the fixes, before/after numbers (31/50 to 50/50), the slow-connection caveat, and explains MKT-311 in the same sentence.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces the mobile checkout mis-tap problem, explains the late-loading cause and fixes, gives clear before/after Pay-tap results, and states the slow-connection caveat while immediately explaining MKT-311.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 94,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "~6% of mobile sessions",
+        "why": "The transcript says slow-3G accounts for about 6% of mobile checkout sessions, not 6% of all mobile sessions."
+      }
+    ]
+  }
+}

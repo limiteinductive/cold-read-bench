@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C10__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A loader change made one GPU re-read the same images repeatedly, so training saw fewer distinct images than intended.",
+        "correct": false,
+        "reason": "It identifies repeated reads but omits the key cause: splitting files evenly by count gave GPUs unequal numbers of records, so one recycled data while others stopped before finishing."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders on the fixed setup, where logging sums all eight GPUs and data is balanced so every GPU sees distinct images exactly once.",
+        "correct": false,
+        "reason": "The answer captures the balanced rerun and aggregated validation, but omits the decision to keep the current weights for diagnosis only because fixing logging cannot undo uneven training."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "sail-38 is 76.5% top-1 after epoch three, not the logged 84%; the offline evaluator (76-and-change) confirms it. The six-point gain does not hold up: the old recipe's 78% stands, so call it roughly flat pending the rerun.",
+        "correct": true,
+        "reason": "It gives the same corrected accuracy of 76.5% and rejects the six-point gain against the old 78% baseline, though it omits why the dashboard showed 84%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Near-duplicate frames of the same scene under different IDs across train/validation weren't fully ruled out (no exact duplicates were found). Hold unseen-scene claims until a capture-sequence audit is done.",
+        "correct": false,
+        "reason": "It captures the near-duplicate risk and the need to verify unseen-scene claims, but omits that the rebalancing dry run checked coverage, not accuracy."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update on sail-38 before anyone credits the decoder",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the run ID \"sail-38\" and \"the decoder\" without saying what either is, and later leans on similarly unexplained referents (\"Old recipe's 78% stands\", \"the offline evaluator\", \"both decoders\"), so a cold reader can't tell what is being compar",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update on sail-38 before anyone credits the decoder",
+      "failing_quote_verified": true,
+      "reason": "The opening never explains what sail-38 is or which decoder change is being assessed, leaving Chris without the basic context needed to interpret the evaluation update.",
+      "insider_traps_in_note": [
+        "sail-38"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "decoder didn't buy six points; call it roughly flat pending rerun.",
+        "why": "The corrected scores erase the apparent six-point gain, but the runs used different training data layouts. They do not isolate the decoder's effect or establish that it was roughly flat."
+      },
+      {
+        "exact_quote": "Shipping: logging now sums all eight GPUs, data balanced so every GPU sees distinct images exactly once; rerunning both decoders on it.",
+        "why": "The transcript confirms that summing all eight validation counts matched the offline score and that balanced data gave complete one-pass coverage in a dry run. It does not confirm that either fix was deployed or that the"
+      }
+    ]
+  }
+}

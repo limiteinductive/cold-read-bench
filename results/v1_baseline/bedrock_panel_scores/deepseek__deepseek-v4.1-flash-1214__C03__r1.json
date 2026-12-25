@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C03__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance change shipped at 3:30 made some logged-in dashboard responses shareable in the web cache, so a small number of users could see another person's name and organization.",
+        "correct": false,
+        "reason": "The answer identifies shared caching but omits the key mechanism: the CDN cached a private dashboard response by URL and served it to other users without distinguishing between them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Caching of logged-in account responses was stopped at 5:20, and a full rollback is in review. The earlier emergency cache clear caused about six minutes of errors, but why it caused them is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer says the cause was not stated, omitting that the CDN did not merge logged-in requests, so the purge drove origin traffic from about 1.2k to 19k requests per second."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Sampled logs show 41 affected responses from 17 users, roughly 410 in total. The figure is an estimate from sampled logs; the note does not say how reliable it is, nor how many users the 410 total corresponds to.",
+        "correct": true,
+        "reason": "The answer preserves the key figures—41 sampled responses involving 17 users and roughly 410 responses overall—and makes clear that the total is an estimate, not an exact count."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older mobile app versions use a different login signal, and some team pages could still be affected until the rollback or a small rule update ships.",
+        "correct": false,
+        "reason": "It mentions older apps and affected team pages but omits the key exposure—responses can still be cached across users—and does not note that other API routes remain public until the origin revert."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The earlier emergency cache clear caused about six minutes of errors",
+      "failing_quote_verified": true,
+      "reason": "The note refers back to an \"earlier emergency cache clear\" it never introduced, never explains why cache performance fell to 11%, and leaves \"a different login signal\" and \"a small rule update\" unexplained, so Nina cannot follow the why.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "older mobile app versions use a different login signal, and some team pages could still be affected until the rollback or a small rule update ships",
+      "failing_quote_verified": true,
+      "reason": "The caveat does not explain what the different login signal is, why it leaves older-app team pages outside the caching fix, or what the small rule update would change.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "a small number of users could see another person's name and organization",
+        "why": "The transcript does not establish how many users saw or could have seen someone else's data. The sampled logs count mismatched responses and users whose data was exposed, not distinct recipients."
+      },
+      {
+        "exact_quote": "41 affected responses from 17 users",
+        "why": "The sample contained 41 mismatched responses exposing data belonging to 17 distinct users. It did not establish that the affected requests came from 17 users."
+      },
+      {
+        "exact_quote": "service is stable now",
+        "why": "The transcript reports that the 502 errors lasted about six minutes and that the cache hit rate was recovering. It does not confirm overall service stability."
+      }
+    ]
+  }
+}

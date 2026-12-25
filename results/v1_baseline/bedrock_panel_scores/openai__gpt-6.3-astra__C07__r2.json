@@ -1,0 +1,86 @@
+{
+  "key": "openai__gpt-6.3-astra__C07__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The system managing GPU memory overwrote the adapters' random starting weights with zeros, which left them unable to learn. The brief reward jump from 31% to 38% was only batch variation.",
+        "correct": false,
+        "reason": "It identifies that zeroed adapters prevented learning, but omits that a pre-initialization CPU copy restored the zeros and that the green sync checks showed agreement, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart training from the base model rather than reusing the step-80 checkpoint.",
+        "correct": true,
+        "reason": "The answer captures the core decision to restart from the base model rather than reuse the step-80 checkpoint, though it omits the snapshot fix and offloading requirement."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old run: after 80 updates, predictions were identical to the base model's on all 32 fixed test problems. Fixed run: in a 12-update test, prediction scores moved by up to 0.19 from baseline.",
+        "correct": true,
+        "reason": "It captures the core contrast: the old run matched the base model on all 32 probe problems after 80 updates, while the fixed run showed movement within 12 updates without claiming a quality gain."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether accuracy actually improves (only that the weights change is confirmed), and whether training continues correctly after restoring a checkpoint.",
+        "correct": false,
+        "reason": "The answer captures that training after checkpoint restoration is unverified, but adds an unsupported claim that accuracy improvement is also unverified."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We changed when the CPU copy of the weights is created",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the CPU copy of the weights\" without introducing it or explaining why its timing caused the zeroing, and it also drops \"run-7c\", \"the adapters\" and \"the brief reward jump\" cold, so Maya cannot follow the mechanism or the fix.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "the adapters’ random starting weights",
+      "failing_quote_verified": true,
+      "reason": "The note opens with an unidentified internal run and never explains what the adapters are in this training setup, leaving Maya without context for the central failure mechanism.",
+      "insider_traps_in_note": [
+        "run-7c"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "without increasing GPU memory requirements",
+        "why": "The transcript confirms that GPU memory offload stayed enabled, but it does not establish that the repair left GPU memory requirements unchanged."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C13__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It initially crashed when two very wide exports ran together because it opened too many files at once. Very wide exports (about 4% of recent production scans) now use a backup method, which survived four simultaneous runs using about 1.9 GiB.",
+        "correct": false,
+        "reason": "It captures file-handle exhaustion and the fallback, but omits the per-column, per-partition cause and the fix that shares file handles."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new, leaner file reader, currently in review and not yet merged. After merging it stays off until gradually enabled, starting at 10%. It can be switched off instantly.",
+        "correct": false,
+        "reason": "It captures the 10% starting point and instant rollback but omits the in-place, no-copy reader for analytics batch scans and the monitored 48-hour rollout stage before ramping to 50% and 100%."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing on a 50-million-row billing export, peak memory fell from 4.8 to 1.4 GiB and 95th-percentile scan time fell from 18 to 11 seconds.",
+        "correct": true,
+        "reason": "The rounded before-and-after figures preserve the scale of both the peak memory and p95 scan time reductions on the 50-million-row billing scan."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide exports (about 4% of recent production scans) use a backup method instead of the new reader path; its speed hasn't been reported, so those exports should not be assumed to be faster.",
+        "correct": false,
+        "reason": "The answer captures the roughly 4% fallback rate but discusses unreported speed instead of the key memory trade-off: the fallback uses more memory than the new path but far less than the old one."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (billing exports crashing past the 4 GiB memory limit), gives the fix, the before/after numbers, the wide-export caveat with its cause, and the rollout plan in plain English, with no unexplained IDs, flags, or callbacks.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the billing-export crashes, the memory and file-opening causes, the before/after results, the wide-export fallback and speed caveat, and the gradual reversible rollout.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

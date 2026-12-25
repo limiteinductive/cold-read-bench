@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C14__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A direct rename would break old app versions for about 20 minutes mid-deploy while pods roll over; checkout queries would fail with missing-column errors.",
+        "correct": true,
+        "reason": "It captures the key reason a direct rename is unsafe: old code still references the old column and would fail during the roughly 20-minute rollout."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: a two-step rename. Add the new column alongside the old one, keep both automatically in sync, gradually backfill the 180M rows, switch reads and writes over behind feature flags, and drop the old column later. Rollback: flip the flags off, which is instant because both columns stay synced, provided the full 20-minute drain waits are respected before switching.",
+        "correct": false,
+        "reason": "The answer captures the sync and rollback mechanism but omits the required sequence of waiting at least 20 minutes after deployment, switching writes first, waiting another 20 minutes before switching"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About five hours, at 5,000 rows per batch with pauses. At that pace replica lag stays under half a second; a faster pace caused 4.8-second lag and stale-read alerts.",
+        "correct": true,
+        "reason": "The answer preserves the core trade-off: small batches take about five hours and keep replica lag below half a second, while a faster copy spikes lag to 4.8 seconds."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The full 20-minute drain waits before switching must not be rushed. Instant rollback by flipping flags off only holds if those waits are respected. The note does not explain the mechanism further.",
+        "correct": false,
+        "reason": "The answer captures the 20-minute drain waits but omits the 72-hour soak before column removal and gives a different rationale instead of explaining the risk of old servers failing or writing stale da"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our first attempt at keeping both columns in sync also overwrote newer data with stale values during mixed versions",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why the first sync overwrote newer data or how the new \"automatically in sync\" step avoids it, and the closing \"20-minute drain waits\" is a never-introduced term, so Chloe cannot follow the cause or the caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout impact, explains why direct renaming fails, and describes the safer migration, backfill pace and lag numbers, and rollback caveat in sufficiently self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keep both automatically in sync",
+      "failing_quote_verified": true,
+      "reason": "The note says the first synchronization attempt overwrote newer data with stale values but never explains how the new approach prevents that same failure.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 151,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "but only if we respect the full 20-minute drain waits before switching.",
+        "why": "The 20-minute waits are cutover requirements, not prerequisites for instant rollback. While the bidirectional trigger is installed and keeps both columns synchronized, disabling both flags requires no data repair or rede"
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-carbon__C11__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's setting change raised concurrent requests per server from 24 to 64. That crowded server memory and wiped saved conversation histories while agents waited on external tools, so when tools finished the model had to re-read the entire thread from scratch.",
+        "correct": true,
+        "reason": "Both answers say that raising concurrency from 24 to 64 caused cached conversation history to be evicted during tool waits, forcing the model to reprocess the full thread afterward."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Revert the concurrency limit to 24, with no rollback of Tuesday's container update, and test at 16 requests/sec before locking server counts.",
+        "correct": false,
+        "reason": "The answer restores the limit to 24 and keeps the new image, but substitutes a load test for the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "95th-percentile response start time rose from about 0.5s to about 1.9s. Reverting to 24 restores about 0.5s while keeping queue waits under 80ms.",
+        "correct": false,
+        "reason": "It captures the slowdown and recovery but omits the key caveat that the 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The replay topped out at 11 requests/sec, below the forecasted 16 requests/sec burst, so a test at 16 requests/sec is needed before locking server counts to confirm the lower limit doesn't create a queue backlog.",
+        "correct": true,
+        "reason": "Both say capacity planning cannot count on the fix until testing at the forecasted 16 requests per second checks whether the lower limit causes queues, since the replay only reached 11."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "our replay topped out at 11 requests/sec",
+      "failing_quote_verified": true,
+      "reason": "The note cites \"our replay\" without ever saying what was replayed or that a test was run, and likewise drops Tuesday's container update and a possible rollback as if Rami already knew it was a suspect, so a cold reader has to guess at both.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the delay issue up front, clearly explains how higher concurrency caused memory pressure and slow full-thread re-reads, and provides the revert’s before/after numbers plus a self-contained launch-capacity caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how higher concurrency caused delays, gives the before-and-after performance numbers, and identifies why testing at forecasted launch traffic is necessary before deciding server counts.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "When tools finished, the model had to re-read entire threads from scratch",
+        "why": "One traced request had zero cached tokens, but the replay at the higher limit still reused 34% of queried tokens. The transcript does not support full reprocessing as the general outcome."
+      },
+      {
+        "exact_quote": "We’re reverting the concurrency limit to 24",
+        "why": "The transcript recommends restoring the limit to 24 and tests it in replay, but does not confirm a production rollout decision or say the change is underway."
+      },
+      {
+        "exact_quote": "which restores ~0.5s response times while keeping queue waits under 80ms.",
+        "why": "The replay measured a 496 ms p95 time to first token and a 78 ms p95 queue wait. These are replay percentiles, not confirmed production results or an upper bound on queue waits."
+      }
+    ]
+  }
+}

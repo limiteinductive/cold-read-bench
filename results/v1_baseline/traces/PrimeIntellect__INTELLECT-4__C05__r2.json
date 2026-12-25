@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C05__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Every day since Thursday at 14:02 UTC, all tickstream subscribers got disconnected fleet-wide — clients saw connection errors and lost ~3 seconds of market data on reconnect. Root cause: a mesh upgrade Tuesday evening made certificate rotation force-close long-lived connections, and Wednesday's re-key set off a synchronized daily rotation at 14:02 with no randomness.\n\nFixed today: rolled the mesh back at 11:00 and spread certificate renewals randomly across a 6-hour window at 11:30. At 14:02 today, forced connection closes dropped from ~1,800 per service to zero, with no subscriber disconnects. Yesterday's retry hotfix didn't help streams.\n\nRemaining catch: certificate files aren't written atomically until Jan 4 — watch expiry warnings. Streams will still drop on any mesh restart or deploy; retries only cover one-shot calls.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1372,
+  "completion_tokens": 2236,
+  "latency_s": 10.8,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

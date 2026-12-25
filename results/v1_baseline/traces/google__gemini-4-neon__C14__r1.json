@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C14__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Chloe—quick update on renaming the account tier field to billing plan code for the Q1 pricing launch.\n\nTesting a direct rename in staging broke checkout for nearly 20 minutes while older servers cycled out. A fast background copy of our 180 million accounts also spiked database lag to 4.8 seconds, breaching checkout limits.\n\nInstead, we’re shipping a zero-downtime rollout: adding the new field alongside the old one, keeping both synced automatically, slowing the background copy, and switching traffic with feature flags. That eliminates the 20-minute outage and cuts peak database lag from 4.8 seconds to under 0.4 seconds.\n\nThe catch is a longer rollout: a 5-hour data copy, 20-minute waits between flag flips, and a 72-hour soak before cleanup. If mismatch alerts fire, we can roll back instantly.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1606,
+  "completion_tokens": 3759,
+  "latency_s": 38.43,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

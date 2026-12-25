@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C15__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on the search latency work. Our first prototype chose which calls to duplicate by method name. A misnamed inventory call that actually reserves stock got duplicated, causing rare double reservations in staging. We fixed that: only calls explicitly marked safe to repeat can be duplicated, and a budget caps duplicate traffic at 10% so a real outage can't become a retry storm. We're shipping this behind a staged rollout with an instant off switch. In benchmarks, search read p99 drops from 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, for about 4% extra backend load. Main caveat: protection only applies where teams explicitly mark calls read-only; unmarked calls stay unchanged.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1399,
+  "completion_tokens": 938,
+  "latency_s": 2.45,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

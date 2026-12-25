@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C10__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris, the reported six-point gain on boats from the new JPEG decoder isn't supported. The dashboard's 84% scored only 1,000 sunny-dock images. All 8,000 validation images give 76.5%, versus 78% for the old recipe.\n\nThis still isn't a fair decoder test. We also changed data loading, and a replay showed some training photos repeating while others were skipped: about 7.5% were missed in an epoch (one scheduled training round).\n\nA trial run of reorganized data covered every training photo once, without measuring accuracy. Next, both decoders need rerunning that way, with scores combined across all validation images. Keep current model weights for diagnosis only.\n\nCaveat: we found no identical images shared between training and validation, but haven't checked for near-identical frames of the same scene.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

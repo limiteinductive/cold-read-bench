@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C09__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "We traced the long-context training failures to our low-memory numeric format, not a bad saved model or node. When context was increased, a few values in sensitive layers were larger than the saved conversion scales expected. That produced invalid outputs and skipped updates. A fresh-host test confirmed the same behavior. We’ll resume from the last known-good saved model state and ship a narrow fix: keep only those sensitive layer calculations in more accurate standard precision, while leaving expensive matrix operations optimized. In a replay of the first 64 long-context batches, invalid-output batches dropped from 7 of 64 to 0 of 64, with about a 2% throughput cost. Caveat: this is validated only for those 64 batches; keep out-of-range logging on and stop on any repeat failure.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "keep overflow checks enabled through the next transition",
+    "failing_quote_verified": true,
+    "reason": "The closing caveat leans on two things never introduced anywhere in the note — an \"overflow check\" monitor and an unspecified \"next transition\" — so a first-time reader cannot tell what safeguard exists or what event it covers, and similarly \"late channels,\" \"",
+    "insider_traps_in_note": []
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C03__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A caching rollout at 15:30 accidentally made logged-in dashboard responses shareable between users. Anyone hitting the same server cache within the next minute could see another customer's name and organization on the summary card.",
+        "correct": true,
+        "reason": "Both answers identify the same core mechanism: a caching change let a shared cache serve one logged-in user's dashboard data to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The affected requests were stopped from being cached at 17:20, and the original rollout is being reverted (the revert is in review and touches a few extra performance settings). The full cache wipe at 17:02 backfired because everything had to refetch at once, overloading the origin servers and causing about six minutes of errors. Cache hit rate fell from 93% to 11% and is now recovering at 87%.",
+        "correct": false,
+        "reason": "The answer captures the mitigation and six minutes of errors but omits the key mechanism and scale: the CDN did not merge logged-in requests, so origin traffic jumped from about 1.2k to 19k requests p"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Roughly 400 mismatched responses in total, mostly within the first window, and three support tickets came in. The number of users affected is NOT_STATED. The 400 figure is described only as a rough estimate; how reliable it is is NOT_STATED.",
+        "correct": false,
+        "reason": "The rough total is consistent with the gold answer, but the cold reader marks the user count as NOT_STATED and omits that the estimate comes from 41 wrong-user responses involving 17 users in a 1-in-1"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Users of the legacy mobile app (4.x) could still briefly see a few per-user pages bleed between users until the revert ships, because that app sends its session a different way.",
+        "correct": false,
+        "reason": "It captures the legacy app’s cross-user caching risk, but omits both its roughly 3% share of mobile sessions and the separate exposure from other API routes remaining marked public until the origin re"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "sends its session a different way, so a few per-user pages could still briefly bleed",
+      "failing_quote_verified": true,
+      "reason": "The caveat never explains why the mobile app sending its session differently lets the fix miss those users, and terms like \"bleed\", \"origin servers\" and \"the first window\" are left undefined for a non-technical reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our legacy mobile app (4.x) sends its session a different way, so a few per-user pages could still briefly bleed for those users until the revert ships.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why different session handling lets legacy-app responses bypass the earlier caching fix, leaving Nina unable to reconcile the residual cross-user exposure with the claim that affected requests are no longer cached.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 156,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We estimate roughly 400 mismatched responses total, mostly within the first window.",
+        "why": "The sampled logs support an estimate of roughly 410 mismatched responses for the dashboard summary endpoint from 15:30 to 17:20. They do not establish an incident-wide total or show that most mismatches occurred within a"
+      }
+    ]
+  }
+}

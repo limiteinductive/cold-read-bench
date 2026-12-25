@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C07__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Maya, quick update before requesting eight H100s tonight for our MoE math tool-use LoRA run. Our last 80-step run never actually updated the model—a brief 0.31 to 0.38 reward bump was just batch noise. A startup bug in CPU memory offload snapshotted master weights before LoRA initialization, overwriting the adapters back to zero. With both adapter matrices at zero, gradients stayed locked at zero and step-80 logits remained identical to the base model (0 max difference).\n\nWe moved that snapshot after initialization—keeping offload on to stay under 80 GB—and will restart cleanly from the base model. In a 12-step smoke test, input adapters kept their 0.009 initial RMS, output adapters grew from 0 to 0.0013 RMS, and fixed evaluation logits shifted up to 0.19 from base. Main caveat: this only confirms weights move, and resuming training from a checkpoint uses a separate, untested code path.",
+  "finish_reason": "STOP",
+  "error": ""
+}

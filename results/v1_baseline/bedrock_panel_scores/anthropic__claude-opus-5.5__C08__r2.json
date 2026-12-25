@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C08__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Relistings: in 29% of large batches, another listing of the same product appeared among the candidates and was treated as a wrong answer, so the model learned to separate interchangeable items.",
+        "correct": false,
+        "reason": "It captures the false-negative mechanism but changes the 29% denominator from examples to batches and omits the 4% small-pool comparison that explains why more candidates hurt."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the recipe that keeps the large batch (4,096 candidates) but scores within 512-item groups.",
+        "correct": false,
+        "reason": "The answer captures the 4,096-candidate batch split into 512-item groups, but recommends shipping the recipe rather than testing it in the next trial and omits the decision to defer permanent adoption"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 12,000 held-out queries, exact correct product in the top 10: 71.3% for the planned 4,096-candidate recipe, 76.6% for the smaller accidental run, and 76.2% for the large batch scored within 512-item groups.",
+        "correct": false,
+        "reason": "It reports three recall figures correctly but omits the 76.0% same-product exemption result and the conclusion that sibling listings, not extra training updates, explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Items from the same product family are not yet being filtered, because some families mix sizes the model must distinguish.",
+        "correct": false,
+        "reason": "It recognizes that siblings can differ by size, but it omits the untested performance on size-specific queries and turns a caveat about blanket exemption into a claim about current filtering."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (product-search retriever), explains the 4,096-candidate recipe, gives the before/after numbers on 12,000 queries, explains why relistings hurt training, and states the 512-item fix and the size-related caveat in plain words an ML lea",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the retriever issue, explains how relistings distort training, and provides self-contained fix results and a size-related caveat without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "in 29% of large batches",
+        "why": "The 29% figure applies to query rows in the 4,096-item pools, not to whole batches."
+      },
+      {
+        "exact_quote": "The cause is relistings:",
+        "why": "The fixed-update controls showed that masking same-family negatives recovered nearly all of the improvement from using smaller pools. They did not establish that relistings alone explained the original gap, since the ori"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C17__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It strictly caps CPU and memory between customers. The note does not explain the mechanism beyond that.",
+        "correct": false,
+        "reason": "It mentions CPU and memory caps but omits the in-process WebAssembly sandbox and the key enforcement step: stopping any plugin run that exceeds either cap without affecting other tenants."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lightweight plugin sandbox is replacing the container runner for customer webhook plugins. It is being rolled out over the next 10 days, with instant rollback available. The specific rollout stages and the rollback mechanism are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the sandbox migration and 10-day timeline but omits the roughly 94% tenant scope, the 10%/50%/100% rollout waves, and the global or per-tenant flag rollback to the old Docker pool "
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Startup is 12x faster (1.44s down to 0.12s) and memory per plugin is 22x lower (92 MB down to about 4.2 MB). Throughput stays within 8%, and CPU and memory are strictly capped between customers. It also lets the team reclaim most of the $18k/month spent keeping idle servers warm.",
+        "correct": true,
+        "reason": "The answer preserves the roughly 12× startup improvement, 22× memory reduction, throughput within 8%, and potential to cut most of the $18k/month warm-pool cost, despite omitting p95 and using MB inst"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Python plugins that use C-based libraries are not compatible yet. These belong to 4 of the 68 customers, all enterprise accounts. A tiny legacy server pool will stay running for those four until Q3 while account managers guide their migration.",
+        "correct": true,
+        "reason": "Both answers identify plugins that rely on native C code as incompatible with the new sandbox and say the four affected enterprise customers will remain on a small legacy pool until Q3."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (customer webhook plugins), explains in plain words why slow container startup costs $18k/month, gives the fix with before/after numbers, and states the four-customer caveat without unexplained jargon or codenames.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the customer webhook plugin problem, explains the warm-server cost, provides before-and-after sandbox metrics, and describes the four-customer compatibility caveat and legacy-pool fallback.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "92 MB to ~4.2 MB",
+        "why": "The transcript reports 92 MiB and about 4.2 MiB. In decimal megabytes, those figures are about 96.5 MB and 4.4 MB, respectively."
+      },
+      {
+        "exact_quote": "4 of our 68 customers",
+        "why": "The transcript says 68 active tenant plugin repositories were checked and four enterprise tenants were affected. It does not establish that the company has exactly 68 customers."
+      }
+    ]
+  }
+}

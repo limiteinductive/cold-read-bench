@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C11__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Raising the request concurrency limit from 24 to 64 evicted cached conversation history while agents waited on tools, so returning long finance threads had to reprocess their prompts. It was not caused by the tokenizer image.",
+        "correct": true,
+        "reason": "Both answers identify the increase from 24 to 64 concurrent requests as causing cached conversation history to be evicted during tool waits, forcing long histories to be reprocessed when the agent res"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restore the concurrency limit to 24, keep the tokenizer image, and test at 16 requests/sec before promising latency or sizing replicas.",
+        "correct": false,
+        "reason": "It preserves the limit of 24 and the image choice but omits monitoring both queueing time and time to first response, instead recommending a test at 16 requests per second."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "First-token p95 rose from about 0.5s to 1.9s while queueing barely moved. In replay, the limit of 24 brought first-token p95 back to about 0.5s with queue p95 under 80ms.",
+        "correct": false,
+        "reason": "It captures the roughly fourfold slowdown and the replay recovery, but omits the key caveat that the 92% cache-hit figure measured tokens in an idealized replay rather than real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. Replay topped out at 11 requests/sec, below the forecast 16/sec afternoon burst, so 16/sec must be tested before promising latency or sizing replicas.",
+        "correct": true,
+        "reason": "Both answers say not to count on the fix yet because the replay reached only 11 requests/sec and the forecast 16 requests/sec must be tested before committing to latency or sizing replicas."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The two-second pause was not caused by the tokenizer image.",
+      "failing_quote_verified": true,
+      "reason": "The note opens on an unframed \"two-second pause\" and an unexplained \"tokenizer image\" with no product context, and never says why a higher concurrency limit evicts cached history or what \"weighted the hit rate by tokens\" means.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The two-second pause was not caused by the tokenizer image.",
+      "failing_quote_verified": true,
+      "reason": "The note opens with an unintroduced pause and tokenizer image without identifying the affected product or explaining what the image is, leaving Rami without basic context for the update.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

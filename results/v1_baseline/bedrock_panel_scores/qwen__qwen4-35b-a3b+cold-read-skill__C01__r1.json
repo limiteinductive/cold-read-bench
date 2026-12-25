@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C01__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The event system keeps a compact list of recently seen invoice IDs to filter out producer resends. A release on Tuesday morning caused that list to be rebuilt much more often, sized for far fewer IDs than it actually held. Being that full, almost any new ID collided with one already recorded, so genuinely new invoices looked like duplicates and were silently discarded.",
+        "correct": false,
+        "reason": "It identifies the undersized duplicate filter, but 'almost any new ID' overstates the roughly 41% false-positive rate, and it omits that the broker acknowledged messages before discarding them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Up to 41% of events were dropped on the affected invoice streams, against a normal rate of about 0.2%. Roughly 61,000 events need re-sending.",
+        "correct": true,
+        "reason": "It preserves the key comparison of about 41% loss versus 0.2% normally, or roughly 200 times the normal rate."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Billing's environment is under change freeze until Jan 6, so it runs on a temporary setting that won't survive a restart. Re-sending will also include a few genuine retries, so consumers must ignore repeated invoice IDs.",
+        "correct": true,
+        "reason": "It captures both core risks: the change freeze leaves billing reliant on an override lost at restart, and replay can deliver duplicates that invoice consumers must deduplicate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "so it runs on a temporary setting that won't survive a restart",
+      "failing_quote_verified": true,
+      "reason": "The note never says what fix brought drops from 41% back to ~0.2%, so the \"temporary setting\" refers to a change the reader was never told about, and Alex cannot tell what was changed or what a restart would undo.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains how undersized duplicate-check lists caused collisions and dropped new invoice events, then provides clear before/after metrics, the resend volume, and both operational caveats in context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "that is now back to the normal ~0.2%.",
+      "failing_quote_verified": true,
+      "reason": "The note explains why events were dropped but never states what was changed to restore the normal drop rate or what billing's temporary setting does.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 148,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "almost any new ID collides with something already recorded",
+        "why": "The rebuilt filter falsely flagged about 41% of new IDs on partition 17—roughly four in ten, not nearly all."
+      }
+    ]
+  }
+}

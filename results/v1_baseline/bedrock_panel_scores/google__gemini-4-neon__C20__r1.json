@@ -1,0 +1,88 @@
+{
+  "key": "google__gemini-4-neon__C20__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new font loaded late and the promo banner popped in without reserved space, so the Pay button jumped down just as shoppers tapped it, putting Apply Coupon under their thumb instead.",
+        "correct": true,
+        "reason": "Both answers identify the late-loading font and unreserved banner as causing Pay to shift down and Apply Coupon to take its place, leading to mis-taps."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "PR #9082 ships in tomorrow's release. It keeps the font and banner but matches backup font sizing, holds space for the banner, and locks card logo sizes.",
+        "correct": false,
+        "reason": "It matches the release timing and layout fixes but omits the explicit decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, Pay taps landed 50 out of 50 times, up from 31 out of 50.",
+        "correct": false,
+        "reason": "It captures the improvement in Pay-tap accuracy but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "About 6% of mobile shoppers on slow connections may still see a small jump on taller holiday banners; MKT-311 is with marketing to cap banner height.",
+        "correct": false,
+        "reason": "It captures the remaining banner jump and marketing follow-up but omits the 72px cap and shifts the 6% figure from mobile checkout sessions to shoppers."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout mis-tap issue up front, explains in plain words why the Pay button moved, glosses both internal IDs in the same sentence, and gives clear before/after numbers and a caveat Priya can follow in one read.",
+      "insider_traps_in_note": [
+        "#9082",
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout Pay-button mis-tap problem, explains its causes and fixes in plain language, provides understandable before/after results, and states the remaining slow-connection caveat and follow-up.",
+      "insider_traps_in_note": [
+        "#9082",
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 97,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "~6% of mobile shoppers on slow connections",
+        "why": "The transcript says slow-3G accounted for about 6% of mobile checkout sessions. It does not report a percentage of shoppers."
+      }
+    ]
+  }
+}

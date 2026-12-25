@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C23__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Jordan — I’d hold off on including the +4.2% pricing win in Friday’s board update. We have a potential issue with how bot traffic was counted across the two pages. If automated signups inflated the new page’s numbers, we can’t confidently say the improvement came from real customers.\n\nThe plan is to fix how we filter bots and run a fresh 14-day test, with an early warning if traffic looks uneven again. We’re targeting Jan 9 for a readout.\n\nOne caveat: two weeks should be enough to spot a bigger improvement, but a smaller, genuine lift could still be too subtle to confirm.\n\nThe new page can stay live for now. We’re just holding off on calling it a win.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

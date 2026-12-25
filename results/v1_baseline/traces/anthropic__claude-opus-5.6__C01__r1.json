@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C01__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Alex, since Tuesday 08:00, about 8% of new-invoice events have silently failed to reach billing systems. A release of our messaging system made it mistake new messages for duplicates and discard them without errors.\n\nA settings change stopped this Thursday: on the worst-hit stream, messages flagged as duplicates fell from about 41% to 0.2%, which is normal. The permanent fix is live on our main US and EU clusters.\n\nAbout 61,000 messages were withheld, and they're recoverable, but not yet resent. The earliest expire around 08:00 Friday, so we need to resend before then. Your invoice systems must ignore repeated invoice IDs, as roughly 300 are true duplicates.\n\nThe billing cluster is frozen until January 6, so it has only the temporary setting, which a restart would undo.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

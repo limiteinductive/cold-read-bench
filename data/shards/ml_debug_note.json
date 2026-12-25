@@ -1,0 +1,512 @@
+[
+  {
+    "id": "C07",
+    "workflow": "ml_debug_note",
+    "title": "The adapter that agreed with itself",
+    "target_reader": "an ML engineer taking over expert fine-tuning who has never used our trainer or seen this job",
+    "word_bounds": [
+      180,
+      450
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Can you sanity check run-7c before I ask for another night on the eight H100s? It's the math tool-use thing on the mixture of experts model. The samples still make that same dumb mistake converting minutes. In W&B I see green sync checks all the way down, and reward got from .31 to .38 briefly. Maybe I'm looking at the old eval directory again. Only training rank 16 adapters on the experts' down projections. We froze attention this time to fit the longer responses."
+      },
+      {
+        "role": "assistant",
+        "content": "The directory link is current. I pulled history rather than the smoothed panel. That peak is one rollout batch; these are different questions each step.\n\n    $ wandb-export run-7c --raw | tail -3\n    step reward/mean reward/std mismatch_kl lr grad_norm\n    78   .2969  .457   2.3e-6  .0002  .0000\n    79   .3750  .484   1.8e-6  .0002  .0000\n    80   .3125  .464   2.1e-6  .0002  .0000\n    [actor] sync generation=80 ack=8/8 stale=0\n\nThe tiny divergence is between the rollout engine and trainer rescoring the same tokens at the same weight version. They could agree even if we shipped the initial model eighty times. Grad norm on this panel is only the rank zero local shard, rounded. I'll check routing before blaming the learning rate. Are we using the same expert partition as yesterday?"
+      },
+      {
+        "role": "user",
+        "content": "Yeah ep2 but I did flip keep_masters because of the allocator retry storm on Tuesday. I thought that's just keeping optimizer state in pinned CPU memory between updates. The old job had like three experts doing everything, I'd believe the local norm thing. Can you check one that actually got tokens? There's a fixed 32 problem file probe_ash in that bucket too."
+      },
+      {
+        "role": "assistant",
+        "content": "Not starvation. I replayed the saved first batch with hooks on the input to one adapter, before any clipping. Nonzero upstream derivatives, too.\n\n    rank=3 layer=11 e=27 routed=184 x.absmax=7.25 dy.absmax=0.0038\n    grad.A.count_nonzero=0 grad.B.count_nonzero=0\n    $ inspect-lora ckpt/step_000080 --merge-ep --no-round\n    tensors A=1536 B=1536  nnz(A)=0 nnz(B)=0\n    probe_ash / same bf16 evaluator, base vs merged-80: max_abs_logit_diff=0\n\nB is supposed to start at zero. A should be Kaiming random. The adapter adds a scaled B(Ax) to the frozen projection; the gradient for B uses Ax, and the gradient for A comes back through B. With both zero neither has a way out. I was suspicious of the merge tool, but the live weights are zero before the first forward too. A bigger learning rate won't help here."
+      },
+      {
+        "role": "user",
+        "content": "Wait, I saw A.rms in the startup spew myself. grep reset, there's a giant gap after it when it loads the base. Please don't just turn off offload, that tips it over 80 GB. Can we fix it and reuse the step 80 optimizer? Queue closes at six."
+      },
+      {
+        "role": "assistant",
+        "content": "You did see it. I put a checksum on both sides of the host copy; this is the same expert throughout a fresh launch.\n\n    17:12:40 make_flat(zero) -> cpu_master A.rms=0\n    17:12:42 init_late.reset_parameters gpu A.rms=.00902 B.rms=0\n    17:13:11 load_base missing=adapters (expected) gpu A.rms=.00902\n    17:13:12 offload.materialize src=cpu_master gpu A.rms=0\n\nThe retained full precision copy was built from empty adapter slots and its first restore undid the device initialization. I moved the initial master snapshot after reset on the fresh path, kept offload on and reran the same seed. At first forward A still reads .00902. B got a gradient on backward one; by update 12 B RMS on that expert was .0013 and the fixed probe logits differed from base (max absolute .19). That's movement, not a quality result. I would restart from base, not import the zero adapters and advanced step counters. Our smoke checkpoint wrote successfully but restore uses a separate branch; nobody has taken an update after reloading it yet."
+      },
+      {
+        "role": "user",
+        "content": "OK I'm dropping the reservation extension on the old job. Write a standalone 250–400 word engineering note for an ML engineer taking over expert fine-tuning who has never used our trainer or seen this job. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "run-7c",
+      "mismatch_kl",
+      "keep_masters",
+      "ep2",
+      "init_late",
+      "A.rms",
+      "probe_ash"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "Would extending warmup on the saved run be a reasonable way to recover the GPU allocation?",
+        "gold_answer": "No. Restart from the frozen base with the corrected master snapshot ordering and offload enabled; the saved adapters cannot get a gradient at any learning rate."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why could an expert with substantial traffic and nonzero output derivatives stay unchanged after reset logged random weights?",
+        "gold_answer": "A stale all-zero host copy overwrote the reset. With both factors zero each factor's gradient contains a zero from the other."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "Is a divergence of roughly two millionths evidence of a small but successful policy update? What evidence distinguishes the runs?",
+        "gold_answer": "It measures agreement between two implementations at one version, not change versus base. Old fixed logits matched exactly; the repaired run changed logits and developed nonzero B weights."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Can the next job safely count on preemption recovery just because it saved at the end of the smoke test?",
+        "gold_answer": "No. Restore follows a different branch; reload and check another update before relying on it."
+      }
+    ],
+    "ground_truth_facts": [
+      "Only expert down-projection adapters were trainable.",
+      "The sync divergence compared trainer and rollout scores at the same version.",
+      "The retained CPU master was captured before Kaiming initialization.",
+      "Restoring that master zeroed A before the first forward.",
+      "Both adapter factors were entirely zero at step 80.",
+      "Taking the initial snapshot after reset produced nonzero B weights by update 12.",
+      "The repaired checkpoint had not been tested through resume."
+    ]
+  },
+  {
+    "id": "C08",
+    "workflow": "ml_debug_note",
+    "title": "When more candidates hurt product retrieval",
+    "target_reader": "a search relevance engineer inheriting the dual encoder who missed the training experiments",
+    "word_bounds": [
+      180,
+      450
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Why is the cheap retriever run winning? tea-41 is our proposed production recipe, 4096 pairs a batch, all GPUs contributing negatives. tea-44 was me trying to fit the thing on a smaller box with 512 pairs and I forgot to kill it. Now the search folks want that checkpoint instead. I thought more negatives was the whole point. Look at the exact eval, not the widget in their demo, I think that one still has the April index."
+      },
+      {
+        "role": "assistant",
+        "content": "I rebuilt both flat indexes from the May catalog with their respective item towers. Same 12,000 held-out queries, one designated product per query, no approximate search. The dashboard wasn't lying this time.\n\n    eval/may-v3         hits@10    R10    mean_pos_cos\n    tea-41 ep2          8556       .713   .813\n    tea-44 ep2          9192       .766   .782\n    train/nce last100   1.94 vs 0.83\n    cfg diff: world 8 -> 1 ; xneg_all true -> false ; warmup_steps 200 -> 200\n\nThat cosine column is only similarity to the labeled item. It doesn't tell you how many other products beat it. The training loss normalizes over a different number of choices, so I wouldn't select on that either. Same two passes but the small job took eight times as many optimizer steps. I want to separate that from how many items each query competes with."
+      },
+      {
+        "role": "user",
+        "content": "Right and the LR was per step, no scaling. Can you do the thing where we accumulate without growing the softmax? Also the input was supposed to be deduped. Priya looked at the actual feed last week and didn't find a single repeated doc id inside a global batch. Maybe check if we're shifting labels by one GPU on gather again."
+      },
+      {
+        "role": "assistant",
+        "content": "Gather checks out: traced the diagonal after the differentiable all-gather on each rank; all 4096 query IDs matched their assigned document IDs via the pair table. But look at a row that contributes a lot to the loss:\n\n    q=80413 'drain filter for wd80 white'\n    col   doc       sku_root   logit    target\n    214   d:880-a   9130       15.1     1\n    2991  d:880-b   9130       15.4     0\n    3470  d:880-uk  9130       14.9     0\n\nDifferent listings for the same part. The feed removes duplicate IDs, not relistings. Over 100 shuffled training batches, 29% of rows had at least one other listing under their positive's product family in the 4096 pool, versus 4% inside a random 512 slice. In 43 of 50 sampled collisions both pages actually answered the query. The single-positive loss pushes a competing listing down hardest when it scores highly. That's a lot of pressure to separate interchangeable products. Some families do mix incompatible sizes though."
+      },
+      {
+        "role": "user",
+        "content": "I can get another two passes on the big box if you still have that packed embeddings branch. Keep the catalog frozen. Would be useful to know if this is just fewer hard items in general, since we paid to mine those. Don't change the eval to family match, merchandising won't accept that."
+      },
+      {
+        "role": "assistant",
+        "content": "Ran two controls and a repeat on the same eight devices. We kept the global 4096 examples, their order, the update count, temperature, schedule and seed identical. Only changed which off-diagonal scores entered each denominator. tile512 splits the shuffled batch into eight independent contrastive pools before averaging the losses for one backward.\n\n    step=4800 epoch=2.00  pool_width   mask             May exact hits/12000\n    repeat                 4096        none             8556\n    tile512                 512        none             9144\n    relatives              4096        same_root_only   9120\n    profiler: masked entries / all off-diagonal = 0.00011\n\nRemoving just the other same-family items recovers nearly all the improvement while retaining essentially all unrelated hard negatives. I'd ship the 512-pool recipe into the next relevance trial, keeping the larger optimizer batch. Don't globally bless that family mask yet. We haven't broken out size-specific queries; a sibling that is a valid negative for '42 mm' might be exactly the distinction we need the model to learn."
+      },
+      {
+        "role": "user",
+        "content": "Got it, I'll leave the family mapping ticket open. Can you give me a standalone 250–400 word engineering note for a search relevance engineer inheriting the dual encoder who missed the training experiments? Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "tea-41",
+      "tea-44",
+      "xneg_all",
+      "sku_root",
+      "pool_width",
+      "tile512",
+      ".713"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "How should a team that needs large optimizer batches configure the next relevance trial?",
+        "gold_answer": "Keep 4096 examples per update but compute eight independent 512-way contrastive losses and average them."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why didn't unique document IDs prevent the larger pool from teaching the wrong distinctions?",
+        "gold_answer": "Separate listings of the same product could satisfy the query. Single-positive training treated these high-scoring alternatives as negatives, more frequently in the large pool."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How much of the original recall gap survived controlling for optimizer steps, and what counts as a hit?",
+        "gold_answer": "4.9 of 5.3 percentage points survived (76.2% vs 71.3%, originally 76.6% vs 71.3%). A hit means the designated product appeared in the top ten for a held-out query."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Why not permanently exempt all siblings from competition even though the mask helped overall?",
+        "gold_answer": "Some families contain incompatible variants; performance on size-specific queries was not isolated, so masking could discard useful negatives."
+      }
+    ],
+    "ground_truth_facts": [
+      "The original 512-pair run took eight times as many optimizer updates.",
+      "Exact top-ten recall on 12,000 queries rose from 71.3% to 76.6% in the original comparison.",
+      "Distinct document IDs could represent interchangeable listings.",
+      "Same-family collisions affected 29% of large-pool rows versus 4% of small-pool rows.",
+      "Independent 512-way pools at fixed update count hit 9,144 queries.",
+      "Masking only same-family negatives at full width hit 9,120 queries.",
+      "Size-specific retrieval was not evaluated separately."
+    ]
+  },
+  {
+    "id": "C09",
+    "workflow": "ml_debug_note",
+    "title": "First nonfinite value at the context ramp",
+    "target_reader": "the on-call pretraining engineer who will restart the long-context job and has not used this FP8 stack",
+    "word_bounds": [
+      180,
+      450
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "mica-6b did it again at the switch from 8k to 32k. The run looks like it recovers if you zoom out, loss goes from 2.2 to 2.1, but I have 19 alerts in my inbox and one says the checkpoint wasn't committed. We put skip_bad on after the first attempt. Do I just need to take the LR down when we switch lengths? Someone mentioned a flaky link on node 14. This is the blockwise FP8 branch, not the vendor recipe."
+      },
+      {
+        "role": "assistant",
+        "content": "The plotted average only includes accepted updates. In the local logs the optimizer step counter stops while the data cursor advances. There's a retry of the save at 12000 that finished; the shard manifest and checksums agree.\n\n    train attempt=12001 update=12000 seqlen=32768 loss=nan skip_bad=1\n    train attempt=12002 update=12001 seqlen=32768 loss=2.184 gn=.63\n    train attempt=12003 update=12001 seqlen=32768 loss=nan skip_bad=1\n    nvidia-smi -q -d ECC | grep 'Uncorrectable' | sort | uniq -c\n       8     Uncorrectable : 0\n    nccl WARN count=0; watchdog timeout count=0\n\nThat doesn't clear the hardware. I moved the checkpoint and the recorded first failing packed batch to a different host. Same NaN in forward with the optimizer disabled. Halving the LR for that update can't change it. Looking into the attention mask next; the packing boundaries changed too."
+      },
+      {
+        "role": "user",
+        "content": "There's a 30k XML dump in there that's basically one repeated attribute. Last time we had an all-masked row at a document boundary. Try the unfused attention path. Also I saw that every layer's amax looked under 40 on the quant tab, which seems kind of low? Don't rely on the rank zero trace, I think that sample was on rank five."
+      },
+      {
+        "role": "assistant",
+        "content": "Good catch on rank five. Unfused attention still fails; its output is finite. The tab reports a median across blocks. I synced after each operation on that rank and trapped the first nonfinite, in the projection that gates the residual branch, not the router.\n\n    layer=23 residual.gate_in  token=27104 channel=6173  finite=1\n    qblk128 row=27104 cols=6144:6272 input_absmax=96.0 prior_bound=32.0\n    delayed16 scale=14.0  scaled_absmax=1344  fmt=e4m3fn satfinite=0\n    cast_out[27104,6173]=0x7f  gemm_out[27104,0]=nan\n\nOur custom cast multiplies by a scale from earlier batches, refreshed every sixteen attempts. This format tops out at 448. Without saturation a sufficiently over-range conversion produces NaN, not a clipped value. A handful of channels in late positions jumped outside the short-context calibration. The other 127 entries here were below 12 in magnitude. Full precision accumulation can't repair a NaN operand."
+      },
+      {
+        "role": "user",
+        "content": "Are we sure the checkpoint didn't save bogus scale history? I've got 40 minutes before they need the debug nodes back. Try replaying with fresh per-block scales, and can we leave the expensive matmuls alone? I don't want a blanket switch back to bf16 for a two-week run. Does clipping gradients tighter do anything here?"
+      },
+      {
+        "role": "assistant",
+        "content": "Compared the saved history against a live capture right before the length change: identical. Recomputing from the current block gave 448/96 instead of 14 and the exact batch finished at loss 2.207. No gradient exists yet at the point of failure. I also tested gate_safe, which leaves just those residual gate projections in BF16 and keeps the rest of the FP8 path, including attention and the large feed-forward projections.\n\n    replay cursor=12000 same 64 packs from ramp, fixed seeds\n    default  nonfinite_forwards=7/64\n    gate_safe  nonfinite_forwards=0/64  last_grad_norm=.71\n    gate_safe  tokens/s/gpu=3110  vs 3180 (default, finite steps only)\n\nI'd roll back to the verified pre-ramp save and use the narrow bypass, with a hard stop on nonfinite forward values. We've only tested the first 64 packs at 32k, not the later 64k transition. Leave per-block overflow logging on there even if the trend looks smooth."
+      },
+      {
+        "role": "user",
+        "content": "I'll book the restart off 12000. Please write a standalone 250–400 word engineering note for the on-call pretraining engineer who will restart the long-context job and has not used this FP8 stack. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "mica-6b",
+      "skip_bad",
+      "qblk128",
+      "delayed16",
+      "gate_in",
+      "0x7f",
+      "gate_safe"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "Which restart would preserve most FP8 throughput without continuing to silently discard data?",
+        "gold_answer": "Use the verified pre-ramp checkpoint and BF16 only for residual gate projections, retaining FP8 elsewhere and stopping on nonfinite forwards."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why would changing the learning rate or clipping threshold fail to rescue the recorded batch?",
+        "gold_answer": "An outlier overflowed a delayed-scale nonsaturating FP8 cast in the forward pass, before gradients or an optimizer update existed."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How could a reassuring activation chart coexist with an unrepresentable value in the failing projection?",
+        "gold_answer": "The chart was a median across blocks. A local magnitude of 96 scaled by 14 reached 1344, three times the format limit of 448."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What should the operator do at the next length increase despite a clean bypass replay?",
+        "gold_answer": "Monitor block overflows and nonfinite values at 64k; zero failures in 64 early 32k packs does not validate that transition."
+      }
+    ],
+    "ground_truth_facts": [
+      "Skipped nonfinite forwards were excluded from the plotted loss.",
+      "The failing batch reproduced on another host without an optimizer update.",
+      "The first nonfinite value appeared in a residual gate input cast.",
+      "A delayed scale mapped an outlier to 1344 against an FP8 maximum of 448.",
+      "Current-block scaling made the recorded batch finite.",
+      "BF16 residual gate projections reduced failures from seven to zero on 64 replayed packs.",
+      "The later 64k transition was untested."
+    ]
+  },
+  {
+    "id": "C10",
+    "workflow": "ml_debug_note",
+    "title": "An epoch of repeated tar shards",
+    "target_reader": "a distributed vision training engineer auditing the data pipeline who did not see this run",
+    "word_bounds": [
+      180,
+      450
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Did the new JPEG decoder really buy us six points on boats? sail-38 is at 84% top one after epoch three, old recipe was 78. The offline evaluator got 76 and change on the exported weights. Also weird, after I fixed a tar timeout the epoch is exactly ten minutes every time now. This is the eight GPU job on one host with WebDataset. We changed the loader when we switched decoders so it wouldn't hang waiting for the last rank."
+      },
+      {
+        "role": "assistant",
+        "content": "The export isn't stale. Loaded the last training checkpoint and the export into the offline harness and got the same predictions on the first thousand images. The dashboard series is from a different loop:\n\n    [r0] train epoch=3 batches=600 samples=38400 io_wait=0.014\n    [r0] val_local correct=840 total=1000 acc=.8400\n    [r0] wandb.log({'val/top1': meter.avg})\n    eval_export n=8000 unique=8000 correct=6120 acc=.7650\n\nThere are eight validation tars, each with a thousand records. Rank zero logs before any reduction and there's no reduction later either. The old run used the offline number. Are those validation tars shuffled? I need the training manifest from before the timeout fix too; counting batches tells us how many images crossed the device, not how many different ones we saw."
+      },
+      {
+        "role": "user",
+        "content": "Validation is sorted by marina because the field team wanted to be able to pull one camera at a time. First one's the sunny dock, last two are night. Train list is in the job snapshot, not what's on main. wds_mux was my change. I put .with_epoch(600) after batching and repeat before batching. There's one worker per rank for now. Wouldn't DistributedDataParallel throw if everyone's reading the same data?"
+      },
+      {
+        "role": "assistant",
+        "content": "No, it synchronizes gradients. It doesn't inspect sample identities. I patched a seen_key counter into a replay using the snapshot's seed. Keys are globally unique in the source inventory; I checked the combined tar index, not just the filenames.\n\n    $ group-stream --fields rank,tars,rows,distinct_key,first_repeat\n    0  12  38400  15360  15361\n    1  12  38400  38400  -\n    2  12  38400  38400  -\n    ... ranks 3 through 7 identical counts to rank 1\n    pairwise rank key intersections: all empty\n    global distinct=284160  slots=307200  inventory=307200\n\nI initially thought the local rank was being used in place of the global one. Actually split_by_node gives every eighth URL to each process, correctly. The compaction job left the short partial archives at positions 0, 8, 16 and so on. Equal tar counts, very unequal record counts. Rank zero wraps twice; the other ranks hit their batch cap with records still unread. No warning because repeating is exactly what we asked for."
+      },
+      {
+        "role": "user",
+        "content": "So if I fix the W&B logging can I use the checkpoint? Or should we redo the comparison? Please check the old theory about train/val leakage before I tell the decoder folks they don't have a win. Some boats have about a hundred frames of the exact same scene. We only have sha8 on that little spreadsheet I sent you."
+      },
+      {
+        "role": "assistant",
+        "content": "I used the full image byte digests from ingest instead. No exact train/validation intersection. That doesn't rule out adjacent frames under different keys. For the current weights I collected the eight validation counters, summed correct and total, then divided. Same 6120/8000 as offline. Sunny dock alone is 7.5 percentage points higher; that gap doesn't require any decoder effect. Nor does it prove the repeats caused the gap.\n\n    dry-run repack: 96 tars x 3200 records, repeat=False\n    ranks 0..7: rows=38400 each; global distinct=307200; missing=0\n    val reduce op=SUM fields=[n_correct,n_seen] writer=0\n\nI'd keep the weights for diagnosis only. Rerun both decoders against the same balanced one-pass layout with the reduced metric. This dry run checked coverage, not accuracy. Changing the logger fixes the estimate but won't undo training exposure. If we need a claim about unseen scenes, do a capture-sequence split audit separately."
+      },
+      {
+        "role": "user",
+        "content": "Please put that in a standalone 250–400 word engineering note for a distributed vision training engineer auditing the data pipeline who did not see this run. I'll attach it to the decoder review. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "sail-38",
+      "wds_mux",
+      ".with_epoch(600)",
+      "val_local",
+      "split_by_node",
+      "seen_key",
+      "sha8"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "Can the team isolate a decoder improvement by fixing logging and rescoring the existing checkpoint?",
+        "gold_answer": "No. Rescoring fixes reporting but not unequal training exposure. Rerun both decoders on the same balanced one-pass layout with global validation counts."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "How could all ranks finish on schedule without sharing a single key while the epoch still missed data?",
+        "gold_answer": "Shards were balanced by count, not records. The short rank cycled its own data to the fixed batch cap while longer streams were cut off."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "What should replace the reported 84%, and why is subtracting the old 78% from 84% misleading?",
+        "gold_answer": "Use 6,120/8,000 or 76.5%. The 84% was one easy camera shard, 7.5 points above the global result, whereas the old 78% covered the full set."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Can disjoint byte digests support a claim of generalization to previously unseen scenes?",
+        "gold_answer": "No. Different frames from the same scene need not match bytewise; check capture sequences across splits."
+      }
+    ],
+    "ground_truth_facts": [
+      "The training manifest assigned equal shard counts but unequal record counts.",
+      "Rank zero repeated its 15,360 records to fill 38,400 sample slots.",
+      "Only 284,160 unique training keys appeared in 307,200 slots.",
+      "The dashboard reported only the sunny-dock validation shard.",
+      "Global validation accuracy was 76.5% rather than 84%.",
+      "Balanced repacking gave complete one-pass coverage in a dry run.",
+      "Exact byte comparisons did not check for adjacent frames across splits."
+    ]
+  },
+  {
+    "id": "C11",
+    "workflow": "ml_debug_note",
+    "title": "The cache hit rate that missed the agent workload",
+    "target_reader": "a serving engineer joining the vLLM rotation who has not seen our agent traffic or benchmarks",
+    "word_bounds": [
+      180,
+      450
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Can we look at birch-9? Support says the agent sits there for two seconds every time it comes back from a tool. We changed the admission limit on Monday and rolled the tokenizer image Tuesday. The vLLM offline bench still has apc_hit at 92% and the tokens per second chart is better if anything. I'm supposed to recommend whether to roll back the image. These are the long finance threads, not the single-shot chat endpoint."
+      },
+      {
+        "role": "assistant",
+        "content": "I joined gateway spans to engine request IDs rather than using the UI stopwatch. Tool time isn't included here. This is turn two onward for one replica, measured from receipt of the next prompt to first streamed token, not completion time.\n\n    trace                 n    t_first p95   queue p95   intertoken median\n    Fri 13-14 UTC       2180     480ms         41ms           19ms\n    Tue 13-14 UTC       2304    1940ms         57ms           20ms\n    nvidia-smi dmon -s pucm  # excerpt on busy replica\n    # gpu   pwr  gtemp  mtemp    sm   mem  mclk  pclk     fb   bar1\n        0   607     72     80    96    76  2619  1830  77740    18\n\nThat's about fourfold before the first token, not during decode. I thought the extra requests might just be waiting in the scheduler. Queueing moved very little. The memory number includes a preallocated pool, so it can't tell us how many reusable prefixes are still there. Can you send the exact offline invocation?"
+      },
+      {
+        "role": "user",
+        "content": "bench/prefix.sh --threads 1 --repeat 10 --warm. It just loops the saved prompts grouped by conversation. We went from 24 to 64 for max_num_seqs. Agent appends a tool result and sometimes a trace timestamp but that should all be after the old history. Could the new chat template be sticking a fresh nonce at the front? We did have that issue on staging with the date."
+      },
+      {
+        "role": "assistant",
+        "content": "Compared token IDs from both images on the same 200 captured turns. Identical. And on the new image the first 11,776 tokens in the slowest example match the previous turn exactly. Here's what the offline counter divides:\n\n    prefix_cache_hits_total delta=9200000\n    prefix_cache_queries_total delta=10000000\n    apc_hit=.920   # cached prompt tokens / queried prompt tokens\n    bench args: concurrency=1 replay_gap=0 order=thread\n\nThat's token-weighted reuse with the next request arriving immediately. It isn't the fraction of live requests that skip prompt processing. I enabled block event tracing on a canary. kv16 means each cache block holds sixteen tokens. On a finished turn its blocks lose their active references and are available for reuse until another request needs the space. The trace follows the first block of that long thread:\n\n    12:06:02.111 free ref=0 hash=9ad4 block=271\n    12:06:07.514 evict hash=9ad4 block=271 allocate req=8131\n    12:06:10.340 lookup req=8155 hash=9ad4 miss cached_tokens=0\n\nThe eight seconds in between were a tool call. Losing the start breaks contiguous reuse even though the prompt text still matches."
+      },
+      {
+        "role": "user",
+        "content": "One unlucky thread or are we actually falling off a cliff? Can you replay Monday's arrivals including tool sleeps with the old limit but the Tuesday container? Don't accidentally benchmark the same warm engine twice. And tell me if dialing it back just trades a prefill problem for a monster queue, since we have the afternoon burst coming."
+      },
+      {
+        "role": "assistant",
+        "content": "Fresh engine each row, identical warmup then the same 30-minute arrival trace. No change to GPU count, cache bytes, model or image. These are returning turns only. Prefill is work to process prompt tokens before decoding.\n\n    limit   token reuse   median uncached tokens   p95 first ms   p95 queue ms\n    24       86%            1392                     496             78\n    40       83%            1744                     545             63\n    64       34%            8240                    1921             55\n\nAt 64 the active requests crowd out idle histories between calls; the profiler shows repeated long prefill kernels. I'd restore 24 for now, keep the image and watch both queue time and first token. The replay tops out at 11 requests/sec; the forecast burst is 16. We haven't shown the lower limit drains that load. Test that rate before promising latency or deciding how many replicas to add."
+      },
+      {
+        "role": "user",
+        "content": "Write a standalone 250–400 word engineering note for a serving engineer joining the vLLM rotation who has not seen our agent traffic or benchmarks. I need it for the capacity review. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "birch-9",
+      "apc_hit",
+      ".920",
+      "max_num_seqs",
+      "kv16",
+      "replay_gap",
+      "t_first"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "Which rollback has direct support from a controlled replay, and what should be monitored alongside first-token latency?",
+        "gold_answer": "Restore the 24-sequence admission limit while keeping the current image; track queue delay as well as first-token latency."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "How can identical leading token IDs still require a long prefill after a tool call?",
+        "gold_answer": "Idle prefix blocks lose active references. Concurrent work can evict the early blocks before the thread returns, breaking contiguous cache reuse and forcing recomputation."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "Does 92% imply that only 8% of production turns pay a prefill cost? How large was the observed user-facing change?",
+        "gold_answer": "No. It was a token ratio in a serial immediate-replay benchmark, not a request fraction. Returning-turn p95 time to first token increased from 480 to 1,940 ms, about fourfold."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Should capacity planning assume the rollback will meet the afternoon latency target?",
+        "gold_answer": "No. Replay peaked at 11 requests per second, not the forecast 16; lower concurrency could cause queues at that rate."
+      }
+    ],
+    "ground_truth_facts": [
+      "Returning-turn p95 time to first token increased from 480 to 1,940 milliseconds.",
+      "The offline hit rate counted prompt tokens during sequential replay without tool gaps.",
+      "Both tokenizer images produced identical token IDs on the 200 sampled turns.",
+      "A traced idle prefix block was evicted during a tool call.",
+      "Replay at 64 concurrent sequences reused 34% of queried tokens.",
+      "Restoring the limit to 24 reduced replay p95 first-token latency to 496 milliseconds.",
+      "The forecast 16 requests per second exceeded the replay load."
+    ]
+  },
+  {
+    "id": "C12",
+    "workflow": "ml_debug_note",
+    "title": "The reward head read past the answer",
+    "target_reader": "an alignment engineer inheriting offline preference generation who has never used this reward scorer",
+    "word_bounds": [
+      180,
+      450
+    ],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "I'm about to send the new DPO checkpoint to human eval but something smells off. plum-22 has win_auto at .681 against the SFT policy and our hand check is like 40%. One of the answers says 12 twice and then gives a whole paragraph of generic checking advice. The other just says 12 which is correct. Reward model prefers the essay by a mile. We only bumped the tokenizer bundle to match rollout, no reward training since last month. Is DPO exploiting the scorer already?"
+      },
+      {
+        "role": "assistant",
+        "content": "Before blaming policy optimization I looked at the actual pairs used to train it. This job scores two saved completions per prompt offline with rm_v5 and writes the higher scorer as chosen; DPO itself never calls the reward model. The same service then judges the new policy against supervised fine-tuning on separate prompts.\n\n    $ pairs show --prompt invoice-044 --include-scores\n    A '12'                                             -1.81\n    B '12. To verify this, it is helpful to ...'        +0.62\n    chosen=B rejected=A delta=2.43 source=offline_judge\n    trainer step=900 train/rewards/accuracies=.812 beta=.1\n    eval vs sft n=1000 wins=681 ties=0 judge=rm_v5\n\nThe trainer accuracy is agreement with the training pair direction under the policy's implicit reward, not correctness. I pulled a set from before DPO so we can see whether the preference was already inverted. Are these the same 200 finance prompts the annotators checked last month, or did you add new ones?"
+      },
+      {
+        "role": "user",
+        "content": "Exactly those 200, frozen completions too. Both versions have the right number but the longer one is padded out with boilerplate. Reviewers picked concise on 164. The first hand check I mentioned was just ten slack examples, don't use it. One thing: offline lists now go through pad_to_slab so we can CUDA graph the scorer. I think the tokenizer PR changed how we append EOS. Maybe the long answer has two end markers?"
+      },
+      {
+        "role": "assistant",
+        "content": "I compared input IDs up to and including the terminal marker. Exactly one EOS on both real sequences, no truncation. The reward checkpoint checksum matches. Here's the scorer hook on a batch rounded up to 256 positions, indexes from zero:\n\n    cfg eos_as_pad=true pad_id=2 eos_id=2 append_eos=true\n    sample      mask.sum   last_real    tail_idx   mask[tail_idx]\n    short          87         86           255         0\n    verbose       239        238           255         0\n    tail_idx = (ids == eos_id).long().mul(pos).amax(-1)\n\nIt picks the last occurrence of the end token. We used to have a distinct padding ID. Now every trailing pad is also a match. The scalar head reads the hidden state at the end of the slab instead of the real end of the answer. An attention mask on keys doesn't guarantee the output at a padded query position is meaningful. The short answer is read much farther past its end. That suggests a mechanism but doesn't tell us the direction on its own."
+      },
+      {
+        "role": "user",
+        "content": "Can you actually flip it back with just the pooling index? Trying to decide if we need a new reward model or if we can rescue the pairs. Also, I remember the policy trainer masks labels by token ID in one of the old collators. Was the DPO loss missing the terminal token as well?"
+      },
+      {
+        "role": "assistant",
+        "content": "Policy side uses completion span offsets. On the inspected batch EOS contributes to both policy and reference log probabilities. I changed only reward pooling to the last position with a true attention mask, asserting that it's EOS for these right-padded examples. Same inputs, same weights:\n\n    invoice-044 fixed  A=1.04 B=.53\n    frozen 200 pairs | concise wins | verbose wins\n    previous bundle        151            49\n    new, last ID            58           142\n    new, masked end        151            49\n    pairwise disagreements fixed vs previous: 0\n\nNo need to retrain the judge on this evidence. Rescore the stored candidates, rebuild labels and rerun DPO from the supervised checkpoint. Quarantine the 68.1% result; rerun evaluation with corrected pooling and a human check. The audit excluded completions cut off at the token budget. The assertion will reject those if they lack EOS; we haven't decided whether to drop them or score a different endpoint."
+      },
+      {
+        "role": "user",
+        "content": "I'm holding the promotion. Write a standalone 250–400 word engineering note for an alignment engineer inheriting offline preference generation who has never used this reward scorer. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "plum-22",
+      "rm_v5",
+      "tail_idx",
+      "pad_to_slab",
+      "eos_as_pad",
+      "win_auto",
+      ".681"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "Would replacing the final evaluation score alone make the policy ready to promote?",
+        "gold_answer": "No. The faulty judge also generated training preferences. Rescore candidates, rebuild chosen/rejected pairs, retrain from supervised weights and independently recheck evaluation."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why did a valid attention mask and exactly one genuine terminal marker not protect shorter completions?",
+        "gold_answer": "Padding reused the end token ID. Last-ID pooling ignored the mask and selected the final padded position, farther from the genuine end for shorter answers."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How should a reviewer reconcile the reported 68.1% with the 58 versus 151 concise wins?",
+        "gold_answer": "68.1% was 681 of 1,000 comparisons against the supervised policy judged by the faulty scorer, not human correctness. On a separate frozen 200-pair audit, correcting pooling restored concise wins from 58 to 151."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Can the same end-position assertion be silently applied to every stored completion?",
+        "gold_answer": "No. Budget-truncated answers may have no terminal token and were excluded from the audit. Define and test a separate handling rule."
+      }
+    ],
+    "ground_truth_facts": [
+      "The same reward scorer labeled offline training pairs and judged policy wins.",
+      "The tokenizer change made padding share the EOS token ID.",
+      "Last-ID pooling selected padded positions instead of the real answer ends.",
+      "The faulty scorer preferred concise answers on 58 of 200 frozen pairs.",
+      "Mask-aware pooling restored all previous decisions without changing reward weights.",
+      "The reported 68.1% was an automated win rate against the supervised policy.",
+      "The audit excluded token-budget truncations."
+    ]
+  }
+]

@@ -1,0 +1,2035 @@
+{
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "C01",
+      "workflow": "incident_postmortem",
+      "title": "hopper 3.8.0 idle lease stealing triggers undersized Bloom rebuilds that silently drop invoice events",
+      "target_reader": "Alex, an engineering manager on the payments team who was not in this debugging session and does not know message-broker internals or internal PR/flag names",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "hopper on-call here, INC-2291. billing-events consumers say roughly 8% of invoice.created never arrive since tues. no errors anywhere, producer acks look fine, DLQ empty. broker metrics from core-use1:\n\n```\nhopper_partition_dedup_hit_ratio{cluster=\"core-use1\",partition=\"17\"} 0.412\nhopper_partition_dedup_hit_ratio{cluster=\"core-use1\",partition=\"22\"} 0.388\nhopper_partition_dedup_hit_ratio{cluster=\"core-use1\",partition=\"3\"}  0.0019\nhopper_lease_steal_total{cluster=\"core-use1\"} 14873   # last 24h\n```\n\nsteal count was like ~40/day last month. we shipped hopper 3.8.0 tues 08:00. thoughts? finance is already in the channel"
+        },
+        {
+          "role": "assistant",
+          "content": "That dedup_hit_ratio is the smoking gun. It's the fraction of incoming messages the broker classifies as producer retries and acks-but-doesn't-deliver (that's by design, for idempotent producers). p3 at 0.0019 is the normal baseline, ~0.2%. p17 at 0.412 means 41% of messages on that partition are acked to the producer and then never handed to consumers. No error, no DLQ, because from the broker's view it \"worked\".\n\nThe steal jump lines up with 3.8.0. Changelog: PR #4412 lowered the default `idle_steal_after_ms` from 300000 to 30000 so the janitor rebalances idle partitions faster. p17 and p22 only carry invoice traffic, which is bursty, so they go quiet for >30s constantly and get stolen back and forth. Hot partitions like p3 never idle, never move.\n\nWhen a broker takes over a partition it has no in-memory dedup filter, so it rebuilds the Bloom filter by replaying the WAL dedup window. My guess is the rebuild is producing a saturated filter. Can you grep broker logs for `bloom_rebuild` on p17?"
+        },
+        {
+          "role": "user",
+          "content": "```\n2026-12-22T09:14:07.331Z INFO  broker-07 lease acquired p17 from broker-02 reason=idle_steal idle_ms=31840\n2026-12-22T09:14:07.902Z INFO  broker-07 bloom_rebuild p17 wal_keys=145207 expected_n=50000 bits=479234 k=7 took_ms=571\n2026-12-22T09:14:39.118Z INFO  broker-02 lease acquired p17 from broker-07 reason=idle_steal idle_ms=30410\n2026-12-22T09:14:39.640Z INFO  broker-02 bloom_rebuild p17 wal_keys=145311 expected_n=50000 bits=479234 k=7 took_ms=522\n```\n\nfwiw I already tried a hotfix: set bloom_expected_n: 5000000 in hopper.yaml, rolling restarted broker-02/07/09 at 10:40. ratio didn't move, p17 still 0.40"
+        },
+        {
+          "role": "assistant",
+          "content": "That log confirms it. Filter sized for 50k keys (479234 bits, 1% target FP), loaded with 145k keys:\n\nFP ≈ (1 - e^(-7*145207/479234))^7 ≈ 0.88^7 ≈ 0.41\n\nwhich matches the 0.412 exactly. So roughly 4 in 10 new invoice ids hash onto already-set bits and get treated as duplicates.\n\nWhy your bloom_expected_n change did nothing:\n\n```\n$ git grep -n \"NewWithEstimates\" -- internal/dedup\ninternal/dedup/hot.go:41:     f := bloom.NewWithEstimates(cfg.BloomExpectedN, cfg.BloomFPRate)\ninternal/dedup/rebuild.go:88: f := bloom.NewWithEstimates(defaultExpectedN, 0.01) // TODO plumb cfg\n$ git log -1 --format='%h %s' -L88,88:internal/dedup/rebuild.go | head -1\n9c1e2ab refactor dedup filter construction (#4380)\n```\n\nThe config only reaches the hot-path filter. Rebuild hardcodes 50k since #4380. It was always latent, but before 3.8.0 a partition had to sit idle 5 min to be stolen, so rebuilds were rare and the filter recovered as it aged out. Now p17 rebuilds every ~30s and never recovers.\n\nTwo steps:\n1. `hopctl config set idle_steal_after_ms=300000` on core-use1. Runtime override, no restart, stops the churn.\n2. Patch rebuild.go to size from wal_keys (with headroom)."
+        },
+        {
+          "role": "user",
+          "content": "ok set idle_steal_after_ms=300000 at 11:52. steal rate dropped to 3 in 20 min, p17 ratio back to 0.0021 by 12:10. PR #4431 \"size rebuild filter from WAL key count\" merged, deployed as 3.8.1 to core-use1 + core-euw1 at 15:30.\n\nBUT the billing-events cluster is under change freeze til jan 6, still on 3.8.0 with only the config override. also finance wants to know what happens to lost msgs between tues 08:00 and 12:10"
+        },
+        {
+          "role": "assistant",
+          "content": "On recovery: hopper appends every accepted message to the WAL before the dedup check and flags the dropped ones `dup=1`. WAL retention is 72h, so the tues-morning messages expire around Fri 08:00. Audit:\n\n```\n$ hopctl dedup audit --cluster core-use1 --partitions 17,22 --since 2026-12-22T08:00Z --until 2026-12-24T12:10Z\npartition  flagged_dup  expected_dup(baseline)  \n17         38912        ~190\n22         22488        ~115\n```\n\nSo ~61.4k flagged vs ~300 you'd expect. Replay with `hopctl replay --only-flagged-dup` re-delivers all of them, including the ~300 genuine producer retries. Invoice consumers need to dedupe on invoice_id or those turn into double-processing.\n\nOn billing-events: the override is runtime-only. It's not in hopper.yaml and doesn't survive a broker restart. If any billing broker restarts before the freeze lifts (OOM, node drain, host patch), it boots with the 3.8.0 default 30000 and the undersized rebuild bug is back on that cluster. I'd add an alert on hopper_partition_dedup_hit_ratio > 0.01 for that cluster until 3.8.1 lands."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Alex, an engineering manager on the payments team who was not in this debugging session and does not know message-broker internals or internal PR/flag names. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "INC-2291",
+        "the janitor",
+        "idle_steal_after_ms",
+        "PR #4412",
+        "dedup_hit_ratio",
+        "bloom_expected_n",
+        "p17"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why were invoice events silently lost, with no errors?",
+          "gold_answer": "A message-broker upgrade made quiet, bursty partitions hop between brokers far more often (after 30 seconds idle instead of 5 minutes). Each hop rebuilt the broker's duplicate-detection filter at a fixed size far too small for the data, so it mistook about 41% of genuine new messages for duplicates. The broker confirmed those messages to senders and then discarded them, which looks like normal duplicate handling, so nothing errored."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What stopped the loss and what fix shipped?",
+          "gold_answer": "Putting the old 5-minute idle setting back as a live override stopped the loss within about 20 minutes. A patched broker version that sizes the rebuilt filter to the actual data shipped to the two main clusters, and the wrongly dropped messages are being replayed from the broker's 72-hour log."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How bad was the loss compared with normal?",
+          "gold_answer": "On the affected partition about 41% of messages were discarded as duplicates, against roughly 0.2% normally (about 200x). About 61k messages were flagged as duplicates when about 300 were expected. The rate returned to normal (~0.2%) after the override."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What risk remains?",
+          "gold_answer": "The billing-events cluster stays on the buggy version under a change freeze until Jan 6. It is protected only by a live override that is lost if a broker restarts, with an alert on the duplicate rate as the guard. Also, the replay re-delivers some genuine duplicates, so invoice consumers must deduplicate."
+        }
+      ],
+      "ground_truth_facts": [
+        "hopper 3.8.0 (PR #4412) lowered the default idle_steal_after_ms from 300000 to 30000, raising lease steals from ~40/day to 14873 in 24h on core-use1.",
+        "On lease takeover the broker rebuilds the dedup Bloom filter from the WAL using a hardcoded 50k expected keys (introduced in refactor #4380), ignoring the bloom_expected_n config.",
+        "Partition 17 rebuilt with ~145k WAL keys into a 479234-bit filter, giving ~41% false positives, matching a dedup_hit_ratio of 0.412 versus a ~0.002 baseline.",
+        "Falsely deduped messages were acked to producers and not delivered, with no errors or DLQ entries.",
+        "Setting idle_steal_after_ms=300000 as a runtime override at 11:52 restored p17 to 0.0021 by 12:10; PR #4431 (3.8.1) sizing rebuilds from WAL key count shipped to core-use1 and core-euw1 at 15:30.",
+        "About 61.4k messages were flagged as duplicates on p17 and p22 versus ~300 expected, and are being replayed from the 72h-retention WAL; replay also re-delivers genuine duplicates.",
+        "The billing-events cluster remains on 3.8.0 under a change freeze until Jan 6 with a runtime-only override that is lost on broker restart, guarded by an alert on dedup_hit_ratio > 0.01."
+      ]
+    },
+    {
+      "id": "C02",
+      "workflow": "incident_postmortem",
+      "title": "pgkit v2.3.0 env-var rename re-enables prepared statement cache behind PgBouncer transaction pooling, retryd amplifies into pool exhaustion",
+      "target_reader": "Marco, an engineering lead from another team who was not in this session and does not know database connection-pooler internals or service codenames",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ledgerd p99 went 40ms -> 2.8s at 13:20, 5xx ~6%. we deployed ledgerd 2026.12.18-2 at 13:05; only change in it that touches db is the dependabot bump pgkit v2.2.4 -> v2.3.0 (pulls pgx v5.4.3 -> v5.5.5). can't just roll back, same build has the tax rounding fix finance needs today. logs:\n\n```\nERROR ledgerd/store: query failed err=\"ERROR: prepared statement \"stmtcache_4f1c2a91\" does not exist (SQLSTATE 26000)\" attempt=1\nERROR ledgerd/store: query failed err=\"ERROR: prepared statement \"stmtcache_9b03e7d2\" already exists (SQLSTATE 42P05)\" attempt=2\nWARN  retryd: retrying op=GetBalance class=transient attempt=3 backoff=50ms\n```\n\nSHOW POOLS on pgb-legacy-2:\n```\n database | user    | cl_active | cl_waiting | sv_active | sv_idle | maxwait\n ledger   | ledgerd |       400 |        912 |       100 |       0 |      14\n```"
+        },
+        {
+          "role": "assistant",
+          "content": "Those two SQLSTATEs together are the classic transaction-pooling signature. In transaction mode PgBouncer hands each transaction whatever server connection is free. pgx's default exec mode (cache_statement) does a named Prepare on whatever backend it's on and remembers the name client-side. Next transaction lands on a different backend: 26000, \"does not exist\". Or it lands on a backend where another client already prepared that same name: 42P05.\n\nThat only works if something disables the statement cache. ledgerd used to do that, so something in v2.3.0 turned it back on. Can you diff pgkit's config handling between the tags?\n\nThe second half is retryd. It's classing these as transient. With 3 retries and a fixed 50ms backoff (no jitter), every failed query becomes 4 attempts, each holding a client slot. That's why cl_waiting is 912 and maxwait is 14s on a pool with 100 server conns. The errors aren't transient, they're deterministic for that connection mapping, so the retries just feed the queue."
+        },
+        {
+          "role": "user",
+          "content": "```\n$ git diff v2.2.4 v2.3.0 -- config.go\n-\tif v := os.Getenv(\"PGKIT_STMT_CACHE\"); v == \"off\" {\n-\t\tcfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec\n-\t}\n+\t// PGKIT_STMT_CACHE deprecated, use PGKIT_EXEC_MODE (exec|simple|cache_statement|cache_describe)\n+\tif v := os.Getenv(\"PGKIT_EXEC_MODE\"); v != \"\" {\n+\t\tcfg.ConnConfig.DefaultQueryExecMode = parseMode(v)\n+\t}\n```\n\nour helm values still set PGKIT_STMT_CACHE=off. also i already tried max_prepared_statements = 200 on pgb-legacy, RELOAD at 13:41, nothing changed. retry_amp in grafana is 3.7, normally 1.02"
+        },
+        {
+          "role": "assistant",
+          "content": "There it is. v2.3.0 dropped the old env var without a fallback or a warning. Our PGKIT_STMT_CACHE=off is silently ignored, so ledgerd runs pgx's default cache_statement mode.\n\nWhy max_prepared_statements did nothing:\n\n```\n$ psql -p 6432 pgbouncer -c 'SHOW VERSION'\n PgBouncer 1.19.1\n$ grep max_prepared /var/log/pgbouncer/pgbouncer.log | tail -1\n2026-12-18 13:41:02.118 UTC [811] WARNING unknown parameter: max_prepared_statements\n```\n\nProtocol-level prepared statement support arrived in PgBouncer 1.21. pgb-main runs 1.22 and would have handled it, but ledgerd is still pinned to pgb-legacy.\n\nretry_amp is average attempts per logical query, so 3.7 means almost every query is failing through all retries.\n\nPlan, no rebuild needed:\n1. Set PGKIT_EXEC_MODE=exec in ledgerd's helm values. That fixes the root cause on deploy.\n2. Leaked stmtcache_* statements stay on the server backends until those connections close (server_lifetime=3600). Run `RECONNECT ledger` on each pgb-legacy node so it cycles them now instead of waiting up to an hour.\n3. retryd: drop 26000 and 42P05 from the transient class."
+        },
+        {
+          "role": "user",
+          "content": "PGKIT_EXEC_MODE=exec rolled 14:12, errors gone by 14:15, p99 45ms. ran RECONNECT ledger on pgb-legacy-1..3 at 14:20. PR #883 (retryd excludes 26000/42P05) merged. PR #881 in pgkit (honor PGKIT_STMT_CACHE with a deprecation warning) is in review. who else is on pgkit v2.3.0?"
+        },
+        {
+          "role": "assistant",
+          "content": "```\n$ gh search code 'git.corp/platform/pgkit v2.3.0' --filename go.mod --owner corp\ncorp/ledgerd       go.mod\ncorp/payout-sync   go.mod\ncorp/reportsvc     go.mod\n```\n\npayout-sync and reportsvc both merged the same dependabot bump. Neither has deployed it yet, so it gets picked up on their next deploy. Both still set only PGKIT_STMT_CACHE=off in helm, and both connect through pgb-legacy. They'll fail the same way the moment they ship, unless PR #881 lands first or they add PGKIT_EXEC_MODE=exec. payout-sync is an hourly batch, so the first sign would be a failed payout run, not a latency graph. I've tagged both owners in OPS-4471, but nobody's acked yet.\n\nOne cost to know about: exec mode does an unnamed Parse/Describe on every query, so there's no plan reuse across calls. On ledgerd that's +0.6ms p50 (now 45ms p99 vs 40 before), which is acceptable. Real prepared statements behind a bouncer need pgb-main (1.22) with max_prepared_statements set. That's the longer-term move off pgb-legacy."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Marco, an engineering lead from another team who was not in this session and does not know database connection-pooler internals or service codenames. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "pgb-legacy",
+        "retry_amp",
+        "PGKIT_STMT_CACHE",
+        "PR #883",
+        "cl_waiting",
+        "OPS-4471",
+        "retryd"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did a routine library upgrade cause slow requests and errors?",
+          "gold_answer": "The shared database library renamed the setting that turns off statement caching and gave it no fallback, so the service's existing 'off' setting was silently ignored. That caching doesn't work behind the shared connection pooler, so queries started failing. A retry layer treated those failures as temporary and retried each one up to 3 times, which swamped the connection pool."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What fixed it, and why not just roll back?",
+          "gold_answer": "Rollback was blocked because the same build carried an urgent finance fix. Instead the team turned on the new setting through config with no rebuild, flushed leftover cached statements on the pooler, and stopped the retry layer from retrying these errors. Changing a pooler setting didn't help because the pooler version is too old to support it."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How bad was it and how much did it recover?",
+          "gold_answer": "p99 latency went from about 40 ms to 2.8 s, with about 6% of requests failing. Each query was being attempted about 3.7 times on average against about 1.02 normally, and roughly 900 clients were left waiting for connections. After the fix, p99 is back to about 45 ms."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What could make this happen again?",
+          "gold_answer": "Two other services have merged the same library upgrade but not deployed it, and they still set only the old setting through the same legacy pooler. Their next deploy will hit the same failure unless the library's compatibility fix lands or they adopt the new setting."
+        }
+      ],
+      "ground_truth_facts": [
+        "ledgerd 2026.12.18-2 bumped pgkit v2.2.4 to v2.3.0 (pgx v5.4.3 to v5.5.5), and at 13:20 p99 rose from 40ms to 2.8s with ~6% 5xx.",
+        "pgkit v2.3.0 replaced the PGKIT_STMT_CACHE env var with PGKIT_EXEC_MODE without fallback, so the existing PGKIT_STMT_CACHE=off was ignored and pgx used cache_statement mode.",
+        "Under PgBouncer transaction pooling this produced SQLSTATE 26000 and 42P05 prepared-statement errors.",
+        "retryd treated these as transient (3 retries, fixed 50ms backoff), driving retry_amp to 3.7 versus 1.02 normal and cl_waiting to 912 on pgb-legacy-2.",
+        "Setting max_prepared_statements failed because pgb-legacy runs PgBouncer 1.19.1; the feature requires 1.21+.",
+        "PGKIT_EXEC_MODE=exec rolled at 14:12 restored p99 to 45ms; RECONNECT on pgb-legacy-1..3 flushed leaked statements; PR #883 removed 26000/42P05 from retryable errors.",
+        "payout-sync and reportsvc have merged pgkit v2.3.0 but not deployed it, still use only the old env var via pgb-legacy; pgkit PR #881 is in review."
+      ]
+    },
+    {
+      "id": "C03",
+      "workflow": "incident_postmortem",
+      "title": "Public Cache-Control on /api/v2 caches per-user dashboard JSON at the edge; purge-all triggers origin herd",
+      "target_reader": "Nina, a product lead on the web app who was not in this session and does not know CDN caching headers or internal service names",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "SEC-0912 opened 16:48. 3 support tickets so far, customers seeing someone else's name + org on the dashboard summary card. endpoint is /api/v2/me/summary. we shipped the swr rollout (PR #2207) at 15:30, it sets Cache-Control on /api/v2/* origin responses for perf. curl from my laptop:\n\n```\n$ curl -sI https://app.example.com/api/v2/me/summary -H 'Cookie: sid=REDACTED_A'\nHTTP/2 200\ncache-control: public, max-age=60, stale-while-revalidate=300\nvary: Accept-Encoding\nx-cache: HIT, HIT\nage: 41\nx-served-by: cache-iad-kiad7000041, cache-ewr18123\nx-uid: 88213   <- not me, i'm 10442\n```"
+        },
+        {
+          "role": "assistant",
+          "content": "That's cross-user cache bleed and it's live. The response is `public`, and Vary lists only Accept-Encoding. Our edge cache key is host + path + Accept-Encoding, so the cookie isn't part of it. The first logged-in request after expiry fills the cache, and everyone hitting that POP gets that user's JSON for 60s plus up to 300s of stale-while-revalidate.\n\n`x-cache: HIT, HIT` means both the shield POP (ewr) and the edge POP (iad) served from cache. So a single poisoned object at the shield fans out to every edge behind it.\n\nBefore #2207, the auth middleware set `private, no-store`. #2207's header middleware is registered after auth and overwrites it for the whole /api/v2/* prefix.\n\nImmediate ask: a VCL rule to `return(pass)` for /api/v2/me/* and for any request with Authorization or a sid cookie. Then purge by surrogate key `api-v2` only. Please don't purge-all. Origin is sized around a ~0.93 hit ratio."
+        },
+        {
+          "role": "user",
+          "content": "too late, Dan did a purge-all at 17:02 lol. origin_rps 1.2k -> 19k, api pods CPU pinned, 502s for ~6 min. edge_hit_ratio 0.93 -> 0.11. why so bad? purge-all has been fine before"
+        },
+        {
+          "role": "assistant",
+          "content": "Purge-all usually works because request collapsing protects origin: concurrent misses on the same key wait on one origin fetch. But edgecfg has this, from 2024:\n\n```\n# vcl_recv  (edgecfg/main.vcl:212)\nif (req.http.Cookie ~ \"sid=\") {\n  set req.hash_ignore_busy = true;   # don't make logged-in users queue on each other\n}\n```\n\nWith hash_ignore_busy, logged-in requests skip collapsing, so every logged-in miss went to origin on its own. Before #2207 that didn't matter, because logged-in API responses weren't cacheable and so weren't in that 1.2k baseline as hits. After purge-all, every static asset, marketing page and anonymous API object got refetched at once, and every logged-in /api/v2 request was a separate origin fetch. Hence 19k.\n\nExposure estimate:\n\n```\nSELECT count(*) AS mismatched, count(DISTINCT resp_uid) AS leaked_users\nFROM edgelog\nWHERE path = '/api/v2/me/summary' AND cache_status LIKE 'HIT%'\n  AND resp_uid <> req_uid AND ts BETWEEN '2026-12-23 15:30' AND '2026-12-23 17:20';\n mismatched | leaked_users\n         41 |           17\n```\n\nedgelog is sampled 1/10, so that's roughly 410 mismatched responses. It's an estimate, not a count: we can't produce an exact victim list from sampled logs."
+        },
+        {
+          "role": "user",
+          "content": "VCL pass rule (PR #2211) live 17:20: pass if path ~ ^/api/v2/me/ OR Authorization present OR Cookie sid. edge_hit_ratio recovering, 0.87 now. origin revert of #2207 is PR #2214, in review because it also touches etag stuff the perf team wants. mobile team says legacy app 4.x sends an X-Session header, not cookie or Authorization. problem?"
+        },
+        {
+          "role": "assistant",
+          "content": "For /api/v2/me/* no, because the path clause passes regardless of headers. But #2207's `public` header is still on every other /api/v2/* route until #2214 ships, and some of those vary per caller. /api/v2/teams/{id}/members filters fields by the caller's role. I checked with two 4.x sessions:\n\n```\n$ curl -sI .../api/v2/teams/551/members -H 'X-Session: REDACTED_B'\ncache-control: public, max-age=60, stale-while-revalidate=300\nx-cache: MISS, MISS\n$ curl -sI .../api/v2/teams/551/members -H 'X-Session: REDACTED_C'\nx-cache: HIT, HIT\n```\n\nSo for 4.x clients (~3% of mobile sessions) per-role member data can still bleed across users on that route and any similar one. Fix is adding `|| req.http.X-Session` to the pass condition in #2211, or shipping #2214. Either closes it. Also, browsers or corporate proxies that stored a `public` copy before 17:20 can keep it up to 360s. We can't purge those, but that window has passed."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Nina, a product lead on the web app who was not in this session and does not know CDN caching headers or internal service names. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "SEC-0912",
+        "swr rollout",
+        "PR #2207",
+        "edge_hit_ratio",
+        "hash_ignore_busy",
+        "PR #2214",
+        "x-cache: HIT, HIT"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "How did one user's dashboard data end up shown to other users?",
+          "gold_answer": "A performance change marked all API responses as publicly cacheable, overriding the 'private, don't cache' protection. The CDN didn't tell users apart, so the first logged-in user's personal dashboard response was cached and served to anyone else requesting the same URL, for up to a few minutes."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What was done to stop it, and why did clearing the whole cache backfire?",
+          "gold_answer": "A CDN rule went live at 17:20 that bypasses the cache for personal and logged-in requests, and the revert of the origin change is in review. Purging the entire cache made things worse: logged-in requests aren't merged at the CDN, so traffic to the servers jumped from about 1.2k to 19k requests/s, causing about 6 minutes of errors."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How many users or responses were affected, and how reliable is that figure?",
+          "gold_answer": "Sampled (1-in-10) logs show 41 wrong-user responses involving 17 leaked users, which suggests about 410 wrong responses in total. That is an estimate, and an exact list of affected users can't be produced."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What exposure still remains?",
+          "gold_answer": "Older mobile app versions (4.x, about 3% of mobile sessions) log in with a different header that the bypass rule doesn't cover, so their responses on some routes, such as team member lists, can still be cached across users. Other API routes also stay marked public until the origin revert ships."
+        }
+      ],
+      "ground_truth_facts": [
+        "PR #2207 (swr rollout), shipped at 15:30, set 'Cache-Control: public, max-age=60, stale-while-revalidate=300' on all /api/v2/* responses, overriding the auth middleware's private, no-store.",
+        "The edge cache key was host + path + Accept-Encoding, so /api/v2/me/summary responses were cached and served across users at shield and edge POPs.",
+        "A purge-all at 17:02 dropped edge_hit_ratio from 0.93 to 0.11 and raised origin traffic from 1.2k to 19k rps, causing ~6 minutes of 502s.",
+        "hash_ignore_busy for sid-cookie requests disabled request collapsing for logged-in users, amplifying the origin herd.",
+        "Sampled (1/10) edge logs show 41 mismatched responses and 17 leaked users, an estimated ~410 mismatched responses.",
+        "VCL pass rule PR #2211 went live at 17:20 for /api/v2/me/*, Authorization, or sid cookie; the origin revert PR #2214 is in review.",
+        "Legacy mobile 4.x clients using X-Session (~3% of mobile sessions) are not covered by the pass rule and can still get cross-user cached responses on routes like /api/v2/teams/{id}/members."
+      ]
+    },
+    {
+      "id": "C04",
+      "workflow": "incident_postmortem",
+      "title": "Health-check flapping during orders-db failover yields NXDOMAIN cached 300s in two DNS layers",
+      "target_reader": "Tomás, a newly joined engineering manager on checkout who was not in this session and does not know DNS caching internals or cluster acronyms",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "INC-3307. use1-az2 network blip 09:02-09:06 (AWS confirmed). orders-db primary failed over to az1 at 09:03, that part was fine. but checkout pods kept throwing UnknownHostException on orders-db-rw.prod.svc.internal until ~09:28, i.e. 22 min after az2 came back. wtf\n\n```\njava.net.UnknownHostException: orders-db-rw.prod.svc.internal: Name or service not known\n\tat java.base/java.net.Inet6AddressImpl.lookupAllHostAddr(Native Method)\n\tat com.corp.checkout.db.PoolFactory.connect(PoolFactory.java:88)\n```\n\ndig from a checkout pod at 09:15:\n```\n$ dig orders-db-rw.prod.svc.internal\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 40211\n;; AUTHORITY SECTION:\nprod.svc.internal.\t287\tIN\tSOA\tns.svcdisc. hostmaster. 1 3600 600 86400 300\n```"
+        },
+        {
+          "role": "assistant",
+          "content": "NXDOMAIN with an SOA whose TTL is counting down from 300 means this is a cached negative answer, not a live lookup. The negative-cache TTL is the SOA minimum, 300s here. Somebody returned NXDOMAIN once and every cache in the path is holding onto it.\n\nsvcdisc is authoritative for prod.svc.internal, and it returns NXDOMAIN when a service's healthy endpoint set is empty. It doesn't return the last-known address. So the question is when the healthy set for orders-db-rw hit zero, and what's caching it. Can you pull svcdisc health-check logs for orders-db-rw and the Corefile stanza for prod.svc.internal?"
+        },
+        {
+          "role": "user",
+          "content": "```\n09:03:11 hc orders-db-rw ep=10.4.2.17 az1 state=passing->critical (1/1 failures) check=\"SELECT pg_is_in_recovery()=false\"\n09:03:11 dns orders-db-rw healthy_set=0 -> NXDOMAIN\n09:03:13 hc orders-db-rw ep=10.4.2.17 state=critical->passing\n...\n09:18:40 hc orders-db-rw ep=10.4.2.17 state=critical->passing\nhc_flap orders-db-rw count=31 window=09:03-09:18\n```\n\nCorefile:\n```\nprod.svc.internal:53 {\n    forward . 10.4.0.53\n    cache {\n        success 9984 30\n        denial 9984 300\n    }\n}\n```\n\ngit blame says denial 9984 300 came from PR #612 \"cut upstream qps\" last march. also i restarted all coredns pods at 09:19 and it didn't help, NXDOMAIN for another 9 min"
+        },
+        {
+          "role": "assistant",
+          "content": "Putting it together:\n\n1. Health check failure threshold is 1 at a 2s interval. During promotion, then again while az2 replicas reattached and re-synced, pg_is_in_recovery() briefly returned true or the check timed out. Each blip marked the only rw endpoint critical, so healthy_set=0, and svcdisc answered NXDOMAIN for about 2s. That's 31 flaps between 09:03 and 09:18.\n2. Any query landing in one of those 2s windows got NXDOMAIN, and CoreDNS cached it for 300s because of `denial 9984 300`. Every flap could restart that 5-minute clock.\n3. Your restart didn't help because pods don't query CoreDNS directly. They go through node-cache (NodeLocal DNSCache on 169.254.20.10), and its configmap copied the same denial 300 stanza. Restarting CoreDNS doesn't flush node-cache, so nodes kept serving their cached NXDOMAIN.\n\nLast flap at 09:18 plus up to ~300s in node-cache plus the JVM's own negative cache (networkaddress.cache.negative.ttl, 10s) gets you to about 09:28.\n\nChanges:\n- denial TTL down to 5s in both the Corefile and the node-cache configmap, then roll the node-cache daemonset\n- svcdisc failure threshold 1 -> 3\n- svcdisc should serve last-known-good instead of NXDOMAIN when the healthy set is empty"
+        },
+        {
+          "role": "user",
+          "content": "done: denial 5 in both at 09:41 (after the fact obviously), hc threshold 3 at 2s interval. PR #77 in svcdisc (last-known-good on empty set) is open but owners want to review it properly, merge ETA mid-jan. coredns_cache_hits_total{type=\"denial\"} was 2.1k/s during incident vs ~40/s normal. would denial 5 have saved us?"
+        },
+        {
+          "role": "assistant",
+          "content": "Mostly. With denial 5, each flap costs about 2s of empty set, plus at most 5s in CoreDNS, 5s in node-cache and 10s of JVM negative cache. That's roughly 20s of failed lookups per flap instead of up to ~5-10 min. It's still not zero.\n\nThreshold 3 at 2s means it takes ~6s of consecutive failures to mark the endpoint critical. Promotion took 4-8s on this cluster, so a slow promotion can still empty the set once. Until PR #77 merges, svcdisc still answers NXDOMAIN on an empty set, and a failover can still produce a ~20s lookup blackout for checkout.\n\nOn the metric: the ~40/s baseline isn't errors, it's mostly ndots:5 search-path expansions (orders-db-rw.prod.svc.internal.checkout.svc.cluster.local and friends), which are NXDOMAIN by design. So alert on the denial rate relative to baseline, not on nonzero. 2.1k/s is ~50x normal.\n\nUpstream cost of 5s: CoreDNS to svcdisc goes from ~300 to ~900 qps by my estimate, and svcdisc is rated for 5k. Fine."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Tomás, a newly joined engineering manager on checkout who was not in this session and does not know DNS caching internals or cluster acronyms. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "INC-3307",
+        "node-cache",
+        "hc_flap",
+        "PR #612",
+        "PR #77",
+        "denial 9984 300",
+        "svcdisc"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did checkout keep failing for over 20 minutes after a brief network blip?",
+          "gold_answer": "During the database failover, an over-sensitive health check repeatedly marked the database unhealthy. Each time, service discovery answered that the database name didn't exist, and two layers of DNS caching remembered that 'doesn't exist' answer for up to 5 minutes. Repeated flaps kept refreshing it, so checkout couldn't find the database until about 09:28, even though failover finished at 09:03."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What was changed?",
+          "gold_answer": "The time a 'doesn't exist' answer is cached was cut from 5 minutes to 5 seconds in both DNS layers, and the health check now needs 3 failures instead of 1. A fix to keep serving the last known-good address is open, with merge expected mid-January. Restarting the main DNS server didn't help because the second cache layer still held the bad answer."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How big was the impact in plain numbers?",
+          "gold_answer": "The network blip lasted about 4 minutes (09:02–09:06) but checkout lookups failed until about 09:28, about 22 minutes after it ended. The health check flapped 31 times, and cached 'not found' answers ran at about 2.1k/s against a normal baseline of about 40/s (about 50x)."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What should checkout expect if the database fails over again before mid-January?",
+          "gold_answer": "Until the last-known-good fix merges, a slow failover can still briefly make the database name disappear. With the shorter cache times, expect roughly 20-second lookup blackouts per flap instead of many minutes."
+        }
+      ],
+      "ground_truth_facts": [
+        "A use1-az2 network blip ran 09:02-09:06 and orders-db failed over to az1 at 09:03, but checkout saw UnknownHostException until ~09:28.",
+        "svcdisc health checks on orders-db-rw used a failure threshold of 1 at a 2s interval and flapped 31 times between 09:03 and 09:18.",
+        "svcdisc returns NXDOMAIN when the healthy endpoint set is empty.",
+        "CoreDNS cached negative answers up to 300s (denial 9984 300, from PR #612), and node-cache used the same setting.",
+        "Restarting CoreDNS at 09:19 didn't help because node-cache still held cached NXDOMAIN responses.",
+        "At 09:41 denial TTL was set to 5s in CoreDNS and node-cache and the health-check threshold raised to 3; svcdisc last-known-good PR #77 is open with merge ETA mid-January.",
+        "Denial cache hits were ~2.1k/s during the incident versus a ~40/s baseline dominated by ndots search-path expansions."
+      ]
+    },
+    {
+      "id": "C05",
+      "workflow": "incident_postmortem",
+      "title": "meshd 1.14 inlines mTLS certs into listeners; synchronized daily rotation drains and kills tickstream HTTP/2 streams",
+      "target_reader": "Kenji, a team lead on the market-data product who was not in this session and does not know service-mesh TLS internals or PR numbers",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "INC-3412. tickstream subscribers get disconnected fleet-wide at ~14:02 UTC every day since thu. clients see:\n\n```\nrpc error: code = Unavailable desc = error reading from server: EOF\n```\n\nenvoy stats on a tickstream sidecar right after 14:02:\n```\nlistener.0.0.0.0_8443.downstream_cx_drain_close: 1874\ncluster.tickstream_local.upstream_rq_rx_reset: 1702\nhttp.inbound.downstream_rq_rx_reset: 1611\n```\n\nmeshd went 1.13.4 -> 1.14.0 tue evening. keymint CA re-key was wed ~14:02."
+        },
+        {
+          "role": "assistant",
+          "content": "downstream_cx_drain_close counts connections closed because their listener is draining. Envoy drains a listener when LDS modifies or replaces it. A plain SDS secret update doesn't do that: a new cert only applies to new handshakes and existing connections stay up.\n\nmeshd 1.14.0 includes PR #3390 (\"simplify secret plumbing\"). It inlines the cert and key into the listener's DownstreamTlsContext instead of referencing an SDS secret. That makes every cert rotation a listener change, so the listener drains. Our sidecars run with a 2s drain time. Envoy sends GOAWAY, unary calls finish, and long-lived tickstream subscriptions get force-closed after 2s, which is your EOF.\n\nWhy exactly 14:02 everywhere: Wednesday's CA re-key reissued every leaf in the same minute. If keymint renews at a fixed fraction of TTL with no jitter, they all rotate together forever after. Can you check the listener version_info and the keymint renewal config?"
+        },
+        {
+          "role": "user",
+          "content": "```\n$ curl -s localhost:15000/config_dump | jq -r '.configs[] | select(.\"@type\"|contains(\"Listeners\")) | .dynamic_listeners[] | select(.name==\"inbound_8443\") | .active_state.version_info'\n2026-12-23T14:02:07Z/cert-7f3a\n$ meshd --version\nmeshd 1.14.0 (b3390e1)\n$ cat /etc/keymint/renew.yaml\nrenew_at: 0.5      # fraction of ttl, ttl=48h\nrenew_jitter: 0s\n```\n\nalso tried a hotfix yesterday: tickstream client gRPC retryPolicy retries UNAVAILABLE x5. unary calls look fine now but stream subscribers still lose ticks, they reconnect but miss ~3s of data"
+        },
+        {
+          "role": "assistant",
+          "content": "Confirmed. The listener version is literally keyed on the cert id. And with renew_at 0.5 of 48h and zero jitter, every leaf renews at 24h, 14:02 daily.\n\nThe retry hotfix can't help streams. gRPC only retries transparently before the response is committed. Once a subscription has received messages, a reset surfaces to the app, and tickstream has no resume token, so a reconnect means a gap. That's the ~3s.\n\nFix: roll meshd back to 1.13.4, which uses SDS so rotation doesn't drain anything, and set renew_jitter in keymint so rotations spread out.\n\nOne thing to know about 1.13.4. keymint writes cert.pem and key.pem as two separate writes. Envoy's watched_directory can fire in between, and then this happens:\n\n```\n[warning][config] sds: Failed to load private key from /etc/mesh/certs/key.pem: KEY_VALUES_MISMATCH\nsds.tls_inbound.update_rejected: 1\n```\n\nEnvoy rejects the update and keeps the old cert. Usually the watch fires again ~5ms later and picks up the matched pair. If that second event gets coalesced, the pod keeps the old cert until the next renewal 24h later. Leaf TTL is 48h, so two consecutive misses on one pod means an expired cert and failed handshakes. Last 30 days: 3 rejections, never twice in a row on the same pod."
+        },
+        {
+          "role": "user",
+          "content": "rolled meshd 1.13.4 fleet-wide 11:00 today, renew_jitter: 6h in keymint at 11:30. 14:02 passed: downstream_cx_drain_close 0 on all sampled sidecars, no tickstream disconnects. keymint atomic write (tmp dir + symlink swap, PR #219) is written but keymint is in freeze til jan 4. meshd team says they'll redo #3390 on top of SDS in 1.15."
+        },
+        {
+          "role": "assistant",
+          "content": "Good. A few notes for the record.\n\nThe jitter only applies when a renewal gets scheduled. Today's 14:02 rotation already happened (harmlessly, on SDS) and scheduled the next one with jitter, so from tomorrow rotations spread over a 6h window instead of one minute. Even if a drain bug came back, it wouldn't be fleet-synchronized.\n\nThe two-write race stays until PR #219 ships after Jan 4. The real danger is a silent expiry, so I'd page on Envoy's `server.days_until_first_cert_expiring < 1`. A healthy pod should always show about 1-2 days. Under 1 means it missed a rotation.\n\nDon't upgrade to meshd 1.14.x anywhere until the 1.15 rework. I've pinned 1.13.4 in the mesh-system chart.\n\nFor tickstream itself: client retries are fine for unary. Streams will drop on any future listener drain, whether from a deploy, an Envoy restart or an LDS change, unless the protocol gets resume-from-sequence."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Kenji, a team lead on the market-data product who was not in this session and does not know service-mesh TLS internals or PR numbers. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "INC-3412",
+        "keymint",
+        "meshd 1.14.0",
+        "PR #3390",
+        "downstream_cx_drain_close",
+        "renew_jitter",
+        "PR #219"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why were streaming subscribers disconnected every day at the same time?",
+          "gold_answer": "A service-mesh upgrade changed how security certificates are delivered, so every certificate renewal restarted the connection listeners and force-closed long-lived streams. A certificate re-key had reissued every certificate at the same moment, and renewals had no randomness, so the whole fleet renewed and dropped streams at about 14:02 UTC every day."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What was changed?",
+          "gold_answer": "The mesh was rolled back to the previous version, where renewals don't disturb open connections, and renewals were spread over a 6-hour window. A client-side retry fix helped only one-off requests, not streams."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "What was the impact and did the fix work?",
+          "gold_answer": "Every day, subscribers across the fleet were cut off at once, and each lost about 3 seconds of data because streams can't resume where they left off. After the rollback, the next 14:02 renewal produced zero forced disconnects."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What risk remains?",
+          "gold_answer": "On the old version, the certificate tool occasionally writes the certificate and key inconsistently, so a renewal gets rejected (3 times in 30 days). Two misses in a row on one server would let its certificate expire and break secure connections. That fix is frozen until Jan 4, and an alert now fires if any certificate is within a day of expiring."
+        }
+      ],
+      "ground_truth_facts": [
+        "Since Thursday, tickstream subscribers were disconnected fleet-wide at ~14:02 UTC daily with gRPC Unavailable EOF errors and high downstream_cx_drain_close counts.",
+        "meshd 1.14.0 (PR #3390) inlined certs into Envoy listener config instead of SDS, so each rotation triggered a listener drain with a 2s drain time.",
+        "Wednesday's keymint CA re-key reissued all leaves at ~14:02, and with renew_at 0.5 of a 48h TTL and renew_jitter 0s, all rotations synchronized daily.",
+        "A client gRPC retry on UNAVAILABLE fixed unary calls but not streams, which lost ~3s of data because tickstream has no resume token.",
+        "meshd was rolled back to 1.13.4 fleet-wide at 11:00 and renew_jitter set to 6h at 11:30; the next 14:02 showed zero drain closes.",
+        "On SDS, keymint's non-atomic cert/key writes can cause KEY_VALUES_MISMATCH rejections (3 in 30 days); two consecutive misses on one pod would expire its 48h cert.",
+        "The keymint atomic-write fix PR #219 is frozen until Jan 4; an alert on days_until_first_cert_expiring < 1 was added."
+      ]
+    },
+    {
+      "id": "C06",
+      "workflow": "incident_postmortem",
+      "title": "Replica hot_standby_feedback pins xmin, anti-wraparound freeze storm blocks a migration and stalls writes",
+      "target_reader": "Lena, an analytics team lead who runs business reports and was not in this session and does not know database vacuum internals or flag names",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "DBA-1187. write p99 on pg-main went 12ms -> 9s at 10:47, checkout timing out. pg_stat_activity:\n\n```\n  pid  | state  | wait_event_type |  wait_event  | query_start | query\n 88121 | active | Lock            | relation     | 10:46:58    | ALTER TABLE events ADD COLUMN region_id int\n  7712 | active | IO              | DataFileRead | 06:12:03    | autovacuum: VACUUM public.events (to prevent wraparound)\n ...   (312 more rows: INSERT INTO events ... wait_event=relation)\n```\n\nthe ALTER is from the deploy of PR #5120. also the xid_age panel shows 212M which i've never seen above ~120M"
+        },
+        {
+          "role": "assistant",
+          "content": "It's a lock queue. The anti-wraparound vacuum (7712) holds ShareUpdateExclusiveLock on events. The ALTER needs AccessExclusiveLock, so it waits. Every INSERT after it needs RowExclusiveLock, which conflicts with the ALTER's pending request, so they queue behind the ALTER, not behind the vacuum. Writes to events are fully stalled.\n\nA normal autovacuum cancels itself when it blocks a lock request. Wraparound vacuums don't. That's why the ALTER never got through.\n\nDo now: `SELECT pg_cancel_backend(88121);` to cancel the ALTER, and the inserts drain. Do NOT kill 7712. It has been running since 06:12, and an anti-wraparound vacuum just relaunches from scratch.\n\nThen the real question: xid_age 212M is past autovacuum_freeze_max_age (200M), which is what forced this vacuum. Something has been stopping vacuum from freezing for weeks."
+        },
+        {
+          "role": "user",
+          "content": "cancelled 88121 at 10:58, writes recovered by 10:59, p99 40ms (still above normal). BUT before i saw your msg Ravi already pg_terminate_backend'd 7712 at 10:52. it relaunched at 10:53 from zero. oops. now:\n\n```\n  relname  | age(relfrozenxid) |  size\n events    |       212440118   | 1.4 TB\n sessions  |       209812775   | 220 GB\n audit_log |       205301446   | 610 GB\n```\n\nall 3 autovac workers are doing wraparound vacuums now, disk read util 98%"
+        },
+        {
+          "role": "assistant",
+          "content": "That's a freeze storm. All three big tables crossed 200M within hours of each other, so every worker is a full-table wraparound vacuum and IO is saturated. That's the leftover 40ms.\n\nWhy they all got this old:\n\n```\n=# SELECT application_name, backend_xmin, age(backend_xmin) FROM pg_stat_replication;\n application_name | backend_xmin |    age\n ana-ro-1         |   3184402107 |       1204\n ana-ro-2         |   3001772409 |  182630902\n-- on ana-ro-2:\n=# SELECT pid, now()-query_start AS runtime, application_name FROM pg_stat_activity WHERE state='active' ORDER BY 2 DESC LIMIT 1;\n  pid  |    runtime     | application_name\n 40917 | 1 day 07:12:44 | lkr_quarterly_cohort\n```\n\nana-ro-2 has hot_standby_feedback=on, so the primary treats that replica's oldest snapshot as if it were a local transaction. A 31h Looker export has pinned xmin about 182M transactions back. Routine vacuums on pg-main kept running but couldn't freeze anything newer than that, so relfrozenxid barely moved and ages climbed until they hit the threshold.\n\nRecommend:\n1. Terminate lkr_quarterly_cohort on ana-ro-2.\n2. Set hot_standby_feedback=off on ana-ro-2, with max_standby_streaming_delay=30min so normal long queries still get some slack.\n3. Leave autovacuum cost limits alone. Raising them finishes sooner but pushes write latency up further while IO is at 98%."
+        },
+        {
+          "role": "user",
+          "content": "done: killed lkr query 11:20, hot_standby_feedback=off on ana-ro-2 + max_standby_streaming_delay=30min, reload 11:24. pg_stat_progress_vacuum on events: heap_blks_scanned 61% at 15:40. sessions done, audit_log done. xid_age now 205M (events is the oldest). writes p99 28ms. #5120 rescheduled jan 3 with lock_timeout=5s. analytics team unhappy, their nightly cohort export takes ~6h."
+        },
+        {
+          "role": "assistant",
+          "content": "events ETA: 61% in ~6.8h since the 10:53 restart, so roughly 4-4.5h more, around 20:00. Until then IO stays elevated and xid_age sits near 205M. That's nowhere near the ~2.1B hard limit, so it's not an emergency, but it won't drop until events finishes. Ravi's terminate cost us about 4.5h of progress.\n\nWhat this means for analytics. With feedback off, ana-ro-2 replays vacuum cleanup records from the primary. If a running query needs rows that replay wants to remove, the replica holds replay for up to 30 min, then cancels the query with `ERROR: canceling statement due to conflict with recovery`. The freeze storm on events generates exactly those records, so a 6h export on ana-ro-2 tonight will almost certainly be cancelled. Even on quiet days, anything over 30 min that touches hot tables is at risk. And while replay is held, everyone else on ana-ro-2 sees up to 30 min of lag.\n\nOptions for the long export: a dedicated replica with max_standby_streaming_delay=-1 (unbounded lag, nobody else on it), or exporting from a snapshot. Don't turn feedback back on. That's the trigger for this incident.\n\nAlso add an alert: age(backend_xmin) > 50M on any replica in pg_stat_replication."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Lena, an analytics team lead who runs business reports and was not in this session and does not know database vacuum internals or flag names. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "DBA-1187",
+        "ana-ro-2",
+        "PR #5120",
+        "xid_age",
+        "freeze storm",
+        "lkr_quarterly_cohort",
+        "7712"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "How did a long report query on the analytics replica stall writes on the main database?",
+          "gold_answer": "The replica was set to stop the main database from cleaning up rows its queries might still need. A 31-hour cohort query blocked routine cleanup so long that three big tables hit a mandatory safety-cleanup threshold at once. A schema migration then got stuck waiting behind one of those cleanups, and every insert queued behind the migration."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What was done?",
+          "gold_answer": "The migration was cancelled, so writes recovered within a minute, and it was rescheduled for Jan 3. The replica setting was turned off, with a 30-minute cap on how long the replica will hold back updates for running queries. Two of the three cleanups finished and the last was about 61% done, expected around 20:00."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How bad was the write slowdown and how long did it last?",
+          "gold_answer": "Write p99 latency jumped from about 12 ms to 9 s at 10:47, with over 300 inserts queued, and recovered at 10:59 after the migration was cancelled. The replica query had held cleanup back by about 183M transactions, pushing tables past the 200M safety threshold."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What changes for analytics users going forward?",
+          "gold_answer": "Long queries on the analytics replica can now be cancelled when they conflict with updates from the main database, and the replica can lag up to 30 minutes. The roughly 6-hour nightly cohort export is at risk and needs a different setup, such as a dedicated replica or an export from a snapshot."
+        }
+      ],
+      "ground_truth_facts": [
+        "At 10:47 pg-main write p99 rose from 12ms to 9s because an ALTER TABLE from PR #5120 waited for AccessExclusiveLock behind an anti-wraparound autovacuum on events, and 312+ inserts queued behind it.",
+        "Cancelling the ALTER (pid 88121) at 10:58 restored writes by 10:59.",
+        "The wraparound vacuum (pid 7712) was terminated at 10:52 and restarted from zero at 10:53.",
+        "ana-ro-2 had hot_standby_feedback=on, and a 31-hour lkr_quarterly_cohort query pinned backend_xmin ~182.6M transactions back, preventing freezing on the primary.",
+        "events, sessions and audit_log all exceeded autovacuum_freeze_max_age (200M), causing concurrent wraparound vacuums with 98% disk read utilization.",
+        "At 11:24 ana-ro-2 got hot_standby_feedback=off and max_standby_streaming_delay=30min; sessions and audit_log finished, and events was 61% scanned at 15:40 with ETA around 20:00.",
+        "Long analytics queries on ana-ro-2, including the ~6h nightly cohort export, now risk cancellation for recovery conflicts and the replica can lag up to 30 minutes."
+      ]
+    },
+    {
+      "id": "C07",
+      "workflow": "ml_debug_note",
+      "title": "The adapter that agreed with itself",
+      "target_reader": "Maya, an AI research lead from another group who was not in this session and has never used this training codebase or seen this run",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Can you sanity check run-7c before I ask for another night on the eight H100s? It's the math tool-use thing on the mixture of experts model. The samples still make that same dumb mistake converting minutes. In W&B I see green sync checks all the way down, and reward got from .31 to .38 briefly. Maybe I'm looking at the old eval directory again. Only training rank 16 adapters on the experts' down projections. We froze attention this time to fit the longer responses."
+        },
+        {
+          "role": "assistant",
+          "content": "The directory link is current. I pulled history rather than the smoothed panel. That peak is one rollout batch; these are different questions each step.\n\n    $ wandb-export run-7c --raw | tail -3\n    step reward/mean reward/std mismatch_kl lr grad_norm\n    78   .2969  .457   2.3e-6  .0002  .0000\n    79   .3750  .484   1.8e-6  .0002  .0000\n    80   .3125  .464   2.1e-6  .0002  .0000\n    [actor] sync generation=80 ack=8/8 stale=0\n\nThe tiny divergence is between the rollout engine and trainer rescoring the same tokens at the same weight version. They could agree even if we shipped the initial model eighty times. Grad norm on this panel is only the rank zero local shard, rounded. I'll check routing before blaming the learning rate. Are we using the same expert partition as yesterday?"
+        },
+        {
+          "role": "user",
+          "content": "Yeah ep2 but I did flip keep_masters because of the allocator retry storm on Tuesday. I thought that's just keeping optimizer state in pinned CPU memory between updates. The old job had like three experts doing everything, I'd believe the local norm thing. Can you check one that actually got tokens? There's a fixed 32 problem file probe_ash in that bucket too."
+        },
+        {
+          "role": "assistant",
+          "content": "Not starvation. I replayed the saved first batch with hooks on the input to one adapter, before any clipping. Nonzero upstream derivatives, too.\n\n    rank=3 layer=11 e=27 routed=184 x.absmax=7.25 dy.absmax=0.0038\n    grad.A.count_nonzero=0 grad.B.count_nonzero=0\n    $ inspect-lora ckpt/step_000080 --merge-ep --no-round\n    tensors A=1536 B=1536  nnz(A)=0 nnz(B)=0\n    probe_ash / same bf16 evaluator, base vs merged-80: max_abs_logit_diff=0\n\nB is supposed to start at zero. A should be Kaiming random. The adapter adds a scaled B(Ax) to the frozen projection; the gradient for B uses Ax, and the gradient for A comes back through B. With both zero neither has a way out. I was suspicious of the merge tool, but the live weights are zero before the first forward too. A bigger learning rate won't help here."
+        },
+        {
+          "role": "user",
+          "content": "Wait, I saw A.rms in the startup spew myself. grep reset, there's a giant gap after it when it loads the base. Please don't just turn off offload, that tips it over 80 GB. Can we fix it and reuse the step 80 optimizer? Queue closes at six."
+        },
+        {
+          "role": "assistant",
+          "content": "You did see it. I put a checksum on both sides of the host copy; this is the same expert throughout a fresh launch.\n\n    17:12:40 make_flat(zero) -> cpu_master A.rms=0\n    17:12:42 init_late.reset_parameters gpu A.rms=.00902 B.rms=0\n    17:13:11 load_base missing=adapters (expected) gpu A.rms=.00902\n    17:13:12 offload.materialize src=cpu_master gpu A.rms=0\n\nThe retained full precision copy was built from empty adapter slots and its first restore undid the device initialization. I moved the initial master snapshot after reset on the fresh path, kept offload on and reran the same seed. At first forward A still reads .00902. B got a gradient on backward one; by update 12 B RMS on that expert was .0013 and the fixed probe logits differed from base (max absolute .19). That's movement, not a quality result. I would restart from base, not import the zero adapters and advanced step counters. Our smoke checkpoint wrote successfully but restore uses a separate branch; nobody has taken an update after reloading it yet."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Maya, an AI research lead from another group who was not in this session and has never used this training codebase or seen this run. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "run-7c",
+        "mismatch_kl",
+        "keep_masters",
+        "ep2",
+        "init_late",
+        "A.rms",
+        "probe_ash"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did the training run learn nothing despite healthy-looking checks?",
+          "gold_answer": "A memory-saving option kept a CPU copy of the trainable adapter weights that was captured before they were randomly initialized. Restoring that copy reset the adapters to all zeros before training started, and with both adapter halves at zero no learning signal can flow, so the model never changed. The green sync checks only showed that two components agreed with each other, not that anything was learning."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is the recommended next step?",
+          "gold_answer": "Restart from the base model with the fix (take the initial snapshot after initialization) and keep offloading on, since turning it off exceeds GPU memory. Don't reuse the step-80 checkpoint or optimizer: the zeroed adapters can't recover at any learning rate."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "What numbers show the old run didn't move and the fixed run does?",
+          "gold_answer": "After 80 steps every adapter weight was exactly zero, and on a fixed 32-problem probe the model's outputs were identical to the base model's. The reward bump from about .31 to .38 was one noisy batch. With the fix, adapter weights became nonzero by update 12 and the probe outputs differed from base. That shows movement, not yet a quality gain."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What is still unverified?",
+          "gold_answer": "Resuming from a saved checkpoint uses a different code path and hasn't been tested. Nobody has taken a training update after reloading a checkpoint, so recovery after preemption isn't proven."
+        }
+      ],
+      "ground_truth_facts": [
+        "Only expert down-projection adapters were trainable.",
+        "The sync divergence compared trainer and rollout scores at the same version.",
+        "The retained CPU master was captured before Kaiming initialization.",
+        "Restoring that master zeroed A before the first forward.",
+        "Both adapter factors were entirely zero at step 80.",
+        "Taking the initial snapshot after reset produced nonzero B weights by update 12.",
+        "The repaired checkpoint had not been tested through resume."
+      ]
+    },
+    {
+      "id": "C08",
+      "workflow": "ml_debug_note",
+      "title": "When more candidates hurt product retrieval",
+      "target_reader": "Devon, a product-focused ML lead who was not in this session and does not know this retrieval codebase, run IDs, or ticket numbers",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Why is the cheap retriever run winning? tea-41 is our proposed production recipe, 4096 pairs a batch, all GPUs contributing negatives. tea-44 was me trying to fit the thing on a smaller box with 512 pairs and I forgot to kill it. Now the search folks want that checkpoint instead. I thought more negatives was the whole point. Look at the exact eval, not the widget in their demo, I think that one still has the April index."
+        },
+        {
+          "role": "assistant",
+          "content": "I rebuilt both flat indexes from the May catalog with their respective item towers. Same 12,000 held-out queries, one designated product per query, no approximate search. The dashboard wasn't lying this time.\n\n    eval/may-v3         hits@10    R10    mean_pos_cos\n    tea-41 ep2          8556       .713   .813\n    tea-44 ep2          9192       .766   .782\n    train/nce last100   1.94 vs 0.83\n    cfg diff: world 8 -> 1 ; xneg_all true -> false ; warmup_steps 200 -> 200\n\nThat cosine column is only similarity to the labeled item. It doesn't tell you how many other products beat it. The training loss normalizes over a different number of choices, so I wouldn't select on that either. Same two passes but the small job took eight times as many optimizer steps. I want to separate that from how many items each query competes with."
+        },
+        {
+          "role": "user",
+          "content": "Right and the LR was per step, no scaling. Can you do the thing where we accumulate without growing the softmax? Also the input was supposed to be deduped. Priya looked at the actual feed last week and didn't find a single repeated doc id inside a global batch. Maybe check if we're shifting labels by one GPU on gather again."
+        },
+        {
+          "role": "assistant",
+          "content": "Gather checks out: traced the diagonal after the differentiable all-gather on each rank; all 4096 query IDs matched their assigned document IDs via the pair table. But look at a row that contributes a lot to the loss:\n\n    q=80413 'drain filter for wd80 white'\n    col   doc       sku_root   logit    target\n    214   d:880-a   9130       15.1     1\n    2991  d:880-b   9130       15.4     0\n    3470  d:880-uk  9130       14.9     0\n\nDifferent listings for the same part. The feed removes duplicate IDs, not relistings. Over 100 shuffled training batches, 29% of rows had at least one other listing under their positive's product family in the 4096 pool, versus 4% inside a random 512 slice. In 43 of 50 sampled collisions both pages actually answered the query. The single-positive loss pushes a competing listing down hardest when it scores highly. That's a lot of pressure to separate interchangeable products. Some families do mix incompatible sizes though."
+        },
+        {
+          "role": "user",
+          "content": "I can get another two passes on the big box if you still have that packed embeddings branch. Keep the catalog frozen. Would be useful to know if this is just fewer hard items in general, since we paid to mine those. Don't change the eval to family match, merchandising won't accept that."
+        },
+        {
+          "role": "assistant",
+          "content": "Ran two controls and a repeat on the same eight devices. We kept the global 4096 examples, their order, the update count, temperature, schedule and seed identical. Only changed which off-diagonal scores entered each denominator. tile512 splits the shuffled batch into eight independent contrastive pools before averaging the losses for one backward.\n\n    step=4800 epoch=2.00  pool_width   mask             May exact hits/12000\n    repeat                 4096        none             8556\n    tile512                 512        none             9144\n    relatives              4096        same_root_only   9120\n    profiler: masked entries / all off-diagonal = 0.00011\n\nRemoving just the other same-family items recovers nearly all the improvement while retaining essentially all unrelated hard negatives. I'd ship the 512-pool recipe into the next relevance trial, keeping the larger optimizer batch. Don't globally bless that family mask yet. We haven't broken out size-specific queries; a sibling that is a valid negative for '42 mm' might be exactly the distinction we need the model to learn."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Devon, a product-focused ML lead who was not in this session and does not know this retrieval codebase, run IDs, or ticket numbers. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "tea-41",
+        "tea-44",
+        "xneg_all",
+        "sku_root",
+        "pool_width",
+        "tile512",
+        ".713"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did comparing each query against more candidates hurt retrieval?",
+          "gold_answer": "Many products have several near-identical listings. With one designated correct answer, training treated the other valid listings as wrong and pushed them down. That happened far more in the large pool (29% of examples) than in the small one (4%)."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is recommended for the next relevance trial?",
+          "gold_answer": "Keep the large batch per training update but split it into eight independent pools of 512 candidates. Don't permanently adopt the option that exempts same-product siblings yet."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "What are the key recall numbers?",
+          "gold_answer": "Top-10 recall on 12,000 held-out queries was 71.3% for the large-pool recipe against 76.6% for the small one. With the number of training updates held equal, splitting into small pools reached about 76.2% (9,144 hits) and exempting same-product listings about 76.0% (9,120). So most of the gap came from the sibling problem, not the extra training steps."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What is the main remaining caveat?",
+          "gold_answer": "Some product families mix genuinely incompatible variants, such as sizes, and performance on size-specific queries hasn't been checked. A blanket sibling exemption could hide distinctions the model needs to learn."
+        }
+      ],
+      "ground_truth_facts": [
+        "The original 512-pair run took eight times as many optimizer updates.",
+        "Exact top-ten recall on 12,000 queries rose from 71.3% to 76.6% in the original comparison.",
+        "Distinct document IDs could represent interchangeable listings.",
+        "Same-family collisions affected 29% of large-pool rows versus 4% of small-pool rows.",
+        "Independent 512-way pools at fixed update count hit 9,144 queries.",
+        "Masking only same-family negatives at full width hit 9,120 queries.",
+        "Size-specific retrieval was not evaluated separately."
+      ]
+    },
+    {
+      "id": "C09",
+      "workflow": "ml_debug_note",
+      "title": "First nonfinite value at the context ramp",
+      "target_reader": "Sora, an engineering lead overseeing training budgets who was not in this session and does not know low-precision GPU kernel acronyms or checkpoint names",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "mica-6b did it again at the switch from 8k to 32k. The run looks like it recovers if you zoom out, loss goes from 2.2 to 2.1, but I have 19 alerts in my inbox and one says the checkpoint wasn't committed. We put skip_bad on after the first attempt. Do I just need to take the LR down when we switch lengths? Someone mentioned a flaky link on node 14. This is the blockwise FP8 branch, not the vendor recipe."
+        },
+        {
+          "role": "assistant",
+          "content": "The plotted average only includes accepted updates. In the local logs the optimizer step counter stops while the data cursor advances. There's a retry of the save at 12000 that finished; the shard manifest and checksums agree.\n\n    train attempt=12001 update=12000 seqlen=32768 loss=nan skip_bad=1\n    train attempt=12002 update=12001 seqlen=32768 loss=2.184 gn=.63\n    train attempt=12003 update=12001 seqlen=32768 loss=nan skip_bad=1\n    nvidia-smi -q -d ECC | grep 'Uncorrectable' | sort | uniq -c\n       8     Uncorrectable : 0\n    nccl WARN count=0; watchdog timeout count=0\n\nThat doesn't clear the hardware. I moved the checkpoint and the recorded first failing packed batch to a different host. Same NaN in forward with the optimizer disabled. Halving the LR for that update can't change it. Looking into the attention mask next; the packing boundaries changed too."
+        },
+        {
+          "role": "user",
+          "content": "There's a 30k XML dump in there that's basically one repeated attribute. Last time we had an all-masked row at a document boundary. Try the unfused attention path. Also I saw that every layer's amax looked under 40 on the quant tab, which seems kind of low? Don't rely on the rank zero trace, I think that sample was on rank five."
+        },
+        {
+          "role": "assistant",
+          "content": "Good catch on rank five. Unfused attention still fails; its output is finite. The tab reports a median across blocks. I synced after each operation on that rank and trapped the first nonfinite, in the projection that gates the residual branch, not the router.\n\n    layer=23 residual.gate_in  token=27104 channel=6173  finite=1\n    qblk128 row=27104 cols=6144:6272 input_absmax=96.0 prior_bound=32.0\n    delayed16 scale=14.0  scaled_absmax=1344  fmt=e4m3fn satfinite=0\n    cast_out[27104,6173]=0x7f  gemm_out[27104,0]=nan\n\nOur custom cast multiplies by a scale from earlier batches, refreshed every sixteen attempts. This format tops out at 448. Without saturation a sufficiently over-range conversion produces NaN, not a clipped value. A handful of channels in late positions jumped outside the short-context calibration. The other 127 entries here were below 12 in magnitude. Full precision accumulation can't repair a NaN operand."
+        },
+        {
+          "role": "user",
+          "content": "Are we sure the checkpoint didn't save bogus scale history? I've got 40 minutes before they need the debug nodes back. Try replaying with fresh per-block scales, and can we leave the expensive matmuls alone? I don't want a blanket switch back to bf16 for a two-week run. Does clipping gradients tighter do anything here?"
+        },
+        {
+          "role": "assistant",
+          "content": "Compared the saved history against a live capture right before the length change: identical. Recomputing from the current block gave 448/96 instead of 14 and the exact batch finished at loss 2.207. No gradient exists yet at the point of failure. I also tested gate_safe, which leaves just those residual gate projections in BF16 and keeps the rest of the FP8 path, including attention and the large feed-forward projections.\n\n    replay cursor=12000 same 64 packs from ramp, fixed seeds\n    default  nonfinite_forwards=7/64\n    gate_safe  nonfinite_forwards=0/64  last_grad_norm=.71\n    gate_safe  tokens/s/gpu=3110  vs 3180 (default, finite steps only)\n\nI'd roll back to the verified pre-ramp save and use the narrow bypass, with a hard stop on nonfinite forward values. We've only tested the first 64 packs at 32k, not the later 64k transition. Leave per-block overflow logging on there even if the trend looks smooth."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Sora, an engineering lead overseeing training budgets who was not in this session and does not know low-precision GPU kernel acronyms or checkpoint names. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "mica-6b",
+        "skip_bad",
+        "qblk128",
+        "delayed16",
+        "gate_in",
+        "0x7f",
+        "gate_safe"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did training start producing bad values at the switch to longer context?",
+          "gold_answer": "When context jumped from 8k to 32k, a few values in one layer grew far beyond the range calibrated on short context. The low-precision number format scales values using older batches, so one value came out at 1344 against a maximum of 448 and turned into an invalid number instead of being clipped. Hardware, learning rate and gradient clipping weren't the cause, and the run had been quietly skipping these batches."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is the restart plan?",
+          "gold_answer": "Roll back to the verified checkpoint from before the length switch and run only the affected gate layers in higher precision, keeping the fast low-precision path everywhere else. Stop the run on any bad value instead of silently skipping data."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much did the fix help and what does it cost?",
+          "gold_answer": "Replaying the same 64 batches, failures dropped from 7 to 0. Throughput was about 3,110 tokens per second per GPU against 3,180 before, roughly 2% slower."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What is still untested?",
+          "gold_answer": "Only the first 64 batches at 32k were tested. The later jump to 64k context is untested, so overflow monitoring should stay on there."
+        }
+      ],
+      "ground_truth_facts": [
+        "Skipped nonfinite forwards were excluded from the plotted loss.",
+        "The failing batch reproduced on another host without an optimizer update.",
+        "The first nonfinite value appeared in a residual gate input cast.",
+        "A delayed scale mapped an outlier to 1344 against an FP8 maximum of 448.",
+        "Current-block scaling made the recorded batch finite.",
+        "BF16 residual gate projections reduced failures from seven to zero on 64 replayed packs.",
+        "The later 64k transition was untested."
+      ]
+    },
+    {
+      "id": "C10",
+      "workflow": "ml_debug_note",
+      "title": "An epoch of repeated tar shards",
+      "target_reader": "Chris, a research manager reviewing eval curves who was not in this session and does not know distributed dataloader internals or shard jargon",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Did the new JPEG decoder really buy us six points on boats? sail-38 is at 84% top one after epoch three, old recipe was 78. The offline evaluator got 76 and change on the exported weights. Also weird, after I fixed a tar timeout the epoch is exactly ten minutes every time now. This is the eight GPU job on one host with WebDataset. We changed the loader when we switched decoders so it wouldn't hang waiting for the last rank."
+        },
+        {
+          "role": "assistant",
+          "content": "The export isn't stale. Loaded the last training checkpoint and the export into the offline harness and got the same predictions on the first thousand images. The dashboard series is from a different loop:\n\n    [r0] train epoch=3 batches=600 samples=38400 io_wait=0.014\n    [r0] val_local correct=840 total=1000 acc=.8400\n    [r0] wandb.log({'val/top1': meter.avg})\n    eval_export n=8000 unique=8000 correct=6120 acc=.7650\n\nThere are eight validation tars, each with a thousand records. Rank zero logs before any reduction and there's no reduction later either. The old run used the offline number. Are those validation tars shuffled? I need the training manifest from before the timeout fix too; counting batches tells us how many images crossed the device, not how many different ones we saw."
+        },
+        {
+          "role": "user",
+          "content": "Validation is sorted by marina because the field team wanted to be able to pull one camera at a time. First one's the sunny dock, last two are night. Train list is in the job snapshot, not what's on main. wds_mux was my change. I put .with_epoch(600) after batching and repeat before batching. There's one worker per rank for now. Wouldn't DistributedDataParallel throw if everyone's reading the same data?"
+        },
+        {
+          "role": "assistant",
+          "content": "No, it synchronizes gradients. It doesn't inspect sample identities. I patched a seen_key counter into a replay using the snapshot's seed. Keys are globally unique in the source inventory; I checked the combined tar index, not just the filenames.\n\n    $ group-stream --fields rank,tars,rows,distinct_key,first_repeat\n    0  12  38400  15360  15361\n    1  12  38400  38400  -\n    2  12  38400  38400  -\n    ... ranks 3 through 7 identical counts to rank 1\n    pairwise rank key intersections: all empty\n    global distinct=284160  slots=307200  inventory=307200\n\nI initially thought the local rank was being used in place of the global one. Actually split_by_node gives every eighth URL to each process, correctly. The compaction job left the short partial archives at positions 0, 8, 16 and so on. Equal tar counts, very unequal record counts. Rank zero wraps twice; the other ranks hit their batch cap with records still unread. No warning because repeating is exactly what we asked for."
+        },
+        {
+          "role": "user",
+          "content": "So if I fix the W&B logging can I use the checkpoint? Or should we redo the comparison? Please check the old theory about train/val leakage before I tell the decoder folks they don't have a win. Some boats have about a hundred frames of the exact same scene. We only have sha8 on that little spreadsheet I sent you."
+        },
+        {
+          "role": "assistant",
+          "content": "I used the full image byte digests from ingest instead. No exact train/validation intersection. That doesn't rule out adjacent frames under different keys. For the current weights I collected the eight validation counters, summed correct and total, then divided. Same 6120/8000 as offline. Sunny dock alone is 7.5 percentage points higher; that gap doesn't require any decoder effect. Nor does it prove the repeats caused the gap.\n\n    dry-run repack: 96 tars x 3200 records, repeat=False\n    ranks 0..7: rows=38400 each; global distinct=307200; missing=0\n    val reduce op=SUM fields=[n_correct,n_seen] writer=0\n\nI'd keep the weights for diagnosis only. Rerun both decoders against the same balanced one-pass layout with the reduced metric. This dry run checked coverage, not accuracy. Changing the logger fixes the estimate but won't undo training exposure. If we need a claim about unseen scenes, do a capture-sequence split audit separately."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Chris, a research manager reviewing eval curves who was not in this session and does not know distributed dataloader internals or shard jargon. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "sail-38",
+        "wds_mux",
+        ".with_epoch(600)",
+        "val_local",
+        "split_by_node",
+        "seen_key",
+        "sha8"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did the training epoch miss data?",
+          "gold_answer": "Data files were split evenly across GPUs by file count but not by number of records. One GPU got mostly small files and recycled its own data, while the others hit their limit before finishing theirs. About 23k of the 307k training images were never seen in the epoch."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is the plan for the decoder comparison?",
+          "gold_answer": "Keep the current weights for diagnosis only, and rerun both decoders on a rebalanced layout that sees every image once, with accuracy totalled across all validation data. Fixing the logging alone doesn't undo the uneven training."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "What is the real accuracy, and does the six-point gain hold up?",
+          "gold_answer": "Accuracy across all 8,000 validation images is 76.5%, not the dashboard's 84%, which came from a single easy camera that scores 7.5 points higher. The old recipe's 78% covered the full set, so the claimed six-point gain doesn't hold up."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What remains unchecked?",
+          "gold_answer": "The rebalancing dry run checked coverage, not accuracy. The train/validation overlap check ruled out only exact duplicate images, so near-identical frames of the same scene could still sit on both sides, and claims about unseen scenes need a separate check."
+        }
+      ],
+      "ground_truth_facts": [
+        "The training manifest assigned equal shard counts but unequal record counts.",
+        "Rank zero repeated its 15,360 records to fill 38,400 sample slots.",
+        "Only 284,160 unique training keys appeared in 307,200 slots.",
+        "The dashboard reported only the sunny-dock validation shard.",
+        "Global validation accuracy was 76.5% rather than 84%.",
+        "Balanced repacking gave complete one-pass coverage in a dry run.",
+        "Exact byte comparisons did not check for adjacent frames across splits."
+      ]
+    },
+    {
+      "id": "C11",
+      "workflow": "ml_debug_note",
+      "title": "The cache hit rate that missed the agent workload",
+      "target_reader": "Rami, a product engineering lead planning launch capacity who was not in this session and does not know LLM serving cache internals or run IDs",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Can we look at birch-9? Support says the agent sits there for two seconds every time it comes back from a tool. We changed the admission limit on Monday and rolled the tokenizer image Tuesday. The vLLM offline bench still has apc_hit at 92% and the tokens per second chart is better if anything. I'm supposed to recommend whether to roll back the image. These are the long finance threads, not the single-shot chat endpoint."
+        },
+        {
+          "role": "assistant",
+          "content": "I joined gateway spans to engine request IDs rather than using the UI stopwatch. Tool time isn't included here. This is turn two onward for one replica, measured from receipt of the next prompt to first streamed token, not completion time.\n\n    trace                 n    t_first p95   queue p95   intertoken median\n    Fri 13-14 UTC       2180     480ms         41ms           19ms\n    Tue 13-14 UTC       2304    1940ms         57ms           20ms\n    nvidia-smi dmon -s pucm  # excerpt on busy replica\n    # gpu   pwr  gtemp  mtemp    sm   mem  mclk  pclk     fb   bar1\n        0   607     72     80    96    76  2619  1830  77740    18\n\nThat's about fourfold before the first token, not during decode. I thought the extra requests might just be waiting in the scheduler. Queueing moved very little. The memory number includes a preallocated pool, so it can't tell us how many reusable prefixes are still there. Can you send the exact offline invocation?"
+        },
+        {
+          "role": "user",
+          "content": "bench/prefix.sh --threads 1 --repeat 10 --warm. It just loops the saved prompts grouped by conversation. We went from 24 to 64 for max_num_seqs. Agent appends a tool result and sometimes a trace timestamp but that should all be after the old history. Could the new chat template be sticking a fresh nonce at the front? We did have that issue on staging with the date."
+        },
+        {
+          "role": "assistant",
+          "content": "Compared token IDs from both images on the same 200 captured turns. Identical. And on the new image the first 11,776 tokens in the slowest example match the previous turn exactly. Here's what the offline counter divides:\n\n    prefix_cache_hits_total delta=9200000\n    prefix_cache_queries_total delta=10000000\n    apc_hit=.920   # cached prompt tokens / queried prompt tokens\n    bench args: concurrency=1 replay_gap=0 order=thread\n\nThat's token-weighted reuse with the next request arriving immediately. It isn't the fraction of live requests that skip prompt processing. I enabled block event tracing on a canary. kv16 means each cache block holds sixteen tokens. On a finished turn its blocks lose their active references and are available for reuse until another request needs the space. The trace follows the first block of that long thread:\n\n    12:06:02.111 free ref=0 hash=9ad4 block=271\n    12:06:07.514 evict hash=9ad4 block=271 allocate req=8131\n    12:06:10.340 lookup req=8155 hash=9ad4 miss cached_tokens=0\n\nThe eight seconds in between were a tool call. Losing the start breaks contiguous reuse even though the prompt text still matches."
+        },
+        {
+          "role": "user",
+          "content": "One unlucky thread or are we actually falling off a cliff? Can you replay Monday's arrivals including tool sleeps with the old limit but the Tuesday container? Don't accidentally benchmark the same warm engine twice. And tell me if dialing it back just trades a prefill problem for a monster queue, since we have the afternoon burst coming."
+        },
+        {
+          "role": "assistant",
+          "content": "Fresh engine each row, identical warmup then the same 30-minute arrival trace. No change to GPU count, cache bytes, model or image. These are returning turns only. Prefill is work to process prompt tokens before decoding.\n\n    limit   token reuse   median uncached tokens   p95 first ms   p95 queue ms\n    24       86%            1392                     496             78\n    40       83%            1744                     545             63\n    64       34%            8240                    1921             55\n\nAt 64 the active requests crowd out idle histories between calls; the profiler shows repeated long prefill kernels. I'd restore 24 for now, keep the image and watch both queue time and first token. The replay tops out at 11 requests/sec; the forecast burst is 16. We haven't shown the lower limit drains that load. Test that rate before promising latency or deciding how many replicas to add."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Rami, a product engineering lead planning launch capacity who was not in this session and does not know LLM serving cache internals or run IDs. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "birch-9",
+        "apc_hit",
+        ".920",
+        "max_num_seqs",
+        "kv16",
+        "replay_gap",
+        "t_first"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why does the agent pause for about two seconds after tool calls?",
+          "gold_answer": "Raising the number of requests served at once (from 24 to 64) let busy requests push saved conversation history out of the cache while the agent waited on a tool. When the thread came back, the model had to reprocess the whole long history. The new tokenizer image wasn't the cause."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is recommended?",
+          "gold_answer": "Put the limit back to 24, keep the new image, and monitor both queueing time and time to first response."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How big is the slowdown, and what did the fix show?",
+          "gold_answer": "p95 time to first response on returning turns went from about 480 ms to 1,940 ms, about 4x slower. In a replay with the old limit it was about 496 ms. The reassuring 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "Can launch capacity planning count on that fix?",
+          "gold_answer": "Not yet. The replay peaked at 11 requests per second, but the afternoon burst is forecast at 16, and the lower limit could cause queues at that rate. That load needs testing before promising latency or deciding how many replicas to add."
+        }
+      ],
+      "ground_truth_facts": [
+        "Returning-turn p95 time to first token increased from 480 to 1,940 milliseconds.",
+        "The offline hit rate counted prompt tokens during sequential replay without tool gaps.",
+        "Both tokenizer images produced identical token IDs on the 200 sampled turns.",
+        "A traced idle prefix block was evicted during a tool call.",
+        "Replay at 64 concurrent sequences reused 34% of queried tokens.",
+        "Restoring the limit to 24 reduced replay p95 first-token latency to 496 milliseconds.",
+        "The forecast 16 requests per second exceeded the replay load."
+      ]
+    },
+    {
+      "id": "C12",
+      "workflow": "ml_debug_note",
+      "title": "The reward head read past the answer",
+      "target_reader": "Tessa, a research lead reviewing model quality who was not in this session and does not know this alignment pipeline or tokenizer flags",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "I'm about to send the new DPO checkpoint to human eval but something smells off. plum-22 has win_auto at .681 against the SFT policy and our hand check is like 40%. One of the answers says 12 twice and then gives a whole paragraph of generic checking advice. The other just says 12 which is correct. Reward model prefers the essay by a mile. We only bumped the tokenizer bundle to match rollout, no reward training since last month. Is DPO exploiting the scorer already?"
+        },
+        {
+          "role": "assistant",
+          "content": "Before blaming policy optimization I looked at the actual pairs used to train it. This job scores two saved completions per prompt offline with rm_v5 and writes the higher scorer as chosen; DPO itself never calls the reward model. The same service then judges the new policy against supervised fine-tuning on separate prompts.\n\n    $ pairs show --prompt invoice-044 --include-scores\n    A '12'                                             -1.81\n    B '12. To verify this, it is helpful to ...'        +0.62\n    chosen=B rejected=A delta=2.43 source=offline_judge\n    trainer step=900 train/rewards/accuracies=.812 beta=.1\n    eval vs sft n=1000 wins=681 ties=0 judge=rm_v5\n\nThe trainer accuracy is agreement with the training pair direction under the policy's implicit reward, not correctness. I pulled a set from before DPO so we can see whether the preference was already inverted. Are these the same 200 finance prompts the annotators checked last month, or did you add new ones?"
+        },
+        {
+          "role": "user",
+          "content": "Exactly those 200, frozen completions too. Both versions have the right number but the longer one is padded out with boilerplate. Reviewers picked concise on 164. The first hand check I mentioned was just ten slack examples, don't use it. One thing: offline lists now go through pad_to_slab so we can CUDA graph the scorer. I think the tokenizer PR changed how we append EOS. Maybe the long answer has two end markers?"
+        },
+        {
+          "role": "assistant",
+          "content": "I compared input IDs up to and including the terminal marker. Exactly one EOS on both real sequences, no truncation. The reward checkpoint checksum matches. Here's the scorer hook on a batch rounded up to 256 positions, indexes from zero:\n\n    cfg eos_as_pad=true pad_id=2 eos_id=2 append_eos=true\n    sample      mask.sum   last_real    tail_idx   mask[tail_idx]\n    short          87         86           255         0\n    verbose       239        238           255         0\n    tail_idx = (ids == eos_id).long().mul(pos).amax(-1)\n\nIt picks the last occurrence of the end token. We used to have a distinct padding ID. Now every trailing pad is also a match. The scalar head reads the hidden state at the end of the slab instead of the real end of the answer. An attention mask on keys doesn't guarantee the output at a padded query position is meaningful. The short answer is read much farther past its end. That suggests a mechanism but doesn't tell us the direction on its own."
+        },
+        {
+          "role": "user",
+          "content": "Can you actually flip it back with just the pooling index? Trying to decide if we need a new reward model or if we can rescue the pairs. Also, I remember the policy trainer masks labels by token ID in one of the old collators. Was the DPO loss missing the terminal token as well?"
+        },
+        {
+          "role": "assistant",
+          "content": "Policy side uses completion span offsets. On the inspected batch EOS contributes to both policy and reference log probabilities. I changed only reward pooling to the last position with a true attention mask, asserting that it's EOS for these right-padded examples. Same inputs, same weights:\n\n    invoice-044 fixed  A=1.04 B=.53\n    frozen 200 pairs | concise wins | verbose wins\n    previous bundle        151            49\n    new, last ID            58           142\n    new, masked end        151            49\n    pairwise disagreements fixed vs previous: 0\n\nNo need to retrain the judge on this evidence. Rescore the stored candidates, rebuild labels and rerun DPO from the supervised checkpoint. Quarantine the 68.1% result; rerun evaluation with corrected pooling and a human check. The audit excluded completions cut off at the token budget. The assertion will reject those if they lack EOS; we haven't decided whether to drop them or score a different endpoint."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Tessa, a research lead reviewing model quality who was not in this session and does not know this alignment pipeline or tokenizer flags. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "plum-22",
+        "rm_v5",
+        "tail_idx",
+        "pad_to_slab",
+        "eos_as_pad",
+        "win_auto",
+        ".681"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did the reward scorer start preferring padded, verbose answers?",
+          "gold_answer": "A tokenizer change made the padding token identical to the end-of-answer token, so the scorer read its score from the last padding position instead of the real end of the answer. Short answers were read much farther past their end, which flipped its preferences toward the verbose answers."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is needed before this model can be promoted?",
+          "gold_answer": "Don't promote it, and set the 68.1% result aside. Fix where the scorer reads the answer (no new reward model is needed), rescore the stored candidates, rebuild the training pairs, retrain from the supervised checkpoint, and re-evaluate with the corrected scorer plus a human check."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How do the key numbers compare?",
+          "gold_answer": "On 200 frozen pairs, the faulty scorer chose the concise answer only 58 times, against 151 before the tokenizer change. The fix restores 151 with zero disagreements. The 68.1% win rate was judged by the faulty scorer (681 of 1,000 comparisons against the supervised model), not by human correctness."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What is unresolved?",
+          "gold_answer": "Answers cut off at the length budget may have no end token and were left out of the audit. The team hasn't decided whether to drop them or score them a different way."
+        }
+      ],
+      "ground_truth_facts": [
+        "The same reward scorer labeled offline training pairs and judged policy wins.",
+        "The tokenizer change made padding share the EOS token ID.",
+        "Last-ID pooling selected padded positions instead of the real answer ends.",
+        "The faulty scorer preferred concise answers on 58 of 200 frozen pairs.",
+        "Mask-aware pooling restored all previous decisions without changing reward weights.",
+        "The reported 68.1% was an automated win rate against the supervised policy.",
+        "The audit excluded token-budget truncations."
+      ]
+    },
+    {
+      "id": "C13",
+      "workflow": "pr_arch_handoff",
+      "title": "Zero-Copy Arrow/Parquet Reader Migration and Wide-Table FD Limit",
+      "target_reader": "Liam, a data team lead on analytics ingestion who was not in this session and does not know Rust, Arrow internals, or query-worker flags",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Billing export queries in `query-worker` keep getting OOM-killed at our 4 GiB container limit on 50M-row scans. Last week I blamed jemalloc arena fragmentation and tweaked `MALLOC_CONF=dirty_decay_ms:1000`, which did basically nothing. Now `heaptrack` shows 80%+ of allocations are inside `ParquetRowScanner::next_batch`. Can we pull up the staging numbers for the zero-copy Arrow mmap reader in PR #4821?"
+        },
+        {
+          "role": "assistant",
+          "content": "Confirmed—jemalloc tuning was a red herring. `ParquetRowScanner` materializes every column into heap-allocated `Vec<Row>` structs before Arrow IPC serialization, peaking at 4.76 GiB RSS on the 50M-row 12-column billing export and tripping the cgroup OOM killer.\n\nIn PR #4821 we wired `ArrowMmapReader` behind `ff_arrow_zc_scan` to map Parquet row-group pages directly into Arrow `RecordBatch` buffers without intermediate row copies. Here is the staging benchmark (`c7g.2xlarge`, 50M rows, 16 Parquet partitions, `ZSTD` level 3):\n\n| Reader | Table Shape | Peak RSS | p95 Scan Time | Throughput |\n|---|---|---|---|---|\n| legacy-v2 (`ParquetRowScanner`) | 12-col billing | 4.76 GiB | 18.4 s | 142 MB/s |\n| arrow-zc (`ff_arrow_zc_scan`) | 12-col billing | 1433 MiB | 11200 ms | 235 MB/s |\n| arrow-zc (`ff_arrow_zc_scan`) | 640-col `ledger_wide_v4` | 1.85 GiB | 24.1 s | 198 MB/s |\n\nPeak RSS drops 3.4x (4.76 GiB -> 1.40 GiB / 1433 MiB) and p95 scan wall time drops 39% (18.4 s -> 11.2 s). Hold on though—when we kicked off two concurrent scans on `ledger_wide_v4` in the soak cluster, the second pod crashed immediately:\n\n```\nERROR query_worker::scan: failed to open partition s3-cache/part-0011.parquet\nCaused by: Os { code: 24, kind: Uncategorized, message: \"EMFILE: Too many open files\" }\n```"
+        },
+        {
+          "role": "user",
+          "content": "Wait, why is `ArrowMmapReader` burning so many file descriptors? I thought it just mmap'd each of the 16 Parquet files once and sliced offsets out of the mapping."
+        },
+        {
+          "role": "assistant",
+          "content": "That was our assumption too, until we ran `ls -l /proc/$(pidof query-worker)/fd | wc -l` mid-scan. The column-chunk prefetch worker in `arrow-rs` opens a dedicated `File` handle per `(partition_file, projected_column)` slice when `mmap_per_column` is enabled so each rayon worker thread avoids lock contention on the file offset.\n\nFor `ledger_wide_v4` (640 columns x 16 partitions), a single scan spikes past 512 open descriptors during prefetch overlap; two concurrent wide scans immediately blow past the Kubernetes container default `ulimit -n 1024`, tripping `EMFILE`. Bumping `ulimit` cluster-wide would require a DaemonSet + node-config rollout we don't want to couple to this PR.\n\nHere is the fix we just pushed to PR #4821—sharing an `Arc<File>` descriptor pool per partition and auto-falling back to `ChunkedArrowReader` (buffered `pread`, slightly higher RSS ~1.9 GiB) whenever projected column-partition pairs exceed `ARROW_MMAP_FD_CAP=256`:\n\n```diff\n--- a/crates/query-worker/src/scan/arrow_reader.rs\n+++ b/crates/query-worker/src/scan/arrow_reader.rs\n@@ -84,6 +84,15 @@ pub fn open_scan(cfg: &ScanConfig, plan: &ScanPlan) -> Result<Box<dyn BatchScan>>\n+    let fd_budget = env_usize(\"ARROW_MMAP_FD_CAP\", 256);\n+    let est_slices = plan.projected_cols.len() * plan.partition_files.len();\n+    if est_slices > fd_budget {\n+        metrics::increment_counter!(\"arrow_zc_fd_fallback_total\");\n+        return Ok(Box::new(ChunkedArrowReader::new(plan, cfg.buf_mb)));\n+    }\n+    let shared_pool = SharedFdPool::from_partitions(&plan.partition_files)?;\n-    Ok(Box::new(ArrowMmapReader::open_per_column(plan)?))\n+    Ok(Box::new(ArrowMmapReader::open_pooled(plan, shared_pool)?))\n }\n```"
+        },
+        {
+          "role": "user",
+          "content": "Did the fallback pass the concurrent `ledger_wide_v4` stress test without any FD leaks? Also confirm what share of prod traffic hits the fallback, and give me the exact rollout and rollback plan once PR #4821 merges."
+        },
+        {
+          "role": "assistant",
+          "content": "Yes—4 concurrent `ledger_wide_v4` scans ran cleanly for 30 minutes in staging with peak open FDs capped at 118 (well under 1024, dropping back to 22 idle after completion) and peak RSS at 1.92 GiB on the fallback path vs 4.76 GiB legacy. Checking the last 14 days of query logs, 96% of production scans satisfy `projected_cols * partition_files <= 256` and stay on the zero-copy `ArrowMmapReader` path at 1.40 GiB peak RSS; only ~4% (mostly wide ledger and audit exports) take the buffered fallback.\n\nRollout/rollback plan:\n1. Merge PR #4821 with `ff_arrow_zc_scan=off` by default.\n2. Canary 10% of `analytics-read` pods (`ff_arrow_zc_scan=canary_10`) for 48 hours; watch `process_open_fds` (alert > 700), `query_worker_rss_bytes`, and `arrow_zc_fd_fallback_total`.\n3. Ramp to 50% -> 100% if p95 scan time stays <= 12 s and zero `EMFILE` errors occur.\n4. Rollback: flip `ff_arrow_zc_scan=off` in LaunchDarkly. Takes effect on the next query with no pod restart or state cleanup."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Liam, a data team lead on analytics ingestion who was not in this session and does not know Rust, Arrow internals, or query-worker flags. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "PR #4821",
+        "ff_arrow_zc_scan",
+        "ParquetRowScanner",
+        "ledger_wide_v4",
+        "1433 MiB",
+        "ARROW_MMAP_FD_CAP",
+        "EMFILE"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did the new faster reader fail on very wide tables, and how is that handled?",
+          "gold_answer": "It opened a separate file handle for every column in every partition, so concurrent scans of very wide tables (640 columns across 16 partitions) blew past the container's limit of 1,024 open files and failed. The change shares file handles and automatically switches wide scans above a threshold to a buffered fallback reader."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is shipping, and how is it rolled out and rolled back?",
+          "gold_answer": "Analytics batch scans move from the old row-by-row reader to a new reader that reads data in place without copying it into memory, behind a feature flag. It goes to 10% of traffic for 48 hours while open files and memory are watched, then 50% and 100%. Turning the flag off rolls it back instantly, with no restarts."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much faster and lighter is the new reader?",
+          "gold_answer": "On a 50M-row billing scan, peak memory fell 3.4x (4.76 GiB to 1.40 GiB) and p95 scan time fell 39% (18.4 s to 11.2 s)."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What is the trade-off?",
+          "gold_answer": "About 4% of queries, mostly very wide tables, take the fallback path. It uses more memory than the new path (about 1.9 GiB peak under 4 concurrent wide scans) but still far less than the old 4.76 GiB."
+        }
+      ],
+      "ground_truth_facts": [
+        "Legacy ParquetRowScanner materialized rows into heap-allocated structs, peaking at 4.76 GiB RSS and 18.4 s p95 scan time (142 MB/s) on 50M-row 12-column billing scans.",
+        "Zero-copy ArrowMmapReader reduced peak RSS 3.4x to 1.40 GiB (1433 MiB) and p95 scan time 39% to 11.2 s (235 MB/s) on the 12-column benchmark.",
+        "Opening per-column-and-partition file handles caused concurrent scans of wide tables (640 columns x 16 partitions) to exceed the container ulimit -n 1024 limit and fail with EMFILE.",
+        "PR #4821 adds a shared file-descriptor pool and falls back to buffered ChunkedArrowReader whenever projected_cols * partition_files exceeds 256 (ARROW_MMAP_FD_CAP=256).",
+        "Under 4 concurrent 640-column wide-table scans, the fallback path capped open FDs at 118 and peaked at 1.92 GiB RSS; 96% of production queries stay on the zero-copy path.",
+        "Rollout uses feature flag ff_arrow_zc_scan at 10% canary for 48 hours (monitoring open FDs > 700 and RSS) before 50% and 100%, with instant no-restart rollback by turning the flag off."
+      ]
+    },
+    {
+      "id": "C14",
+      "workflow": "pr_arch_handoff",
+      "title": "Zero-Downtime Postgres Column Rename with Dual-Write Triggers and Drain Window",
+      "target_reader": "Chloe, a product engineering lead on checkout who was not in this session and does not know database migration triggers or internal PR numbers",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "We need to rename `accounts.acct_tier` to `accounts.billing_plan_code` on `billing-pg-01` (Postgres 15, 180M rows) before the Q1 pricing engine launches. Someone in Slack suggested running `ALTER TABLE accounts RENAME COLUMN acct_tier TO billing_plan_code` with `lock_timeout = '2s'` at 3 AM. Why not just do that?"
+        },
+        {
+          "role": "assistant",
+          "content": "We replayed that exact command on staging and it broke checkout for nearly 20 minutes. Even when the `ACCESS EXCLUSIVE` metadata lock succeeds in <50 ms, our Kubernetes rolling deploy (`maxUnavailable=1`, 42 replicas across checkout and billing) takes 18–20 minutes to drain all old pods. Every old pod still emitting `SELECT id, acct_tier FROM accounts` immediately fails:\n\n```\nERROR:  column \"acct_tier\" does not exist (SQLSTATE 42703)\nSTATEMENT:  SELECT id, acct_tier, status FROM accounts WHERE id = $1\n```\n\nInstead, we split the migration into expand-and-contract across PR #3190 (add nullable `billing_plan_code` + bidirectional Postgres trigger `trg_sync_acct_tier_plan_code` + throttled backfill worker) and PR #3204 (app cutover behind `ff_plan_code_write_v2` and `ff_plan_code_read_v2`).\n\nBackfill throttle benchmarks on a 180M-row staging clone (`r6i.4xlarge`, 2 read replicas):\n\n| Batch Size | Sleep | Peak Replica Lag | WAL Rate | Total ETA |\n|---|---|---|---|---|\n| 25,000 rows/tx | 10 ms | 4.8 s | 1.9 GB/hr | 1.9 h |\n| 5,000 rows/tx | 50 ms | 380 ms | 11.4 MB/min | 5.2 h |\n\nAt 25k rows/tx, replica lag breached our 1.5 s read-replica SLO and triggered stale-read alerts in checkout. At 5,000 rows/tx with 50 ms sleep, peak replica lag stayed under 380 ms (WAL at 11.4 MB/min, ~0.68 GB/hr) with a 5.2-hour total backfill."
+        },
+        {
+          "role": "user",
+          "content": "Wait—during mixed-version deploys when old pods still write `acct_tier` and new pods write `billing_plan_code`, won't a naive `COALESCE` trigger overwrite the newer column with a stale value from the older column?"
+        },
+        {
+          "role": "assistant",
+          "content": "Good catch—we actually hit that exact corruption bug in staging yesterday. When a new pod upgraded a customer (`UPDATE accounts SET billing_plan_code = 'enterprise'`), and 200 ms later an old pod updated an unrelated field via ORM full-row save (`UPDATE accounts SET acct_tier = 'pro', updated_at = now()`), our first trigger using `COALESCE(NEW.billing_plan_code, NEW.acct_tier)` silently reverted or mismatched the columns depending on assignment order.\n\nWe fixed `trg_sync_acct_tier_plan_code` in PR #3190 to inspect `IS DISTINCT FROM` against `OLD` vs `NEW` on `UPDATE`, so whichever column actually changed in the statement mirrors to the other:\n\n```diff\n--- a/db/migrations/20261220_sync_plan_code_trigger.sql\n+++ b/db/migrations/20261220_sync_plan_code_trigger.sql\n@@ -4,7 +4,13 @@ CREATE OR REPLACE FUNCTION sync_acct_tier_plan_code() RETURNS trigger AS $$\n BEGIN\n-  NEW.billing_plan_code := COALESCE(NEW.billing_plan_code, NEW.acct_tier);\n-  NEW.acct_tier := COALESCE(NEW.acct_tier, NEW.billing_plan_code);\n+  IF TG_OP = 'INSERT' THEN\n+    NEW.billing_plan_code := COALESCE(NEW.billing_plan_code, NEW.acct_tier);\n+    NEW.acct_tier := COALESCE(NEW.acct_tier, NEW.billing_plan_code);\n+  ELSIF NEW.billing_plan_code IS DISTINCT FROM OLD.billing_plan_code THEN\n+    NEW.acct_tier := NEW.billing_plan_code;\n+  ELSIF NEW.acct_tier IS DISTINCT FROM OLD.acct_tier THEN\n+    NEW.billing_plan_code := NEW.acct_tier;\n+  END IF;\n   RETURN NEW;\n END;\n $$ LANGUAGE plpgsql;\n```"
+        },
+        {
+          "role": "user",
+          "content": "Nice, that handles mixed-version ORM saves cleanly. Walk me through the exact cutover order respecting the 20-minute rolling deploy drain constraint, and explain how we roll back if `plan_code_parity_drift` alerts fire."
+        },
+        {
+          "role": "assistant",
+          "content": "Exact sequence:\n1. Deploy PR #3190: add nullable `billing_plan_code` (instant metadata-only op in Postgres 15), install `trg_sync_acct_tier_plan_code`, run the 5,000-row/batch backfill (~5.2 hours) and verify zero `NULL` rows.\n2. Deploy PR #3204 code (flags off), then wait **at least 20 minutes** after deploy completion so every pod in the fleet has drained and runs the new schema-aware build.\n3. Flip `ff_plan_code_write_v2=on` (new writes target `billing_plan_code`; trigger mirrors to `acct_tier`). Wait another **20 minutes** to ensure zero in-flight requests or draining pods still emit legacy-only writes.\n4. Flip `ff_plan_code_read_v2=on` (10% -> 100% over 24h) while monitoring `plan_code_parity_drift` (shadow comparison between both columns).\n5. Only after a clean 72-hour soak and confirming zero `acct_tier` references in `pg_stat_statements` do we ship follow-up PR #3219 to drop the trigger and `acct_tier`.\n\nRollback: if `plan_code_parity_drift > 0` or checkout errors rise, flip `ff_plan_code_read_v2=off` and `ff_plan_code_write_v2=off` immediately. Because the bidirectional trigger keeps `acct_tier` continuously synchronized, rollback requires zero data repair or redeployment."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Chloe, a product engineering lead on checkout who was not in this session and does not know database migration triggers or internal PR numbers. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "PR #3190",
+        "PR #3204",
+        "billing-pg-01",
+        "trg_sync_acct_tier_plan_code",
+        "ff_plan_code_read_v2",
+        "42703",
+        "380 ms"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why can't the column just be renamed directly?",
+          "gold_answer": "Deploys take 18–20 minutes to replace old servers, and during that window the old code still uses the old column name and would throw errors. So the rename is done in steps: add the new column, keep both columns in sync automatically, copy existing data over, then switch reads and writes."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is the rollout and rollback plan?",
+          "gold_answer": "Add the new column with automatic two-way syncing and copy the existing data. Deploy the code, wait at least 20 minutes, switch writes to the new column, wait another 20 minutes, then switch reads. The old column is dropped only after a clean 72-hour soak. Rollback is instant by turning the switches off, with no data repair because the old column stays in sync."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How long does the data copy take, and what is its impact?",
+          "gold_answer": "Copying 180M rows in small batches takes about 5.2 hours and keeps replica delay under 380 ms. Larger batches would finish in about 1.9 hours but spiked replica delay to 4.8 s, breaching the 1.5 s limit."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What must not be rushed, and why?",
+          "gold_answer": "Each switch has to wait at least 20 minutes for old servers to finish draining, and the old column stays for a 72-hour clean soak before removal. Rushing either step would make old servers fail on the missing column or write stale data."
+        }
+      ],
+      "ground_truth_facts": [
+        "Directly running ALTER TABLE accounts RENAME COLUMN fails in production because Kubernetes rolling deploys take 18–20 minutes to drain old pods, which throw Postgres 42703 undefined_column errors.",
+        "The migration splits into PR #3190 (nullable billing_plan_code column, bidirectional trigger trg_sync_acct_tier_plan_code, and backfill) and PR #3204 (feature-flagged write and read cutover).",
+        "Backfilling 180M rows at 5,000 rows/tx with 50 ms sleep keeps peak replica lag under 380 ms and WAL at 11.4 MB/min (~5.2 hours total), whereas 25,000 rows/tx spiked lag to 4.8 s and breached the 1.5 s SLO.",
+        "The trigger uses IS DISTINCT FROM on UPDATE (rather than naive COALESCE) so whichever column actually changed in the statement propagates to the other.",
+        "Cutover requires waiting at least 20 minutes after code deploy before enabling ff_plan_code_write_v2, another 20 minutes before enabling ff_plan_code_read_v2, and a 72-hour clean soak before PR #3219 drops the trigger and acct_tier.",
+        "Rollback is instant via disabling ff_plan_code_read_v2 and ff_plan_code_write_v2 with no data repair because the bidirectional trigger keeps acct_tier continuously synchronized."
+      ]
+    },
+    {
+      "id": "C15",
+      "workflow": "pr_arch_handoff",
+      "title": "gRPC Hedged Read Middleware with Strict Idempotency Allowlist",
+      "target_reader": "Omar, an engineering manager on the API team who was not in this session and does not know gRPC hedging internals or repo flag names",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Search pages are still missing their 250 ms SLO because `catalog-svc` gRPC reads hit 312 ms p99 and 890 ms p99.9 whenever a single Go replica pauses for GC. Standard timeout retries at 500 ms fire way too late to save interactive requests. How did the hedged-request middleware prototype in PR #1142 perform?"
+        },
+        {
+          "role": "assistant",
+          "content": "Big win on tail latency in `mesh-client-go`, though we caught a nasty write-amplification bug during staging load testing. First, here are the `catalog-svc` read benchmarks (40k client RPS, max 1 hedged attempt per RPC, gated by `ff_grpc_hedge_reads`):\n\n| Policy | p99 Latency | p99.9 Latency | Extra Backend QPS | Backend Load |\n|---|---|---|---|---|\n| `no-hedge` (baseline) | 312 ms | 0.89 s | 0% | 40.0 kRPS |\n| `hedge-45ms` (`HEDGE_DELAY_MS=45`) | 131 ms | 245 ms | +4.2% | 41.7 kRPS |\n| `hedge-15ms` (aggressive) | 118 ms | 210 ms | +28.6% | 51.4 kRPS |\n\nAt `HEDGE_DELAY_MS=45`, p99 drops 58% (312 ms -> 131 ms) and p99.9 drops 72% (890 ms -> 245 ms) for only +4.2% extra backend QPS. Firing at 15 ms only shaved another 13 ms off p99 while adding +28.6% backend load, which risks cascading brownouts.\n\nThe bug we hit: our first prototype matched read-only RPCs by method prefix (`Get*` / `Fetch*`). On staging, that matched `/inventory.v1.InventoryService/FetchAndReserveInventory`—a misnamed mutating RPC that decrements stock—causing 1.8% duplicate stock reservations whenever the first call crossed 45 ms:\n\n```\nWARN inventory_audit: duplicate reservation sku=SKU-99182 order=ord_881a delta=-2 expected=-1\n```"
+        },
+        {
+          "role": "user",
+          "content": "Yikes, prefix matching is way too fragile—people misname RPCs all the time. How did you lock down idempotency in PR #1142, and what stops hedged retries from amplifying a real backend outage into a retry storm?"
+        },
+        {
+          "role": "assistant",
+          "content": "We added two hard guardrails in PR #1142:\n1. **Strict proto allowlist**: Removed all method-name prefix matching. An RPC is eligible for hedging ONLY if its protobuf definition explicitly declares `option (mesh.v1.idempotent_read) = true`, enforced by our `buf lint` CI rule plus a code-generated compile-time allowlist map in `mesh-client-go`. Unannotated methods silently skip hedging.\n2. **Per-client retry budget**: Added a 10-second sliding token bucket capping hedged attempts at `10%` of outbound QPS (`MAX_HEDGE_RATIO=0.10`). If `catalog-svc` enters a broad brownout where most calls exceed 45 ms, the budget exhausts and hedging throttles itself off automatically.\n\n```diff\n--- a/pkg/hedge/interceptor.go\n+++ b/pkg/hedge/interceptor.go\n@@ -31,9 +31,11 @@ func (h *Interceptor) UnaryClientInterceptor() grpc.UnaryClientInterceptor {\n \t\tmethod string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {\n-\t\tif !strings.HasPrefix(baseName(method), \"Get\") && !strings.HasPrefix(baseName(method), \"Fetch\") {\n+\t\tif !h.flags.Enabled(\"ff_grpc_hedge_reads\") || !h.allowlist.IsIdempotentRead(method) {\n \t\t\treturn invoker(ctx, method, req, reply, cc, opts...)\n \t\t}\n+\t\tif !h.budget.AllowHedge() { // caps hedged QPS <= 10% over 10s window\n+\t\t\tmetrics.Inc(\"grpc_hedge_budget_exhausted_total\", method)\n+\t\t\treturn invoker(ctx, method, req, reply, cc, opts...)\n+\t\t}\n \t\treturn h.invokeWithHedge(ctx, method, req, reply, cc, invoker, opts...)\n \t}\n }\n```"
+        },
+        {
+          "role": "user",
+          "content": "Did we verify `FetchAndReserveInventory` is completely excluded now, and does the winning response cancel the slower duplicate attempt? Give me the exact rollout and rollback sequence for `catalog-svc`."
+        },
+        {
+          "role": "assistant",
+          "content": "Verified—both the unit test suite and a 1-hour staging replay confirm 0 hedged attempts on `FetchAndReserveInventory` and zero duplicate reservations, while the 6 annotated read-only `catalog-svc` RPCs hit the 131 ms p99 target. As soon as either attempt returns a non-retriable response, `invokeWithHedge` cancels the slower attempt's `context.Context` immediately to release server goroutines and DB connections.\n\nRollout/rollback:\n1. Ship PR #1142 with `ff_grpc_hedge_reads=false`.\n2. Enable `ff_grpc_hedge_reads=true` for `catalog-svc` callers in `us-east-1` at 25% traffic for 12 hours, then 100% over 24 hours; alert if `grpc_hedged_qps_ratio > 0.08` or `grpc_hedge_budget_exhausted_total` spikes.\n3. Rollback: set `ff_grpc_hedge_reads=false` in dynamic config. Propagates to all clients within 10 seconds with no deploy."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Omar, an engineering manager on the API team who was not in this session and does not know gRPC hedging internals or repo flag names. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "PR #1142",
+        "ff_grpc_hedge_reads",
+        "mesh-client-go",
+        "HEDGE_DELAY_MS=45",
+        "FetchAndReserveInventory",
+        "mesh.v1.idempotent_read",
+        "131 ms"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "How does the change cut slow requests, and what went wrong in testing?",
+          "gold_answer": "If a read hasn't come back within 45 ms, one backup copy of the request is sent and the first answer wins, avoiding replicas stalled by garbage-collection pauses. In staging, matching requests by name accidentally hedged an operation that reserves inventory, creating 1.8% duplicate stock reservations. Now only reads explicitly marked safe to repeat are hedged."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is shipping, and how is it rolled out and turned off?",
+          "gold_answer": "Backup requests for explicitly approved read calls, at most one per request, behind a feature flag. It rolls out in us-east-1 at 25% for 12 hours, then to 100% over 24 hours, with an alert if backup traffic exceeds 8%. Turning the flag off in live config disables it within about 10 seconds, with no deploy."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much did latency improve, and at what cost?",
+          "gold_answer": "p99 latency fell 58% (312 ms to 131 ms) and p99.9 fell 72% (890 ms to 245 ms), for about 4.2% extra backend load. A more aggressive 15 ms trigger was rejected: it added about 28.6% load for only a little more improvement."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What stops backup requests from overloading backends during a broad slowdown?",
+          "gold_answer": "Each client caps backup requests at 10% of its outgoing traffic. In a broad slowdown that budget runs out and backup requests switch themselves off instead of piling on."
+        }
+      ],
+      "ground_truth_facts": [
+        "Baseline catalog-svc gRPC read latency was 312 ms p99 and 890 ms p99.9 at 40.0 kRPS due to single-replica GC pauses.",
+        "With a 45 ms hedge delay (max 1 hedged attempt), p99 latency dropped 58% to 131 ms and p99.9 dropped 72% to 245 ms while adding +4.2% backend QPS (41.7 kRPS).",
+        "A 15 ms hedge delay was rejected because it added +28.6% backend QPS (51.4 kRPS) for only 13 ms of additional p99 improvement (118 ms).",
+        "Initial Get*/Fetch* prefix matching accidentally hedged the mutating RPC FetchAndReserveInventory, causing 1.8% duplicate stock reservations in staging.",
+        "PR #1142 removes prefix matching and restricts hedging to RPCs annotated with protobuf option (mesh.v1.idempotent_read) = true, verified via a compile-time allowlist.",
+        "A per-client 10-second token-bucket retry budget caps hedged requests at 10% of outbound QPS (MAX_HEDGE_RATIO=0.10) to prevent retry storms during brownouts.",
+        "Rollout is gated by ff_grpc_hedge_reads (25% for 12h then 100% over 24h in us-east-1, alerting above 8% hedged QPS) with dynamic-config rollback taking effect within 10 seconds."
+      ]
+    },
+    {
+      "id": "C16",
+      "workflow": "pr_arch_handoff",
+      "title": "SQLite WAL Background Checkpointing for Desktop Sync Engine",
+      "target_reader": "Hannah, a desktop product lead who was not in this session and does not know SQLite write-ahead log internals or PR numbers",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Desktop users are still reporting 600–900 ms UI freezes whenever the app wakes from sleep and pulls a 50k-event workspace delta. Last sprint we suspected FTS5 full-text reindexing on the Electron/UI thread, right? Did Instruments confirm that?"
+        },
+        {
+          "role": "assistant",
+          "content": "Turned out FTS5 wasn't the blocker at all—reindexing was <8 ms per batch. Tracy + Instruments traces on `sync-core` showed the UI freezes align 1:1 with synchronous `sqlite3_wal_checkpoint_v2` flushes triggered automatically inside write transactions whenever the WAL hits SQLite's default `PRAGMA wal_autocheckpoint = 1000` (4 MB at 4 KiB pages). That synchronous checkpoint holds write-lock contention and `fsync`s on the hot path, stalling UI read queries for up to 740 ms at p99.\n\nIn PR #789 (`ff_wal_bg_checkpoint`), we set `PRAGMA wal_autocheckpoint = 0` on the writer connection and offload `PASSIVE` checkpoints (upgrading to `TRUNCATE` after 5 s idle) to a dedicated background thread triggered every 30 s or when the WAL reaches `16,384` pages (64 MiB).\n\nBenchmark on a 2022 MacBook Pro M2 (50k-event wake sync + simulated `SIGKILL` crash replay):\n\n| Config | WAL Trigger | UI Frame Stall p99 | Cold Crash Recovery | Disk Footprint |\n|---|---|---|---|---|\n| `default-1000p` (sync) | 1,000 pages (4 MB) | 740 ms | 180 ms | 4.2 MB |\n| `bg-16384p` (async, PR #789) | 16,384 pages (64 MiB) | 14 ms | 1.45 s | 64 MiB |\n| `bg-65536p` (rejected) | 65,536 pages (256 MiB) | 13 ms | 6.8 s | 256 MiB |\n\nSo 64 MiB cuts UI stall p99 by 98% (740 ms -> 14 ms), eliminating visible jank, while cold crash recovery after an unclean exit grows from 180 ms to 1.45 s because SQLite must replay a larger uncheckpointed WAL on startup. We rejected 256 MiB because its 6.8 s crash recovery blew past our 3 s cold-start SLO."
+        },
+        {
+          "role": "user",
+          "content": "Wait—if background checkpointing only runs `PASSIVE`, what happens if a user leaves the search panel open with a long-lived read transaction? Won't the WAL pin at that read mark and grow unbounded?"
+        },
+        {
+          "role": "assistant",
+          "content": "Exactly what happened on our soak test laptop overnight—an unclosed search snapshot pinned the WAL read mark and `workspace.db-wal` ballooned past 400 MiB:\n\n```\nWARN sync_core::storage::wal_worker: passive checkpoint blocked busy=1 log=104210 checkpointed=1240\n```\n\nTo prevent unbounded disk growth, PR #789 adds a hard ceiling (`WAL_HARD_CAP_PAGES = 32768`, 128 MiB): if `PASSIVE` checkpoints fail to shrink the WAL below 128 MiB, the background worker escalates to a brief `RESTART` checkpoint and emits `wal_reader_starvation` telemetry so we can identify and fix offending UI queries.\n\n```diff\n--- a/crates/sync-core/src/storage/wal_worker.rs\n+++ b/crates/sync-core/src/storage/wal_worker.rs\n@@ -42,8 +42,15 @@ pub fn maybe_checkpoint(conn: &Connection, wal_pages: u32) -> Result<()> {\n+    const SOFT_CAP_PAGES: u32 = 16_384;      // 64 MiB\n+    const WAL_HARD_CAP_PAGES: u32 = 32_768;  // 128 MiB\n     if wal_pages >= WAL_HARD_CAP_PAGES {\n+        metrics::inc(\"wal_reader_starvation\");\n+        conn.wal_checkpoint_v2(CheckpointMode::Restart)?;\n+    } else if wal_pages >= SOFT_CAP_PAGES {\n+        conn.wal_checkpoint_v2(CheckpointMode::Passive)?;\n     }\n     Ok(())\n }\n```"
+        },
+        {
+          "role": "user",
+          "content": "Does toggling this change the on-disk SQLite schema or file format, and do normal app restarts pay that 1.45 s penalty? Give me the rollout and rollback steps."
+        },
+        {
+          "role": "assistant",
+          "content": "Zero schema or file-format changes—it only alters runtime `PRAGMA` settings and which thread calls `sqlite3_wal_checkpoint_v2`. Clean shutdown still runs a `TRUNCATE` checkpoint before closing the DB handle, so normal app restarts remain ~180 ms; only unclean crashes (`SIGKILL`, OS freeze, or sudden power loss) pay the up-to-1.45 s WAL replay cost on next launch.\n\nRollout/rollback:\n1. Ship PR #789 behind `ff_wal_bg_checkpoint` to 5% of the beta channel for 5 days.\n2. Ramp to 25% -> 100% on stable over 2 weeks, watching `ui_jank_p99_ms`, `cold_recovery_ms` (alert > 2.5 s), `wal_size_bytes`, and `wal_reader_starvation`.\n3. Rollback: flip `ff_wal_bg_checkpoint=false` in remote config. Takes effect on next app launch, restoring default `wal_autocheckpoint=1000` with no migration or data loss."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Hannah, a desktop product lead who was not in this session and does not know SQLite write-ahead log internals or PR numbers. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "PR #789",
+        "ff_wal_bg_checkpoint",
+        "wal_autocheckpoint",
+        "16,384",
+        "1.45 s",
+        "WAL_HARD_CAP_PAGES",
+        "wal_reader_starvation"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did the desktop app freeze while syncing?",
+          "gold_answer": "The local database periodically folds its write log back into the main file, and by default it did this synchronously every ~4 MB, blocking the UI during large wake-from-sleep syncs. The change moves that work to a background thread that runs every 30 seconds or when the log reaches 64 MiB."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is shipping, and how is it rolled out and rolled back?",
+          "gold_answer": "Background database housekeeping behind a remote feature flag, with no schema or file-format change. It goes to 5% of beta users for 5 days, then 25% to 100% of stable users over 2 weeks. Turning the flag off restores the default behaviour on next app launch."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much better is it, and what is the trade-off?",
+          "gold_answer": "UI freezes at p99 drop 98%, from 740 ms to 14 ms. Recovery after a crash rises from about 180 ms to 1.45 s. A larger 256 MiB setting was rejected because crash recovery reached 6.8 s, past the 3-second startup limit."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "When do users pay the slower startup?",
+          "gold_answer": "Only after an unclean exit such as a crash, force-kill, OS freeze or power loss. Normal quits still tidy up first, so routine restarts stay around 180 ms."
+        }
+      ],
+      "ground_truth_facts": [
+        "Synchronous sqlite3_wal_checkpoint_v2 flushes at SQLite's default PRAGMA wal_autocheckpoint = 1000 (4 MB) caused 740 ms p99 UI frame stalls during 50k-event wake syncs.",
+        "PR #789 sets PRAGMA wal_autocheckpoint = 0 on the writer and offloads PASSIVE checkpoints (upgrading to TRUNCATE after 5 s idle) to a background thread every 30 s or at 16,384 pages (64 MiB).",
+        "At 64 MiB, UI frame stall p99 drops 98% from 740 ms to 14 ms, while unclean cold crash-recovery time increases from 180 ms to 1.45 s.",
+        "A 256 MiB (65,536-page) threshold was rejected because cold crash recovery rose to 6.8 s, breaching the 3 s cold-start SLO.",
+        "A 128 MiB hard cap (WAL_HARD_CAP_PAGES = 32,768) escalates to a RESTART checkpoint and emits wal_reader_starvation if long-lived UI read snapshots prevent PASSIVE checkpoints from shrinking the WAL.",
+        "Clean shutdowns still execute a TRUNCATE checkpoint (~180 ms normal restart), and there are no schema or file-format changes.",
+        "Rollout uses ff_wal_bg_checkpoint (5% beta for 5 days, then 25% -> 100% stable over 2 weeks), with remote-config rollback restoring default wal_autocheckpoint=1000 on next app launch."
+      ]
+    },
+    {
+      "id": "C17",
+      "workflow": "pr_arch_handoff",
+      "title": "Wasmtime Plugin Sandbox Migration with Fuel and Linear-Memory Caps",
+      "target_reader": "Victor, a platform product manager who was not in this session and does not know WebAssembly sandbox internals or runtime codenames",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Our `docker-runner-v1` sidecar warm pools for customer webhook transform plugins are costing $18k/mo just to mask 1.44 s container cold starts. Before we kill the warm pool, did the Wasmtime v24 WASI Preview 2 sandbox in PR #2055 actually hit our latency, memory, and tenant-isolation targets?"
+        },
+        {
+          "role": "assistant",
+          "content": "Latency and memory blew past the target, but we hit a hard compatibility wall on native C-extensions. Earlier we tried slimming the Alpine base image in `docker-runner-v1` to trim cold starts, which only shaved ~140 ms off container boot and left the warm-pool bill intact. Switching to Wasmtime v24 AOT changed the order of magnitude completely.\n\nHere are the `plugin-host` benchmarks (1,000 webhook transforms, AOT-compiled `wasm32-wasip2` modules vs `docker-runner-v1` on `c6i.4xlarge`):\n\n| Runtime | Cold Start p95 | Memory / Instance | Steady Throughput |\n|---|---|---|---|\n| `docker-runner-v1` (sidecar) | 1,440 ms | 92 MiB | 12,150 ops/s |\n| `wasm-runner-v2` (Wasmtime AOT) | 120 ms | 4,300 KiB | 11,200 ops/s |\n\nThat is a 12x faster cold start (1,440 ms -> 120 ms) and ~22x lower memory per instance (92 MiB -> 4.2 MiB / 4,300 KiB), with steady-state throughput within 8% of native (11,200 vs 12,150 ops/s).\n\nFor isolation, we removed container overhead by running in-process with Wasmtime's `StoreLimitsBuilder` and deterministic fuel metering: each invocation gets `50,000,000` fuel units (~150 ms CPU wall time) and a hard `64 MiB` linear-memory cap (`1,024` 64-KiB pages). We stress-tested infinite `while(true)` loops and 200 MiB allocation bombs—every runaway invocation traps cleanly with `Trap::OutOfFuel` or OOM in <2 ms without affecting host threads or neighboring tenants."
+        },
+        {
+          "role": "user",
+          "content": "Show me the sandbox cap diff in PR #2055, and tell me exactly which tenants hit that C-extension compatibility wall when we ran the shadow compiler across production plugins."
+        },
+        {
+          "role": "assistant",
+          "content": "Here is the sandbox enforcement diff in `plugin-host`:\n\n```diff\n--- a/crates/plugin-host/src/wasm/sandbox.rs\n+++ b/crates/plugin-host/src/wasm/sandbox.rs\n@@ -19,6 +19,14 @@ pub fn build_store(engine: &Engine, tenant_id: &str) -> Result<Store<HostState>>\n+    let limits = StoreLimitsBuilder::new()\n+        .memory_size(64 * 1024 * 1024) // 64 MiB (1024 pages)\n+        .instances(4)\n+        .build();\n     let mut store = Store::new(engine, HostState::new(tenant_id, limits));\n+    store.limiter(|s| &mut s.limits);\n+    store.set_fuel(50_000_000)?; // ~150 ms CPU budget\n     Ok(store)\n }\n```\n\nOn compatibility: we ran `plugin-pack check` against all 68 active tenant plugin repos. Pure JS, Rust, and pure-Python plugins (94% of active tenants) compile to `wasm32-wasip2` and pass our golden webhook suite cleanly. However, **4 enterprise tenants** ship Python plugins using native C-extensions (`lxml` and `cryptography` C-bindings), which cannot target `wasm32-wasip2` and fail validation at deploy time:\n\n```\nERROR plugin_pack: tenant=ent_acme_corp module=transform.py: ERR_UNSUPPORTED_NATIVE_EXT (lxml.etree._element.so)\n```"
+        },
+        {
+          "role": "user",
+          "content": "We definitely cannot break those 4 enterprise tenants on launch day. What is the dual-runtime rollout plan, how much of the $18k/mo warm pool can we shrink right away, and how do we roll back if Wasmtime traps spike in prod?"
+        },
+        {
+          "role": "assistant",
+          "content": "We added per-tenant runtime pinning behind `ff_wasm_plugin_runtime` and verified routing in staging:\n\n```yaml\n# config/plugin-host/runtime-routing.yaml\nff_wasm_plugin_runtime:\n  default_runtime: wasm-runner-v2\n  tenant_pins:\n    ent_acme_corp: docker_legacy\n    ent_northstar: docker_legacy\n    ent_globex_fin: docker_legacy\n    ent_vanguard_io: docker_legacy\n```\n\nRollout/rollback plan:\n1. Pin the 4 native-C-extension enterprise tenants to `runtime_pin=docker_legacy`, keeping a shrunken minimal `docker-runner-v1` fallback pool alive until Q3 deprecation (their TAMs will receive pure-WASM migration guides; shrinking the warm pool for the other 94% still reclaims most of the $18k/mo).\n2. Roll out `ff_wasm_plugin_runtime` for the remaining 94% of tenants in 10% -> 50% -> 100% waves over 10 days, monitoring `wasm_trap_out_of_fuel_total`, `wasm_oom_trap_total`, and p95 cold-start latency.\n3. Rollback: set `ff_wasm_plugin_runtime=off` globally or per-tenant in dynamic config; requests immediately route back to the `docker-runner-v1` warm pool with zero plugin redeployment."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Victor, a platform product manager who was not in this session and does not know WebAssembly sandbox internals or runtime codenames. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "PR #2055",
+        "ff_wasm_plugin_runtime",
+        "docker-runner-v1",
+        "50,000,000",
+        "Trap::OutOfFuel",
+        "ERR_UNSUPPORTED_NATIVE_EXT",
+        "4,300 KiB"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "How does the new sandbox keep a runaway plugin from hurting others?",
+          "gold_answer": "Instead of a separate Docker container per tenant, plugins run inside the main process in a lightweight WebAssembly sandbox. Each run gets a hard CPU budget (about 150 ms) and a 64 MiB memory cap, and a plugin that exceeds either is stopped cleanly without affecting other tenants."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is shipping, how is it rolled out, and how is it rolled back?",
+          "gold_answer": "Webhook transform plugins move to the new sandbox for about 94% of tenants behind a feature flag, in 10%, 50% and 100% waves over 10 days. Turning the flag off, globally or per tenant, sends traffic back to the old Docker pool with no plugin redeploy."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How does the new runtime compare with the old containers?",
+          "gold_answer": "Cold starts are about 12x faster (1,440 ms to 120 ms at p95) and memory per instance is about 22x smaller (92 MiB to 4.2 MiB), with throughput within 8% of the old setup. It also lets most of the old warm pool, which costs $18k a month, be shrunk."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "Which plugins can't move, and how are they handled?",
+          "gold_answer": "Plugins that depend on native C extensions, such as some Python libraries, can't run in the new sandbox. The 4 affected enterprise tenants stay on a small legacy Docker pool until it is retired in Q3."
+        }
+      ],
+      "ground_truth_facts": [
+        "Legacy docker-runner-v1 sidecars had 1,440 ms p95 cold starts, 92 MiB memory per instance, and $18k/mo warm-pool overhead.",
+        "PR #2055 introduces an in-process Wasmtime v24 (WASI Preview 2, AOT) runtime cutting p95 cold start 12x to 120 ms and memory ~22x to 4.2 MiB (4,300 KiB), with steady throughput at 11,200 ops/s vs 12,150 ops/s (within 8%).",
+        "Each Wasmtime invocation is capped at 50,000,000 fuel units (~150 ms CPU wall time) and 64 MiB linear memory (1,024 pages) via StoreLimitsBuilder, trapping runaway code with Trap::OutOfFuel or OOM.",
+        "Native C-extensions (such as Python lxml and cryptography C-bindings) are unsupported on wasm32-wasip2 and fail validation with ERR_UNSUPPORTED_NATIVE_EXT.",
+        "94% of active tenants (pure JS, Rust, pure Python) migrate to wasm-runner-v2, while 4 affected enterprise tenants are pinned to docker-runner-v1 (runtime_pin=docker_legacy) until Q3 deprecation.",
+        "Rollout uses ff_wasm_plugin_runtime in 10% -> 50% -> 100% waves over 10 days, with instant global or per-tenant rollback to the Docker warm pool by turning the flag off."
+      ]
+    },
+    {
+      "id": "C18",
+      "workflow": "pr_arch_handoff",
+      "title": "Local Leased-Quota Rate Limiter Replacing Per-Request Redis Lua Calls",
+      "target_reader": "Grace, an enterprise reliability lead who was not in this session and does not know Redis Lua scripting or proxy flag names",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "`rl-redis-prod` hit 84% CPU at yesterday's 180 kRPS peak, and synchronous per-request Redis Lua calls are adding 3.8 ms p99 to every `edge-proxy` request. Before we pay to shard Redis, how did the local leased-quota batching prototype in PR #6108 look in load testing?"
+        },
+        {
+          "role": "assistant",
+          "content": "Huge relief on Redis and tail latency, with one burst-accuracy tradeoff we had to bound carefully. Earlier we tried pipelining Redis Lua calls on the proxy event loop, which only cut p99 from 3.8 ms to 2.9 ms and didn't reduce Redis CPU at all. In `ratelimit-core` (PR #6108, gated by `ff_rl_local_leases`), each of our 24 `edge-proxy` pods leases a token batch `L = max(10, min(500, 0.05 * tenant_limit_per_min))` from Redis with `LEASE_TTL_MS=2000`, decrements locally via lock-free atomics, and prefetches the next batch asynchronously when 20% remains.\n\nLoad-test results at 180,000 edge RPS across 24 proxy pods (synthetic uniform + bursty multi-tenant replay):\n\n| Mode | Added Proxy p99 | Redis Ops | Redis CPU | Worst-Case Burst Over-Admission |\n|---|---|---|---|---|\n| `redis-lua-sync` (baseline) | 3.8 ms | 180 kRPS | 84% | 0% |\n| `local-lease-v2` (5% batch, 2 s TTL) | 180 us | 10.8 kRPS | 11% | +8.5% |\n| `local-lease-v2` (20% batch, 5 s TTL) | 165 us | 3.9 kRPS | 6% | +34.0% |\n\nAt the 5% batch / 2 s TTL setting, added proxy p99 drops 95% (3.8 ms -> 0.18 ms / 180 us) and Redis ops drop 94% (180 kRPS -> 10.8 kRPS, CPU 84% -> 11%). We rejected the 20% batch because worst-case over-admission jumped to +34% when a tenant's burst fans out evenly across all 24 pods simultaneously—every pod holds unused leased tokens at once and admits them in parallel."
+        },
+        {
+          "role": "user",
+          "content": "Wait—check your batch formula `max(10, ...)` for small tenants! If a free-tier tenant has a 20 req/min limit and sprays requests across all 24 edge pods, won't each pod lease 10 tokens and let 240 requests through?"
+        },
+        {
+          "role": "assistant",
+          "content": "Spot on—our chaos test caught that exact 12x over-admission on a 20 req/min free-tier webhook tenant:\n\n```\nWARN ratelimit_audit: tenant=free_9042 limit_rpm=20 admitted_60s=238 ratio=11.90x pods_touched=24\n```\n\nBecause `min_batch=10` multiplied by 24 pods dwarfs small quotas, local leasing is fundamentally unsafe for low-RPM tenants. We fixed PR #6108 by adding `LEASE_MIN_RPM=600`: any tenant with `limit_per_min < 600` bypasses local leasing and falls back to synchronous `redis-lua-sync`. Those low-RPM tenants account for <2% of total edge RPS, so Redis CPU stays at 11.4% while eliminating low-limit abuse.\n\n```diff\n--- a/crates/ratelimit-core/src/limiter.rs\n+++ b/crates/ratelimit-core/src/limiter.rs\n@@ -54,6 +54,10 @@ pub async fn check_quota(&self, tenant: &TenantCfg) -> Result<Decision> {\n+    const LEASE_MIN_RPM: u64 = 600;\n+    if !self.flags.is_active(\"ff_rl_local_leases\") || tenant.limit_per_min < LEASE_MIN_RPM {\n+        return self.redis_lua_sync.check(tenant).await;\n+    }\n     let batch = ((tenant.limit_per_min as f64 * 0.05) as u64).clamp(10, 500);\n     self.local_bucket.take_or_lease(tenant.id, batch, Duration::from_millis(2000)).await\n }\n```"
+        },
+        {
+          "role": "user",
+          "content": "Good safeguard. What is the exact rollout and rollback plan so we can verify real-world over-admission in production before enforcing local leases?"
+        },
+        {
+          "role": "assistant",
+          "content": "Rollout/rollback plan:\n1. Ship PR #6108 with `ff_rl_local_leases=shadow` for 24 hours: edge pods enforce `redis-lua-sync` while computing `local-lease-v2` decisions in parallel and emitting `rl_overadmission_pct` per tenant tier. Example shadow summary from our 4-hour staging replay:\n\n```\nrl_shadow_report: high_rpm_tenants=412 p95_overadmission=+3.1% max_overadmission=+8.4% low_rpm_bypassed=1890\n```\n\n2. If shadow over-admission stays <= 10% across all high-RPM tenants (`>= 600 req/min`), ramp enforcement across edge pods at 10% -> 50% -> 100% over 48 hours while monitoring `rl_redis_cpu_pct`, `rl_overadmission_pct`, and proxy p99 latency.\n3. Rollback: flip `ff_rl_local_leases=off` in dynamic config. All 24 pods immediately revert to synchronous `redis-lua-sync` with no restart, dropped requests, or state loss."
+        },
+        {
+          "role": "user",
+          "content": "Great. Write a concise, plain-English ~120-word (45-second) standalone update for Grace, an enterprise reliability lead who was not in this session and does not know Redis Lua scripting or proxy flag names. Cover what went wrong, what we changed or are shipping, the key before/after numbers in plain terms, and the main remaining catch or caveat. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "PR #6108",
+        "ff_rl_local_leases",
+        "rl-redis-prod",
+        "LEASE_TTL_MS=2000",
+        "180 us",
+        "LEASE_MIN_RPM=600",
+        "redis-lua-sync"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "How does the new rate limiter avoid calling the central store on every request, and why are small tenants excluded?",
+          "gold_answer": "Each proxy keeps a local allowance of request tokens, leased in small batches (5% of the tenant's per-minute limit, valid for 2 seconds) from the central Redis store and topped up in the background. Tenants under 600 requests per minute stay on the old per-request check, because batches leased across 24 proxies could let them exceed their limit many times over (12x in one test)."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "How is it rolled out and rolled back?",
+          "gold_answer": "It first runs for 24 hours in shadow mode, making decisions without enforcing them, to confirm over-admission stays at or below 10%. Then it ramps to 10%, 50% and 100% over 48 hours. A live config change rolls it back instantly to the old per-request check."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much does it help?",
+          "gold_answer": "Added proxy latency at p99 drops 95%, from 3.8 ms to 0.18 ms. Load on the central Redis store drops 94% (180k to 10.8k operations per second), and its CPU falls from 84% to about 11%."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "Can tenants exceed their limits, and by how much?",
+          "gold_answer": "Yes, slightly. When a tenant's burst hits all 24 proxies at once, worst-case over-admission is about 8.5%. A larger batch setting was rejected because it allowed up to 34%."
+        }
+      ],
+      "ground_truth_facts": [
+        "Synchronous per-request Redis Lua rate limiting saturated rl-redis-prod at 84% CPU during 180 kRPS peaks and added 3.8 ms p99 latency to edge-proxy requests.",
+        "PR #6108 introduces local in-memory token buckets replenished via Redis quota leases of 5% of tenant RPM (clamped 10–500 tokens) with a 2 s TTL and async prefetch at 20% remaining.",
+        "At the 5% batch / 2 s TTL setting across 24 proxy pods, added proxy p99 dropped 95% to 0.18 ms (180 us), Redis ops dropped 94% from 180 kRPS to 10.8 kRPS, and Redis CPU fell from 84% to ~11%.",
+        "Worst-case burst over-admission across 24 pods is +8.5% at the 5% batch size, whereas a 20% batch / 5 s TTL option was rejected due to +34% over-admission.",
+        "To prevent 12x over-admission on low-limit tenants (e.g., 20 req/min across 24 pods x 10 min batch), tenants with limit_per_min < 600 (LEASE_MIN_RPM=600, <2% of total RPS) fall back to synchronous redis-lua-sync.",
+        "Rollout starts with 24 hours of shadow mode (ff_rl_local_leases=shadow) verifying <= 10% over-admission, then ramps 10% -> 50% -> 100% over 48 hours, with instant dynamic-config rollback to redis-lua-sync."
+      ]
+    },
+    {
+      "id": "C19",
+      "workflow": "interactive_30s",
+      "title": "Hybrid search relevance drop on long support tickets: strip boilerplate now, defer reranker",
+      "target_reader": "Dana, support operations lead who uses the help-center search daily but doesn't know search/ranking jargon",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "ok so staging eval for hybrid-v3 came back ugly. nDCG@10 on the support-ticket set dropped vs prod and the agents in the pilot are complaining that \"similar tickets\" is surfacing junk for anything long. can you dig in? eval run is `ev-2291`, prod baseline is `ev-2240`. BM25 + dense (e5-base) fused with RRF k=60, same as before, only change should be the new ticket ingestion path."
+        },
+        {
+          "role": "assistant",
+          "content": "Pulled both runs and bucketed by ticket length (tokens after ingestion):\n\n```\nbucket        n     nDCG@10 ev-2240  nDCG@10 ev-2291   delta\n<300 tok      812   0.612            0.608            -0.004\n300-1200      604   0.574            0.541            -0.033\n>1200 tok     231   0.538            0.402            -0.136\noverall      1647   0.585            0.548            -0.037\n```\n\nSo it's almost entirely the >1200 bucket. Diffed the ingested text for 20 long tickets: the new ingestion path (PR #4417) stopped stripping email headers, quoted reply chains and the legal footer (\"This message and any attachments are confidential...\"). On a 2k-token ticket that's often 60-70% boilerplate.\n\nTwo effects: BM25 gets flooded with high-frequency footer terms so every long ticket matches every other long ticket, and e5-base truncates at 512 tokens, so the dense vector is mostly embedding the header block and first quoted reply, not the actual problem description. RRF then happily fuses two bad lists.\n\nSanity check: top-5 neighbors for ticket T-88213 (printer driver crash) were 4 unrelated billing threads that share the same Outlook footer."
+        },
+        {
+          "role": "user",
+          "content": "ugh, classic. options? product wants this fixed before the pilot expands on monday. i also floated a cross-encoder reranker on top since everyone says it fixes everything."
+        },
+        {
+          "role": "assistant",
+          "content": "Tried three things on the same eval set:\n\n```\nvariant                                   nDCG@10 overall  >1200 bucket  p95 latency\nA ev-2291 (baseline, broken ingestion)    0.548            0.402         41 ms\nB + header/quote/footer strip (ev-2297)   0.583            0.529         39 ms\nC + chunked dense (3x512, max-pool)       0.589            0.541         63 ms\nD B + cross-encoder rerank top-50         0.611            0.566         148 ms\n```\n\nB basically restores prod (0.583 vs 0.585). The stripper is a regex + `talon`-style quote detector; false-strip rate on a 200-ticket manual audit was 3/200, all cases where a customer pasted a stack trace that looked like a quoted block.\n\nD is the best quality (+0.028 over B) but p95 148 ms blows the 80 ms search SLA badly; the cross-encoder (ms-marco-MiniLM-L-12) on CPU is ~2 ms/pair x 50 pairs. We'd need GPU inference or distillation to get it under budget. C is a marginal gain for +24 ms, not worth it right now.\n\nAlso tried bumping RRF k to 120 to soften the BM25 list (ev-2295): 0.551, basically noise. Not a fusion problem."
+        },
+        {
+          "role": "user",
+          "content": "ok decision: ship B (the stripping fix) behind the ingestion flag, reindex the 1.9M tickets over the weekend, defer the reranker to next quarter with a GPU cost estimate. the 3/200 stack-trace false strips are the known catch, file it. need a quick slack update for Dana in support ops, she runs the pilot agents and doesn't know nDCG or RRF or any of this. ~90 words, 30 seconds to read."
+        },
+        {
+          "role": "assistant",
+          "content": "Noted on the false strips: filed SRCH-1182 to whitelist code-fenced and stack-trace-shaped blocks before quote detection. Reindex estimate: 1.9M tickets at ~4.1k docs/s is about 8 hours, so Saturday night is fine. I'll add the GPU reranker estimate to the Q1 planning doc; rough number is one T4 per region to hold 80 ms at current QPS."
+        },
+        {
+          "role": "user",
+          "content": "great. write the update for Dana now, plain english, what was broken, what changes for her agents monday, what we're not doing yet and the one thing to watch for. keep it ~120 words, 45-second read, no acronyms. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "nDCG@10",
+        "RRF",
+        "ev-2291",
+        "BM25",
+        "PR #4417",
+        "SRCH-1182",
+        "0.402"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did 'similar tickets' surface junk for long tickets?",
+          "gold_answer": "A change to how tickets are imported stopped removing email headers, quoted reply chains and legal footers, so long tickets were matched on shared boilerplate instead of the actual problem."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is shipping now and what is deferred?",
+          "gold_answer": "Shipping the boilerplate-stripping fix (with a weekend reindex) for Monday; deferring the extra re-ranking step to next quarter because it is too slow for the search speed limit."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much did quality recover with the fix?",
+          "gold_answer": "Search quality on the test set returns to about prod level (roughly 0.58 vs 0.585 before the regression); long tickets were hit hardest and recover most."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What should the support agents watch for?",
+          "gold_answer": "Occasionally (about 3 in 200) the stripper wrongly removes a pasted stack trace/error log that looks like a quoted reply; a fix is filed, so agents should report tickets where error logs seem ignored."
+        }
+      ],
+      "ground_truth_facts": [
+        "The relevance drop is concentrated in tickets longer than 1,200 tokens (0.538 to 0.402 nDCG@10).",
+        "PR #4417's new ingestion path stopped stripping email headers, quoted reply chains and legal footers.",
+        "Header/quote/footer stripping (variant B) restores overall nDCG@10 to 0.583 vs prod 0.585 at 39 ms p95.",
+        "The cross-encoder reranker reaches 0.611 but has 148 ms p95 latency, violating the 80 ms SLA, so it is deferred to next quarter.",
+        "The stripper falsely removed stack-trace-like content in 3 of 200 audited tickets; tracked as SRCH-1182.",
+        "The 1.9M tickets will be reindexed over the weekend (~8 hours) before the pilot expands Monday."
+      ]
+    },
+    {
+      "id": "C20",
+      "workflow": "interactive_30s",
+      "title": "Mobile checkout layout shift from webfont swap and late promo banner",
+      "target_reader": "Priya, product manager for checkout who tracks conversion but not web performance metrics",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "mobile checkout CLS regressed hard after the brand refresh. CrUX p75 went from 0.06 to 0.31 on /checkout, and we've got a few \"I tapped Pay and it hit Apply Coupon instead\" tickets. RUM dashboard link is in the channel, release was `web-2024.11.3`. can you figure out what's shifting?"
+        },
+        {
+          "role": "assistant",
+          "content": "Ran WebPageTest on Moto G4 / 4G and slow-3G profiles against /checkout, plus the layout-shift attribution from our RUM beacon (`web-vitals` attribution build):\n\n```\nsource (largest-shift-target)           share of CLS   avg shift\ndiv.order-summary (font swap reflow)    48%            0.14\ndiv#promo-slot (banner injected)        41%            0.12\nimg.card-logos (no width/height)        7%             0.02\nother                                   4%             -\n```\n\nTwo main culprits:\n1. The new brand font `Graphik-Var` loads with `font-display: swap`. Fallback is Arial, whose x-height and advance widths are way off, so when Graphik lands ~900 ms in, every line in the order summary rewraps and the Pay button drops ~38px.\n2. The promotional banner from the marketing CMS is fetched client-side after hydration (~1.4 s on 4G) and inserted above the Pay button with no reserved space. That pushes the button down another ~64px, right when people are reaching for it. That matches the mis-tap tickets: Apply Coupon sits exactly where Pay was.\n\nCard logos are a minor one, just missing dimensions."
+        },
+        {
+          "role": "user",
+          "content": "what are the options that don't make design scream? they really want the font. also marketing will not give up the banner"
+        },
+        {
+          "role": "assistant",
+          "content": "Tested on a branch, lab CLS (median of 9 WPT runs, Moto G4):\n\n```\nvariant                                     4G CLS   slow-3G CLS   LCP 4G\nbaseline web-2024.11.3                      0.29     0.34          2.1 s\nA font-display: optional                    0.13     0.15          2.0 s\nB @font-face size-adjust/ascent-override    0.14     0.16          2.1 s\nC B + reserved 72px promo skeleton slot     0.03     0.09          2.1 s\nD C + img width/height                      0.02     0.08          2.1 s\nE D + preload Graphik-Var woff2             0.02     0.07          2.3 s\n```\n\nA kills the shift but on slow connections users just never see Graphik, which design rejected. B uses metric overrides (size-adjust 97.3%, ascent-override 92%) on a local Arial fallback so the swap barely moves text; it keeps the brand font. C reserves the banner's slot as a fixed-height skeleton, so when the banner arrives it fills space instead of pushing content.\n\nThe catch on slow-3G: the banner's CMS request still sometimes takes >600 ms past first render and if the CMS returns a taller \"holiday\" banner variant (96px) it overflows the 72px slot, ~0.06 residual shift. Preloading the font (E) costs 200 ms LCP, not worth it."
+        },
+        {
+          "role": "user",
+          "content": "ok shipping D: metric-override fallback + reserved skeleton slot + logo dimensions. not doing preload. the leftover is the slow-3G case where the banner lands late and the tall holiday variant still shifts a bit; we'll ask marketing to cap banner height at 72px. need a 30-sec update for Priya the checkout PM. she knows conversion and tickets, not CLS or LCP."
+        },
+        {
+          "role": "assistant",
+          "content": "Makes sense. One number for Priya's framing: on the mis-tap repro (tap Pay at 1.5 s on 4G), variant D hit Pay correctly 50/50 runs vs 31/50 on baseline. Remaining risk is slow-3G users (~6% of mobile checkout sessions per RUM) seeing a small jump if the holiday banner is taller than the slot. Ticket MKT-311 filed asking marketing to cap at 72px. PR is #9082, going out in tomorrow's train."
+        },
+        {
+          "role": "user",
+          "content": "perfect. write the slack message to Priya: what caused the jumping page and wrong taps, what ships tomorrow, how much better it is in plain terms, and the leftover slow-connection catch. about 90 words, no jargon. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "CLS",
+        "LCP",
+        "web-2024.11.3",
+        "Graphik-Var",
+        "#9082",
+        "MKT-311",
+        "0.31"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "What caused the checkout page to jump and users to mis-tap?",
+          "gold_answer": "The new brand font loading late made text rewrap and push the Pay button down, and a marketing banner loaded late and was inserted above the button with no space reserved, so Apply Coupon moved to where Pay had been."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What ships and when?",
+          "gold_answer": "Tomorrow's release ships a fallback font tuned to match the brand font's size plus a reserved fixed space for the banner (and image sizes); font preloading is not being done."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How much better is it in plain terms?",
+          "gold_answer": "In a repro, users tapping Pay early hit the right button 50 out of 50 times vs 31 of 50 before; page jumpiness dropped by roughly 90% in lab tests."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What remains unresolved?",
+          "gold_answer": "On very slow connections (~6% of mobile checkout sessions), a late, taller holiday banner can still cause a small jump; marketing is being asked to cap banner height at 72px."
+        }
+      ],
+      "ground_truth_facts": [
+        "Mobile /checkout layout shift rose from 0.06 to 0.31 at p75 after release web-2024.11.3.",
+        "The Graphik-Var font swap from an Arial fallback caused 48% of the layout shift.",
+        "The late client-side promo banner inserted above the Pay button caused 41% of the shift and the mis-tap tickets.",
+        "Shipping metric-override fallback font, a reserved 72px banner slot and image dimensions in PR #9082 (lab 4G CLS 0.29 to 0.02).",
+        "In the mis-tap repro, Pay was hit correctly in 50/50 runs vs 31/50 on baseline.",
+        "Slow-3G users (~6% of mobile checkout sessions) can still see a residual shift if the 96px holiday banner overflows the slot; MKT-311 asks marketing to cap at 72px."
+      ]
+    },
+    {
+      "id": "C21",
+      "workflow": "interactive_30s",
+      "title": "Payment double-charges from idempotency keys lost on client-timeout retries",
+      "target_reader": "Marcus, customer support lead handling the angry double-charge tickets, non-engineer",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "we have double charges. support has 19 tickets since tuesday where customers got charged twice for one order, amounts match exactly, ~2-6 seconds apart. finance confirmed both captures settled at the PSP. this is bad. can you trace it? service is `pay-gw`, logs in loki, the iOS 7.12 release went out tuesday too."
+        },
+        {
+          "role": "assistant",
+          "content": "Traced all 19 orders. Every one has the same shape in `pay-gw` logs:\n\n```\n14:02:11.204 POST /v2/charges order=ORD-55192 idem=9f3c...a1  -> PSP createCharge\n14:02:19.207 client timeout (8000ms) on iOS 7.12\n14:02:19.912 POST /v2/charges order=ORD-55192 idem=d71b...04  -> PSP createCharge\n14:02:20.031 PSP 201 charge ch_8Kx..  (first request)\n14:02:21.455 PSP 201 charge ch_9Lm..  (retry)\n```\n\nNote the idempotency key changes between attempts (`9f3c` vs `d71b`). iOS 7.12 moved checkout to the new networking layer, and it generates the Idempotency-Key inside the request builder, so every retry builds a fresh request with a fresh key. Android and web reuse the key stored on the cart. So from the PSP's point of view these are two legitimate different charges.\n\nServer side, `pay-gw` just forwards the client key to the PSP; we never persist it ourselves. Also the PSP was slow Tues-Wed (p99 createCharge ~9.5s vs normal 1.2s), which is why the 8s client timeout started firing at all. 19 of ~41k iOS 7.12 checkouts in that window."
+        },
+        {
+          "role": "user",
+          "content": "so fix the client? app store review is 2-4 days and people don't update fast. what can we do server side today"
+        },
+        {
+          "role": "assistant",
+          "content": "Agreed the client fix alone isn't enough. Options I looked at:\n\n1. **Server-side dedup keyed on (user_id, cart_id, amount)** with a 24h TTL in Redis: before calling the PSP, `SETNX dedup:{user}:{cart}:{amount}`; if it exists, return the stored charge result (or 409 \"in progress\" while the first is pending). Works regardless of what key the client sends.\n2. Persisting the client Idempotency-Key in Postgres: doesn't help, the key is different each retry.\n3. Bumping client timeout to 20s: masks it, still broken if PSP stalls longer.\n\nReplayed the 19 incidents in staging against option 1 (PR #2231):\n\n```\nscenario                         charges created   response to retry\nbaseline                         2                 201 new charge\nPR #2231 retry while pending     1                 409 IN_PROGRESS -> client polls\nPR #2231 retry after success     1                 200 original charge\nlegit second order same cart     1 + blocked       409 (false positive)\n```\n\nThat last row is the catch: if someone genuinely buys the same cart at the same amount within 24h (re-order after cancel), they get blocked. In prod data that's ~0.02% of orders; we return a clear \"already charged, contact support\" message. Load test added 1.8 ms p50."
+        },
+        {
+          "role": "user",
+          "content": "ok ship #2231 today with the 24h window, iOS client fix (reuse cart key) goes to app review in parallel as 7.12.1. but the existing 19 customers still need refunds and nobody automated that, right?"
+        },
+        {
+          "role": "assistant",
+          "content": "Correct, #2231 only prevents new duplicates. The 19 existing ones need refunds of the second capture. I wrote `scripts/refund_dupes.py` that takes the order list, verifies two settled captures exist, and refunds the later one via the PSP API, but it's dry-run only until someone in finance signs off; it's not wired into any automation. Dry run output: 19 orders, 19 refundable captures, total $3,412.87. Refunds take 5-10 business days to show on the customer's card. I also flagged that the re-order block will generate a few support contacts."
+        },
+        {
+          "role": "user",
+          "content": "great. write a 45-second slack update for Marcus the support lead. he's fielding these tickets, not technical. what happened, what's fixed today, what he tells the 19 customers, and the catch about the 24h block. ~120 words. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "pay-gw",
+        "PSP",
+        "#2231",
+        "Idempotency-Key",
+        "7.12.1",
+        "refund_dupes.py",
+        "SETNX"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why were customers charged twice?",
+          "gold_answer": "When payment processing was slow, the new iOS app timed out and retried, but each retry looked like a brand-new payment, and our server didn't check for repeats, so both charges went through."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is fixed today and what follows?",
+          "gold_answer": "A server-side fix ships today that blocks a repeat charge for the same cart and amount within 24 hours, regardless of app version; a corrected iOS app update follows via app review."
+        },
+        {
+          "id": "q3",
+          "type": "caveat",
+          "question": "What about the 19 customers already double-charged?",
+          "gold_answer": "The fix doesn't refund them; refunds of the second charge (about $3.4k total) are a manual step awaiting finance sign-off, and will take 5–10 business days to appear on cards."
+        },
+        {
+          "id": "q4",
+          "type": "metric_scale",
+          "question": "What side effect should support expect?",
+          "gold_answer": "A customer genuinely re-buying the same cart at the same amount within 24 hours will be blocked with an 'already charged, contact support' message; this is rare (about 0.02% of orders, roughly 1 in 5,000)."
+        }
+      ],
+      "ground_truth_facts": [
+        "19 orders were double-charged since Tuesday, out of ~41k iOS 7.12 checkouts in the window.",
+        "iOS 7.12 generated a new idempotency key on each retry after the 8-second client timeout, so the PSP treated retries as new charges.",
+        "PSP createCharge p99 latency rose to ~9.5s from a normal 1.2s, triggering the client timeouts.",
+        "PR #2231 adds 24h server-side dedup on (user, cart, amount) in Redis and ships today; the iOS fix ships as 7.12.1.",
+        "The 24h dedup blocks legitimate same-cart same-amount re-orders, about 0.02% of orders.",
+        "Refunds for the 19 orders ($3,412.87) require running refund_dupes.py manually after finance sign-off; refunds take 5-10 business days."
+      ]
+    },
+    {
+      "id": "C22",
+      "workflow": "interactive_30s",
+      "title": "Billing webhook lag hits 45 minutes during month-end invoice batch",
+      "target_reader": "Elena, finance lead who owns month-end close and upgrade revenue, no queueing background",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "sales is yelling: customers who upgraded on the 1st didn't get their new seats/features for up to 45 min. our app only unlocks on the `subscription.updated` webhook from billing. grafana shows webhook delivery lag spiking right at 00:00 UTC on the 1st. queue is `billing-events` on SQS FIFO. what happened? finance also says the AR dashboard looked weird that morning but nobody connected it. and before anyone asks: no, we did not drop events, the billing provider's delivery log shows every webhook was accepted with a 200 within seconds."
+        },
+        {
+          "role": "assistant",
+          "content": "Looked at the 00:00-02:00 UTC window on Dec 1. The billing provider is fine; the lag is entirely inside our own consumer path after we ack the webhook:\n\n```\nmetric                                 normal     Dec 1 peak\nbilling-events msgs enqueued/min       ~300       ~22,000\nApproximateAgeOfOldestMessage          4 s        2,710 s (45 min)\nconsumer throughput (msgs/s)           ~40        ~41  (flat)\ninvoice.finalized share of backlog     -          96%\nsubscription.updated share             -          1.3%\n```\n\nMonth-end invoice batch finalizes ~310k invoices starting at midnight, and every one emits `invoice.finalized` + `invoice.paid` into the same FIFO queue as live upgrades. FIFO with a single MessageGroupId per account partition means an upgrade event sits behind thousands of invoice events in its group. Consumers didn't scale because the autoscaler keys on CPU, and the workers are I/O bound waiting on the ledger DB, CPU sat at 22%.\n\nSo: not dropped, just stuck in line. Worst observed upgrade delay 44m51s for account acme-4410. The AR dashboard weirdness is the same backlog: it reads from the projection those consumers write, so it was ~45 min behind too. 212 upgrade events were delayed more than 10 minutes."
+        },
+        {
+          "role": "user",
+          "content": "can we just throw more consumers at it?"
+        },
+        {
+          "role": "assistant",
+          "content": "Tried that in the load env replaying the Dec 1 traffic (run `lt-1201-replay`):\n\n```\nvariant                               p99 upgrade delay   ledger DB CPU   notes\nbaseline (8 consumers)                43 min              38%\nA 32 consumers                        14 min              91%             DB lock waits, 2 deadlocks\nB split queue: billing-priority       6 s                 41%             upgrades/downgrades/cancels\n  + billing-batch (8 consumers)       batch drain 52 min                  invoices only\nC B + autoscale on queue age          6 s                 63%             batch drain 21 min\n```\n\nA helps but the ledger DB can't take 4x writers; we hit deadlocks on the invoice_lines table. B routes plan-change events (`subscription.updated/created/deleted`) to a new `billing-priority` FIFO queue with its own dedicated consumers, while invoices stay on the existing queue. Upgrades go through in seconds even mid-batch.\n\nCatch: invoices on the slow lane still take ~52 min to fully drain at month end, so `invoice.paid` emails and the AR dashboard lag by up to an hour on the 1st. C speeds batch drain but autoscaling-on-age needs a new IAM role and DB headroom we haven't validated."
+        },
+        {
+          "role": "user",
+          "content": "ship B before Jan 1. C goes into Q1 backlog. invoices staying slow on the 1st is acceptable as long as finance knows. also need to make sure ordering per account is still correct across two queues"
+        },
+        {
+          "role": "assistant",
+          "content": "On ordering: plan changes and invoices for the same account are now on separate queues, so a `subscription.updated` can be processed before an older `invoice.finalized`. I checked the consumers; invoice handling reads the plan from the ledger at processing time, not from the event, so out-of-order is safe. Added a contract test for it in PR #5530. Rollout: deploy Dec 27, dual-publish for 24h, cutover Dec 28. Ticket BILL-902 tracks C (autoscale on queue age) for Q1."
+        },
+        {
+          "role": "user",
+          "content": "good. write a ~120 word, 45-second slack update for Elena, the finance lead. she owns month-end close and upgrade revenue. she doesn't know what FIFO, SQS or webhooks are. cover what happened on the 1st, what changes before Jan 1, and what she should expect at the Jan 1 close. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "SQS FIFO",
+        "billing-events",
+        "billing-priority",
+        "lt-1201-replay",
+        "#5530",
+        "BILL-902",
+        "2,710 s"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why did upgrades take up to 45 minutes on the 1st?",
+          "gold_answer": "Plan-change notifications shared one line with ~310k month-end invoice messages, so upgrades waited behind invoices; nothing was lost, just delayed."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What changes before Jan 1?",
+          "gold_answer": "Upgrades, downgrades and cancellations get their own fast lane, separate from invoices, deploying Dec 27 with cutover Dec 28; auto-scaling the invoice lane is deferred to Q1."
+        },
+        {
+          "id": "q3",
+          "type": "metric_scale",
+          "question": "How fast will upgrades be after the change?",
+          "gold_answer": "In a replay of Dec 1 traffic, upgrade delay dropped from about 43 minutes to about 6 seconds."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What should finance expect at the Jan 1 close?",
+          "gold_answer": "Invoices stay on the slow lane and take about an hour to finish processing, so invoice-paid emails and the receivables dashboard may lag up to an hour on the 1st."
+        }
+      ],
+      "ground_truth_facts": [
+        "On Dec 1 the oldest message in billing-events reached 2,710 seconds (~45 min) of age, versus ~4 s normally.",
+        "The month-end batch finalizes ~310k invoices into the same FIFO queue as live subscription changes.",
+        "Scaling to 32 consumers overloaded the ledger DB (91% CPU) and caused deadlocks, so it was rejected.",
+        "Splitting plan-change events into a billing-priority queue cut p99 upgrade delay to 6 s in lt-1201-replay.",
+        "Invoices on the existing queue still take ~52 minutes to drain at month end.",
+        "Deploy Dec 27, cutover Dec 28; autoscaling on queue age (BILL-902) is deferred to Q1."
+      ]
+    },
+    {
+      "id": "C23",
+      "workflow": "interactive_30s",
+      "title": "A/B test sample ratio mismatch invalidates +4.2% conversion win",
+      "target_reader": "Jordan, startup founder/CEO who wants to announce the new pricing page result to the board",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Jordan is excited about exp `pricing-v2` (+4.2% trial conversion, p=0.01) and wants to mention it in the board update friday. before we bless it can you sanity-check? 50/50 split, 21 days, ~118k visitors. dashboards in the experiments tab, assignment via the edge `bucketer` service."
+        },
+        {
+          "role": "assistant",
+          "content": "First check I always run is SRM (sample ratio mismatch):\n\n```\narm        assigned   expected (50%)   share\ncontrol    55,540     59,090           47.0%\ntreatment  62,640     59,090           53.0%\ntotal      118,180\nchi-square = 426.6, df=1, p < 1e-90\n```\n\nA 53/47 split on a configured 50/50 at this size is not chance. Something is removing users from control unevenly or adding them to treatment. When SRM fails, the conversion delta is untrustworthy, regardless of its p-value.\n\nDigging: split by user-agent class shows the imbalance is almost entirely in sessions our bot filter flags. The edge request chain is `bucketer -> bot-filter -> analytics`. Because the bucketer runs first, bots get assigned to an arm before anything filters them. Then the `bot-filter` middleware only catches bots reliably on the old pricing page (control), because it relies on a JS challenge that the old page loads and the new page doesn't. So bot traffic gets scrubbed from control but survives in treatment. Worse, a chunk of the surviving treatment bots are headless crawlers that autofill the trial signup form, which shows up as conversions. Checked: 1,912 treatment \"trial starts\" came from datacenter IP ranges vs 204 in control."
+        },
+        {
+          "role": "user",
+          "content": "wait so is the +4.2% real or not? can we just filter bots out after the fact and recompute"
+        },
+        {
+          "role": "assistant",
+          "content": "Tried post-hoc correction a few ways:\n\n```\nanalysis                                       ctrl n   treat n   SRM p      lift     95% CI\nraw dashboard                                  55,540   62,640    <1e-90     +4.2%    [+1.0, +7.4]\ndrop UA-flagged bots (both arms)               52,910   53,370    0.16       +1.1%    [-2.3, +4.5]\ndrop bots + datacenter ASNs                    52,480   52,700    0.50       +0.6%    [-2.9, +4.1]\nhumans w/ >=1 scroll event                     41,220   41,450    0.42       +1.4%    [-2.5, +5.3]\n```\n\nOnce SRM is fixed, the lift collapses to roughly +0.6 to +1.4% and the confidence interval crosses zero in every variant. So there may be a small effect, but we can't distinguish it from nothing. Also, the filter rules themselves are a heuristic I picked after seeing the data, which is exactly the forking-paths problem; I wouldn't put any of these numbers in front of a board.\n\nThe fix is ordering: move `bot-filter` before `bucketer` so bots are never assigned (PR #771), then rerun."
+        },
+        {
+          "role": "user",
+          "content": "ugh. so the \"win\" was partly crawlers filling in the signup form. ok. we're not shipping pricing-v2 as a win and not putting +4.2% in the board deck. the new page can stay live for now since it's not hurting anything, but no claims. merge #771, rerun a clean 14-day test with SRM alert on. jordan will be disappointed. power check for 14 days?"
+        },
+        {
+          "role": "assistant",
+          "content": "With bots filtered upstream we'd expect ~5.1k humans/day, so 14 days gives ~71k users. At our 6.8% baseline trial conversion that gives 80% power to detect about a 7% relative lift, not 1%. If the true effect is ~+1%, a 14-day test will likely come back inconclusive too. I set an automated SRM alert (p<0.001) on day 2 in exp config `pricing-v2b`. Earliest readout Jan 9."
+        },
+        {
+          "role": "user",
+          "content": "ok write the slack message for Jordan. he's the founder, not a stats person, doesn't know SRM or what a CI is. ~120 words, 45-second read: why we can't announce +4.2%, what we're doing instead, when he'll know, and the catch that the new test might also be inconclusive. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "SRM",
+        "pricing-v2",
+        "bot-filter",
+        "#771",
+        "pricing-v2b",
+        "chi-square",
+        "426.6"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "Why can't the +4.2% result be trusted?",
+          "gold_answer": "Bots were assigned to test groups before being filtered out, and the filter removed them unevenly, so the two groups were lopsided (53/47 instead of 50/50) and the comparison was skewed."
+        },
+        {
+          "id": "q2",
+          "type": "metric_scale",
+          "question": "What does the result look like once corrected?",
+          "gold_answer": "After removing bots the lift shrinks to roughly +1%, which is within the noise, so we can't tell it apart from no effect."
+        },
+        {
+          "id": "q3",
+          "type": "decision",
+          "question": "What are we doing instead of announcing it?",
+          "gold_answer": "Not shipping it as a win or putting +4.2% in the board update; fixing the bot-filter order and rerunning a clean 14-day test with an automatic imbalance alert, earliest readout Jan 9."
+        },
+        {
+          "id": "q4",
+          "type": "caveat",
+          "question": "What is the catch with the new test?",
+          "gold_answer": "A 14-day test can only reliably detect around a 7% lift; if the real effect is about 1%, the rerun will probably also be inconclusive."
+        }
+      ],
+      "ground_truth_facts": [
+        "pricing-v2 was configured 50/50 but assigned 55,540 control vs 62,640 treatment (47/53), chi-square 426.6.",
+        "The bucketer runs before bot-filter, so bots are assigned before filtering, and filtering is uneven between arms.",
+        "After removing bots, lift drops to about +0.6% to +1.4% with confidence intervals crossing zero.",
+        "The +4.2% will not be presented to the board and pricing-v2 is not shipped as a win.",
+        "PR #771 moves bot-filter before bucketer; a clean 14-day rerun (pricing-v2b) has an SRM alert, earliest readout Jan 9.",
+        "The 14-day test has 80% power only for about a 7% relative lift, so a ~1% true effect would likely be inconclusive."
+      ]
+    },
+    {
+      "id": "C24",
+      "workflow": "interactive_30s",
+      "title": "Search partial-shard outage: circuit breaker with stale-results banner, blue/green deferred to Q1",
+      "target_reader": "Sam, frontend developer who owns the search results page but not the search cluster",
+      "word_bounds": [
+        75,
+        165
+      ],
+      "max_chunk_words": 50,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "postmortem prep: yesterday's search outage. during the nightly index rebuild, 3 of 12 shards on `es-prod-2` went red for ~38 min and the API returned 500s for about 25% of queries, the rest silently returned partial results missing whole categories. incident `INC-6620`. what's the fix plan?"
+        },
+        {
+          "role": "assistant",
+          "content": "Timeline from the cluster logs:\n\n```\n02:10  reindex job products_v58 starts, writes to live alias `products`\n02:31  shards 4,7,11 RED: circuit_breaking_exception [parent] Data too large\n02:31  API: 500 on queries where allow_partial_search_results=false (cart, typeahead)\n02:31  API: 200 with _shards.failed=3 on browse/search (partial, no error shown)\n03:09  merges finish, shards recover GREEN\n```\n\nRoot cause: the rebuild writes in place to the live index, and the bulk merge pressure on the heap-tight data nodes tripped the ES parent circuit breaker. Two problems for users: hard 500s on some endpoints, and worse, silent partial results on the main search page (e.g. \"running shoes\" missing ~30% of SKUs because they live on shard 7).\n\nThe proper fix is blue/green: build `products_v59` on separate nodes and atomically flip the alias when done. That needs ~6 extra data nodes during rebuild (~$9.4k/month) and infra says Q1 at the earliest."
+        },
+        {
+          "role": "user",
+          "content": "Q1 is too far. what can we do this sprint to stop silent partial results? honestly the 500s are less scary to me than customers seeing half the catalog and assuming we're out of stock."
+        },
+        {
+          "role": "assistant",
+          "content": "Prototype in staging (branch `search-cb`): an app-level circuit breaker in `search-api`.\n\n- Every response checks `_shards.failed`. If >0, or p95 latency >1.2 s over 30 s, the breaker opens.\n- While open, we serve from a Redis cache of the top-100 results for the top ~50k queries, snapshotted hourly. Cache hit rate on yesterday's traffic replay: 87%.\n- Misses (long-tail queries) return a 503 with `Retry-After`, not partial data.\n- Response gets a `stale: true` flag + `as_of` timestamp so the UI can show \"Results may be out of date\".\n\nReplaying the INC-6620 window:\n\n```\nmetric                               actual incident   with search-cb\n5xx rate                             25%               13% (cache misses)\nsilent partial results               ~75% of queries   0%\nserved from stale cache              -                 87% of requests\nmax staleness                        -                 ~60 min\n```\n\nCatches: cached results can be up to an hour old, so price/stock on the results page may be wrong (product page still live-checks stock before add-to-cart). Only the top 100 results per query are cached, so pagination beyond page 5 returns the 503. And the long tail of rare queries gets an error."
+        },
+        {
+          "role": "user",
+          "content": "ship search-cb this sprint, frontend needs to render the stale banner and handle the 503s on deep pages. blue/green stays in Q1 with the node cost. also move the nightly rebuild to 04:00 when traffic is lowest. need a slack note to Sam on frontend, he owns the results page, doesn't know shards or ES breakers."
+        },
+        {
+          "role": "assistant",
+          "content": "Done: PR #3318 for search-cb, rebuild cron moved to 04:00 UTC, SEARCH-447 tracks blue/green for Q1 with the ~$9.4k/month estimate. Frontend contract: when the response has `stale: true`, show a banner using `as_of`; on 503 with `Retry-After`, show a \"try again shortly\" state rather than an empty results page. Backend merge targets Thursday, so the UI change needs to land before or with it."
+        },
+        {
+          "role": "user",
+          "content": "write the 45-second slack update for Sam: ~120 words, plain english. what broke yesterday, what's shipping, exactly what he needs to build on the results page, and the catch (old data, deep pages, rare queries). no cluster jargon. Output only the message."
+        }
+      ],
+      "insider_traps": [
+        "INC-6620",
+        "es-prod-2",
+        "_shards.failed",
+        "search-cb",
+        "#3318",
+        "SEARCH-447",
+        "products_v58"
+      ],
+      "exam_questions": [
+        {
+          "id": "q1",
+          "type": "mechanism",
+          "question": "What broke in yesterday's outage?",
+          "gold_answer": "The nightly rebuild of the search index overloaded part of the search cluster, so for ~38 minutes about a quarter of searches errored and most others silently returned incomplete results with missing products."
+        },
+        {
+          "id": "q2",
+          "type": "decision",
+          "question": "What is shipping now and what waits?",
+          "gold_answer": "A safety switch ships this sprint (backend Thursday) that serves cached results instead of incomplete ones when the cluster is unhealthy; Sam must show an 'results may be out of date' banner when results are flagged stale and a 'try again shortly' state on errors. The proper fix (rebuilding on separate machines) waits until Q1."
+        },
+        {
+          "id": "q3",
+          "type": "caveat",
+          "question": "What are the catches of the cached fallback?",
+          "gold_answer": "Cached results can be up to an hour old (prices/stock may be off), only the first ~100 results per search are cached so deep pages fail, and rare searches get an error."
+        },
+        {
+          "id": "q4",
+          "type": "metric_scale",
+          "question": "How much does the fallback help, in plain terms?",
+          "gold_answer": "Replaying yesterday's outage, incomplete results drop from about 75% of searches to zero; about 87% of searches get cached results and about 13% (rare searches) get a 'try again' error instead of 25% hard failures."
+        }
+      ],
+      "ground_truth_facts": [
+        "During INC-6620, 3 of 12 shards on es-prod-2 went red for ~38 minutes during the products_v58 rebuild.",
+        "About 25% of queries returned 500s and the rest silently returned partial results.",
+        "search-cb (PR #3318) opens a circuit breaker when _shards.failed > 0 and serves hourly-cached top-100 results flagged stale: true.",
+        "In replay, search-cb eliminated silent partial results, served 87% from cache, and left a 13% 5xx rate from cache misses.",
+        "Cached results can be up to ~60 minutes old, and pagination beyond the top 100 results returns a 503.",
+        "Blue/green indexing (SEARCH-447) needs ~$9.4k/month in extra nodes and is deferred to Q1; the rebuild moves to 04:00 UTC."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C03__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Nina — quick update: a performance change shipped at 15:30 accidentally allowed personalized dashboard data to be shared through the edge cache. That meant some users could briefly see another customer’s name and organization on the summary card. We stopped it by bypassing the cache for account-specific traffic starting 17:20. During cleanup, a full cache clear caused an overload: API traffic jumped from about 1,200 to 19,000 requests/sec, causing roughly 6 minutes of errors while capacity recovered. Cache effectiveness has improved from near zero back up to about 87%, compared with the normal 93%. Main remaining caveat: older mobile apps use a different session mechanism, so we’re finishing the permanent backend fix to close that last gap.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the incident plainly (a shipped change let one user's cached dashboard show another customer's name/org), states the fix (stop caching account-specific pages), gives before/after numbers (1,200 -> 19,000 requests/sec, ~6 minutes of errors, cach",
+    "insider_traps_in_note": []
+  }
+}

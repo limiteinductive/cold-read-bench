@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C16__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Hannah,\n\nWe found what’s causing the desktop freezes when waking from sleep to sync large updates. It wasn’t search indexing—our local database was pausing the app mid-sync to save pending changes to disk.\n\nWe’re shipping a fix that moves this cleanup to the background, rolling out from 5% of beta users to everyone over three weeks. It sits behind a remote switch, so we can roll back safely without affecting user data.\n\nIn testing, worst-case freezes dropped 98%—from 740 ms to 14 ms—eliminating noticeable lag. Normal restarts stay under 0.2 seconds, and temporary disk usage is capped at 128 MB. The main catch: launching after a sudden crash or power loss now takes about 1.5 seconds instead of 0.2 seconds, still well under our 3-second target.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1457,
+  "completion_tokens": 5349,
+  "latency_s": 51.06,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

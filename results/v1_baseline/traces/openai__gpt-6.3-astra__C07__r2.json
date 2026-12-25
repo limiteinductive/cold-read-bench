@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C07__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Maya, run-7c wasn’t learning. The system managing GPU memory overwrote the adapters’ random starting weights with zeros, leaving them unable to learn. After 80 updates, the model’s predictions were identical to the base model’s on all 32 fixed test problems. The brief reward jump from 31% to 38% was batch variation.\n\nWe changed when the CPU copy of the weights is created, preserving initialization without increasing GPU memory requirements. In a 12-update test, the adapters started learning and prediction scores moved by up to 0.19 from baseline.\n\nWe recommend restarting from the base model rather than reusing step 80. We’ve confirmed the weights change, not that accuracy improves. We still need to verify that training continues correctly after restoring a checkpoint.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

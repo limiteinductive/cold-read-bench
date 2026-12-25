@@ -1,0 +1,110 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C09__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Lengthening sequences from 8k to 32k pushed some late-layer channels past what the low-precision format can hold, and a stale scaling factor turned that overflow into invalid values instead of clipping. Hardware, network, and learning rate were ruled out.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: the jump from 8k to 32k caused values to exceed the range set by stale low-precision scaling, producing invalid values instead of clipping."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Roll back to the verified pre-ramp save and ship a narrow fix: keep everything low-precision except the late-layer residual gate projections, which move to higher precision, with fresh per-block scales. No blanket precision downgrade for the two-week run; overflow logging stays on through the 64k jump.",
+        "correct": false,
+        "reason": "The answer preserves the rollback and targeted higher-precision fix but omits the requirement to stop on any bad value rather than silently skip data; overflow logging does not substitute for stopping"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Replaying the failing batch now gives loss 2.207 instead of invalid values, and 0 of 64 test packs errored versus 7 before. Cost is about 2% slower: 3110 vs 3180 tokens/s/GPU.",
+        "correct": true,
+        "reason": "Both answers report that failures fell from 7 to 0 across 64 replayed batches and throughput dropped about 2%, from 3,180 to 3,110 tokens per second per GPU."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the first 64 packs at 32k have been tested; anything beyond those is untested, and the next jump to 64k is untested.",
+        "correct": true,
+        "reason": "Both answers say testing covered only the first 64 batches at 32k and that the jump to 64k remains untested; the omitted monitoring recommendation does not change what was tested."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "no blanket precision downgrade for the two-week run",
+      "failing_quote_verified": true,
+      "reason": "The note rejects a \"blanket precision downgrade\" option and cites \"the two-week run\" without introducing either, and also drops unexplained terms such as \"residual gate projections\", \"per-block scales\", \"test packs\" and \"pre-ramp save\" that this reader cannot ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training issue, explains the overflow and stale-scaling cause, describes the scoped precision fix, and gives clear before/after error and throughput numbers, performance cost, rollback action, and testing limits without requiring hidden ses",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "everything stays low-precision except the residual gate projections in late layers, which move to higher precision.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what residual gate projections are or why increasing precision specifically there prevents the overflow, leaving Sora unable to understand the targeted fix.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 163,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "lengthening sequences from 8k to 32k pushed some late-layer channels past what our low-precision format can hold, and a stale scaling factor turned the overflow into invalid values instead of clipping them.",
+        "why": "The transcript identifies outliers at late token positions, not a pattern confined to late layers. The delayed scale pushed an outlier above the format's limit; the cast's lack of saturation is what produced an invalid v"
+      },
+      {
+        "exact_quote": "one checkpoint never saved.",
+        "why": "The checkpoint save succeeded on retry, and the manifest and checksums agreed."
+      },
+      {
+        "exact_quote": "Hardware, network, and learning rate are ruled out — it reproduced on another machine with the optimizer off.",
+        "why": "The replay showed that a learning-rate change could not prevent this forward-pass failure. It did not conclusively rule out hardware or network issues, and the transcript explicitly says the hardware was not cleared."
+      },
+      {
+        "exact_quote": "Shipping a narrow fix: everything stays low-precision except the residual gate projections in late layers, which move to higher precision.",
+        "why": "The higher-precision bypass was tested and recommended, but shipment was not confirmed. The transcript describes the bypass as applying to residual gate projections without specifying a late-layer-only restriction."
+      },
+      {
+        "exact_quote": "Fresh per-block scales replay the failing batch cleanly — loss 2.207 instead of invalid values, 0 of 64 test packs errored versus 7 before.",
+        "why": "Fresh per-block scales made the single recorded failing batch finite at loss 2.207. The separate higher-precision residual gate bypass reduced nonfinite forwards from 7 of 64 packs to 0 of 64."
+      },
+      {
+        "exact_quote": "Rolled back to the verified pre-ramp save;",
+        "why": "The rollback was recommended, not reported as completed."
+      }
+    ]
+  }
+}

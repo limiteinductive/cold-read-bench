@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C11__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Rami, we traced the slowdown in long finance conversations to Monday’s increase in simultaneous requests per server from 24 to 64, not Tuesday’s tokenizer update. The higher limit left less room to remember conversation history while agents waited for tools, forcing servers to reread it when agents resumed.\n\nWe recommend restoring the limit to 24 and keeping the new tokenizer. In a replay of production traffic, the wait for the first response token fell from 1.9 seconds to 0.5 seconds at the 95th percentile. Queueing increased by only 23 milliseconds.\n\nThe remaining launch risk is capacity. We tested up to 11 requests per second, but expect 16 during the afternoon burst. We need to test that load before finalizing server counts.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C14__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Renaming the billing plan field in one step could break checkout for up to 20 minutes while older versions of the service are still running, even though the database change itself takes only milliseconds.",
+        "correct": true,
+        "reason": "It captures the key point that a direct rename could break older code still using the old column name during the roughly 20-minute rollout."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: a gradual rollout that keeps both field names available and synchronized, copies the 180 million existing records in smaller batches, and validates the stale-overwrite safeguard before launch. Rollback: the old field stays available until the team is confident the data is correct. No further steps or timeline are given.",
+        "correct": false,
+        "reason": "The answer captures syncing and backfill but omits the timed write-then-read cutover, the clean 72-hour soak before dropping the old column, and the instant switch-based rollback that requires no data"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Duration: NOT_STATED (the note only says the migration will be longer). Impact: copying in smaller batches targets under half a second of database replication delay rather than nearly five seconds.",
+        "correct": false,
+        "reason": "The reader answers NOT_STATED for duration, omitting the key 5.2-hour versus 1.9-hour tradeoff despite capturing the approximate replica delays."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The note does not use the words 'must not be rushed'. It does say the safeguard must be validated before launch, because older checkout versions could overwrite newer billing plan changes with outdated information. It also says the rollout should be gradual and the old field kept for rollback until the data is confirmed correct.",
+        "correct": false,
+        "reason": "The answer mentions stale writes and gradual rollout but omits the 20-minute drain before each switch, the 72-hour clean soak before column removal, and the risk that old servers fail if the column is"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We need to validate that safeguard before launch",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"that safeguard\" though no safeguard was ever introduced, and it never explains why replication delay matters or what the five-second figure refers to, so a cold reader has to stop and guess.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We need to validate that safeguard before launch",
+      "failing_quote_verified": true,
+      "reason": "The note never introduces a safeguard or explains how it would prevent older checkout versions from overwriting newer billing plan changes, so Chloe cannot tell what needs validating.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The main remaining risk is that older versions of checkout could overwrite newer billing plan changes with outdated information. We need to validate that safeguard before launch",
+        "why": "The transcript describes the stale-overwrite issue as a staging bug in the original synchronization logic that was already fixed. The note presents it as the main unresolved risk and adds a prelaunch validation requireme"
+      }
+    ]
+  }
+}

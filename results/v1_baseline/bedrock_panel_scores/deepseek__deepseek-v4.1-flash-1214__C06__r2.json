@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C06__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The 31-hour query on the reporting replica silently prevented the main database from cleaning up old data. Cleanup of three large tables then ran all at once, which saturated disk and stalled checkout writes.",
+        "correct": false,
+        "reason": "It blames disk saturation for the write stall, whereas the gold answer says inserts queued behind a schema migration that was waiting for mandatory cleanup."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They stopped the query, adjusted the replica so long queries can't block cleanup again, and moved the deploy to Jan 3 with a 5-second safety timeout.",
+        "correct": false,
+        "reason": "It gets the Jan 3 reschedule right but substitutes stopping a query for cancelling the migration, gives a 5-second timeout instead of the 30-minute replica cap, and omits write recovery and cleanup pr"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write latency reached 9 seconds and is now back to 28ms. How long the slowdown lasted is NOT_STATED.",
+        "correct": false,
+        "reason": "It gives the 9-second peak but says the duration was not stated, omitting the 12-minute slowdown from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The ~6-hour nightly export on that replica may now be cancelled after 30 minutes. The team will set up a dedicated replica or snapshot for it.",
+        "correct": false,
+        "reason": "The 30-minute limit is on replica lag, not query runtime; long queries can be cancelled when they conflict with updates from the main database."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "moved the deploy to Jan 3 with a 5-second safety timeout",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the deploy\" and a \"5-second safety timeout\" without ever saying what deploy this is, how it relates to the incident, or what the timeout applies to, so a cold reader is left asking what it refers to.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "moved the deploy to Jan 3 with a 5-second safety timeout",
+      "failing_quote_verified": true,
+      "reason": "The note never identifies which deploy this is or what the 5-second timeout applies to, leaving an unintroduced event and an unexplained part of the fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 109,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Cleanup of three large tables then ran at once, saturating disk and stalling checkout writes.",
+        "why": "The concurrent cleanups saturated disk and contributed to elevated latency, but checkout writes stalled because inserts queued behind the pending ALTER TABLE. Cancelling the ALTER restored writes while the cleanups conti"
+      },
+      {
+        "exact_quote": "Cleanup of the largest table is ~80% done",
+        "why": "The transcript reports that 61% of the largest table had been scanned at 15:40. It does not support an 80% completion figure."
+      },
+      {
+        "exact_quote": "We'll set up a dedicated replica or snapshot for it.",
+        "why": "A dedicated replica and exporting from a snapshot were presented as options, not as an agreed plan."
+      }
+    ]
+  }
+}

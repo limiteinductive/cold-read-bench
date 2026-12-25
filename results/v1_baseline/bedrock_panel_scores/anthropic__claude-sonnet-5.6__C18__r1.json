@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C18__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each server reserves small batches of a customer's allowance instead of checking the shared database on every request. Customers below 600 requests per minute are excluded and keep the old, slower check, because testing exposed a flaw where a customer limited to 20 requests per minute got 238.",
+        "correct": true,
+        "reason": "It captures local batch leasing and the decision to keep per-request checks for tenants under 600 requests per minute, with 238 requests against a limit of 20 matching the roughly 12-fold overshoot."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "First it is observed for 24 hours in production without enforcing the new method, then rolled out gradually if excess stays within 10%. It can be switched back instantly; the mechanism for switching back is not stated.",
+        "correct": false,
+        "reason": "The answer captures the shadow period and 10% threshold but omits the 10%–50%–100% ramp over 48 hours and incorrectly says the live-config rollback mechanism is unstated."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, database load fell to about 11% (from 84% of processor capacity at yesterday's peak), and added delay fell to 0.18 milliseconds (from 3.8 milliseconds at the slowest 1%).",
+        "correct": false,
+        "reason": "The answer captures the p99 latency and CPU improvements but omits the separate 94% drop in Redis operations per second."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Larger customers can still briefly exceed their limits, by about 8.5% in testing. In testing, one small customer limited to 20 requests per minute got 238, which is why customers below 600 per minute stay on the old check.",
+        "correct": false,
+        "reason": "The cold answer reports 8.5% as a test result rather than the worst case when a burst hits all 24 proxies, and replaces the rejected 34% batch setting with a different overage example."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Testing exposed a flaw: one customer limited to 20 requests per minute got 238.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why reserving batches per server lets a small-limit customer get 238 requests instead of 20 (e.g., many servers each holding a batch), so the overshoot and the 600-per-minute cutoff that follows from it are unexplained.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Testing exposed a flaw: one customer limited to 20 requests per minute got 238.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains how per-server allowance batches cause such extreme over-admission or why 600 requests per minute is the appropriate cutoff, leaving the central failure and mitigation causally unclear.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

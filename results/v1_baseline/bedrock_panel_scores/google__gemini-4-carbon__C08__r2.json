@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C08__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Comparing against 4,096 items at once produced frequent false negatives: 29% of training queries hit an interchangeable relisting from the same product family (vs 4% at 512), so the model was heavily penalized for scoring valid alternatives well.",
+        "correct": true,
+        "reason": "Both answers explain that the larger pool hurt retrieval by causing training to penalize valid near-identical listings as false negatives more often (29% versus 4%)."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship the split-pool recipe: keep the 4,096-example optimizer step but split each batch into eight independent 512-item comparison pools.",
+        "correct": false,
+        "reason": "It correctly describes the split-pool setup but omits the recommendation not to permanently adopt the same-product sibling exemption yet."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Exact top-10 recall on the 12,000-query May benchmark rose from 71.3% (8,556 hits) with the large-batch model to 76.2% (9,144 hits) with split pools; explicit same-family masking at 4,096 reached 76.0%.",
+        "correct": false,
+        "reason": "The answer matches the two intervention recall rates but omits the 76.6% small-pool baseline and the equal-update control showing that sibling listings, not extra training steps, explained most of the"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Family masking is on hold because some families group incompatible sizes, so masking them could hurt size-specific queries until those are evaluated separately.",
+        "correct": true,
+        "reason": "Both answers say that blanket family masking could hide meaningful size distinctions and that performance on size-specific queries has not yet been evaluated."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search retriever context, explains why 4,096-item comparisons penalised valid same-family relistings (29% vs 4%), gives the split-pool fix with clear before/after numbers, and states the size-specific masking caveat in terms an ML lead can ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the retriever problem, explains how same-family relistings in large comparison pools penalize valid alternatives, provides clear before/after benchmark numbers, and states the size-specific masking caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "29% of training queries hit an interchangeable relisting from the same product family (versus 4% at 512)",
+        "why": "The 29% and 4% figures measure same-family collisions, not verified interchangeability. Both listings answered the query in 43 of 50 sampled collisions, and some families contain incompatible sizes."
+      },
+      {
+        "exact_quote": "confirming unrelated hard negatives aren't the issue",
+        "why": "Masking same-family negatives recovered nearly all of the improvement while retaining essentially all unrelated hard negatives. That points to same-family collisions as the main issue, but does not rule out a contributio"
+      }
+    ]
+  }
+}

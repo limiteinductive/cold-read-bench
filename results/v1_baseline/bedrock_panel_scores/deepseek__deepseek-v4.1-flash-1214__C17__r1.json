@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C17__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "CPU and memory caps stop runaway plugins in under 2ms. The note does not explicitly describe the effect on other plugins.",
+        "correct": false,
+        "reason": "The answer mentions CPU and memory caps but adds an unsupported under-2-ms timing claim and omits the key point that stopping a runaway plugin does not affect other tenants."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lightweight sandboxed runtime for webhook plugins is shipping. Rollback is a config flag. The rollout method is NOT_STATED; the note only says most of the warm pool can be shrunk now, not eliminated on launch day.",
+        "correct": false,
+        "reason": "The answer marks the rollout as NOT_STATED, omitting the phased rollout to about 94% of tenants and failing to explain that disabling the flag restores traffic to the old Docker pool without a redeplo"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Cold starts drop from 1.44s to 120ms (~12x faster), memory per instance drops from 92 MiB to ~4 MiB (~22x less), and throughput is within 8% of today.",
+        "correct": false,
+        "reason": "The answer captures the performance and memory comparisons but omits that the new runtime lets the team shrink most of the old warm pool, which costs $18,000 per month."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from four enterprise tenants that use native C extensions are not compatible. They stay on a smaller legacy pool until migrated.",
+        "correct": false,
+        "reason": "It identifies the incompatible plugins and four affected tenants, but replaces the legacy Docker pool’s Q3 retirement with an unspecified migration."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (a costly warm pool hiding slow plugin cold starts), describes the fix in plain words without codenames or sandbox internals, gives clear before/after numbers, and explains the caveat and why the pool can only shrink, so a platform ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the costly webhook-plugin cold-start problem, describes the runtime fix without requiring sandbox internals, and provides clear before/after benchmarks, the native-C-extension caveat, the remaining legacy pool, and the rollback method.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 111,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

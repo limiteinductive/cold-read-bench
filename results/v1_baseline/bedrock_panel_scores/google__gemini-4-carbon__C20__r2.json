@@ -1,0 +1,96 @@
+{
+  "key": "google__gemini-4-carbon__C20__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Two changes from the brand refresh pushed the Pay button down mid-tap: the new font resizing text on load, and the promo banner appearing without space saved for it.",
+        "correct": true,
+        "reason": "The answer captures both causes of the mid-tap shift: the font changed the text layout on load, and the banner appeared without reserved space, pushing Pay down."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release ships a fix that keeps both the new font and the banner: the backup font's size was matched, banner space is reserved upfront, and card logo sizes are locked.",
+        "correct": false,
+        "reason": "The answer captures the release timing and layout fixes but omits the explicit decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, accurate Pay taps went from 31 out of 50 to 50 out of 50.",
+        "correct": false,
+        "reason": "It reports the improvement in Pay tap accuracy but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections (about 6% of mobile checkouts), taller holiday banners still cause a small jump. Marketing has been asked (MKT-311) to cap banner height.",
+        "correct": false,
+        "reason": "The answer captures the residual checkout jump and the request for a height cap, but omits the late-arrival trigger and the specific 72px cap."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "locked card logo sizes",
+      "failing_quote_verified": true,
+      "reason": "The note names only two causes (font and banner) but then lists a fix for card logos that were never introduced, and it mentions \"the backup font\" without explaining what it is or why matching its size stops the jump.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout mis-tap problem, explains the causes and fixes in plain language, provides before/after tap accuracy, and states the slow-connection caveat and follow-up.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkout mis-taps, why the Pay button moved, tomorrow's fixes, the improvement from 31/50 to 50/50 accurate taps, and the remaining slow-connection caveat in plain language.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 95,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Two things from the brand refresh pushed the Pay button down mid-tap: the new font resizing text on load, and the promo banner appearing without saved space.",
+        "why": "Both changes moved the Pay button, but the transcript attributes the wrong taps to the late banner insertion. The font swap moved the button earlier and was not identified as a mid-tap cause."
+      }
+    ]
+  }
+}

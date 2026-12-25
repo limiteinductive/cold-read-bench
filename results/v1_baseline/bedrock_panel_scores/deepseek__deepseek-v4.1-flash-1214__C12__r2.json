@@ -1,0 +1,94 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C12__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Padding and end-of-answer shared the same token ID after a tokenizer change, so the scorer read the padded end of each response instead of the actual answer and therefore favoured verbose boilerplate.",
+        "correct": true,
+        "reason": "It preserves the core mechanism and direction: the tokenizer change made padding and end-of-answer share an ID, so scoring at the padded end instead of the real answer end favored verbose responses."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On 200 frozen finance prompts, the broken scorer picked the concise answer 58 times, versus 151 before the tokenizer change. Fixing the scorer's endpoint restores 151/200, matching the old scorer exactly. The new DPO checkpoint's 68% automatic win rate is invalid and quarantined.",
+        "correct": false,
+        "reason": "The 58-to-151 comparison and exact restoration match, but the answer does not say that the faulty scorer itself produced the reported win rate against the supervised model, rather than humans judging "
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Responses cut off at the token limit lack an end marker and are currently excluded. It is still undecided whether to drop them or score them differently.",
+        "correct": false,
+        "reason": "The cold answer correctly identifies the unresolved scoring decision, but says all cut-off responses lack an end marker, while the gold answer says they may lack one."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "versus 151 before the tokenizer change",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"the tokenizer change\" as a known event without ever introducing it, and never explains why scoring the padded end would favor verbose boilerplate, so Tessa must guess at both the cause and the mechanism.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the invalid evaluation and padding/end-token ID collision in context, quantifies the scorer regression and restoration, describes the remediation, and clearly states the truncated-response caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Tessa — the new DPO checkpoint’s 68% automatic win rate is invalid.",
+      "failing_quote_verified": true,
+      "reason": "The opening assumes Tessa knows what a DPO checkpoint is, and the note never explains what the automatic win rate measures or why scoring padding favors verbose answers.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We’re rescanning stored pairs, rebuilding labels, and rerunning DPO from the supervised checkpoint; the 68% result is quarantined.",
+        "why": "The transcript recommends these steps and advises quarantining the result, but does not confirm that the work is underway or that the result has already been quarantined."
+      },
+      {
+        "exact_quote": "responses cut off at the token limit lack an end marker and are currently excluded",
+        "why": "The audit excluded token-budget truncations, but the transcript says the assertion rejects those responses if they lack an end marker. It does not establish that every truncated response lacks one or that truncations are"
+      }
+    ]
+  }
+}

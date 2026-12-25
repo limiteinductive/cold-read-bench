@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C20__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Since the rebrand, the new font and the promo banner have been loading late and pushing the Pay button down just as people reach for it, so taps land on Apply Coupon instead.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the late-loading font and banner shifted Pay down, causing users to tap Apply Coupon where Pay had been."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A fix ships tomorrow. It keeps both the new font and the promo banner but stops nearly all the movement.",
+        "correct": false,
+        "reason": "The answer gets the timing right but describes the outcome without specifying the size-matched fallback font, reserved banner and image space, or decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a test of tapping Pay while the page loads, the tap landed correctly 50 out of 50 times, up from 31.",
+        "correct": false,
+        "reason": "It captures the improvement in Pay tap accuracy but omits the roughly 90% reduction in page jumpiness measured in lab tests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections (about 6% of mobile checkout visits), a taller holiday banner can still cause a small jump. Marketing has been asked to cap its height, but the note does not say they have agreed.",
+        "correct": false,
+        "reason": "The answer captures the remaining layout jump and the affected share of sessions, but omits the banner’s late arrival and the specific 72px cap requested from marketing."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the mis-tap problem on checkout, explains in plain words why the late-loading font and banner push the Pay button, gives a clear 31-to-50-out-of-50 result, and states an understandable slow-connection caveat with no unexplained jargon or inside",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkout mis-tap problem, how the late-loading font and banner cause it, tomorrow’s fix, the improvement from 31 to 50 correct taps out of 50, and the slow-connection holiday-banner caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 103,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Since the rebrand, the new font and the promo banner have been loading late and pushing the Pay button down just as people reach for it.",
+        "why": "Both the font swap and the banner moved the Pay button, but the transcript attributes the wrong taps to the banner insertion. The note implies that the earlier font swap also moved the button just as people reached for i"
+      }
+    ]
+  }
+}

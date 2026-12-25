@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C18__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Edge servers borrow 2-second quota blocks for large customers and track usage locally instead of checking the central database on every request. Smaller accounts (under 600 requests per minute) still check centrally to prevent abuse.",
+        "correct": false,
+        "reason": "It captures local leasing and the cutoff, but “prevent abuse” misses the key reason for excluding small tenants: leases across multiple proxies can multiply their effective limit."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A 24-hour shadow test runs first to verify accuracy, with instant rollback if needed. The rollback mechanism is not described.",
+        "correct": false,
+        "reason": "The answer omits the 10% over-admission threshold and the 10%/50%/100% ramp over 48 hours, and incorrectly says the rollback mechanism is unspecified when a live config change restores the old per-req"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load testing, database CPU dropped from 84% to about 11%, and added delay dropped from 3.8 ms to under 0.2 ms.",
+        "correct": false,
+        "reason": "It preserves the CPU and latency magnitudes but omits the 94% drop in Redis operations and does not identify the latency as p99."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Large customers could briefly exceed limits by up to 8.5% during sudden spikes.",
+        "correct": true,
+        "reason": "Both answers say tenants can briefly exceed their limits during a burst, with worst-case over-admission of about 8.5%."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the rate-limiting bottleneck up front, explains the problem, fix, before/after numbers and caveat in plain English, and uses no unexplained jargon or insider references that a reliability lead would stumble on.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the rate-limiting problem, explains the local quota-batching fix and its burst-accuracy tradeoff, and provides self-contained before/after metrics and rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

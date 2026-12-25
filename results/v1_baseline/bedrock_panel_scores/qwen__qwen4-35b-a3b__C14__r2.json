@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C14__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A direct rename of `acct_tier` to `billing_plan_code` broke checkout in staging for about 20 minutes. During a rolling deploy, some old pods still expected the old column while new pods expected the new one.",
+        "correct": true,
+        "reason": "It captures the key reason a direct rename fails: old code still needs the old column during the roughly 20-minute rolling deploy."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rollout: add the new field alongside the old one, slowly backfill existing rows, keep both fields in sync, then switch traffic over gradually with feature flags. Rollback plan: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer leaves rollback unstated and omits the timed write-then-read cutover and the 72-hour soak before dropping the old column."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Total duration is NOT_STATED. The note only says the slower backfill adds about 5 hours, and keeps database replica lag under 0.4 seconds instead of 4.8 seconds.",
+        "correct": false,
+        "reason": "The cold reader says the total duration is NOT_STATED and treats about five hours as added time rather than the total copy duration of 5.2 hours."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Dropping the old field. It can't be safely dropped until every service has fully moved off it.",
+        "correct": false,
+        "reason": "The answer captures why column removal must wait, but omits the 20-minute drain before each switch, the 72-hour clean soak before removal, and the risk of stale writes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains why a direct rename broke checkout (old and new pods expecting different columns during a rolling deploy), and gives the fix, the trade-off numbers and the caveat in plain terms an engineering lead can follow withou",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the rename, explains the mixed-version deploy failure and safer rollout, and clearly states the added time, replica-lag numbers, and old-field caveat without session-only referents.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The slower backfill adds about 5 hours",
+        "why": "The slower backfill takes about 5.2 hours total. Compared with the faster backfill's 1.9 hours, it adds about 3.3 hours, not about 5."
+      }
+    ]
+  }
+}

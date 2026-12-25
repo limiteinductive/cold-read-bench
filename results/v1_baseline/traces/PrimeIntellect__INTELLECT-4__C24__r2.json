@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C24__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Sam — quick heads-up on yesterday's search outage. Overnight, search broke for ~38 min: some requests errored out, but worse, many quietly returned half-empty results — customers saw a partial catalog and could've assumed we were out of stock. We're shipping a safety switch in the search API this Thursday (PR #3318) that stops partial results from reaching the page.\n\nWhat I need from you on the results page:\n\n1. When responses come back with `stale: true`, show a banner using the `as_of` timestamp — \"Results may be out of date.\"\n2. On 503s with `Retry-After`, show a \"try again shortly\" state, not an empty page — especially on deep pages/pagination.\n\nCatch: cached results can be up to an hour old, so prices/stock on results pages may lag (product page still live-checks stock before add-to-cart). Only the top 100 results per query are cached — pagination past page 5 and rare queries will 503 instead of returning partial data.\n\nUI needs to land before or with Thursday's merge. Ping me with questions!",
+  "finish_reason": "stop",
+  "prompt_tokens": 953,
+  "completion_tokens": 589,
+  "latency_s": 3.38,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

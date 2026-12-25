@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C22__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "At midnight UTC, about 310k month-end invoices flooded the same processing line used for live customer upgrades and AR reporting, so everything backed up for about 45 minutes. Nothing was lost or misbilled.",
+        "correct": true,
+        "reason": "Both answers say roughly 310,000 month-end invoice messages backed up the shared processing line, delaying upgrades without any loss."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "By Dec 28, live plan changes move into a dedicated fast lane separate from bulk invoicing. Ledger numbers have been verified to stay accurate.",
+        "correct": false,
+        "reason": "It captures the fast-lane cutover but omits the Dec 27 deployment and the decision to defer invoice-lane auto-scaling to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Upgrades will go through in seconds, even mid-close.",
+        "correct": true,
+        "reason": "Both answers convey that upgrades will take seconds after the change, though the cold reader omits the replay baseline and exact timing."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Customer upgrades will go through in seconds, but bulk invoices will still take about 55 minutes to clear after midnight UTC. Expect the AR dashboard and paid-invoice emails to lag up to an hour before catching up. Speeding up invoice processing is slated for Q1.",
+        "correct": true,
+        "reason": "Both answers say invoices take about an hour to process at the Jan 1 close, so paid-invoice emails and the receivables dashboard may lag by up to an hour."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the incident, explains in plain words that month-end invoices clogged the line shared with upgrades and AR reporting, and gives the fix, the before/after timings and the remaining AR-lag caveat without unexplained jargon or insider ref",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the shared processing line as the cause, the separate fast lane as the fix, and the expected upgrade speed, remaining invoice lag, and Q1 caveat without requiring hidden context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "or misbilled",
+        "why": "The transcript confirms that no events were dropped, but it does not establish that no customers were billed incorrectly."
+      },
+      {
+        "exact_quote": "we’ve verified ledger numbers stay accurate",
+        "why": "The transcript describes a check of how the invoice consumer handles events processed out of order and a contract test for that behavior, not a broader verification of ledger figures."
+      },
+      {
+        "exact_quote": "~55 minutes",
+        "why": "The reported month-end invoice drain time after the queue split was approximately 52 minutes, not 55."
+      }
+    ]
+  }
+}

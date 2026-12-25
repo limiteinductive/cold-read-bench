@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C12__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The scorer was reading the wrong spot in padded inputs: trailing padding instead of the end of the real answer. As a result, long replies padded with boilerplate scored higher than short, correct ones.",
+        "correct": false,
+        "reason": "It identifies the wrong scoring position and the bias toward verbosity, but omits the tokenizer change that made padding indistinguishable from the end of the answer and caused short answers to be sco"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Automated scoring said the new model beat the previous one in 681 of 1,000 comparisons (68%), but that result is untrustworthy and is being discarded. On a frozen set of 200 prompts, human reviewers preferred the concise correct answer 164 times. The broken scorer preferred the verbose answer 142 times. The fixed scorer prefers the concise answer 151 times, matching earlier correct behavior.",
+        "correct": false,
+        "reason": "The answer captures the scorer’s reversal and the automated origin of the win rate, but omits the zero-disagreement result and adds an unsupported claim that the win rate is being discarded."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "How to score answers cut off mid-generation, which have no clear end marker, has not been decided.",
+        "correct": true,
+        "reason": "The answer captures the unresolved decision about how to handle truncated answers in scoring, without explicitly naming exclusion as an option."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "matching earlier correct behavior, so the judge itself doesn't need retraining",
+      "failing_quote_verified": true,
+      "reason": "The note calls back to an \"earlier correct behavior\" and a \"judge\" needing retraining that were never introduced, and never says why a broken evaluation scorer means rerunning training rather than just re-scoring.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the model-quality issue, explains how the padding bug biased scores toward verbose answers, provides human/broken/fixed scorer comparisons, and states the unresolved truncated-answer caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The scorer was reading the wrong spot in padded inputs — trailing padding rather than the end of the real answer — so long replies padded with boilerplate scored higher than short, correct ones.",
+      "failing_quote_verified": true,
+      "reason": "The note doesn't explain what input padding is or why reading it instead of the answer's end would systematically favor longer, boilerplate-heavy replies.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "answers cut off mid-generation have no clear end marker",
+        "why": "The audit excluded token-budget truncations and did not establish that all truncated answers lack an end marker. The transcript says the pooling check will reject them if they lack EOS."
+      }
+    ]
+  }
+}

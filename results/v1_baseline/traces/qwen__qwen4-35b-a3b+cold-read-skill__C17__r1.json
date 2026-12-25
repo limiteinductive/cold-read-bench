@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C17__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Our current webhook plugin setup was costing about $18k/month because we had to keep containers pre-warmed just to hide slow startup times. We validated a lighter isolated runtime for most plugins: startup drops from 1.44 seconds to about 0.12 seconds, and memory drops from 92 MB to about 4 MB per instance, with only a small throughput tradeoff. The catch: four enterprise customers still depend on plugins using low-level native libraries that do not run in the new sandbox. So we are shipping a dual-path rollout: move most tenants to the new runtime now, keep a smaller fallback pool for those four, and retain an instant switch back if error rates spike.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the problem (pre-warmed containers masking slow startup at ~$18k/month), gives self-contained before/after numbers (1.44s→0.12s startup, 92MB→4MB memory), and plainly states the constraint (four enterprise customers' plugins rely on native libr",
+    "insider_traps_in_note": []
+  }
+}

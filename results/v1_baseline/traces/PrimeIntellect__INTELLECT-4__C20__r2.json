@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C20__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Found why checkout jumped after the brand refresh. The new brand font loads late and makes text rewrap, and the promo banner appears after load, pushing the Pay button down just as people tap — that's the Apply Coupon mis-taps.\n\nTomorrow's release fixes all three: the font now loads without text jumping, the banner has reserved space so it fills a slot instead of pushing the button, and card logos are sized properly. Jumping drops about 90%, and mis-taps are gone in testing.\n\nOne catch: on slow connections (~6% of mobile checkout), a taller holiday banner could still nudge the button a bit. Asked marketing to cap banner height at 72px (ticket MKT-311).",
+  "finish_reason": "stop",
+  "prompt_tokens": 1024,
+  "completion_tokens": 1201,
+  "latency_s": 6.4,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

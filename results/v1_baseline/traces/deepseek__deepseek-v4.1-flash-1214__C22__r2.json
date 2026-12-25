@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C22__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Elena — quick note on the Dec 1 close.\n\nWhat happened: our overnight invoice run flooded the same processing line that handles customer upgrades, so upgrades queued behind ~300k invoices. No data was lost, but upgrades took up to 45 minutes to activate, and the AR dashboard ran about 45 minutes behind because it reads from the same feed. That's the \"weird\" you saw that morning.\n\nWhat's changing: before Jan 1 we're moving upgrades onto their own dedicated line, so they process in seconds even during the overnight run.\n\nWhat to expect at the Jan 1 close: upgrades will activate promptly and the AR dashboard will be current for them. Invoices will still take up to about an hour to finish processing — so expect the AR dashboard to lag roughly an hour on the morning of the 1st, then catch up fully. Nothing will be missing, just delayed. Happy to walk through it if useful.",
+  "finish_reason": "stop",
+  "prompt_tokens": 998,
+  "completion_tokens": 239,
+  "latency_s": 1.19,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

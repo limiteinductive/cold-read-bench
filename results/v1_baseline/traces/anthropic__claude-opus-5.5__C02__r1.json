@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C02__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Marco, quick update on today's ledger service incident. A routine library upgrade in the 13:05 deploy renamed a database configuration setting and silently ignored our old one. That switched on a query-caching feature that doesn't work with the shared database proxy we use, so queries started failing. Our automatic retries then multiplied the load. Slowest requests went from 40ms to 2.8 seconds, with about 6% of requests erroring.\n\nWe applied the new setting at 14:12. Errors cleared by 14:15, and response times are back to normal (45ms). We also stopped retrying these errors and have a library fix in review that honors the old setting.\n\nMain catch: the payout batch job and reporting service have the same upgrade merged but not yet deployed. Each will break on its next deploy unless that fix lands or they add the new setting first. Their owners are tagged but haven't responded yet.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2242,
+  "completion_tokens": 621,
+  "latency_s": 7.32,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

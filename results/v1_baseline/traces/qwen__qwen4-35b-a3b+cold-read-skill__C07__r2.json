@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C07__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Maya — status on our mixture-of-experts fine-tune. We train small adapter weights attached to each expert's down-projection layers (attention frozen). Each adapter is two matrices: A, randomly initialized, and B, which starts at exactly zero. Our startup code took a CPU copy of the \"master\" weights *before* that random init, then restored it over the live weights, wiping A back to zero. With both matrices zero, no gradient could flow, so the adapters never changed; the apparent reward gain was noise. Fix: snapshot after initialization. Now A keeps its initial magnitude (RMS 0.00902) instead of collapsing, B — which measures how much the adapter has actually learned — grows to RMS 0.0013 by update 12, and model outputs differ from the base by up to 0.19 in logit terms. Caveat: this proves learning is occurring, not that quality improved; we still need a clean evaluation.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "the important projection stayed at RMS 0.00902 instead of dropping to 0, produced gradients, and reached RMS 0.0013 by update 12; the fixed probe logits moved up to 0.19 from base",
+    "failing_quote_verified": true,
+    "reason": "The evidence numbers are left unexplained for a cold reader: the note never names which projection is \"important\" nor says what each RMS measures (weight magnitude vs. update size), so 0.00902 falling to 0.0013 reads as a contradiction rather than proof of mov",
+    "insider_traps_in_note": []
+  }
+}

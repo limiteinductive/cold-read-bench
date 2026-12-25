@@ -1,0 +1,77 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C13__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new reader that maps the Parquet files more efficiently instead of copying everything into memory first. It will be rolled out gradually with monitoring, and there is a simple off-switch if anything regresses. The note gives no further detail on the rollout stages or the switch.",
+        "correct": false,
+        "reason": "It captures the reader change but omits the 10% rollout for 48 hours followed by 50% and 100%, the open-file and memory monitoring, and the instant, restart-free rollback via the feature flag."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the 50M-row billing export, peak memory drops from about 4.8 GiB to 1.4 GiB (under the 4 GiB limit), and scan time improves from about 18 seconds to 11 seconds.",
+        "correct": true,
+        "reason": "The rounded before-and-after figures preserve the scale and direction of both improvements, although the answer does not explicitly label the scan time as p95."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide exports may use a safer fallback path with higher memory usage.",
+        "correct": false,
+        "reason": "It captures the fallback’s higher memory use but omits that it affects only about 4% of queries and still uses far less memory than the old path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (billing exports crashing from too much data loaded into worker memory), explains the fix in plain words, gives before/after numbers against the 4 GiB limit, and states an understandable caveat and rollout plan without unexplained ins",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the billing-export memory crashes, the new reader fix, the 4 GiB limit, clear before/after memory and timing results, and the wide-export fallback caveat without unresolved insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

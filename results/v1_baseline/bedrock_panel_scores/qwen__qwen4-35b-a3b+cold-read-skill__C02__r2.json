@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C02__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database library update changed how it used PostgreSQL prepared statements, and the old environment setting for disabling them was silently ignored. Queries failed and the service retried them heavily, which drove up latency and errors.",
+        "correct": false,
+        "reason": "The answer captures the ignored setting and retries but omits the key mechanism: statement caching was incompatible with the shared connection pooler, and retries overwhelmed the pool."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The fix was explicitly setting the safe database query mode, plus reconnecting stale pooled connections. A retry-classification fix is merged and a library compatibility fix is in review. Why a rollback was not used: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer omits the urgent finance fix that blocked rollback and does not clearly state that cached statements were flushed and retries for these errors were stopped."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 6% of requests errored, p99 latency rose from roughly 40 ms to 2.8 seconds, and retries were about 3.7x normal. By 14:15 the errors were gone and p99 was back to about 45 ms.",
+        "correct": false,
+        "reason": "It captures the latency spike, failure rate, and latency recovery, but omits roughly 900 clients waiting for connections and misstates 3.7 attempts per query versus 1.02 normally as 3.7 times the norm"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services have the same risky dependency bump but have not deployed it yet. If they deploy without the same explicit setting or the library fix, they could hit the same problem.",
+        "correct": true,
+        "reason": "It identifies the same two undeployed upgrades and the risk of recurrence unless the services adopt the required setting or receive the library fix."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The old environment setting for disabling them was silently ignored, so the service retried failing queries heavily",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why prepared statements make queries fail here (the connection pooler is never introduced), and later drops \"stale pooled connections\" and a \"retry-classification fix\" without explanation, so Marco cannot follow the cause or the fix.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a routine database library update changed how it used PostgreSQL prepared statements. The old environment setting for disabling them was silently ignored, so the service retried failing queries heavily",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why the prepared-statement change made queries fail, leaving the root cause and why the safe query mode fixed it unclear without connection-pooling context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "made retries about 3.7x instead of normal",
+        "why": "The 3.7 figure was the average number of total attempts per query, including the initial attempt, up from 1.02 normally. It was not a retry count or a multiplier relative to normal."
+      }
+    ]
+  }
+}

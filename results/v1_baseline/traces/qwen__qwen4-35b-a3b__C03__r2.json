@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C03__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "A performance change at 15:30 accidentally let the web caching layer store personalized dashboard summaries as if they were public. As a result, some logged-in users could briefly see another user’s name and organization on the dashboard summary card.\n\nWe fixed this by stopping caching for signed-in/personalized traffic. During cleanup, there was also an overly broad cache clear that overloaded the application for about 6 minutes, causing errors. Traffic rose from roughly 1,200 to 19,000 requests per second, and cache effectiveness dropped from 93% to 11%, now recovering around 87%.\n\nMain caveat: logs are sampled, so the impact estimate is approximate—about 410 mismatched responses involving about 17 users. A full rollback is still being finalized.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1420,
+  "completion_tokens": 642,
+  "latency_s": 2.02,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

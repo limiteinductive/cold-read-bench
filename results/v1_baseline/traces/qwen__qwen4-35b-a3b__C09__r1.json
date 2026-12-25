@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C09__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "We found the training break was not a bad checkpoint or node issue. When we moved to the longer sequence length, a small number of late channels exceeded the range assumed by our aggressive scaling, producing invalid math results and failed updates. The saved scaling history matched live captures, so it was not corrupted state. We reproduced this on a different host, then added a narrow safety change: keep only the sensitive “gate” projections in full precision while leaving the expensive large matrix operations optimized. In replay, bad batches dropped from 7 out of 64 to 0 out of 64, with about a 2% speed cost. Caveat: we’ve only validated the first 64 long-context batches, so keep overflow checks enabled through the next transition.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1189,
+  "completion_tokens": 604,
+  "latency_s": 2.23,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C23__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The bot filter only worked properly on the old pricing page, so bots stayed in the new page's numbers and some filled out the trial signup form. About 1,900 of the new page's \"trial starts\" came from data centers, not people.",
+        "correct": false,
+        "reason": "The cold answer blames bot-generated signups on the new page but omits the key mechanism: uneven bot removal after assignment skewed the group split to 53/47."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "Once bots are removed fairly from both sides, the lift drops to roughly +1%, which is too small to tell apart from random noise.",
+        "correct": true,
+        "reason": "Both answers say that removing bots reduces the lift to roughly +1%, which is within the noise and cannot be distinguished from no effect."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Fixing the bot filter and running a clean 14-day test, with results around Jan 9. The new page stays live in the meantime since it isn't hurting anything.",
+        "correct": false,
+        "reason": "The answer captures the retest but omits the decision not to report the +4.2% as a win and the automatic imbalance alert, while adding an unsupported claim that the new page will stay live."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The new test can only reliably detect a gain of about 7% or more, so if the real effect is closer to 1%, it may come back inconclusive again.",
+        "correct": false,
+        "reason": "The answer preserves the 7% detection threshold but says a 1% effect may yield another inconclusive result rather than stating that it likely will."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "Jordan can follow in one read why the +4.2% is unusable (the bot filter only worked on the old page, so about 1,900 bot signups inflated the new page; the fair lift is about +1%), what happens next (fixed filter, clean 14-day test, results around Jan 9), and t",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how bots inflated the new pricing page's trial starts, gives the corrected lift, and outlines the clean retest and its 7% detection caveat in self-contained terms.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 132,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "About 1,900 of the new page's \"trial starts\" came from data centers, not people.",
+        "why": "The transcript says 1,912 treatment trial starts came from datacenter IP ranges and that some bots filled out the form. It does not establish that all trial starts from those IP ranges were nonhuman."
+      }
+    ]
+  }
+}

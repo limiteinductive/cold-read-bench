@@ -1,0 +1,102 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C21__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The iOS 7.12 release sent duplicate payment requests when checkout timed out, so 19 customers were charged twice for one order.",
+        "correct": false,
+        "reason": "The answer identifies timeout-triggered duplicate requests but omits the key mechanism: the server treated retries as new payments and did not check for duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side fix went in today, so there will be no new duplicates going forward. The iOS app fix, version 7.12.1, is in app review.",
+        "correct": false,
+        "reason": "The cold answer claims all future duplicates are blocked, while the gold limits the server-side fix to repeat charges for the same cart and amount within 24 hours, regardless of app version."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Refunds of the duplicate (second) charge are approved and in progress, issued automatically with amounts matching exactly. Tell customers the money returns to their card in 5–10 business days and no action is needed.",
+        "correct": false,
+        "reason": "The cold reader says refunds are approved and automatic, but the gold answer says the fix does not issue refunds and they must be processed manually after finance sign-off."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "If any of these customers re-order the same cart within 24 hours, they will see an \"already charged, contact support\" message. This is the new protection working, not a new problem. Tell them to wait or reach out and it will be cleared.",
+        "correct": false,
+        "reason": "The answer identifies the 24-hour repeat-order message but omits the same-amount condition and the side effect’s rarity (about 0.02% of orders), and adds an unsupported assurance that it will be clear"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause, fix, refund timeline and the 24-hour re-order caveat in plain words a support lead can act on without hidden context.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge cause, fixes, affected-customer count, refund timeline, and the 24-hour reorder warning with the support action Marcus should take.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the iOS fix is in app review as 7.12.1.",
+        "why": "The transcript says version 7.12.1 is to go to app review in parallel, but does not confirm it is already in review."
+      },
+      {
+        "exact_quote": "refunds of the duplicate charge are approved and in progress",
+        "why": "Finance sign-off is still required, and only a dry run has been performed. The transcript does not establish that refunds have been approved or started."
+      },
+      {
+        "exact_quote": "We're refunding the second charge automatically;",
+        "why": "Refunding the second charge requires someone to run the script manually after finance signs off. The process is explicitly not automated."
+      },
+      {
+        "exact_quote": "if any of these customers try to re-order the same cart within 24 hours, they'll get a \"already charged, contact support\" message",
+        "why": "The block requires the same user, cart, and amount. The note incorrectly says that re-ordering the same cart alone is enough to trigger it."
+      },
+      {
+        "exact_quote": "reach out and we'll clear it.",
+        "why": "The transcript says the error message directs customers to support, but does not establish that support can clear the block."
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C04__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "**INC-3307 update — orders-db / checkout lookup outage**\n\nDuring Tuesday's AWS network blip, our orders database correctly moved to a backup zone, but checkout couldn't find it by name for 22 minutes afterward. Reason: our name service marks the database \"gone\" after a single failed health check, and during the move it failed briefly. We were also configured to remember \"not found\" answers for five minutes, and every new failure restarted that timer.\n\nFixed: we cut that memory to five seconds and made health checks stricter. Bad lookups fell from ~2,100/sec back to a normal ~40/sec, and worst-case impact drops from ten minutes to about twenty seconds.\n\nCaveat: until a pending change lands mid-January, a slow failover could still cost ~20 seconds.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the incident up front (checkout couldn't resolve the orders database after an AWS network blip), explains both causes in plain language (one failed health check marked the DB 'gone', plus 'not found' answers cached for five minutes with the tim",
+    "insider_traps_in_note": [
+      "INC-3307"
+    ]
+  }
+}

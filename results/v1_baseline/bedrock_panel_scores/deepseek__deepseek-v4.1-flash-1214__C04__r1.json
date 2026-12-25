@@ -1,0 +1,91 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C04__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database failover worked, but the service registry briefly reported the database as unavailable. The internal name lookup cached that \"not found\" answer for five minutes, and repeated health-check failures kept refreshing it until 09:18. As a result, checkout servers couldn't find the database until 09:28.",
+        "correct": false,
+        "reason": "The answer identifies repeated negative DNS caching but omits the second cache layer and adds an unsupported 09:18 cutoff, leaving the delay to 09:28 unexplained by its single five-minute cache."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The cache window for \"not found\" answers was cut from 300 seconds to 5 seconds, and the health check now requires three consecutive failures instead of one. Failed lookups should now last about 20 seconds per failure instead of up to 10 minutes.",
+        "correct": false,
+        "reason": "It captures the TTL and health-check changes but omits that the TTL changed in both DNS layers and that the second layer retained the bad answer after the restart, while adding an unsupported 20-secon"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout servers couldn't find the database until 09:28, which was 22 minutes after the network recovered from the 09:02–09:06 blip. The note gives no customer, order or revenue figures.",
+        "correct": false,
+        "reason": "The answer captures the outage timeline but omits key measures of scale: 31 health-check flaps and about 2,100 cached 'not found' responses per second versus a baseline of 40 (roughly 50× normal)."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Until the registry fix lands mid-January, a slow failover can still cause a short lookup outage of about 20 seconds.",
+        "correct": true,
+        "reason": "Both answers say that before the fix lands, a slow database failover can still cause a lookup outage lasting roughly 20 seconds."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "repeated health-check failures kept refreshing it until 09:18, so checkout servers couldn't find the database until 09:28",
+      "failing_quote_verified": true,
+      "reason": "The health check is never introduced (what it checks, why it kept failing after the network recovered, why it refreshes the cache), and the numbers don't reconcile for a cold reader: a five-minute cache last refreshed at 09:18 doesn't explain 09:28 or \"up to 1",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly explains the checkout database lookup outage, how caching and health checks prolonged it, the fixes and expected improvement, and the remaining registry-fix caveat without requiring session-specific context.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Our internal name lookup cached that \"not found\" answer for five minutes, and repeated health-check failures kept refreshing it until 09:18, so checkout servers couldn't find the database until 09:28",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a five-minute cached answer last refreshed at 09:18 would prevent database lookups until 09:28, leaving ten minutes of the outage unexplained.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C19__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana — quick heads-up before the pilot expands Monday.\n\n**What was broken:** The new ticket import process was keeping old email headers, reply chains, and legal footers attached to tickets. So \"similar tickets\" was matching on boilerplate instead of the actual problem. Long tickets were hit hardest.\n\n**What changes Monday:** We're cleaning that junk out before tickets get indexed. Similar-tickets should look noticeably better, especially for long tickets. We're reindexing all existing tickets over the weekend so old ones get fixed too.\n\n**Not yet:** The extra reranking step is deferred to next quarter — it helps but adds cost and latency.\n\n**One thing to watch:** Occasionally a customer pastes a stack trace that looks like a quoted reply, and we might strip a real line or two. If agents see a ticket missing details, flag it — we're tracking this.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1045,
+  "completion_tokens": 183,
+  "latency_s": 1.58,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

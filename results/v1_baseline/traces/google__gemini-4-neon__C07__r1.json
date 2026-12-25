@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C07__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Maya—quick update before we relaunch our overnight math-tool run on the Mixture-of-Experts model. Our last 80-step run wasn’t learning at all. A CPU offloading option copied our LoRA adapters before random initialization and immediately overwrote the GPU weights with zeros. With both adapter matrices at zero, gradients stayed dead: after 80 steps, outputs on a fixed 32-problem check matched the base model exactly (0.0 max logit difference).\n\nWe fixed the copy order while keeping CPU offloading on, and we’re restarting fresh from base. In a 12-step smoke test, gradients flowed immediately, adapter weights moved off zero, and max logit difference reached 0.19.\n\nTwo caveats: this proves movement, not accuracy gains yet, and checkpoint resuming uses a separate path untested post-reload.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1202,
+  "completion_tokens": 4021,
+  "latency_s": 39.51,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

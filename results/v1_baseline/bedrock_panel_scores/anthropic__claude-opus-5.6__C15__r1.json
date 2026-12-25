@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.6__C15__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog lookup hasn't answered within 45 ms, a second copy is sent and whichever reply arrives first is used. This avoids stalls when one catalog server pauses to clean up memory. In staging, an early version duplicated some stock reservations. Now only calls explicitly marked as safe to repeat qualify, and a retest showed no duplicates.",
+        "correct": false,
+        "reason": "It captures the 45 ms hedging mechanism but omits the name-matching error and the 1.8% duplicate reservation rate, and adds an unsupported claim that a retest found no duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The backup-request fix for catalog lookups (second copy after 45 ms, only for calls marked safe to repeat). It rolls out gradually, starting with 25% of traffic in one region. It has a quick off switch; how that switch works is not described.",
+        "correct": false,
+        "reason": "It captures the backup-request feature and initial 25% rollout but omits the rollout schedule, the 8% alert threshold, and the live-config flag that disables it in about 10 seconds without a deploy."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, the slowest 1% of lookups went from 312 ms or more to 131 ms or more. The cost was about 4% extra catalog traffic.",
+        "correct": false,
+        "reason": "The answer captures the p99 improvement and approximate load cost but omits the 72% p99.9 improvement and the decision to reject the 15 ms trigger because it added 28.6% load for little extra benefit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (search pages missing a 250 ms target because one catalog server pauses), explains the fix in plain words, gives before/after numbers with the traffic cost, explains the duplicate-reservation issue and its resolution, and states the",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search-latency problem, explains the retry fix and duplicate-reservation safeguard in plain language, and provides before/after results, rollout details, and limitations.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "use whichever reply arrives first",
+        "why": "The transcript says the first non-retriable response wins. The first reply to arrive may be retriable and therefore may not win."
+      }
+    ]
+  }
+}

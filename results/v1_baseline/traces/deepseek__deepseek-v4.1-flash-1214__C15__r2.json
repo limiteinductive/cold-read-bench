@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C15__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Omar — quick update on the search latency fix. Our first prototype tried to spot read-only calls by their names, which accidentally included a stock-reserving write and caused duplicate reservations in staging. We fixed that by requiring every read-only call to be explicitly approved, capping duplicate attempts at 10% of traffic, and canceling the slower copy once a response arrives. We’re rolling this out gradually for the catalog service. In benchmarks, p99 dropped from 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, with only 4.2% extra backend load. Main caveat: more aggressive timing adds 28.6% load for little gain, and the 10% cap will throttle the protection during a broad outage.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1399,
+  "completion_tokens": 983,
+  "latency_s": 3.0,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C19__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Dana — an update on the help-center search your team uses every day. A group of support agents has been testing the new version of it, and that testing expands Monday.\n\nWhat went wrong: a recent change to how tickets get processed was leaving email clutter in the indexed text — headers, quoted replies, signatures, and legal footers. On long tickets that clutter outweighed the actual problem description, so \"similar tickets\" pulled up unrelated results. Your agents flagged it.\n\nThe fix: we're stripping that clutter out while rebuilding the search index for all 1.9 million tickets over the weekend, before Monday. Quality returns to roughly where it was before the change, with the biggest improvement on long tickets.\n\nNot doing yet: an additional ranking step that could improve things further, pending cost approval.\n\nWatch for: tickets containing code or error text may occasionally lose a useful match, since that text can look like quoted material. Send us ticket IDs if you spot it.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "quick update for the pilot",
+    "failing_quote_verified": true,
+    "reason": "The note opens by referencing an unexplained internal \"pilot\" and a \"before Monday\" deadline without ever telling the cold reader what that pilot is or what is happening Monday, so the framing of the whole update is missing.",
+    "insider_traps_in_note": []
+  }
+}

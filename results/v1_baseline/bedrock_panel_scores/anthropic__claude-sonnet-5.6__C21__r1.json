@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C21__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The payment system was slow Tuesday and Wednesday. When the iPhone app (7.12) retried, the retry was treated as a new purchase, so both charges really went through.",
+        "correct": true,
+        "reason": "Both answers say slow payment processing led the iOS app to retry and the retry was treated as a new payment, so both charges went through."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a server block against new duplicates is shipping. An app fix (7.12.1) is going to Apple review, which takes 2-4 days.",
+        "correct": false,
+        "reason": "It captures the rollout order but omits the server block’s key scope: repeat charges for the same cart and amount within 24 hours, regardless of app version."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Tell them they were charged twice due to an error on our side and that the second charge is being refunded. Once issued, the refund takes 5-10 business days to appear on their card. Refunds need finance sign-off first, so don't say they've been sent.",
+        "correct": true,
+        "reason": "It conveys the core point that second-charge refunds still require Finance sign-off and will appear on cards 5–10 business days after issuance."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "A customer genuinely re-buying the same cart at the same price within 24 hours (e.g. after cancelling) will be blocked and told to contact support. This should be rare.",
+        "correct": true,
+        "reason": "It captures the key support impact: a genuine same-cart, same-price repurchase within 24 hours is blocked and the customer is directed to support, though it omits the exact frequency."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause in plain words (slow payment system, app retry counted as a new purchase), and gives the fix, timelines, exact customer wording, the finance caveat and the re-buy catch without any unexplaine",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how retries caused double charges, the server and app fixes, refund guidance and timing for the 19 affected customers, and the 24-hour legitimate-repurchase caveat without requiring session-only context.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.5__C09__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "With longer text read at once, a few unusually large values in one small step of each layer exceeded what the compressed number format can hold. The custom conversion turned them into invalid numbers instead of capping them, and a \"skip bad steps\" setting quietly discarded those updates, so the loss curve looked fine while training partly stalled. It was not hardware or learning rate.",
+        "correct": false,
+        "reason": "The answer captures the overflow and silent skipping, but omits the stale short-context scaling that explains the failure and incorrectly places the outliers in each layer rather than one layer."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the problem data, failures dropped from 7 in 64 batches to zero, at a cost of about 2% in speed.",
+        "correct": true,
+        "reason": "It preserves both key results: failures dropped from 7 to 0 across 64 batches, and throughput fell by about 2%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only the first stretch of the longer-text phase has been tested. The next length increase is untested, so extra monitoring stays on.",
+        "correct": true,
+        "reason": "It preserves the key operational point: only the initial stretch was tested, so monitoring should stay on for the untested increase in context length."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic (the 6B training run), explains in plain words why longer text led to overflowing values, invalid numbers and silently skipped updates, and gives the fix, the before/after numbers (7 in 64 batches to zero, about 2% slower) and the unt",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the training problem and its causal chain in plain language, then provides the fix, before/after failure counts, speed cost, and testing caveat without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 134,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "a few unusually large values in one small step of each layer exceeded what our compressed number format can hold",
+        "why": "The transcript locates the first overflow in a residual-gate input cast in layer 23; it does not establish that overflow occurred in every layer."
+      },
+      {
+        "exact_quote": "It wasn't hardware or learning rate",
+        "why": "The failure reproduced on another host without an optimizer update, showing that a learning-rate change would not fix that forward failure. The transcript explicitly says the replay did not rule out hardware."
+      },
+      {
+        "exact_quote": "keep just that small step in full precision",
+        "why": "The tested bypass used BF16 for the residual-gate projections. BF16 is higher precision than FP8, but it is not full precision."
+      }
+    ]
+  }
+}

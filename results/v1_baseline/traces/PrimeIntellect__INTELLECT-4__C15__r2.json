@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C15__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Omar—quick update on search page slowness.\n\nWhat went wrong: catalog-svc reads stalled whenever a Go server paused for garbage collection, pushing slow requests to 312 ms at p99 and nearly 900 ms at p99.9. Standard retries fired too late to help interactive search.\n\nWhat we shipped: PR #1142 adds hedged requests—when a read is slow, the client sends a second copy to another server and uses whichever answers first. We locked it to explicitly idempotent reads only, capped extra traffic at 10%, and cancel the losing attempt immediately.\n\nBefore/after: slowest 1% of requests dropped from 312 ms to ~131 ms; worst 0.1% from ~890 ms to ~245 ms, for only ~4% extra backend load.\n\nCaveat: rollout is staged—25% traffic first, full rollout after 12 hours; flip a config flag to roll back in seconds.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1407,
+  "completion_tokens": 1601,
+  "latency_s": 7.22,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

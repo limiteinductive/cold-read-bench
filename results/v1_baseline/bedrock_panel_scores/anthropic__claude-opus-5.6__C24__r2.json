@@ -1,0 +1,83 @@
+{
+  "key": "anthropic__claude-opus-5.6__C24__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Search broke for about 38 minutes during the nightly rebuild (INC-6620). About 25% of searches errored, and the rest quietly showed incomplete results, so items looked out of stock.",
+        "correct": false,
+        "reason": "It captures the duration and error rate but omits the search-cluster overload and says all remaining searches were incomplete rather than most."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: a fallback (PR #3318) that serves saved results or a clear error, never a partial list, when search is struggling. The backend merges Thursday, and the results page needs a stale-results banner and 503 handling live by then. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the immediate fallback but says what waits is not stated, omitting that rebuilding on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "During an incident, saved results can be about an hour old, so prices and stock may be off. Pages past 5 and rare searches will get the 503 instead of saved results.",
+        "correct": false,
+        "reason": "The answer captures staleness and errors for deep pages and rare searches, but replaces the roughly 100-result cache limit with a five-page cutoff without an established page size."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident, explains both IDs in plain words in the same sentence, gives concrete frontend asks with a deadline, and states the staleness and 503 caveats in terms a frontend developer can follow in one read.",
+      "insider_traps_in_note": [
+        "INC-6620",
+        "#3318"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search incident, explains the fallback and its PR in context, gives Sam concrete implementation steps, and clearly states the stale-results and 503 caveats.",
+      "insider_traps_in_note": [
+        "INC-6620",
+        "#3318"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 133,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

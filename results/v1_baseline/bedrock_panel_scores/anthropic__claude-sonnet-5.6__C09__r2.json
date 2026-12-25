@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C09__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "To save computing cost, training uses very compact numbers whose scaling was based on recent shorter inputs. With longer inputs, some new values exceeded the limit and became invalid. Automatically skipping failed steps partly hid the problem.",
+        "correct": true,
+        "reason": "It captures the core mechanism: scaling based on shorter inputs made some values exceed the low-precision format’s range and become invalid, while skipped steps masked the problem."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from a verified save made before the change, keep the affected small calculation in higher precision, and stop immediately if invalid values appear. It is not a full switch to the costlier format.",
+        "correct": true,
+        "reason": "Both answers call for restarting from a verified checkpoint before the change, using higher precision only for the affected computation, and halting on invalid values."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, failures fell from 7 of 64 batches to none. Processing speed was about 2% lower, comparing only successful steps. This was a short test.",
+        "correct": true,
+        "reason": "Both answers report that replay failures fell from 7 of 64 batches to zero at a throughput cost of about 2%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The next increase in input length is untested and needs close monitoring. The fix has also only been checked in a short test.",
+        "correct": true,
+        "reason": "It captures that the next context-length increase remains untested and should be monitored, although it omits the exact lengths, batch count, and overflow metric."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the broken training run up front, explains in plain words why compact numbers scaled for shorter inputs overflowed on longer ones, and gives the fix, the before/after figures (7 of 64 failures to none, about 2% slower) and the caveat without an",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly explains the training failure and its cause, describes a scoped fix without insider jargon, and provides clear replay results, speed cost, and testing caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

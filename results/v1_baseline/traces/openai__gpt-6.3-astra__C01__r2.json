@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C01__r2",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Alex — since Tuesday’s release, roughly 8% of invoice creation events weren’t reaching consumers. A bug caused the messaging system to mistake new invoices for duplicates and silently discard them, even though producers received successful acknowledgments.\n\nWe changed a configuration setting that brought the duplicate detection rate on an affected partition down from 41% to 0.2%, back to normal. We also deployed a permanent fix to both core US and European clusters.\n\nTwo risks remain: billing-events is still running the affected version under its change freeze until January 6, so it’s relying on the temporary fix. We also need to verify how many historical events were missed and whether we can safely recover them without processing invoices twice.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

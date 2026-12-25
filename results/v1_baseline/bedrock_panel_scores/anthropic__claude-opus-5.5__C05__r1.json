@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.5__C05__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's networking-software upgrade made routine security-certificate renewals force-close open connections, and Wednesday's certificate reset left every server renewing at the same minute each day (14:02 UTC), so the whole fleet dropped subscribers at once.",
+        "correct": true,
+        "reason": "Both answers attribute the daily fleet-wide disconnects at about 14:02 UTC to an upgrade that made certificate renewals close streams and a certificate reset that synchronized those renewals."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The upgrade was rolled back at 11:00 today and certificate renewals were spread randomly across a 6-hour window. An alert for missed renewals was also added.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the rollback preserved open connections during renewals and that the retry fix helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Each server cut roughly 1,900 connections and subscribers missed about 3 seconds of ticks on reconnect. The fix appears to have worked: today's 14:02 passed with zero dropped connections.",
+        "correct": false,
+        "reason": "It reports the three-second data loss and zero drops at 14:02, but omits that the disconnects happened daily and simultaneously across the fleet."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very occasionally a server can miss a renewal; an alert is in place and a permanent fix ships after the January 4 freeze. Separately, tickstream can't resume a stream, so any reconnect (deploys, restarts) still loses data.",
+        "correct": false,
+        "reason": "The answer mentions missed renewals but omits the key consequence: two consecutive misses on one server could let its certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why the upgrade plus synchronized certificate renewals dropped the whole fleet at once, and gives the fix, the before/after numbers (about 1,900 connections per server down to zero) and the caveats wi",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the tickstream incident, explains the certificate-renewal cause and synchronized fleet-wide impact, gives the fix and before/after numbers, and states the remaining renewal and reconnect data-loss caveats in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Each server cut roughly 1,900 connections",
+        "why": "The roughly 1,900 drain-related connection closes were measured on one tickstream sidecar. The transcript does not establish that count for each server."
+      },
+      {
+        "exact_quote": "We rolled back the upgrade at 11:00 today and spread renewals randomly across a 6-hour window.",
+        "why": "The rollback happened at 11:00, but the six-hour jitter was configured at 11:30 and did not spread that day's renewals. The 14:02 rotation was already scheduled; jitter applied to the next renewal."
+      },
+      {
+        "exact_quote": "Today's 14:02 passed with zero dropped connections.",
+        "why": "The transcript reports no tickstream disconnects and zero drain-related connection closes on sampled sidecars, not zero dropped connections of any kind across the fleet."
+      }
+    ]
+  }
+}

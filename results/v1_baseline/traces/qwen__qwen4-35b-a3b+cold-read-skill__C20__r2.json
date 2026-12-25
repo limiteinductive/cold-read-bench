@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C20__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Priya — the checkout jumped because content arrived after the page first appeared: the new brand font changed text spacing, and the promo banner was added late. That pushed Pay down, sometimes onto Apply Coupon, causing wrong taps. Tomorrow’s fix keeps the brand font but makes the page settle sooner: placeholder text matches the final spacing, the banner has reserved space, and card logos are sized upfront. In our tap test, Pay was hit correctly 100% of the time vs 62% before. Remaining risk: on very slow connections, a tall holiday banner can still cause a small bump unless marketing caps its height.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the checkout problem in plain words (late-loading font and banner pushing the Pay button onto Apply Coupon), explains each fix, gives clear before/after tap-test numbers, and states the slow-connection caveat without any unexplained insider ref",
+    "insider_traps_in_note": []
+  }
+}

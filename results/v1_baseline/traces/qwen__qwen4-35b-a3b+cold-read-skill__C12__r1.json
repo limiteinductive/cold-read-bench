@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C12__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tessa — heads-up on a model-quality problem we found while checking a newly trained version of our assistant. Automated scoring said the new model beat the previous one in 681 of 1,000 comparisons (68%), but that number isn't trustworthy. The scorer was reading the wrong spot in padded inputs — trailing padding rather than the end of the real answer — so long replies padded with boilerplate scored higher than short, correct ones. On a frozen set of 200 prompts, human reviewers preferred the concise correct answer 164 times out of 200; the broken scorer preferred the verbose one 142 times. With the fix, it prefers concise 151 times, matching earlier correct behavior, so the judge itself doesn't need retraining. We're discarding the 68% result and rerunning training. Remaining catch: answers cut off mid-generation have no clear end marker, and we haven't decided how to score those.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": false,
+    "verdict": "fail",
+    "failing_quote": "We’re quarantining the 68% auto-win result",
+    "failing_quote_verified": true,
+    "reason": "The note drops a \"68% auto-win result\" that is never defined or derived anywhere earlier (the only figures given are 164/200, 142/200, and 151/200), so a cold reader cannot tell what metric or run that number refers to.",
+    "insider_traps_in_note": []
+  }
+}

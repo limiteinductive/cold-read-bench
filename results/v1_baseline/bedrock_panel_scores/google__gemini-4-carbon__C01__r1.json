@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-carbon__C01__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A messaging upgrade began moving bursty queues between servers every 30 seconds instead of every 5 minutes. Each handoff triggered a sizing bug in the duplicate-checker, which mistakenly dropped real invoice events as duplicates. The note does not explicitly say why no errors appeared.",
+        "correct": false,
+        "reason": "The answer identifies the false duplicate detections but omits why the loss was silent: the broker acknowledged genuine events before discarding them as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Reverting the timer live stopped the loss, bringing the drop rate back to the normal 0.2% baseline. A permanent fix was shipped to the core clusters; the billing cluster has only the live workaround because it is under change freeze until Jan 6.",
+        "correct": false,
+        "reason": "It identifies the live rollback and the rollout to the main clusters, but omits what the shipped patch changed: sizing the rebuilt filter to the actual data."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 40% of traffic on affected queues was dropped, which is about 8% of total invoices, against a normal baseline of 0.2%. Roughly 61,400 messages were dropped in total.",
+        "correct": true,
+        "reason": "The answer captures the key comparison: about 40% of affected traffic was dropped versus 0.2% normally, roughly 200 times the baseline, with about 61,000 messages affected."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two risks remain. First, the ~61,400 dropped messages must be replayed from disk before they expire Friday at 08:00 UTC, and the replay includes ~300 genuine retries, so payment consumers must safely ignore duplicate invoice IDs. Second, the billing cluster's live workaround resets if a server restarts, and it is under change freeze until Jan 6; alerts are being added to watch it.",
+        "correct": false,
+        "reason": "It captures the restart-sensitive workaround and the need to deduplicate replayed invoices, but does not state that the cluster remains on the buggy version or that the duplicate-rate alert is the gua"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each handoff triggered a sizing bug in our duplicate-checker",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the \"sizing bug\" is or why a queue handoff would make the duplicate-checker flag valid invoices as duplicates, and the \"permanent fix\" is likewise undescribed, so the cold reader cannot follow the cause.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each handoff triggered a sizing bug in our duplicate-checker, mistakenly dropping ~40% of traffic on affected queues (~8% of total invoices) as duplicates.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the sizing bug does or why a queue handoff makes the duplicate-checker discard valid invoice events as duplicates, leaving the central causal mechanism opaque to Alex.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "A messaging upgrade began moving bursty queues between servers every 30 seconds instead of 5 minutes.",
+        "why": "The upgrade shortened the idle time required before a queue could move from five minutes to 30 seconds. Five minutes was the old threshold, not the old handoff frequency."
+      },
+      {
+        "exact_quote": "(~8% of total invoices)",
+        "why": "Billing consumers reported that roughly 8% of their invoice.created events were missing. The transcript does not establish that 8% of all invoices were affected."
+      },
+      {
+        "exact_quote": "bringing the drop rate straight back to the normal 0.2% baseline",
+        "why": "The measured metric was the share of messages classified as duplicates, including genuine retries, not the rate of messages wrongly dropped. Partition 17 reached 0.21% by 12:10 after the 11:52 override."
+      },
+      {
+        "exact_quote": "all ~61,400 dropped messages can be replayed from disk before they expire Friday at 08:00 UTC",
+        "why": "The 61,400 counts messages flagged as duplicates, not just messages wrongly dropped. The 72-hour retention period also applies per message: Friday around 08:00 UTC is when the earliest affected records start to expire, n"
+      }
+    ]
+  }
+}

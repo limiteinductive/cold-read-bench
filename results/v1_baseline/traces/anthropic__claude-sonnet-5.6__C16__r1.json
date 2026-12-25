@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C16__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hannah, the freezes after wake weren't caused by search indexing, as we'd suspected. The app's database was pausing to file away recent changes while people were trying to use it.\n\nWe're moving that housekeeping into the background, behind an off switch, starting with 5% of beta users. In testing on one MacBook, near-worst-case freezes fell from about 0.74 seconds to 0.014.\n\nThe catch: after a crash or power loss, reopening can take about 1.45 seconds instead of 0.18. Normal restarts aren't affected.\n\nTemporary disk use also rises from about 4 MB to 64 MB or more. A search panel left open can make it keep growing. Our planned 128 MB safeguard isn't a guaranteed limit, so that still needs fixing and testing.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

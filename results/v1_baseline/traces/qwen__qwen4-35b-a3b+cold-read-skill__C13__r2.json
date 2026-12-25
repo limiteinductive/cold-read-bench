@@ -1,0 +1,20 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C13__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "The billing export jobs were OOM-killing because the old query-worker scanner was copying large Parquet batches into memory during 50M-row scans, pushing peak usage over the 4 GiB container limit. Jemalloc tuning did not help. We’re shipping a new reader that accesses the Parquet data more directly and avoids most of those intermediate copies. On staging, peak memory drops from about 4.8 GiB to 1.4 GiB, and scan time improves from 18.4 seconds to 11.2 seconds for the standard billing export. Very wide exports may use a safer buffered fallback at around 1.9 GiB, which is still well under the limit. Rollout will start with a small canary and can be disabled instantly if metrics regress.",
+  "finish_reason": "stop",
+  "error": "",
+  "initial_cold_check": {
+    "status": "ok",
+    "cold_read_pass": true,
+    "verdict": "pass",
+    "failing_quote": "",
+    "failing_quote_verified": false,
+    "reason": "The note frames the problem (billing export jobs killed by memory exhaustion), gives the causal mechanism (old scanner copying Parquet batches into memory pushed peak usage past the stated 4 GiB container limit), reports before/after numbers against that limit",
+    "insider_traps_in_note": []
+  }
+}

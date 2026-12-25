@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C05__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A mesh software upgrade made each routine security-certificate renewal close live connections, and all services renewed at the same moment (14:02 UTC daily).",
+        "correct": true,
+        "reason": "It captures the core mechanism: the mesh upgrade made certificate renewals close live connections, and synchronized renewals caused the daily disconnects at about 14:02 UTC."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The mesh upgrade was rolled back today, and certificate renewals are now being staggered over 6 hours.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour staggering but omits that the rollback kept renewals from disrupting open connections and that client-side retries helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Subscribers were disconnected daily at 14:02 UTC since Thursday and lost about 3 seconds of data after reconnecting. After the fix, sampled services at 14:02 showed no disconnects and zero forced connection closes (one had 1,874 in an earlier reading).",
+        "correct": false,
+        "reason": "It captures the daily disconnects, three-second data loss, and zero forced closes after the fix, but omits that the disconnects hit the entire fleet simultaneously."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickstream can't resume where it left off, so other events such as a deploy or proxy restart can still cause gaps; fixing that needs a product change. Separately, a rare certificate-update glitch could eventually break connections for an individual service; its fix waits until after the January 4 freeze.",
+        "correct": false,
+        "reason": "The answer mentions a certificate glitch but omits the key failure condition—two consecutive rejected renewals on one server can let its certificate expire—and adds an unrelated Tickstream risk."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words how the upgrade made simultaneous certificate renewals drop connections, and gives the fix, the before/after evidence and the remaining caveats without unexplained IDs or TLS jargon; \"mesh\" and \"Janua",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the tickstream problem, explains the certificate-renewal cause and rollback/staggering fix in plain language, provides before-and-after results, and clearly states the remaining data-gap and certificate-glitch caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C17__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Strict per-plugin limits stop runaway plugins within milliseconds without affecting other customers.",
+        "correct": false,
+        "reason": "It captures the isolation outcome but omits the in-process WebAssembly sandbox and the separate per-run CPU and memory limits that enforce it."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lightweight sandbox that runs plugins directly inside the service. 94% of customers move over in stages across 10 days, with instant rollback available; the note says reserve capacity must be kept for rollback but does not describe the rollback mechanism further.",
+        "correct": false,
+        "reason": "The answer captures the approximate rollout scope and duration but omits the 10%, 50%, and 100% waves and the key rollback mechanism: disabling the feature flag globally or per tenant routes traffic b"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, startup dropped from 1.4 seconds to 0.12 seconds (12x faster), memory per plugin fell about 22x, and throughput stayed within 8% of today. Most of the roughly $18k/month spent keeping idle containers warm is reclaimable, though exact savings are not yet sized.",
+        "correct": true,
+        "reason": "The answer preserves the roughly 12× faster cold starts, 22× lower memory use, throughput within 8%, and the opportunity to shrink most of the $18k/month warm pool."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from four enterprise customers that use Python libraries the sandbox can't run. They stay on a small container pool until a Q3 migration.",
+        "correct": false,
+        "reason": "It preserves the four-tenant workaround but omits native C extensions as the reason the plugins cannot move and substitutes a Q3 migration for the legacy pool’s Q3 retirement."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the topic up front, explains why slow container starts cost $18k/month, describes the sandbox fix in plain words with clear before/after numbers, and states the caveat and rollout without unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the webhook plugin hosting problem, explains the sandbox alternative and cost rationale, and provides understandable performance metrics, rollout details, compatibility exceptions, and savings caveats without relying on insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "until a Q3 migration",
+        "why": "The transcript identifies Q3 as the legacy runtime's deprecation milestone, not as a scheduled migration for the four affected customers."
+      },
+      {
+        "exact_quote": "we still need to size the exact savings",
+        "why": "The transcript says most of the $18k monthly cost can be reclaimed, but it does not identify calculating the exact savings as an outstanding task."
+      }
+    ]
+  }
+}

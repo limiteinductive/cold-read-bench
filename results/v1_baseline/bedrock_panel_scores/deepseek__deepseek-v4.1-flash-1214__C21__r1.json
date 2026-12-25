@@ -1,0 +1,98 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C21__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The Tuesday iOS release changed how the app retries a payment. When the payment processor was slow, the app sent a second charge with a new reference, so the processor treated it as a separate charge (same amount, seconds apart).",
+        "correct": false,
+        "reason": "The answer explains that the retry looked like a new payment but omits the key fact that the server did not check for duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a server-side guard was deployed that blocks a second charge for the same cart and amount within 24 hours, so there are no new duplicates from now on. The app fix goes to review this week.",
+        "correct": false,
+        "reason": "The answer captures the 24-hour server-side guard but overstates its scope by claiming that no new duplicates can occur at all."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Finance is refunding the second charge, $3,412.87 total, which takes 5–10 business days to appear. Tell them it's confirmed and they don't need to do anything.",
+        "correct": false,
+        "reason": "The cold reader says the refunds are confirmed and underway, while the gold answer says the fix does not refund customers and manual refunds are still awaiting finance sign-off."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "A customer who genuinely reorders the same cart at the same amount within 24 hours will see an \"already charged, contact support\" message. Those cases should be sent to the note's author.",
+        "correct": false,
+        "reason": "It conveys the repeat-purchase block but omits the expected frequency (about 0.02% of orders, or 1 in 5,000) and adds a routing instruction not in the gold answer."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains in plain words why a slow processor led to a second charge, and gives the fix, the refund total and timing, and the reorder caveat without relying on unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge problem, why slow payment processing caused duplicates, the fix and refund details, and the legitimate-reorder caveat in actionable plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 146,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we deployed a server-side guard",
+        "why": "The transcript records a decision to ship PR #2231 today, not confirmation that it had already been deployed."
+      },
+      {
+        "exact_quote": "No new duplicates from now on.",
+        "why": "The guard deduplicates matching user, cart, and amount combinations within 24 hours. The transcript does not support a permanent guarantee against all duplicate charges."
+      },
+      {
+        "exact_quote": "The app fix goes to review this week.",
+        "why": "The transcript says the iOS 7.12.1 fix will go to App Store review in parallel, but does not establish a specific calendar-week submission window."
+      },
+      {
+        "exact_quote": "finance is refunding the second charge — $3,412.87 total, 5–10 business days to appear. Tell them it's confirmed and they don't need to do anything.",
+        "why": "The amount and processing estimate are supported, but the refunds were still pending finance sign-off and required a manual script run. The transcript does not confirm that refunds were underway."
+      },
+      {
+        "exact_quote": "Send those to me.",
+        "why": "The transcript anticipates support contacts about blocked reorders but does not establish this escalation instruction."
+      }
+    ]
+  }
+}

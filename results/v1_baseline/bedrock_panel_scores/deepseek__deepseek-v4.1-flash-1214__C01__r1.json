@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C01__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A broker upgrade on Tuesday caused idle invoice partitions to be handed between brokers about every 30 seconds. Each handoff rebuilt a duplicate-detection table that was too small for the traffic, so new invoices were misread as retries and dropped. No errors were raised and producers still got success acks.",
+        "correct": true,
+        "reason": "It preserves the core mechanism: more frequent broker handoffs rebuilt an undersized deduplication filter, causing genuine invoice events to be acknowledged and silently discarded as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Stopping the handoffs on core-use1 at 11:52 stopped the loss; the false-duplicate rate fell from 41% to 0.2% in 20 minutes. A \"real fix\" is deployed on core-use1 and core-euw1, but the note does not say what that fix is.",
+        "correct": false,
+        "reason": "The cold reader credits stopping handoffs rather than restoring the 5-minute idle setting, and omits both the shipped filter-sizing fix and the replay from the 72-hour log."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "billing-events is frozen until Jan 6 and has only the temporary setting, so a broker restart there would bring the problem back; the team is alerting on this. Separately, the ~61k dropped messages can be replayed, but consumers must dedupe on invoice_id.",
+        "correct": true,
+        "reason": "It captures the Jan 6 freeze, the restart-sensitive override and alerting, and the need for invoice consumers to deduplicate replayed messages."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each handoff rebuilt a duplicate-detection table too small for the traffic, so new invoices were misread as retries",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a too-small duplicate-detection table makes new invoices look like retries, and it drops unexplained insider names (core-use1, core-euw1, billing-events, \"the real fix\") that a reader unfamiliar with broker internals cannot place.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each handoff rebuilt a duplicate-detection table too small for the traffic, so new invoices were misread as retries and silently dropped",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-detection table makes new invoices look like retries, leaving the central failure mechanism unclear to a cold reader.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We stopped the handoffs on core-use1 at 11:52",
+        "why": "The override was applied at 11:52 and sharply reduced lease steals, but it did not stop them: three still occurred in the next 20 minutes."
+      },
+      {
+        "exact_quote": "the false-duplicate rate fell from 41% to 0.2% in 20 minutes",
+        "why": "These were partition 17's measured rates for all messages flagged as duplicates, including genuine retries. The transcript does not establish that 0.2% of messages were falsely flagged after the override."
+      }
+    ]
+  }
+}

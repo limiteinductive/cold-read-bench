@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C22__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C22",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The Dec 1 month-end invoice run (about 310k invoices) jammed the line that also handles plan upgrades, so upgrades were delayed behind it. Nothing was lost.",
+        "correct": true,
+        "reason": "Both answers say that roughly 310,000 month-end invoice messages backed up the shared line, delaying upgrades without any loss."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Upgrades, downgrades and cancellations get their own separate line, going live Dec 28.",
+        "correct": false,
+        "reason": "The answer captures the separate lane and Dec 28 cutover but omits the Dec 27 deployment and the decision to defer invoice-lane auto-scaling to Q1."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Plan changes should take effect within seconds (6 seconds in testing).",
+        "correct": true,
+        "reason": "Both answers put the post-change upgrade delay at about 6 seconds in testing, which answers how fast upgrades will be."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plan changes should take effect within seconds, but invoices will still be slow. The AR dashboard and \"invoice paid\" emails may lag by up to about an hour after the run starts at midnight UTC, so finance should allow for that before relying on the numbers. Speeding this up is on the Q1 list.",
+        "correct": true,
+        "reason": "Both answers say invoices will still process slowly at the Jan 1 close, so invoice-paid emails and the receivables dashboard may lag by about an hour."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the Dec 1 incident in plain words (the invoice run jammed the shared line that also handles upgrades), gives the fix, the before/after numbers (45 minutes to 6 seconds) and the AR dashboard lag caveat, with no unexplained jargon or insider refe",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the shared processing-line bottleneck, the separate-line fix, expected upgrade speed, and remaining invoice and AR-dashboard delays using self-contained numbers and dates.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

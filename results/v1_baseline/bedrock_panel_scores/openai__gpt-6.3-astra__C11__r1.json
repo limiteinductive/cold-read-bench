@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C11__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's increase in simultaneous requests per server from 24 to 64 left less room to remember conversation history while agents waited for tools, so servers had to reread it when agents resumed. Tuesday's tokenizer update was not the cause.",
+        "correct": true,
+        "reason": "Both answers say that increasing concurrency from 24 to 64 caused cached conversation history to be lost during tool waits and reprocessed on resumption, and both rule out the tokenizer update."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restore the simultaneous-request limit to 24 per server and keep the new tokenizer.",
+        "correct": false,
+        "reason": "It restores the limit to 24 but says to keep the new tokenizer rather than the new image and omits monitoring queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of production traffic, the 95th-percentile wait for the first response token fell from 1.9 seconds to 0.5 seconds with the limit restored to 24. Queueing increased by only 23 milliseconds.",
+        "correct": false,
+        "reason": "It captures the roughly fourfold latency improvement after restoring the old limit, but omits the original 480 ms baseline and the key caveat that the 92% cache-hit figure counted tokens in an idealiz"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The fix was tested only up to 11 requests per second, but 16 are expected during the afternoon burst. That load must be tested before server counts are finalized.",
+        "correct": true,
+        "reason": "Both answers say launch capacity planning cannot rely on the fix until it is tested at the forecast afternoon burst of 16 requests per second, above the replay peak of 11."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (slowdown in long finance conversations), explains in plain words why raising the per-server limit from 24 to 64 caused history rereads, and gives the fix, before/after numbers, and the untested-load caveat without unexplained IDs or ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the slowdown, explains the concurrency and history-rereading mechanism in plain language, and clearly provides the fix, before/after metrics, and remaining capacity-testing caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

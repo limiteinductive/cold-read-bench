@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C02__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Marco, our ledger service slowed badly and failed about 6% of requests this afternoon. An upgrade to our shared database library silently ignored a setting we rely on to work safely with the software that shares database connections. Automatic retries then made the overload worse.\n\nWe fixed it by 14:15 with a configuration change, keeping today's tax rounding fix. Slowest-request times (99th percentile) went from 2.8 seconds back to 45 milliseconds, versus 40 before. A change to stop the pointless retries is merged, and a library fix is awaiting review.\n\n**Main catch:** the payouts job and reporting service have the same upgrade, not yet deployed. They'll break when deployed unless fixed first. Their owners haven't acknowledged yet.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

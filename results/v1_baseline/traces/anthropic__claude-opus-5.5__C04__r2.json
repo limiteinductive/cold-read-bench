@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C04__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Tomás, quick summary of INC-3307. A 4-minute AWS network blip at 09:02 moved our orders database to another data center, which worked fine. But checkout couldn't find the database until 09:28, 22 minutes after the network recovered. While the database settled, our internal address directory briefly reported it as missing 31 times. Our lookup caches remembered each \"doesn't exist\" answer for 5 minutes, so the errors kept getting extended.\n\nFixes: caches now remember \"missing\" for 5 seconds instead of 5 minutes, and the health check needs 3 failures in a row instead of 1. Each glitch now costs about 20 seconds of errors instead of up to several minutes.\n\nRemaining catch: a slow failover can still cause a ~20-second checkout outage until the directory is changed to return the last known address. That fix is expected mid-January.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2113,
+  "completion_tokens": 742,
+  "latency_s": 8.11,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

@@ -1,0 +1,82 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C18__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each proxy reserves a small local allowance and syncs with the central limiter less often, instead of checking it on every request. Low-volume tenants stay on the exact central path to avoid over-admission.",
+        "correct": true,
+        "reason": "It captures both the proxy-local allowance that reduces central checks and the decision to keep small tenants on per-request checks to prevent over-admission."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "First it is observed in production without enforcing, then ramped gradually; instant rollback is available. The specific rollback mechanism and ramp stages are not stated.",
+        "correct": false,
+        "reason": "The answer captures the general sequence but omits the 24-hour shadow period and 10% over-admission threshold, the 10%/50%/100% ramp over 48 hours, and the live config switch back to the old per-reque"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added latency dropped from 3.8 ms to about 0.18 ms, central limiter calls fell 94%, and limiter CPU fell from 84% to 11%.",
+        "correct": true,
+        "reason": "The answer preserves the latency and CPU endpoints and the 94% drop in central limiter calls, despite omitting the p99 label and absolute Redis operation rates."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes, local batching can allow modest burst overshoot; the exact amount is not stated.",
+        "correct": false,
+        "reason": "The answer acknowledges modest overshoot but omits the key quantitative result: about 8.5% in the worst case, versus up to 34% with the rejected larger batch setting."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (per-request checks against a shared rate limiter), explains the fix in plain words, gives clear before/after numbers, and states the overshoot caveat and rollout plan without unexplained insider IDs, flags, or Redis jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the proxy rate-limiting problem, explains the local-allowance batching fix and its overshoot caveat, and provides self-contained before/after metrics and a cautious rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 111,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "adding 3.8 ms to worst-case latency",
+        "why": "The transcript reports 3.8 ms of added latency at the 99th percentile (p99), not the maximum or worst-case latency."
+      }
+    ]
+  }
+}

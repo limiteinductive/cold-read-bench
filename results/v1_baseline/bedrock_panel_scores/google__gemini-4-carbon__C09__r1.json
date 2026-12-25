@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C09__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 1.0,
+    "correct_count": 4,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When sequence length grew from 8,000 to 32,000 tokens, extreme values in the longer documents overflowed the fast, lower-precision number format. That format relied on scaling estimates from recent batches, which had not yet adjusted to the longer text. Because the job was set to skip failed steps, the loss chart looked healthy while compute was silently wasted.",
+        "correct": true,
+        "reason": "Both answers identify the same mechanism: the jump from 8k to 32k caused outliers to exceed the low-precision range because scaling still reflected earlier batches, and the run silently skipped the fa"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart from the verified pre-transition save, move only the affected small gating layers to higher precision, and replace silent skipping of failed steps with a hard stop on invalid math. Overflow logging stays active.",
+        "correct": true,
+        "reason": "Both answers restart from the verified pre-switch checkpoint, raise precision only for the affected gate layers, and halt on invalid values rather than silently skipping them."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Across 64 test batches, failures dropped from 7 to 0. The cost is about a 2% speed dip (3,180 to 3,110 tokens/second per GPU), which the note says preserves the budget for the two-week run.",
+        "correct": true,
+        "reason": "It preserves the drop from 7 failures to 0 across 64 batches and the roughly 2% throughput cost, from 3,180 to 3,110 tokens per second per GPU."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only early 32,000-token batches have been validated. Later 32,000-token training and the upcoming jump to 64,000 tokens are not yet validated, which is why overflow logging is being kept on.",
+        "correct": true,
+        "reason": "The answer preserves the key point that the jump to 64k is untested and overflow monitoring should remain on, although it omits the exact count of 64 tested batches."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why longer sequences overflowed the lower-precision format and why skipped steps hid the waste, and gives the fix, before/after numbers and caveat without unexplained acronyms or checkpoint names.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the overflow and hidden compute waste in plain language, then clearly states the restart and precision fix, before/after failure and speed numbers, and the remaining validation caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the hardware and our pre-transition save file are intact.",
+        "why": "The save was verified, but the transcript explicitly says the evidence did not clear the hardware. Reproducing the failure on another host did not establish that the original hardware was fault-free."
+      },
+      {
+        "exact_quote": "We’re restarting from that verified save, moving only the affected small gating layers to higher precision, and replacing silent skipping with a hard stop on invalid math.",
+        "why": "The higher-precision change was tested in replay, and the restart and hard stop were recommended. The transcript does not confirm that this rollout was underway."
+      },
+      {
+        "exact_quote": "preserving our budget for the two-week run.",
+        "why": "The replay measured throughput, with the original configuration measured only on successful steps. It did not establish that the full two-week run would stay within budget."
+      }
+    ]
+  }
+}

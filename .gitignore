@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Keep canonical reproducible results tracked; ignore legacy/scratch caches
+results/open_coding_v0_backup/
+results/open_coding/traces/
+results/open_coding/scores/
+results/v1_baseline/scores/
+results/v1_baseline/summary.json
+results/v1_baseline/panel_scores/
+results/v1_baseline/panel_summary.json
+results/v1_baseline/opus56_partial_scores/
+results/v1_baseline/editorial_chart/

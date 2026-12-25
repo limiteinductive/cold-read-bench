@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C05__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent networking upgrade made routine daily security-certificate renewals forcibly drop open connections, and a prior security-key update had synced every server to renew in the same minute (14:02 UTC), so subscribers were kicked off fleet-wide.",
+        "correct": true,
+        "reason": "The answer captures that the upgrade made certificate renewals drop active streams and that the earlier re-key synchronized those renewals fleet-wide at about 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The networking upgrade was rolled back so renewals happen silently, and renewals were staggered across a 6-hour window instead of one minute.",
+        "correct": false,
+        "reason": "The answer captures the rollback and six-hour renewal window but omits that the client-side retry fix helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Impact: nearly 1,900 forced drops per server and about 3 seconds of missed ticks at the daily 14:02 UTC window. After the fix, today's 14:02 window passed with zero drops and zero disconnects.",
+        "correct": true,
+        "reason": "Both answers describe daily forced disconnects with about three seconds of lost data and report zero disconnects at the next 14:02 window after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The rollback has a rare certificate-reload glitch that will be monitored until a fix ships after Jan 4, and tickstream will still miss ticks on any future disconnect (such as deploys) until resume-from-sequence support is added.",
+        "correct": false,
+        "reason": "The answer mentions a certificate glitch but misses the key risk: two consecutive failed renewals on one server could let its certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the incident ID in the same sentence, gives the cause, fix, before/after numbers and both caveats in plain words, with no TLS jargon or unexplained referents that would make Kenji stop.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces INC-3412, clearly explains why synchronized certificate renewals caused fleet-wide disconnects, and provides the fix, zero-drop validation, and understandable residual caveats without requiring session context.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "nearly 1,900 forced drops per server",
+        "why": "The transcript reports 1,874 drain-related connection closures on one tickstream sidecar, not a per-server count across the fleet."
+      },
+      {
+        "exact_quote": "staggered renewals across a 6-hour window instead of one minute",
+        "why": "The team configured six hours of jitter that day, but the 14:02 renewal still occurred on the original schedule. Renewals would begin spreading out the next day."
+      },
+      {
+        "exact_quote": "Today’s 14:02 window passed with zero drops and zero disconnects.",
+        "why": "No tickstream disconnects were reported, but the zero count was specifically for drain-related connection closures on sampled sidecars, not for all drops fleet-wide."
+      }
+    ]
+  }
+}

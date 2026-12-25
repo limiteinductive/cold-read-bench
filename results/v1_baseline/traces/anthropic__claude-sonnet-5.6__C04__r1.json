@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C04__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tomás, on INC-3307: a brief network problem (09:02–09:06) triggered a database failover, which worked. But checkout couldn't find the database's network address until about 09:28.\n\nWhy: our service directory declared the database missing after just one failed health check, repeatedly, and servers remembered each \"not found\" answer for five minutes.\n\nChanged: they now remember it for five seconds, and it takes three failed checks in a row (about six seconds) to declare the database unhealthy. An estimated 5–10 minutes of disruption per glitch should drop to about 20 seconds.\n\nCatch: a slow failover can still cause that 20-second outage. The fix, continuing to give out the last working address, is in review, with merge expected mid-January.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

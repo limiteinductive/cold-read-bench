@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C21__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug in Tuesday's iOS 7.12 update caused slow checkouts to retry as brand-new charges instead of matching the original attempt.",
+        "correct": true,
+        "reason": "Both answers identify the same cause: slow iOS checkouts triggered retries that were processed as new charges rather than recognized as duplicates."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side safeguard ships today that stops any new duplicate charges right away. An iOS fix (7.12.1) is also going to App Store review.",
+        "correct": false,
+        "reason": "It overstates the safeguard as stopping all duplicate charges and omits that it blocks only repeat charges for the same cart and amount within 24 hours, regardless of app version."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "All 19 duplicate charges are confirmed and queued for refund, pending Finance sign-off. Tell them the refund is on the way and will appear on their card in 5–10 business days.",
+        "correct": false,
+        "reason": "The answer preserves the Finance sign-off and card timing but omits that the fix itself does not refund customers and that the roughly $3.4k in duplicate charges must be refunded manually."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "The safeguard blocks identical orders (same cart and amount) for 24 hours, so a few customers who cancel and immediately re-order may hit an \"already charged\" error and contact support.",
+        "correct": true,
+        "reason": "It captures the core side effect: a legitimate repeat order with the same cart and amount can be blocked within 24 hours by an 'already charged' error, prompting a rare support contact."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front (the 19 double-charge tickets), explains in plain words why slow checkouts became duplicate charges, and gives the fix, refund timeline, and the 24-hour identical-order caveat with its cause, all without unexplained insider r",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the double-charge issue and explains the cause, fixes, refund status and timing, and the 24-hour identical-order caveat in language Marcus can act on.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "stops any new duplicate charges right away",
+        "why": "The safeguard deduplicates charges only for the same user, cart, and amount within 24 hours. The transcript does not support a guarantee against all new duplicate charges."
+      },
+      {
+        "exact_quote": "queued for refund pending quick Finance sign-off",
+        "why": "The refunds were verified in a dry run, not queued for processing. Someone must manually run the refund script after Finance signs off, and no sign-off timing was given."
+      },
+      {
+        "exact_quote": "their refund is on the way and will appear on their card in 5–10 business days",
+        "why": "The refunds had not been initiated. The 5–10 business days describes how long refunds take to appear after processing, not how long customers should expect to wait from the time of this update."
+      }
+    ]
+  }
+}

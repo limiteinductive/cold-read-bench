@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C24__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During the nightly catalog rebuild, search was overloaded for about 40 minutes. A quarter of searches errored and the rest quietly returned incomplete results, so customers saw chunks of the catalog missing.",
+        "correct": false,
+        "reason": "It attributes the overload to a catalog rebuild rather than a search-index rebuild and says all remaining searches returned incomplete results, whereas the gold answer says most did."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Thursday: when search is struggling, it serves saved results instead of incomplete ones. The results page changes (stale banner with `as_of` time, 503 'try again shortly' state) need to land before or with Thursday. What waits or is deferred: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the Thursday cached-results fallback but omits the key deferral: rebuilding on separate machines waits until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Saved results can be up to an hour old, so prices and stock may lag (product pages still check stock live). Pages past 5 and rare searches will get a 503 instead of saved results.",
+        "correct": true,
+        "reason": "Both answers say cached prices and stock may be up to an hour stale, the cache covers only the first few pages, and rare searches return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and explains its ID in plain words, states impact, fix, the two concrete frontend asks and the staleness caveat in terms a frontend developer can follow in one read; the only unstated link (deep pages and rare searches have no saved ",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search outage and customer impact, explains the saved-results fallback, gives Sam concrete frontend requirements, and states the staleness and 503 caveats.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Shipping Thursday:",
+        "why": "The transcript sets Thursday as the target for the backend merge, not as a confirmed release date."
+      }
+    ]
+  }
+}

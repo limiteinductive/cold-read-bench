@@ -1,0 +1,768 @@
+{
+  "dev": {
+    "global.openai.gpt-6.2-sol": {
+      "metrics": {
+        "n": 13,
+        "tp": 6,
+        "tn": 1,
+        "fp": 5,
+        "fn": 1,
+        "tpr": 0.8571,
+        "tnr": 0.1667,
+        "accuracy": 0.5385,
+        "kappa": 0.025
+      },
+      "pure_metrics": {
+        "n": 13,
+        "tp": 6,
+        "tn": 1,
+        "fp": 5,
+        "fn": 1,
+        "tpr": 0.8571,
+        "tnr": 0.1667,
+        "accuracy": 0.5385,
+        "kappa": 0.025
+      },
+      "invalid": 0,
+      "details": [
+        {
+          "blind_id": "T002",
+          "case_id": "C13",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note doesn't explain why having more columns makes the new reader open more files at once."
+        },
+        {
+          "blind_id": "T003",
+          "case_id": "C07",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening gives Maya a run label and shorthand but never explains what the run was testing or what the adapters were supposed to learn."
+        },
+        {
+          "blind_id": "T007",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Maya knows what was being trained and what the rollout and sync checks measure, so she cannot tell why those checks passed while the adapters failed to learn."
+        },
+        {
+          "blind_id": "T008",
+          "case_id": "C14",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The removal caveat uses unexplained jargon instead of saying what must stay in sync and how long the team needs to monitor it."
+        },
+        {
+          "blind_id": "T012",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The caveat introduces excluding sibling listings without explaining that this is a separate option from scoring candidates in smaller groups."
+        },
+        {
+          "blind_id": "T013",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The caveat introduces an unexplained alternative without saying that masking would stop related listings from being treated as negatives during training."
+        },
+        {
+          "blind_id": "T017",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note doesn't explain that the adapter multiplies the two matrices, so when both are zero, neither gets a gradient that would let it start learning."
+        },
+        {
+          "blind_id": "T018",
+          "case_id": "C02",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note introduces the tax fix without explaining why rolling back the database-library upgrade would undo it."
+        },
+        {
+          "blind_id": "T022",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note introduces the run, explains how restoring the early weight copy prevented the LoRA adapters from learning, and distinguishes evidence that training resumed from evidence of quality gains while flagging that checkpoint resumption is untested."
+        },
+        {
+          "blind_id": "T023",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note doesn't explain why a filter that's too small would mistake new invoice events for duplicates."
+        },
+        {
+          "blind_id": "T027",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note explains why shoppers hit Apply Coupon instead of Pay, how the fixes prevent the page from shifting, how test results improved, and what can still happen with a taller banner on slow connections."
+        },
+        {
+          "blind_id": "T028",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note first says the filter is too small, then blames an oversized filter without explaining why new invoices are mistaken for duplicates."
+        },
+        {
+          "blind_id": "T032",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "Priya can see what the font fix achieves, but \u201cfallback metrics\u201d is unexplained, so she cannot tell why swapping fonts no longer shifts the text."
+        }
+      ]
+    },
+    "global.openai.gpt-6.3-astra": {
+      "metrics": {
+        "n": 13,
+        "tp": 6,
+        "tn": 2,
+        "fp": 4,
+        "fn": 1,
+        "tpr": 0.8571,
+        "tnr": 0.3333,
+        "accuracy": 0.6154,
+        "kappa": 0.1975
+      },
+      "pure_metrics": {
+        "n": 13,
+        "tp": 6,
+        "tn": 2,
+        "fp": 4,
+        "fn": 1,
+        "tpr": 0.8571,
+        "tnr": 0.3333,
+        "accuracy": 0.6154,
+        "kappa": 0.1975
+      },
+      "invalid": 0,
+      "details": [
+        {
+          "blind_id": "T002",
+          "case_id": "C13",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly explains the crashes, the 4 GB memory limit, how the new reader reduces memory use, the measured improvements, and the fallback for wide exports that open too many files."
+        },
+        {
+          "blind_id": "T003",
+          "case_id": "C07",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Maya knows what the adapters are and how they fit into this training run, and the later reference to \u201cB weight scale\u201d never identifies which matrix B is."
+        },
+        {
+          "blind_id": "T007",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Maya knows which training run is under discussion, what the rollout/sync checks verify, and what role the expert adapters play."
+        },
+        {
+          "blind_id": "T008",
+          "case_id": "C14",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The closing caveat leaves Chloe guessing what drift means, what is being monitored, and how long the soak period lasts."
+        },
+        {
+          "blind_id": "T012",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note abruptly introduces excluding sibling listings as an alternative without previously explaining what sibling listings are or why excluding them was under consideration."
+        },
+        {
+          "blind_id": "T013",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why extra training steps were a competing explanation for the improvement, making the control's conclusion an unintroduced callback."
+        },
+        {
+          "blind_id": "T017",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note does not explain that each LoRA matrix's gradient depends on the other matrix, leaving the reader to infer why zeroing both prevents learning."
+        },
+        {
+          "blind_id": "T018",
+          "case_id": "C02",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note introduces finance's tax fix without explaining what it is or why rolling back the database-library upgrade would undo it."
+        },
+        {
+          "blind_id": "T022",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note introduces the run and adapters, clearly connects the initialization error to stalled learning, and explains the fix, before-and-after evidence, and remaining uncertainty."
+        },
+        {
+          "blind_id": "T023",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why an undersized duplicate-check filter would mistakenly classify valid invoice events as duplicates."
+        },
+        {
+          "blind_id": "T027",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly explains why checkout taps landed on the wrong button, how tomorrow\u2019s fixes prevent that movement, the before-and-after test results, and the remaining slow-connection risk."
+        },
+        {
+          "blind_id": "T028",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note contradicts itself about whether the filter was too small or oversized, never explains why its size causes false duplicates, and assumes familiarity with broker terminology."
+        },
+        {
+          "blind_id": "T032",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "\u201cFallback metrics\u201d is unexplained technical jargon, leaving Priya unable to understand how matching the temporary font\u2019s dimensions to the brand font prevents text from shifting."
+        }
+      ]
+    },
+    "global.moonshotai.kimi-k3.1": {
+      "metrics": {
+        "n": 13,
+        "tp": 4,
+        "tn": 6,
+        "fp": 0,
+        "fn": 3,
+        "tpr": 0.5714,
+        "tnr": 1.0,
+        "accuracy": 0.7692,
+        "kappa": 0.5517
+      },
+      "pure_metrics": {
+        "n": 13,
+        "tp": 4,
+        "tn": 6,
+        "fp": 0,
+        "fn": 3,
+        "tpr": 0.5714,
+        "tnr": 1.0,
+        "accuracy": 0.7692,
+        "kappa": 0.5517
+      },
+      "invalid": 0,
+      "details": [
+        {
+          "blind_id": "T002",
+          "case_id": "C13",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly frames the billing-export crashes, explains the 4 GB memory limit and copying-related cause, provides understandable before/after results, and describes the wide-table file-limit caveat and rollout plan."
+        },
+        {
+          "blind_id": "T003",
+          "case_id": "C07",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never introduces what \u201cthe adapters\u201d are or their role in run-7c, so Maya encounters the central referent without the context needed to identify it."
+        },
+        {
+          "blind_id": "T007",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "A cold AI research reader can follow the false-health signal, the zero-snapshot cause, the post-initialization snapshot fix, the step-12 smoke-test evidence, and the caveat that accuracy remains unproven."
+        },
+        {
+          "blind_id": "T008",
+          "case_id": "C14",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note frames the checkout rename, explains why a direct rename would cause errors during rolling deploys, and clearly describes the phased fix, backfill numbers, and condition for safely removing the old field."
+        },
+        {
+          "blind_id": "T012",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note explains how different-ID relistings caused interchangeable products to be trained as wrong answers, then provides the 512-candidate fix, before/after collision and hit-rate numbers, and a contextual size-related caveat."
+        },
+        {
+          "blind_id": "T013",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never introduces what the \u201cextra steps\u201d are, so Devon cannot tell which alternative explanation the control is meant to rule out."
+        },
+        {
+          "blind_id": "T017",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note frames the training run, clearly explains the offload/initialization failure and fix, provides before-and-after evidence, and states the remaining quality and checkpoint-restore caveats."
+        },
+        {
+          "blind_id": "T018",
+          "case_id": "C02",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note frames the ledger outage and clearly explains the caching/proxy cause, retry amplification, before-and-after metrics, mitigation, and remaining deployment risk without requiring session-specific context."
+        },
+        {
+          "blind_id": "T022",
+          "case_id": "C07",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note introduces run-7c and its goal, clearly explains the initialization bug and fix with diagnostic numbers, and states the remaining quality and checkpoint caveats."
+        },
+        {
+          "blind_id": "T023",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why a too-small duplicate-check filter makes valid events look like duplicates, leaving the central causal mechanism unclear to a cold reader."
+        },
+        {
+          "blind_id": "T027",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly frames the checkout wrong-tap issue, explains why Pay moved during loading, and provides the fix, before/after test results, and slow-connection caveat in self-contained language."
+        },
+        {
+          "blind_id": "T028",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note contradicts itself about the filter\u2019s size and never explains how that size causes false duplicate detections, leaving the central failure mechanism unclear to a cold reader."
+        },
+        {
+          "blind_id": "T032",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly frames the checkout issue, explains the causes and fixes in plain language, provides before-and-after mis-tap numbers, and states the slow-connection banner caveat with its remedy."
+        }
+      ]
+    }
+  },
+  "test": {
+    "global.openai.gpt-6.2-sol": {
+      "metrics": {
+        "n": 12,
+        "tp": 7,
+        "tn": 1,
+        "fp": 3,
+        "fn": 1,
+        "tpr": 0.875,
+        "tnr": 0.25,
+        "accuracy": 0.6667,
+        "kappa": 0.1429
+      },
+      "pure_metrics": {
+        "n": 11,
+        "tp": 6,
+        "tn": 1,
+        "fp": 3,
+        "fn": 1,
+        "tpr": 0.8571,
+        "tnr": 0.25,
+        "accuracy": 0.6364,
+        "kappa": 0.12
+      },
+      "invalid": 0,
+      "details": [
+        {
+          "blind_id": "T004",
+          "case_id": "C19",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "Dana can see why missing error logs would hurt matching, but the note doesn't explain what removes them."
+        },
+        {
+          "blind_id": "T005",
+          "case_id": "C02",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note doesn't explain what the setting controls or why the database connection setup rejects the feature it enabled."
+        },
+        {
+          "blind_id": "T009",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note explains why shoppers missed Pay, how matching font spacing and reserving space reduce page movement, what improved in tests, and when a small jump may still occur."
+        },
+        {
+          "blind_id": "T010",
+          "case_id": "C14",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note explains why the direct rename broke checkout, how keeping both fields prevents that failure, and how the copy timings, database delays, and rollout waits shape the plan."
+        },
+        {
+          "blind_id": "T014",
+          "case_id": "C14",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note doesn't explain that checkout reads from database copies or why copying data quickly makes those copies fall behind."
+        },
+        {
+          "blind_id": "T015",
+          "case_id": "C02",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note assumes Marco knows what a connection pooler does and does not explain why caching prepared statements caused queries to fail when it was in use."
+        },
+        {
+          "blind_id": "T019",
+          "case_id": "C19",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Dana knows what is being piloted and what will expand on Monday."
+        },
+        {
+          "blind_id": "T020",
+          "case_id": "C14",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The rollback caveat doesn\u2019t explain that parity alerts flag mismatches between the two columns or that turning off the flags switches checkout back to the old column."
+        },
+        {
+          "blind_id": "T024",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note assumes Alex knows what a partition handoff is and does not explain why a smaller duplicate checker mistakes new invoices for repeats."
+        },
+        {
+          "blind_id": "T025",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note doesn't explain why moving a queue made the duplicate checker too small or why that caused it to mistake valid invoice events for duplicates."
+        },
+        {
+          "blind_id": "T029",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Devon already knows which retrieval setups were compared and does not explain what was in the comparison pool or how it was used in training."
+        },
+        {
+          "blind_id": "T030",
+          "case_id": "C13",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note explains the file limit but not why exporting a table with more columns requires opening more files at once."
+        }
+      ]
+    },
+    "global.openai.gpt-6.3-astra": {
+      "metrics": {
+        "n": 12,
+        "tp": 6,
+        "tn": 2,
+        "fp": 2,
+        "fn": 2,
+        "tpr": 0.75,
+        "tnr": 0.5,
+        "accuracy": 0.6667,
+        "kappa": 0.25
+      },
+      "pure_metrics": {
+        "n": 11,
+        "tp": 6,
+        "tn": 2,
+        "fp": 2,
+        "fn": 1,
+        "tpr": 0.8571,
+        "tnr": 0.5,
+        "accuracy": 0.7273,
+        "kappa": 0.3774
+      },
+      "invalid": 0,
+      "details": [
+        {
+          "blind_id": "T004",
+          "case_id": "C19",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "Dana can understand why unrelated tickets matched, how the cleanup fixes the problem, why further improvements are delayed, and what to report if error logs disappear."
+        },
+        {
+          "blind_id": "T005",
+          "case_id": "C02",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "Finance's tax fix is introduced without explaining what it does or why rolling back the library upgrade would have removed it."
+        },
+        {
+          "blind_id": "T009",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly explains what caused the checkout mis-taps, how tomorrow's fixes prevent them, the improvement from 31/50 to 50/50 successful taps, and the remaining risk for shoppers on slow connections."
+        },
+        {
+          "blind_id": "T010",
+          "case_id": "C14",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly explains why the rename broke checkout, how the staged fix prevents that failure, why slower copying is necessary, and what the rollout timing and rollback options mean."
+        },
+        {
+          "blind_id": "T014",
+          "case_id": "C14",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly connects the rename to checkout failures, explains the safer rollout, puts both copy speeds in context against the delay limit, and identifies the remaining risk of overwriting plan changes."
+        },
+        {
+          "blind_id": "T015",
+          "case_id": "C02",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note neither explains prepared-statement caching nor why enabling it behind a connection pooler causes queries to fail, leaving Marco unable to understand the root cause."
+        },
+        {
+          "blind_id": "T019",
+          "case_id": "C19",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Dana knows what pilot is expanding on Monday without explaining what it is or how it relates to similar-ticket search."
+        },
+        {
+          "blind_id": "T020",
+          "case_id": "C14",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains how the new synchronization approach prevents the simultaneous writes that silently corrupted data in the first attempt."
+        },
+        {
+          "blind_id": "T024",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note assumes Alex understands partitions and handoffs and never explains why an undersized duplicate checker mistakes new invoices for repeats."
+        },
+        {
+          "blind_id": "T025",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why an undersized duplicate-checker mistakes valid messages for duplicates and drops them."
+        },
+        {
+          "blind_id": "T029",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The opening assumes Devon knows which retrieval experiment is being discussed, what \u201csmaller\u201d originally meant, and what the comparison pool contains."
+        },
+        {
+          "blind_id": "T030",
+          "case_id": "C13",
+          "human": "pass",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why tables with many columns require more files to be open simultaneously, leaving the cause of the fallback unclear."
+        }
+      ]
+    },
+    "global.moonshotai.kimi-k3.1": {
+      "metrics": {
+        "n": 12,
+        "tp": 5,
+        "tn": 4,
+        "fp": 0,
+        "fn": 3,
+        "tpr": 0.625,
+        "tnr": 1.0,
+        "accuracy": 0.75,
+        "kappa": 0.5263
+      },
+      "pure_metrics": {
+        "n": 11,
+        "tp": 5,
+        "tn": 4,
+        "fp": 0,
+        "fn": 2,
+        "tpr": 0.7143,
+        "tnr": 1.0,
+        "accuracy": 0.8182,
+        "kappa": 0.6452
+      },
+      "invalid": 0,
+      "details": [
+        {
+          "blind_id": "T004",
+          "case_id": "C19",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly explains how email clutter caused poor similar-ticket suggestions, what will be fixed and when, the delayed improvement, and the error-log caveat with a simple action for agents."
+        },
+        {
+          "blind_id": "T005",
+          "case_id": "C02",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note frames the ledger service incident, explains the cause and fix in plain language, provides clear before/after metrics, and states the remaining deployment risk and ownership caveat."
+        },
+        {
+          "blind_id": "T009",
+          "case_id": "C20",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note frames the mobile checkout issue, plainly explains the late-font/banner cause and spacing fixes, gives clear before/after tap results, and states the slow-connection caveat with sufficiently contextualized ticket references."
+        },
+        {
+          "blind_id": "T010",
+          "case_id": "C14",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly frames the pricing-launch field rename, explains the checkout failure and safer rollout, provides self-contained before/after timings and limits, and states the pacing, monitoring, and rollback caveats."
+        },
+        {
+          "blind_id": "T014",
+          "case_id": "C14",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note frames the checkout field rename, explains the rollout failure and safer replacement plan, quantifies the copy-speed versus data-delay tradeoff, and clearly states the remaining stale-overwrite risk."
+        },
+        {
+          "blind_id": "T015",
+          "case_id": "C02",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains prepared-statement caching or the connection pooler, leaving Marco unable to understand why the ignored setting broke queries and why retries flooded the pool."
+        },
+        {
+          "blind_id": "T019",
+          "case_id": "C19",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note references Monday's pilot expansion without explaining what the pilot is, leaving Dana unable to tell what rollout or scope the update concerns."
+        },
+        {
+          "blind_id": "T020",
+          "case_id": "C14",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note does not explain how this automatic synchronization differs from the first sync attempt that corrupted data, so Chloe cannot tell why the new approach is safe."
+        },
+        {
+          "blind_id": "T024",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why an undersized duplicate checker would make new invoices look like repeats, and the partition/handoff jargon is unexplained, so the central causal mechanism is not self-contained for Alex."
+        },
+        {
+          "blind_id": "T025",
+          "case_id": "C01",
+          "human": "fail",
+          "status": "ok",
+          "judge": "fail",
+          "reason": "The note never explains why an undersized duplicate-checker causes valid messages to be mistaken for duplicates and dropped, leaving the central causal mechanism unclear to a cold reader."
+        },
+        {
+          "blind_id": "T029",
+          "case_id": "C08",
+          "human": "fail",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note explains how same-family relistings in the larger negative pool harmed retrieval training, provides comparable results for all three setups, and clearly states the planned change and its size/model caveat."
+        },
+        {
+          "blind_id": "T030",
+          "case_id": "C13",
+          "human": "pass",
+          "status": "ok",
+          "judge": "pass",
+          "reason": "The note clearly frames the billing-export crashes, explains the memory-copy cause and wide-table file-limit caveat in plain language, and provides the 4 GB threshold, before/after results, and rollout plan."
+        }
+      ]
+    }
+  }
+}

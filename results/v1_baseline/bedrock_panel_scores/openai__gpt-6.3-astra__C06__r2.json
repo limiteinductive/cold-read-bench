@@ -1,0 +1,85 @@
+{
+  "key": "openai__gpt-6.3-astra__C06__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The team cancelled the stuck database change, stopped a long-running analytics report, and changed how the reporting database handles maintenance conflicts. The January 3 deployment will also include a five-second timeout to prevent another prolonged blockage.",
+        "correct": false,
+        "reason": "The answer mentions the cancellation and January 3 date but omits the one-minute write recovery, the replica setting change and its 30-minute cap, and the cleanup progress, while adding an unsupported"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write latency jumped from 12 milliseconds to 9 seconds, blocking checkout writes and causing timeouts. Writes recovered within a minute of cancelling the change, and latency is now 28 milliseconds, still slightly above normal. The total duration of the slowdown is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer matches the latency spike from 12 ms to 9 s but marks the total duration as NOT_STATED, whereas the gold answer gives a 12-minute slowdown from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Long-running reports can now be interrupted if they delay database updates by more than 30 minutes. The six-hour nightly cohort export is at risk, and a dedicated reporting environment is recommended for longer jobs.",
+        "correct": false,
+        "reason": "The cold reader treats 30 minutes as a threshold for cancelling queries that delay updates, but the gold answer describes cancellation when queries conflict with updates and separately states that rep"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We stopped a long-running analytics report and changed how the reporting database handles maintenance conflicts to protect checkout performance.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a long-running analytics report had anything to do with maintenance blocking checkout writes, and it also drops \"The January 3 deployment\" and a \"five-second timeout\" without saying what they are or what the timeout applies to.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly explains the checkout database incident, recovery actions and latency numbers, then clearly states the 30-minute interruption rule, the risk to Lena’s nightly export, and the recommended remedy.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We stopped a long-running analytics report and changed how the reporting database handles maintenance conflicts to protect checkout performance.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains how a long-running analytics report delayed maintenance and ultimately blocked checkout writes, leaving Lena unable to understand why interrupting reports protects checkout.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

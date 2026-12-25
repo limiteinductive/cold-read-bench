@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C11__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's increase in simultaneous requests from 24 to 64 leaves too little room to keep conversation history between calls, so the server reprocesses the history after each tool call.",
+        "correct": true,
+        "reason": "Both answers identify the increase from 24 to 64 concurrent requests as causing conversation history to fall out of the cache, forcing the model to reprocess it after a tool call."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Return to 24 simultaneous requests and keep Tuesday's software update. This is not shipped yet.",
+        "correct": false,
+        "reason": "The answer restores the limit to 24 and keeps the update but omits the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a replay of Monday's traffic, the wait for first output on follow-up turns (95th percentile) was 1.9 seconds; with the fix it fell to 0.5 seconds. Reused history rose from 34% to 86%, with only slightly longer queuing.",
+        "correct": false,
+        "reason": "The answer captures the approximate p95 recovery but omits the key caveat that the 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The fix was tested only up to 11 requests per second, but the forecast burst is 16. Test at that level before committing launch capacity or replica counts.",
+        "correct": true,
+        "reason": "Both answers say the fix cannot yet be relied on for launch capacity planning because testing reached only 11 requests per second and must cover the forecast burst of 16 before committing to replica c"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keeping Tuesday's software update",
+      "failing_quote_verified": true,
+      "reason": "The note never says what Tuesday's software update is or does (and \"This isn't shipped yet\" is ambiguous about what is unshipped), and \"birch-9\" is also dropped without explanation, so Rami cannot tell what he is being asked to keep or which system is affected",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "birch-9",
+      "failing_quote_verified": true,
+      "reason": "The note never identifies what birch-9 is, and Tuesday's software update is also recommended without explaining what it changes, leaving Rami unable to identify the affected system or fully understand the proposed fix.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

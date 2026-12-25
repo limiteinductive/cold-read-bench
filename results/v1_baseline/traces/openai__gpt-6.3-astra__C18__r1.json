@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C18__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Grace, at peak traffic of 180,000 requests per second, our central rate limiter reached 84% CPU and added 3.8 milliseconds to the slowest 1% of requests. We’re proposing that servers reserve small batches of quota and check requests locally instead of contacting the central system every time. Preliminary estimates suggest this could reduce CPU usage to 11% and added latency to 0.18 milliseconds, though those figures still need verification.\n\nThe main tradeoff is that traffic bursts could exceed customer limits. We propose keeping strict checks for customers below 600 requests per minute and running the new approach alongside existing controls for 24 hours. We’ll only proceed with a gradual rollout if excess traffic stays within 10%, with a rollback option available.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

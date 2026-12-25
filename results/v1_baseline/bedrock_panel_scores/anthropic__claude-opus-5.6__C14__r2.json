@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C14__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A direct rename in staging broke checkout for nearly 20 minutes, because old app servers still expected the old name during the rollout.",
+        "correct": true,
+        "reason": "Both answers identify the same rollout risk: for roughly 20 minutes, old servers still use the old column name and would fail if it were renamed directly."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Run both names side by side, keep them in sync, and switch over gradually, with a quick switch back if needed.",
+        "correct": false,
+        "reason": "It captures parallel syncing and quick rollback but omits the initial backfill, the write-before-read cutover with 20-minute waits, and the clean 72-hour soak before dropping the old column."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Copying in smaller batches takes about 5.2 hours instead of 1.9, but cuts peak delay on the read-only database copies from 4.8 seconds to under 0.4, within the 1.5-second limit.",
+        "correct": true,
+        "reason": "It preserves the core trade-off: smaller batches take about 5.2 hours versus 1.9 hours but keep replica delay under roughly 0.4 seconds, while larger batches spike to 4.8 seconds and breach the 1.5-se"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The switchover must not happen until a gap is closed: an old server saving an outdated customer record could undo a recent plan change, and the mismatch alert wouldn't catch it.",
+        "correct": false,
+        "reason": "The cold reader mentions stale writes but omits both the minimum 20-minute drain before each switch and the 72-hour clean soak before removing the old column."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the field rename and why it matters to checkout, explains the staging outage cause, the side-by-side fix, the before/after numbers with the 1.5-second limit, and the remaining caveat in plain words without unexplained IDs or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-field rename, explains the outage and gradual fix, quantifies the batching trade-off against the delay limit, and states the remaining stale-write risk in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "The main catch: an old server saving an outdated customer record could still undo a recent plan change, and our mismatch alert wouldn't catch it. We need to close that gap before switching over.",
+        "why": "The transcript describes the stale-save issue as a staging bug in the original sync logic and says it was fixed before cutover. It does not identify an unresolved gap or say the mismatch alert would miss it. The stated r"
+      }
+    ]
+  }
+}

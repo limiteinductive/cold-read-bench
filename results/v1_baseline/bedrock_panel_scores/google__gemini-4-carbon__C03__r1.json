@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C03__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance change at 15:30 accidentally made the cache save and reuse logged-in responses, so some customers saw another user's name and organization on the dashboard summary card.",
+        "correct": true,
+        "reason": "Both answers identify the core mechanism: a performance change caused a shared cache to store one logged-in user's dashboard response and serve it to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The entire cache was cleared at 17:02, and at 17:20 caching was disabled for web and current mobile logins, which fixed the dashboard. Clearing the cache backfired because backend traffic spiked from 1,200 to 19,000 requests/second, causing six minutes of errors; cache efficiency fell from 93% to 11% and has since recovered to 87%.",
+        "correct": false,
+        "reason": "It matches the traffic spike and error duration but omits that the CDN does not merge logged-in requests, narrows the cache bypass to web and current mobile logins, and leaves out the origin revert un"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Roughly 410 views, with at least 17 accounts exposed. This is an estimate based on 1-in-10 log sampling, so an exact list of affected users cannot be pulled.",
+        "correct": true,
+        "reason": "The answer preserves the estimated scale of roughly 410 wrong-user responses, at least 17 known affected accounts, and the limits of the 1-in-10 log sampling."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older 4.x mobile apps (about 3% of mobile sessions) sign in differently and can still share role-filtered data such as team member lists, until the rule is broadened or the full rollback, now in review, ships.",
+        "correct": false,
+        "reason": "It identifies the affected 4.x cohort but does not clearly state that the bypass misses its login header and leaves responses cached across users, and it omits that other API routes remain public unti"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains the cache in plain words (\"save and reuse logged-in responses\"), and gives the customer impact, timeline, before/after numbers and the remaining older-app caveat in terms a non-specialist can follow in one read; ",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the dashboard incident, explains the cache behavior and sampling limitation in plain language, and provides the fix, key impact numbers, and remaining older-app caveat without relying on hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "roughly 410 views",
+        "why": "The sampled logs support an estimate of roughly 410 mismatched API responses, not 410 dashboard views. They do not establish how many of those responses were displayed to customers."
+      }
+    ]
+  }
+}

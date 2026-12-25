@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.5__C13__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (like the 640-column ledger) opened too many files at once and crashed. Those queries, about 4% of traffic, now switch to a safer method that uses about 1.9 GiB.",
+        "correct": false,
+        "reason": "It captures file-handle exhaustion and a fallback, but omits the per-column, per-partition cause and the fix of sharing handles and switching to a buffered reader above a threshold."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new file reader that pulls data straight from the files without copying every row into memory. It rolls out gradually, starting with 10% of servers for 48 hours, and has an instant off switch for rollback.",
+        "correct": false,
+        "reason": "The answer captures the new reader and instant rollback, but changes the canary from 10% of traffic to 10% of servers and omits monitoring and the 50% and 100% rollout stages."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Peak memory dropped from about 4.8 GiB to 1.4 GiB in testing, and exports ran roughly 40% faster (18 seconds down to 11).",
+        "correct": true,
+        "reason": "The rounded memory and timing figures preserve the core claim: peak memory fell by about 3.4× and scan time dropped by about 39%."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables (about 4% of traffic) can't use the new fast path because it crashed on them; they fall back to a safer method using about 1.9 GiB rather than 1.4 GiB.",
+        "correct": false,
+        "reason": "It captures the roughly 4% fallback rate and higher memory use versus the new path, but omits the key point that the fallback still uses far less memory than the old 4.76 GiB path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the billing export crashes up front, gives the 4 GiB limit that explains the 4.8 to 1.4 GiB numbers, explains cause and fix in plain words, and ties the wide-table caveat and fallback to the new file-based reader without unexplained jargon or I",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains the memory cause and fix, provides before/after numbers, and describes the wide-table caveat, fallback, and rollout in self-contained terms.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

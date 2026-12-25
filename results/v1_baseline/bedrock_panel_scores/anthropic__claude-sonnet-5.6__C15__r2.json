@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C15__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If a catalog read is slow (45 ms), a second copy is sent, the first answer is used and the other is cancelled. In testing, an early version also duplicated a stock-reservation request, double-reserving inventory in staging. Now only explicitly marked read-only requests qualify, and retesting showed no duplicates.",
+        "correct": false,
+        "reason": "It captures the 45 ms backup and the staging bug, but omits the 1.8% duplicate rate and substitutes a read-only label for an explicit guarantee that the read is safe to repeat."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "What ships is the backup-copy mechanism for slow catalog reads, limited to explicitly marked read-only requests. It will go out as a gradual rollout with an instant off switch. The note gives no rollout stages or details of how the switch works.",
+        "correct": false,
+        "reason": "The answer identifies the backup-read mechanism but omits the one-backup limit, the us-east-1 rollout stages and 8% alert threshold, and the live-config flag that disables it in about 10 seconds witho"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, the slowest 1 in 100 reads improved from 312 ms to 131 ms, and the slowest 1 in 1,000 from 890 ms to 245 ms. The cost was about 4% more server load. Production results are unproven.",
+        "correct": false,
+        "reason": "It captures the latency gains and roughly 4.2% load increase but omits the decision to reject the 15 ms trigger because it added 28.6% load for little additional improvement."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Extra requests are deliberately limited during a broad slowdown, which is also why the fix won't help then. The note does not say how they are limited.",
+        "correct": false,
+        "reason": "It omits the per-client 10% cap and the fact that backup requests stop when that budget runs out."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (search pages missing a 250 ms target due to catalog server pauses), explains the duplicate-request fix in plain words, gives before/after numbers against that target, explains the double-reservation bug and its fix, and states clea",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search latency problem, explains the duplicate-read fix and inventory-safety restriction in plain language, and provides self-contained before/after metrics, costs, and rollout caveats.",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 126,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "an instant off switch",
+        "why": "The rollback requires no deploy, but it can take up to 10 seconds to reach all clients; it is not instantaneous."
+      },
+      {
+        "exact_quote": "this won't help during a broad slowdown",
+        "why": "The transcript says the retry budget throttles hedging when it is exhausted during a broad slowdown. It does not establish that hedging provides no benefit during such a slowdown."
+      }
+    ]
+  }
+}

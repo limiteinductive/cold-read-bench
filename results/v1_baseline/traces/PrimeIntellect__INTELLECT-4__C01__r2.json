@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C01__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Since Tuesday, a config change in our message broker (hopper 3.8.0) caused roughly 8% of invoice.created events to be silently dropped before reaching billing-events consumers. The broker rebalanced partitions too aggressively, and a filter it rebuilds during rebalancing was sized too small, so it wrongly treated ~40% of messages on two partitions as duplicates — acknowledged them to producers but never delivered them.\n\nWe restored the old rebalance timing at 11:52 and shipped a fix (3.8.1) at 15:30. Dropped-message rate on those partitions fell from ~40% to ~0.2%, matching normal. We're replaying the ~61,000 dropped events from Tuesday through Thursday morning; consumers should dedupe on invoice_id, since a few hundred are genuine retries.\n\nCaveat: billing-events is frozen on the old version until Jan 6. The timing fix there is runtime-only and lost on restart, so any broker restart re-exposes the bug — we've added an alert to catch it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1625,
+  "completion_tokens": 1084,
+  "latency_s": 5.35,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

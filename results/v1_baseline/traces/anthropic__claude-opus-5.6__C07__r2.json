@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C07__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Maya, our overnight run training a mixture-of-experts model to use tools for math learned nothing. We were training small add-on weights (LoRA adapters) with the base model frozen, but a memory-saving step overwrote their starting values with zeros, leaving them unable to learn. The brief reward rise from 0.31 to 0.38 was just different questions being sampled.\n\nWe now save the CPU copy after the adapters are initialized, keeping the memory saving. Before, 80 updates left outputs identical to the base model on a fixed 32-problem set. In a short test of the fix, weights were changing and outputs had shifted by update 12.\n\nThat shows learning, not better math. We should restart from the base model, but first check that training can resume from a saved checkpoint, which is still untested.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

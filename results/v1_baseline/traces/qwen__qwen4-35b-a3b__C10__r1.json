@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C10__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris — quick note on the boat-classifier eval curves.\n\nThe jump to 84% wasn't real. The dashboard was reporting accuracy from one easy slice of test footage (sunny-dock clips) rather than the whole held-out set. Measured properly, the new decoder is at 76.5%, versus 78% for the previous recipe. Separately, the data pipeline fed some images to the model twice while others never got their share, so this run also trained on less unique footage than we intended.\n\nBoth are fixed and verified: logging now reports one consistent number over the full test set, and the data distribution gives every image exactly once.\n\nRemaining catch: many boats have around 100 near-identical frames, so training and test footage may overlap visually. We want a session-level split audit and a clean head-to-head rerun before crediting the decoder with a win.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1139,
+  "completion_tokens": 934,
+  "latency_s": 2.67,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

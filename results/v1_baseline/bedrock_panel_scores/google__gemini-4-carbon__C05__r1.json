@@ -1,0 +1,116 @@
+{
+  "key": "google__gemini-4-carbon__C05__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's network-proxy upgrade made daily certificate renewals reset live connections instead of updating seamlessly, and Wednesday's security re-keying synchronized every server's renewal to 14:02 UTC, so all servers dropped connections at that same time each day.",
+        "correct": true,
+        "reason": "Both answers explain that the upgrade made certificate renewals drop live streams and that the re-key synchronized those renewals across the fleet at about 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The proxy was rolled back and future certificate renewals were staggered across a 6-hour window. Permanent fixes ship after the January 4 freeze.",
+        "correct": false,
+        "reason": "The answer captures the rollback and six-hour staggering but omits that the previous version preserved open connections during renewals and that the client-side retry fix helped only one-off requests,"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 1,870 connections were dropped per server, and streaming clients lost about 3 seconds of ticks while reconnecting. The fix worked: the latest 14:02 UTC rotation passed with 0 dropped connections and 0 disconnects.",
+        "correct": false,
+        "reason": "It captures the roughly three-second data loss and the clean 14:02 renewal, but omits that the disconnects happened daily and simultaneously across the fleet."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Until January 4, a rare file-timing glitch could make a server skip a renewal (alerting is set 24 hours before any expiry). Also, until tickstream supports sequence-based resume, normal deploys or restarts will still cause brief reconnect gaps.",
+        "correct": false,
+        "reason": "It mentions the renewal glitch and alert but omits the key risk that two consecutive missed renewals on one server could let its certificate expire and break secure connections, and adds an unrelated "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a rare file-timing glitch could make a server skip a renewal",
+      "failing_quote_verified": true,
+      "reason": "The caveat introduces a \"file-timing glitch\" that is never explained, so Kenji cannot tell why files are involved, why the glitch exists after the rollback, or why the risk ends on January 4.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note introduces the incident, explains how the proxy upgrade and synchronized certificate renewals caused the disconnects, and clearly states the rollback and staggering fix, before/after impact, validation result, and remaining caveats.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "until tickstream supports sequence-based resume, normal deploys or restarts will still cause brief reconnect gaps.",
+      "failing_quote_verified": true,
+      "reason": "The note introduces sequence-based resume without explaining that it would let reconnecting clients retrieve missed ticks, leaving the reason for the remaining gaps unclear.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 125,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "dropping ~1,870 connections per server",
+        "why": "The transcript reports 1,874 drain-related connection closes on one tickstream sidecar. It does not establish a per-server count across the fleet."
+      },
+      {
+        "exact_quote": "0 dropped connections",
+        "why": "The zero count was for listener-drain connection closes on sampled sidecars, not for all dropped connections across the fleet."
+      },
+      {
+        "exact_quote": "Permanent fixes ship after the January 4 freeze.",
+        "why": "The January 4 freeze applies to the keymint fix. The proxy rework was planned for version 1.15, with no stated release date or link to that freeze."
+      },
+      {
+        "exact_quote": "until January 4, a rare file-timing glitch could make a server skip a renewal",
+        "why": "January 4 is when the freeze ends, not when the bug goes away. The risk remains until the atomic-write fix ships."
+      },
+      {
+        "exact_quote": "we’re alerting 24 hours before any expiry",
+        "why": "The alert triggers when the first certificate on a pod has less than one day remaining. It is not an alert scheduled exactly 24 hours before every expiry."
+      },
+      {
+        "exact_quote": "normal deploys or restarts will still cause brief reconnect gaps",
+        "why": "The transcript says a listener drain will interrupt streams and gives deploys and restarts as possible causes. It does not say every normal deploy or restart will cause a gap."
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C10__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Rerun both decoders under the same conditions before drawing conclusions about performance. The current checkpoint is to be used for diagnosis only, not comparison.",
+        "correct": false,
+        "reason": "It captures the diagnostic-only checkpoint and the need to rerun both decoders, but omits the rebalanced layout that shows each image once and the requirement to aggregate accuracy across all validati"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Accuracy across all eight locations was 76.5%, compared with 78% for the old recipe. The six-point gain does not hold up: the dashboard's 84% came from sunny-dock images only.",
+        "correct": true,
+        "reason": "It gives the same 76.5% overall accuracy versus 78% for the old recipe and explains that the six-point gain does not hold up because the dashboard's 84% came from a limited subset."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Near-identical frames from the same scene could still overlap between training and validation. Only exact duplicates were ruled out.",
+        "correct": false,
+        "reason": "The answer captures the overlap limitation but omits that the dry run checked coverage rather than accuracy and that claims about unseen scenes require a separate check."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front (the new JPEG decoder's apparent gain is not real), explains in plain words that 84% came from one location versus 76.5% across all eight and 78% for the old setup, and states the loader problem, fix, next step and caveat wit",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the misleading sunny-dock-only result, the all-location accuracy comparison, the loader coverage fix with concrete counts, and the remaining rerun and data-overlap caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 115,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Across all eight locations",
+        "why": "The transcript establishes eight validation shards, not eight distinct locations. The 76.5% accuracy was measured across all 8,000 validation records."
+      }
+    ]
+  }
+}

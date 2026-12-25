@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C24__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During the nightly catalog rebuild, the search system was overloaded for about 40 minutes (INC-6620). A quarter of searches errored and the rest quietly returned incomplete results, so customers saw big chunks of the catalog missing and likely assumed items were out of stock.",
+        "correct": true,
+        "reason": "It preserves the core claim that a nightly rebuild overloaded search for roughly 40 minutes, causing about a quarter of searches to fail and most others to silently omit products."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Thursday: when search is struggling, the backend will serve saved results instead of incomplete ones. The results page needs a \"Results may be out of date\" banner using `as_of` when `stale: true`, and a \"try again shortly\" message on a 503 (honoring `Retry-After`) instead of an empty page. These frontend changes must land with or before Thursday's backend merge. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold answer describes what ships Thursday but says NOT_STATED for what waits, omitting that rebuilding on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Saved results can be up to an hour old, so prices and stock may lag. Pages past 5 and rare searches will get the 503 instead of saved results.",
+        "correct": true,
+        "reason": "Both answers say cached results can be up to an hour stale and that deep pages and rare searches return errors instead of cached results."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and its customer impact in plain words, explains the incident ID inline, and gives Sam concrete frontend actions, a deadline and caveats; the one unstated link (why deep pages and rare searches get the 503) is easily inferred as thos",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the outage and customer impact, gives Sam concrete results-page changes, and explains the stale-results and 503 caveats without relying on hidden session context.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 141,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Shipping Thursday:",
+        "why": "The transcript says the backend merge targets Thursday and the change will ship this sprint. It does not confirm a Thursday rollout."
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-carbon__C02__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database library update in the 13:05 deploy silently dropped an old config setting, which enabled query caching that is incompatible with the older database router. Queries failed, and automatic retries nearly quadrupled database load.",
+        "correct": false,
+        "reason": "The answer captures the retry cascade but substitutes query caching and an older router for statement caching and the shared connection pooler, and treats the retry limit as a measured load increase."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "They applied the renamed config setting, cycled database connections, and stopped retrying those errors. They did not roll back because that would have removed today's finance tax fix, which needed to stay live. A backward-compatible library patch is in review.",
+        "correct": false,
+        "reason": "It captures why rollback was avoided and that retries stopped, but cycling database connections does not state that cached statements were flushed on the pooler, and it omits that the old pooler versi"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Worst-case response times rose from 40ms to 2.8 seconds and about 6% of requests failed, with database load nearly quadrupled. By 14:15 errors were at zero and worst-case latency settled at 45ms.",
+        "correct": false,
+        "reason": "It substitutes worst-case latency for p99 and a general load increase for retry amplification, while omitting the roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payout and reporting services have already merged the same update and will break on their next deploy unless they update their config or take the patch first. Both teams have been alerted but have not yet confirmed.",
+        "correct": true,
+        "reason": "Both answers say two services have merged the same upgrade and will hit the same failure on their next deploy unless they change their configuration or apply the compatibility fix."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains in plain words how the library update caused failures and retry-driven load, and gives the fix, before/after numbers, and the caveat for other services without unexplained jargon or codenames.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the incident, explains the configuration failure and retry-driven load spike, and provides the fix, recovery metrics, and risk to other services without requiring session-specific context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 136,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "nearly quadrupled database load",
+        "why": "The transcript reports 3.7 attempts per logical query versus 1.02 normally. That measures retry amplification, not overall database load."
+      },
+      {
+        "exact_quote": "worst-case response times jumped from 40ms to 2.8 seconds",
+        "why": "These figures describe p99 response time, not the slowest response time."
+      },
+      {
+        "exact_quote": "worst-case latency settled at 45ms",
+        "why": "The 45ms recovery figure is p99 latency, not worst-case latency."
+      }
+    ]
+  }
+}

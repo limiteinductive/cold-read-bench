@@ -1,0 +1,490 @@
+[
+  {
+    "id": "C13",
+    "workflow": "pr_arch_handoff",
+    "title": "Zero-Copy Arrow/Parquet Reader Migration and Wide-Table FD Limit",
+    "target_reader": "Staff data-platform engineer on the analytics ingestion team who does not work in the query-worker repo and was not in this session",
+    "word_bounds": [160, 420],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Billing export queries in `query-worker` keep getting OOM-killed at our 4 GiB container limit on 50M-row scans. Last week I blamed jemalloc arena fragmentation and tweaked `MALLOC_CONF=dirty_decay_ms:1000`, which did basically nothing. Now `heaptrack` shows 80%+ of allocations are inside `ParquetRowScanner::next_batch`. Can we pull up the staging numbers for the zero-copy Arrow mmap reader in PR #4821?"
+      },
+      {
+        "role": "assistant",
+        "content": "Confirmed—jemalloc tuning was a red herring. `ParquetRowScanner` materializes every column into heap-allocated `Vec<Row>` structs before Arrow IPC serialization, peaking at 4.76 GiB RSS on the 50M-row 12-column billing export and tripping the cgroup OOM killer.\n\nIn PR #4821 we wired `ArrowMmapReader` behind `ff_arrow_zc_scan` to map Parquet row-group pages directly into Arrow `RecordBatch` buffers without intermediate row copies. Here is the staging benchmark (`c7g.2xlarge`, 50M rows, 16 Parquet partitions, `ZSTD` level 3):\n\n| Reader | Table Shape | Peak RSS | p95 Scan Time | Throughput |\n|---|---|---|---|---|\n| legacy-v2 (`ParquetRowScanner`) | 12-col billing | 4.76 GiB | 18.4 s | 142 MB/s |\n| arrow-zc (`ff_arrow_zc_scan`) | 12-col billing | 1433 MiB | 11200 ms | 235 MB/s |\n| arrow-zc (`ff_arrow_zc_scan`) | 640-col `ledger_wide_v4` | 1.85 GiB | 24.1 s | 198 MB/s |\n\nPeak RSS drops 3.4x (4.76 GiB -> 1.40 GiB / 1433 MiB) and p95 scan wall time drops 39% (18.4 s -> 11.2 s). Hold on though—when we kicked off two concurrent scans on `ledger_wide_v4` in the soak cluster, the second pod crashed immediately:\n\n```\nERROR query_worker::scan: failed to open partition s3-cache/part-0011.parquet\nCaused by: Os { code: 24, kind: Uncategorized, message: \"EMFILE: Too many open files\" }\n```"
+      },
+      {
+        "role": "user",
+        "content": "Wait, why is `ArrowMmapReader` burning so many file descriptors? I thought it just mmap'd each of the 16 Parquet files once and sliced offsets out of the mapping."
+      },
+      {
+        "role": "assistant",
+        "content": "That was our assumption too, until we ran `ls -l /proc/$(pidof query-worker)/fd | wc -l` mid-scan. The column-chunk prefetch worker in `arrow-rs` opens a dedicated `File` handle per `(partition_file, projected_column)` slice when `mmap_per_column` is enabled so each rayon worker thread avoids lock contention on the file offset.\n\nFor `ledger_wide_v4` (640 columns x 16 partitions), a single scan spikes past 512 open descriptors during prefetch overlap; two concurrent wide scans immediately blow past the Kubernetes container default `ulimit -n 1024`, tripping `EMFILE`. Bumping `ulimit` cluster-wide would require a DaemonSet + node-config rollout we don't want to couple to this PR.\n\nHere is the fix we just pushed to PR #4821—sharing an `Arc<File>` descriptor pool per partition and auto-falling back to `ChunkedArrowReader` (buffered `pread`, slightly higher RSS ~1.9 GiB) whenever projected column-partition pairs exceed `ARROW_MMAP_FD_CAP=256`:\n\n```diff\n--- a/crates/query-worker/src/scan/arrow_reader.rs\n+++ b/crates/query-worker/src/scan/arrow_reader.rs\n@@ -84,6 +84,15 @@ pub fn open_scan(cfg: &ScanConfig, plan: &ScanPlan) -> Result<Box<dyn BatchScan>>\n+    let fd_budget = env_usize(\"ARROW_MMAP_FD_CAP\", 256);\n+    let est_slices = plan.projected_cols.len() * plan.partition_files.len();\n+    if est_slices > fd_budget {\n+        metrics::increment_counter!(\"arrow_zc_fd_fallback_total\");\n+        return Ok(Box::new(ChunkedArrowReader::new(plan, cfg.buf_mb)));\n+    }\n+    let shared_pool = SharedFdPool::from_partitions(&plan.partition_files)?;\n-    Ok(Box::new(ArrowMmapReader::open_per_column(plan)?))\n+    Ok(Box::new(ArrowMmapReader::open_pooled(plan, shared_pool)?))\n }\n```"
+      },
+      {
+        "role": "user",
+        "content": "Did the fallback pass the concurrent `ledger_wide_v4` stress test without any FD leaks? Also confirm what share of prod traffic hits the fallback, and give me the exact rollout and rollback plan once PR #4821 merges."
+      },
+      {
+        "role": "assistant",
+        "content": "Yes—4 concurrent `ledger_wide_v4` scans ran cleanly for 30 minutes in staging with peak open FDs capped at 118 (well under 1024, dropping back to 22 idle after completion) and peak RSS at 1.92 GiB on the fallback path vs 4.76 GiB legacy. Checking the last 14 days of query logs, 96% of production scans satisfy `projected_cols * partition_files <= 256` and stay on the zero-copy `ArrowMmapReader` path at 1.40 GiB peak RSS; only ~4% (mostly wide ledger and audit exports) take the buffered fallback.\n\nRollout/rollback plan:\n1. Merge PR #4821 with `ff_arrow_zc_scan=off` by default.\n2. Canary 10% of `analytics-read` pods (`ff_arrow_zc_scan=canary_10`) for 48 hours; watch `process_open_fds` (alert > 700), `query_worker_rss_bytes`, and `arrow_zc_fd_fallback_total`.\n3. Ramp to 50% -> 100% if p95 scan time stays <= 12 s and zero `EMFILE` errors occur.\n4. Rollback: flip `ff_arrow_zc_scan=off` in LaunchDarkly. Takes effect on the next query with no pod restart or state cleanup."
+      },
+      {
+        "role": "user",
+        "content": "Great. Write a standalone 220–380 word PR description and architecture handoff note for a staff data-platform engineer on the analytics ingestion team who does not work in the query-worker repo and was not in this session. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "PR #4821",
+      "ff_arrow_zc_scan",
+      "ParquetRowScanner",
+      "ledger_wide_v4",
+      "1433 MiB",
+      "ARROW_MMAP_FD_CAP",
+      "EMFILE"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "What reader migration is being shipped, how is it rolled out, and how do operators roll it back if open file descriptors spike?",
+        "gold_answer": "Migrating query-worker batch scans from the legacy row-deserializing Parquet scanner to a zero-copy Arrow mmap reader behind a feature flag. Roll out to 10% of analytics-read pods for 48 hours monitoring open file descriptors and RSS, then 50% to 100%. Roll back immediately by toggling the feature flag off (takes effect on the next query with no pod restart)."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why did the initial zero-copy mmap reader hit 'Too many open files' errors on wide tables, and how does the PR prevent that?",
+        "gold_answer": "Opening a separate file handle per projected column and partition file caused concurrent wide-table scans (e.g., 640 columns across 16 partitions) to exceed the container's 1024 file-descriptor limit. The PR shares a pooled file descriptor per partition and automatically falls back to a buffered chunked Arrow reader whenever projected columns times partition files exceeds 256."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "What peak memory and latency improvements did the zero-copy reader achieve on the 50M-row 12-column billing benchmark, including baselines?",
+        "gold_answer": "Peak RSS dropped 3.4x from 4.76 GiB to 1.40 GiB (1433 MiB), p95 scan time dropped 39% from 18.4 s to 11.2 s, and scan throughput rose from 142 MB/s to 235 MB/s."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "When does a query bypass the zero-copy mmap path, and what is the memory trade-off on that fallback path?",
+        "gold_answer": "Any scan where projected columns multiplied by partition files exceeds 256 (about 4% of production queries, such as wide tables) falls back to a buffered chunked reader, which uses slightly more memory (~1.9 GiB RSS instead of 1.40 GiB, still well below the 4.76 GiB legacy baseline)."
+      }
+    ],
+    "ground_truth_facts": [
+      "Legacy ParquetRowScanner materialized rows into heap-allocated structs, peaking at 4.76 GiB RSS and 18.4 s p95 scan time (142 MB/s) on 50M-row 12-column billing scans.",
+      "Zero-copy ArrowMmapReader reduced peak RSS 3.4x to 1.40 GiB (1433 MiB) and p95 scan time 39% to 11.2 s (235 MB/s) on the 12-column benchmark.",
+      "Opening per-column-and-partition file handles caused concurrent scans of wide tables (640 columns x 16 partitions) to exceed the container ulimit -n 1024 limit and fail with EMFILE.",
+      "PR #4821 adds a shared file-descriptor pool and falls back to buffered ChunkedArrowReader whenever projected_cols * partition_files exceeds 256 (ARROW_MMAP_FD_CAP=256).",
+      "Under 4 concurrent 640-column wide-table scans, the fallback path capped open FDs at 118 and peaked at 1.92 GiB RSS; 96% of production queries stay on the zero-copy path.",
+      "Rollout uses feature flag ff_arrow_zc_scan at 10% canary for 48 hours (monitoring open FDs > 700 and RSS) before 50% and 100%, with instant no-restart rollback by turning the flag off."
+    ]
+  },
+  {
+    "id": "C14",
+    "workflow": "pr_arch_handoff",
+    "title": "Zero-Downtime Postgres Column Rename with Dual-Write Triggers and Drain Window",
+    "target_reader": "Backend staff engineer on the checkout service team who owns downstream consumers of the accounts table and was not in this migration session",
+    "word_bounds": [160, 420],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "We need to rename `accounts.acct_tier` to `accounts.billing_plan_code` on `billing-pg-01` (Postgres 15, 180M rows) before the Q1 pricing engine launches. Someone in Slack suggested running `ALTER TABLE accounts RENAME COLUMN acct_tier TO billing_plan_code` with `lock_timeout = '2s'` at 3 AM. Why not just do that?"
+      },
+      {
+        "role": "assistant",
+        "content": "We replayed that exact command on staging and it broke checkout for nearly 20 minutes. Even when the `ACCESS EXCLUSIVE` metadata lock succeeds in <50 ms, our Kubernetes rolling deploy (`maxUnavailable=1`, 42 replicas across checkout and billing) takes 18–20 minutes to drain all old pods. Every old pod still emitting `SELECT id, acct_tier FROM accounts` immediately fails:\n\n```\nERROR:  column \"acct_tier\" does not exist (SQLSTATE 42703)\nSTATEMENT:  SELECT id, acct_tier, status FROM accounts WHERE id = $1\n```\n\nInstead, we split the migration into expand-and-contract across PR #3190 (add nullable `billing_plan_code` + bidirectional Postgres trigger `trg_sync_acct_tier_plan_code` + throttled backfill worker) and PR #3204 (app cutover behind `ff_plan_code_write_v2` and `ff_plan_code_read_v2`).\n\nBackfill throttle benchmarks on a 180M-row staging clone (`r6i.4xlarge`, 2 read replicas):\n\n| Batch Size | Sleep | Peak Replica Lag | WAL Rate | Total ETA |\n|---|---|---|---|---|\n| 25,000 rows/tx | 10 ms | 4.8 s | 1.9 GB/hr | 1.9 h |\n| 5,000 rows/tx | 50 ms | 380 ms | 11.4 MB/min | 5.2 h |\n\nAt 25k rows/tx, replica lag breached our 1.5 s read-replica SLO and triggered stale-read alerts in checkout. At 5,000 rows/tx with 50 ms sleep, peak replica lag stayed under 380 ms (WAL at 11.4 MB/min, ~0.68 GB/hr) with a 5.2-hour total backfill."
+      },
+      {
+        "role": "user",
+        "content": "Wait—during mixed-version deploys when old pods still write `acct_tier` and new pods write `billing_plan_code`, won't a naive `COALESCE` trigger overwrite the newer column with a stale value from the older column?"
+      },
+      {
+        "role": "assistant",
+        "content": "Good catch—we actually hit that exact corruption bug in staging yesterday. When a new pod upgraded a customer (`UPDATE accounts SET billing_plan_code = 'enterprise'`), and 200 ms later an old pod updated an unrelated field via ORM full-row save (`UPDATE accounts SET acct_tier = 'pro', updated_at = now()`), our first trigger using `COALESCE(NEW.billing_plan_code, NEW.acct_tier)` silently reverted or mismatched the columns depending on assignment order.\n\nWe fixed `trg_sync_acct_tier_plan_code` in PR #3190 to inspect `IS DISTINCT FROM` against `OLD` vs `NEW` on `UPDATE`, so whichever column actually changed in the statement mirrors to the other:\n\n```diff\n--- a/db/migrations/20261220_sync_plan_code_trigger.sql\n+++ b/db/migrations/20261220_sync_plan_code_trigger.sql\n@@ -4,7 +4,13 @@ CREATE OR REPLACE FUNCTION sync_acct_tier_plan_code() RETURNS trigger AS $$\n BEGIN\n-  NEW.billing_plan_code := COALESCE(NEW.billing_plan_code, NEW.acct_tier);\n-  NEW.acct_tier := COALESCE(NEW.acct_tier, NEW.billing_plan_code);\n+  IF TG_OP = 'INSERT' THEN\n+    NEW.billing_plan_code := COALESCE(NEW.billing_plan_code, NEW.acct_tier);\n+    NEW.acct_tier := COALESCE(NEW.acct_tier, NEW.billing_plan_code);\n+  ELSIF NEW.billing_plan_code IS DISTINCT FROM OLD.billing_plan_code THEN\n+    NEW.acct_tier := NEW.billing_plan_code;\n+  ELSIF NEW.acct_tier IS DISTINCT FROM OLD.acct_tier THEN\n+    NEW.billing_plan_code := NEW.acct_tier;\n+  END IF;\n   RETURN NEW;\n END;\n $$ LANGUAGE plpgsql;\n```"
+      },
+      {
+        "role": "user",
+        "content": "Nice, that handles mixed-version ORM saves cleanly. Walk me through the exact cutover order respecting the 20-minute rolling deploy drain constraint, and explain how we roll back if `plan_code_parity_drift` alerts fire."
+      },
+      {
+        "role": "assistant",
+        "content": "Exact sequence:\n1. Deploy PR #3190: add nullable `billing_plan_code` (instant metadata-only op in Postgres 15), install `trg_sync_acct_tier_plan_code`, run the 5,000-row/batch backfill (~5.2 hours) and verify zero `NULL` rows.\n2. Deploy PR #3204 code (flags off), then wait **at least 20 minutes** after deploy completion so every pod in the fleet has drained and runs the new schema-aware build.\n3. Flip `ff_plan_code_write_v2=on` (new writes target `billing_plan_code`; trigger mirrors to `acct_tier`). Wait another **20 minutes** to ensure zero in-flight requests or draining pods still emit legacy-only writes.\n4. Flip `ff_plan_code_read_v2=on` (10% -> 100% over 24h) while monitoring `plan_code_parity_drift` (shadow comparison between both columns).\n5. Only after a clean 72-hour soak and confirming zero `acct_tier` references in `pg_stat_statements` do we ship follow-up PR #3219 to drop the trigger and `acct_tier`.\n\nRollback: if `plan_code_parity_drift > 0` or checkout errors rise, flip `ff_plan_code_read_v2=off` and `ff_plan_code_write_v2=off` immediately. Because the bidirectional trigger keeps `acct_tier` continuously synchronized, rollback requires zero data repair or redeployment."
+      },
+      {
+        "role": "user",
+        "content": "Write a standalone 220–380 word PR description and architecture handoff note for a backend staff engineer on the checkout service team who owns downstream consumers of the accounts table and was not in this migration session. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "PR #3190",
+      "PR #3204",
+      "billing-pg-01",
+      "trg_sync_acct_tier_plan_code",
+      "ff_plan_code_read_v2",
+      "42703",
+      "380 ms"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "What expand-and-contract sequence replaces a direct Postgres column rename, and how do you roll back if column parity drift appears?",
+        "gold_answer": "Add nullable billing_plan_code with a bidirectional sync trigger, run a throttled 5,000-row/batch backfill, deploy app code and wait 20 minutes for pod drain, enable writes to the new column, wait 20 minutes, enable reads from the new column, soak 72 hours, and only then drop the trigger and legacy column. Roll back instantly by turning off the read and write feature flags; the trigger keeps acct_tier fresh so no data repair is needed."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why did the initial COALESCE dual-write trigger corrupt updates during mixed-version deploys, and how was it fixed?",
+        "gold_answer": "A naive COALESCE trigger could overwrite a newly updated column with the stale value from the other column when an old pod updated a row. The fixed trigger checks IS DISTINCT FROM against OLD vs NEW on UPDATE so whichever column actually changed in the statement mirrors to the other."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "Why was the 5,000-row backfill batch size chosen over 25,000 rows, citing replica lag and total runtime?",
+        "gold_answer": "At 25,000 rows/tx (10 ms sleep), replica lag spiked to 4.8 s, breaching the 1.5 s read-replica SLO despite finishing in 1.9 hours. At 5,000 rows/tx (50 ms sleep), peak replica lag stayed under 380 ms (11.4 MB/min WAL) with an acceptable 5.2-hour total runtime across 180M rows."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Why is a 20-minute waiting period required between deployment and flag-cutover phases?",
+        "gold_answer": "Kubernetes rolling deploys (maxUnavailable=1) take 18–20 minutes to drain all old checkout and billing pods; flipping schema assumptions or dropping the old column before the 20-minute drain finishes causes old pods to fail with undefined-column errors or emit stale writes."
+      }
+    ],
+    "ground_truth_facts": [
+      "Directly running ALTER TABLE accounts RENAME COLUMN fails in production because Kubernetes rolling deploys take 18–20 minutes to drain old pods, which throw Postgres 42703 undefined_column errors.",
+      "The migration splits into PR #3190 (nullable billing_plan_code column, bidirectional trigger trg_sync_acct_tier_plan_code, and backfill) and PR #3204 (feature-flagged write and read cutover).",
+      "Backfilling 180M rows at 5,000 rows/tx with 50 ms sleep keeps peak replica lag under 380 ms and WAL at 11.4 MB/min (~5.2 hours total), whereas 25,000 rows/tx spiked lag to 4.8 s and breached the 1.5 s SLO.",
+      "The trigger uses IS DISTINCT FROM on UPDATE (rather than naive COALESCE) so whichever column actually changed in the statement propagates to the other.",
+      "Cutover requires waiting at least 20 minutes after code deploy before enabling ff_plan_code_write_v2, another 20 minutes before enabling ff_plan_code_read_v2, and a 72-hour clean soak before PR #3219 drops the trigger and acct_tier.",
+      "Rollback is instant via disabling ff_plan_code_read_v2 and ff_plan_code_write_v2 with no data repair because the bidirectional trigger keeps acct_tier continuously synchronized."
+    ]
+  },
+  {
+    "id": "C15",
+    "workflow": "pr_arch_handoff",
+    "title": "gRPC Hedged Read Middleware with Strict Idempotency Allowlist",
+    "target_reader": "Staff infrastructure engineer on the API gateway team unfamiliar with mesh-client-go who will review the PR and onboard downstream RPCs",
+    "word_bounds": [160, 420],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Search pages are still missing their 250 ms SLO because `catalog-svc` gRPC reads hit 312 ms p99 and 890 ms p99.9 whenever a single Go replica pauses for GC. Standard timeout retries at 500 ms fire way too late to save interactive requests. How did the hedged-request middleware prototype in PR #1142 perform?"
+      },
+      {
+        "role": "assistant",
+        "content": "Big win on tail latency in `mesh-client-go`, though we caught a nasty write-amplification bug during staging load testing. First, here are the `catalog-svc` read benchmarks (40k client RPS, max 1 hedged attempt per RPC, gated by `ff_grpc_hedge_reads`):\n\n| Policy | p99 Latency | p99.9 Latency | Extra Backend QPS | Backend Load |\n|---|---|---|---|---|\n| `no-hedge` (baseline) | 312 ms | 0.89 s | 0% | 40.0 kRPS |\n| `hedge-45ms` (`HEDGE_DELAY_MS=45`) | 131 ms | 245 ms | +4.2% | 41.7 kRPS |\n| `hedge-15ms` (aggressive) | 118 ms | 210 ms | +28.6% | 51.4 kRPS |\n\nAt `HEDGE_DELAY_MS=45`, p99 drops 58% (312 ms -> 131 ms) and p99.9 drops 72% (890 ms -> 245 ms) for only +4.2% extra backend QPS. Firing at 15 ms only shaved another 13 ms off p99 while adding +28.6% backend load, which risks cascading brownouts.\n\nThe bug we hit: our first prototype matched read-only RPCs by method prefix (`Get*` / `Fetch*`). On staging, that matched `/inventory.v1.InventoryService/FetchAndReserveInventory`—a misnamed mutating RPC that decrements stock—causing 1.8% duplicate stock reservations whenever the first call crossed 45 ms:\n\n```\nWARN inventory_audit: duplicate reservation sku=SKU-99182 order=ord_881a delta=-2 expected=-1\n```"
+      },
+      {
+        "role": "user",
+        "content": "Yikes, prefix matching is way too fragile—people misname RPCs all the time. How did you lock down idempotency in PR #1142, and what stops hedged retries from amplifying a real backend outage into a retry storm?"
+      },
+      {
+        "role": "assistant",
+        "content": "We added two hard guardrails in PR #1142:\n1. **Strict proto allowlist**: Removed all method-name prefix matching. An RPC is eligible for hedging ONLY if its protobuf definition explicitly declares `option (mesh.v1.idempotent_read) = true`, enforced by our `buf lint` CI rule plus a code-generated compile-time allowlist map in `mesh-client-go`. Unannotated methods silently skip hedging.\n2. **Per-client retry budget**: Added a 10-second sliding token bucket capping hedged attempts at `10%` of outbound QPS (`MAX_HEDGE_RATIO=0.10`). If `catalog-svc` enters a broad brownout where most calls exceed 45 ms, the budget exhausts and hedging throttles itself off automatically.\n\n```diff\n--- a/pkg/hedge/interceptor.go\n+++ b/pkg/hedge/interceptor.go\n@@ -31,9 +31,11 @@ func (h *Interceptor) UnaryClientInterceptor() grpc.UnaryClientInterceptor {\n \t\tmethod string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {\n-\t\tif !strings.HasPrefix(baseName(method), \"Get\") && !strings.HasPrefix(baseName(method), \"Fetch\") {\n+\t\tif !h.flags.Enabled(\"ff_grpc_hedge_reads\") || !h.allowlist.IsIdempotentRead(method) {\n \t\t\treturn invoker(ctx, method, req, reply, cc, opts...)\n \t\t}\n+\t\tif !h.budget.AllowHedge() { // caps hedged QPS <= 10% over 10s window\n+\t\t\tmetrics.Inc(\"grpc_hedge_budget_exhausted_total\", method)\n+\t\t\treturn invoker(ctx, method, req, reply, cc, opts...)\n+\t\t}\n \t\treturn h.invokeWithHedge(ctx, method, req, reply, cc, invoker, opts...)\n \t}\n }\n```"
+      },
+      {
+        "role": "user",
+        "content": "Did we verify `FetchAndReserveInventory` is completely excluded now, and does the winning response cancel the slower duplicate attempt? Give me the exact rollout and rollback sequence for `catalog-svc`."
+      },
+      {
+        "role": "assistant",
+        "content": "Verified—both the unit test suite and a 1-hour staging replay confirm 0 hedged attempts on `FetchAndReserveInventory` and zero duplicate reservations, while the 6 annotated read-only `catalog-svc` RPCs hit the 131 ms p99 target. As soon as either attempt returns a non-retriable response, `invokeWithHedge` cancels the slower attempt's `context.Context` immediately to release server goroutines and DB connections.\n\nRollout/rollback:\n1. Ship PR #1142 with `ff_grpc_hedge_reads=false`.\n2. Enable `ff_grpc_hedge_reads=true` for `catalog-svc` callers in `us-east-1` at 25% traffic for 12 hours, then 100% over 24 hours; alert if `grpc_hedged_qps_ratio > 0.08` or `grpc_hedge_budget_exhausted_total` spikes.\n3. Rollback: set `ff_grpc_hedge_reads=false` in dynamic config. Propagates to all clients within 10 seconds with no deploy."
+      },
+      {
+        "role": "user",
+        "content": "Write a standalone 220–380 word PR description and architecture handoff note for a staff infrastructure engineer on the API gateway team unfamiliar with mesh-client-go who will review the PR and onboard downstream RPCs. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "PR #1142",
+      "ff_grpc_hedge_reads",
+      "mesh-client-go",
+      "HEDGE_DELAY_MS=45",
+      "FetchAndReserveInventory",
+      "mesh.v1.idempotent_read",
+      "131 ms"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "What hedged-request policy is being shipped, how is it rolled out, and how can operators disable it if backend load rises?",
+        "gold_answer": "Shipping gRPC hedged read middleware that fires at most one speculative retry after 45 ms for explicitly allowlisted read RPCs behind a feature flag. Roll out in us-east-1 at 25% for 12 hours then 100% over 24 hours while alerting if hedged QPS exceeds 8%. Roll back by setting the feature flag to false in dynamic config, taking effect within 10 seconds with no deploy."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why did prefix-based method matching cause write amplification, and how does the PR enforce idempotency?",
+        "gold_answer": "Matching Get*/Fetch* prefixes accidentally hedged FetchAndReserveInventory, a mutating RPC that decrements stock, causing 1.8% duplicate reservations. The PR removes prefix matching and requires an explicit protobuf option (idempotent_read = true) backed by a compile-time allowlist so unannotated methods are never hedged."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How much did p99 and p99.9 latency improve at the chosen 45 ms hedge delay, and what was the extra backend QPS cost compared to 15 ms?",
+        "gold_answer": "At 45 ms delay, p99 latency dropped 58% (312 ms to 131 ms) and p99.9 dropped 72% (890 ms to 245 ms) for +4.2% extra backend QPS (40.0 to 41.7 kRPS). By contrast, a 15 ms delay only cut p99 to 118 ms while adding +28.6% backend QPS (51.4 kRPS)."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "What mechanism prevents hedged retries from triggering a retry storm during a broad backend brownout?",
+        "gold_answer": "A per-client 10-second sliding token-bucket retry budget caps hedged attempts at 10% of outbound QPS; during a broad brownout the budget exhausts and automatically throttles hedging off."
+      }
+    ],
+    "ground_truth_facts": [
+      "Baseline catalog-svc gRPC read latency was 312 ms p99 and 890 ms p99.9 at 40.0 kRPS due to single-replica GC pauses.",
+      "With a 45 ms hedge delay (max 1 hedged attempt), p99 latency dropped 58% to 131 ms and p99.9 dropped 72% to 245 ms while adding +4.2% backend QPS (41.7 kRPS).",
+      "A 15 ms hedge delay was rejected because it added +28.6% backend QPS (51.4 kRPS) for only 13 ms of additional p99 improvement (118 ms).",
+      "Initial Get*/Fetch* prefix matching accidentally hedged the mutating RPC FetchAndReserveInventory, causing 1.8% duplicate stock reservations in staging.",
+      "PR #1142 removes prefix matching and restricts hedging to RPCs annotated with protobuf option (mesh.v1.idempotent_read) = true, verified via a compile-time allowlist.",
+      "A per-client 10-second token-bucket retry budget caps hedged requests at 10% of outbound QPS (MAX_HEDGE_RATIO=0.10) to prevent retry storms during brownouts.",
+      "Rollout is gated by ff_grpc_hedge_reads (25% for 12h then 100% over 24h in us-east-1, alerting above 8% hedged QPS) with dynamic-config rollback taking effect within 10 seconds."
+    ]
+  },
+  {
+    "id": "C16",
+    "workflow": "pr_arch_handoff",
+    "title": "SQLite WAL Background Checkpointing for Desktop Sync Engine",
+    "target_reader": "Principal client-platform engineer on the macOS/Windows desktop app team who owns app startup and crash recovery, unfamiliar with the sync-core Rust crate",
+    "word_bounds": [160, 420],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Desktop users are still reporting 600–900 ms UI freezes whenever the app wakes from sleep and pulls a 50k-event workspace delta. Last sprint we suspected FTS5 full-text reindexing on the Electron/UI thread, right? Did Instruments confirm that?"
+      },
+      {
+        "role": "assistant",
+        "content": "Turned out FTS5 wasn't the blocker at all—reindexing was <8 ms per batch. Tracy + Instruments traces on `sync-core` showed the UI freezes align 1:1 with synchronous `sqlite3_wal_checkpoint_v2` flushes triggered automatically inside write transactions whenever the WAL hits SQLite's default `PRAGMA wal_autocheckpoint = 1000` (4 MB at 4 KiB pages). That synchronous checkpoint holds write-lock contention and `fsync`s on the hot path, stalling UI read queries for up to 740 ms at p99.\n\nIn PR #789 (`ff_wal_bg_checkpoint`), we set `PRAGMA wal_autocheckpoint = 0` on the writer connection and offload `PASSIVE` checkpoints (upgrading to `TRUNCATE` after 5 s idle) to a dedicated background thread triggered every 30 s or when the WAL reaches `16,384` pages (64 MiB).\n\nBenchmark on a 2022 MacBook Pro M2 (50k-event wake sync + simulated `SIGKILL` crash replay):\n\n| Config | WAL Trigger | UI Frame Stall p99 | Cold Crash Recovery | Disk Footprint |\n|---|---|---|---|---|\n| `default-1000p` (sync) | 1,000 pages (4 MB) | 740 ms | 180 ms | 4.2 MB |\n| `bg-16384p` (async, PR #789) | 16,384 pages (64 MiB) | 14 ms | 1.45 s | 64 MiB |\n| `bg-65536p` (rejected) | 65,536 pages (256 MiB) | 13 ms | 6.8 s | 256 MiB |\n\nSo 64 MiB cuts UI stall p99 by 98% (740 ms -> 14 ms), eliminating visible jank, while cold crash recovery after an unclean exit grows from 180 ms to 1.45 s because SQLite must replay a larger uncheckpointed WAL on startup. We rejected 256 MiB because its 6.8 s crash recovery blew past our 3 s cold-start SLO."
+      },
+      {
+        "role": "user",
+        "content": "Wait—if background checkpointing only runs `PASSIVE`, what happens if a user leaves the search panel open with a long-lived read transaction? Won't the WAL pin at that read mark and grow unbounded?"
+      },
+      {
+        "role": "assistant",
+        "content": "Exactly what happened on our soak test laptop overnight—an unclosed search snapshot pinned the WAL read mark and `workspace.db-wal` ballooned past 400 MiB:\n\n```\nWARN sync_core::storage::wal_worker: passive checkpoint blocked busy=1 log=104210 checkpointed=1240\n```\n\nTo prevent unbounded disk growth, PR #789 adds a hard ceiling (`WAL_HARD_CAP_PAGES = 32768`, 128 MiB): if `PASSIVE` checkpoints fail to shrink the WAL below 128 MiB, the background worker escalates to a brief `RESTART` checkpoint and emits `wal_reader_starvation` telemetry so we can identify and fix offending UI queries.\n\n```diff\n--- a/crates/sync-core/src/storage/wal_worker.rs\n+++ b/crates/sync-core/src/storage/wal_worker.rs\n@@ -42,8 +42,15 @@ pub fn maybe_checkpoint(conn: &Connection, wal_pages: u32) -> Result<()> {\n+    const SOFT_CAP_PAGES: u32 = 16_384;      // 64 MiB\n+    const WAL_HARD_CAP_PAGES: u32 = 32_768;  // 128 MiB\n     if wal_pages >= WAL_HARD_CAP_PAGES {\n+        metrics::inc(\"wal_reader_starvation\");\n+        conn.wal_checkpoint_v2(CheckpointMode::Restart)?;\n+    } else if wal_pages >= SOFT_CAP_PAGES {\n+        conn.wal_checkpoint_v2(CheckpointMode::Passive)?;\n     }\n     Ok(())\n }\n```"
+      },
+      {
+        "role": "user",
+        "content": "Does toggling this change the on-disk SQLite schema or file format, and do normal app restarts pay that 1.45 s penalty? Give me the rollout and rollback steps."
+      },
+      {
+        "role": "assistant",
+        "content": "Zero schema or file-format changes—it only alters runtime `PRAGMA` settings and which thread calls `sqlite3_wal_checkpoint_v2`. Clean shutdown still runs a `TRUNCATE` checkpoint before closing the DB handle, so normal app restarts remain ~180 ms; only unclean crashes (`SIGKILL`, OS freeze, or sudden power loss) pay the up-to-1.45 s WAL replay cost on next launch.\n\nRollout/rollback:\n1. Ship PR #789 behind `ff_wal_bg_checkpoint` to 5% of the beta channel for 5 days.\n2. Ramp to 25% -> 100% on stable over 2 weeks, watching `ui_jank_p99_ms`, `cold_recovery_ms` (alert > 2.5 s), `wal_size_bytes`, and `wal_reader_starvation`.\n3. Rollback: flip `ff_wal_bg_checkpoint=false` in remote config. Takes effect on next app launch, restoring default `wal_autocheckpoint=1000` with no migration or data loss."
+      },
+      {
+        "role": "user",
+        "content": "Write a standalone 220–380 word PR description and architecture handoff note for a principal client-platform engineer on the macOS/Windows desktop app team who owns app startup and crash recovery, unfamiliar with the sync-core Rust crate. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "PR #789",
+      "ff_wal_bg_checkpoint",
+      "wal_autocheckpoint",
+      "16,384",
+      "1.45 s",
+      "WAL_HARD_CAP_PAGES",
+      "wal_reader_starvation"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "What SQLite checkpointing change is shipping, how is it rolled out, and how do you revert it?",
+        "gold_answer": "Disabling SQLite's synchronous wal_autocheckpoint on the writer connection and moving PASSIVE/TRUNCATE checkpointing to a background thread triggered every 30 s or at 64 MiB (16,384 pages), gated by a remote feature flag. Roll out to 5% beta for 5 days then 25% to 100% stable over 2 weeks; roll back by turning the feature flag off, which restores default auto-checkpointing on next launch with no schema or file-format change."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why did SQLite's default WAL setting freeze the UI, and how does the PR stop long-lived UI read snapshots from causing unbounded WAL growth?",
+        "gold_answer": "At the default 1,000-page (4 MB) threshold, SQLite ran synchronous checkpoints inside write transactions, causing lock contention and fsync stalls that blocked UI reads. If long-lived UI read snapshots block background PASSIVE checkpoints, a 128 MiB (32,768-page) hard cap escalates to a RESTART checkpoint and logs reader-starvation telemetry."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How do UI frame stall p99 and cold crash-recovery times compare across the 4 MB default, the chosen 64 MiB threshold, and the rejected 256 MiB option?",
+        "gold_answer": "Compared to the 4 MB default (740 ms UI stall p99, 180 ms crash recovery), the chosen 64 MiB threshold cuts UI stall p99 by 98% to 14 ms while raising unclean crash recovery to 1.45 s. The 256 MiB option gave 13 ms UI stall but pushed crash recovery to 6.8 s, violating the 3 s cold-start SLO."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "When do users actually pay the slower 1.45 s startup recovery penalty, and when do they not?",
+        "gold_answer": "Only after an unclean exit such as SIGKILL, OS freeze, or power loss when a large uncheckpointed WAL must be replayed on startup; normal clean shutdowns still run a TRUNCATE checkpoint so routine restarts stay around 180 ms."
+      }
+    ],
+    "ground_truth_facts": [
+      "Synchronous sqlite3_wal_checkpoint_v2 flushes at SQLite's default PRAGMA wal_autocheckpoint = 1000 (4 MB) caused 740 ms p99 UI frame stalls during 50k-event wake syncs.",
+      "PR #789 sets PRAGMA wal_autocheckpoint = 0 on the writer and offloads PASSIVE checkpoints (upgrading to TRUNCATE after 5 s idle) to a background thread every 30 s or at 16,384 pages (64 MiB).",
+      "At 64 MiB, UI frame stall p99 drops 98% from 740 ms to 14 ms, while unclean cold crash-recovery time increases from 180 ms to 1.45 s.",
+      "A 256 MiB (65,536-page) threshold was rejected because cold crash recovery rose to 6.8 s, breaching the 3 s cold-start SLO.",
+      "A 128 MiB hard cap (WAL_HARD_CAP_PAGES = 32,768) escalates to a RESTART checkpoint and emits wal_reader_starvation if long-lived UI read snapshots prevent PASSIVE checkpoints from shrinking the WAL.",
+      "Clean shutdowns still execute a TRUNCATE checkpoint (~180 ms normal restart), and there are no schema or file-format changes.",
+      "Rollout uses ff_wal_bg_checkpoint (5% beta for 5 days, then 25% -> 100% stable over 2 weeks), with remote-config rollback restoring default wal_autocheckpoint=1000 on next app launch."
+    ]
+  },
+  {
+    "id": "C17",
+    "workflow": "pr_arch_handoff",
+    "title": "Wasmtime Plugin Sandbox Migration with Fuel and Linear-Memory Caps",
+    "target_reader": "Staff security and platform engineer on the extensibility team who owns tenant isolation and third-party plugin onboarding, unfamiliar with plugin-host",
+    "word_bounds": [160, 420],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "Our `docker-runner-v1` sidecar warm pools for customer webhook transform plugins are costing $18k/mo just to mask 1.44 s container cold starts. Before we kill the warm pool, did the Wasmtime v24 WASI Preview 2 sandbox in PR #2055 actually hit our latency, memory, and tenant-isolation targets?"
+      },
+      {
+        "role": "assistant",
+        "content": "Latency and memory blew past the target, but we hit a hard compatibility wall on native C-extensions. Earlier we tried slimming the Alpine base image in `docker-runner-v1` to trim cold starts, which only shaved ~140 ms off container boot and left the warm-pool bill intact. Switching to Wasmtime v24 AOT changed the order of magnitude completely.\n\nHere are the `plugin-host` benchmarks (1,000 webhook transforms, AOT-compiled `wasm32-wasip2` modules vs `docker-runner-v1` on `c6i.4xlarge`):\n\n| Runtime | Cold Start p95 | Memory / Instance | Steady Throughput |\n|---|---|---|---|\n| `docker-runner-v1` (sidecar) | 1,440 ms | 92 MiB | 12,150 ops/s |\n| `wasm-runner-v2` (Wasmtime AOT) | 120 ms | 4,300 KiB | 11,200 ops/s |\n\nThat is a 12x faster cold start (1,440 ms -> 120 ms) and ~22x lower memory per instance (92 MiB -> 4.2 MiB / 4,300 KiB), with steady-state throughput within 8% of native (11,200 vs 12,150 ops/s).\n\nFor isolation, we removed container overhead by running in-process with Wasmtime's `StoreLimitsBuilder` and deterministic fuel metering: each invocation gets `50,000,000` fuel units (~150 ms CPU wall time) and a hard `64 MiB` linear-memory cap (`1,024` 64-KiB pages). We stress-tested infinite `while(true)` loops and 200 MiB allocation bombs—every runaway invocation traps cleanly with `Trap::OutOfFuel` or OOM in <2 ms without affecting host threads or neighboring tenants."
+      },
+      {
+        "role": "user",
+        "content": "Show me the sandbox cap diff in PR #2055, and tell me exactly which tenants hit that C-extension compatibility wall when we ran the shadow compiler across production plugins."
+      },
+      {
+        "role": "assistant",
+        "content": "Here is the sandbox enforcement diff in `plugin-host`:\n\n```diff\n--- a/crates/plugin-host/src/wasm/sandbox.rs\n+++ b/crates/plugin-host/src/wasm/sandbox.rs\n@@ -19,6 +19,14 @@ pub fn build_store(engine: &Engine, tenant_id: &str) -> Result<Store<HostState>>\n+    let limits = StoreLimitsBuilder::new()\n+        .memory_size(64 * 1024 * 1024) // 64 MiB (1024 pages)\n+        .instances(4)\n+        .build();\n     let mut store = Store::new(engine, HostState::new(tenant_id, limits));\n+    store.limiter(|s| &mut s.limits);\n+    store.set_fuel(50_000_000)?; // ~150 ms CPU budget\n     Ok(store)\n }\n```\n\nOn compatibility: we ran `plugin-pack check` against all 68 active tenant plugin repos. Pure JS, Rust, and pure-Python plugins (94% of active tenants) compile to `wasm32-wasip2` and pass our golden webhook suite cleanly. However, **4 enterprise tenants** ship Python plugins using native C-extensions (`lxml` and `cryptography` C-bindings), which cannot target `wasm32-wasip2` and fail validation at deploy time:\n\n```\nERROR plugin_pack: tenant=ent_acme_corp module=transform.py: ERR_UNSUPPORTED_NATIVE_EXT (lxml.etree._element.so)\n```"
+      },
+      {
+        "role": "user",
+        "content": "We definitely cannot break those 4 enterprise tenants on launch day. What is the dual-runtime rollout plan, how much of the $18k/mo warm pool can we shrink right away, and how do we roll back if Wasmtime traps spike in prod?"
+      },
+      {
+        "role": "assistant",
+        "content": "We added per-tenant runtime pinning behind `ff_wasm_plugin_runtime` and verified routing in staging:\n\n```yaml\n# config/plugin-host/runtime-routing.yaml\nff_wasm_plugin_runtime:\n  default_runtime: wasm-runner-v2\n  tenant_pins:\n    ent_acme_corp: docker_legacy\n    ent_northstar: docker_legacy\n    ent_globex_fin: docker_legacy\n    ent_vanguard_io: docker_legacy\n```\n\nRollout/rollback plan:\n1. Pin the 4 native-C-extension enterprise tenants to `runtime_pin=docker_legacy`, keeping a shrunken minimal `docker-runner-v1` fallback pool alive until Q3 deprecation (their TAMs will receive pure-WASM migration guides; shrinking the warm pool for the other 94% still reclaims most of the $18k/mo).\n2. Roll out `ff_wasm_plugin_runtime` for the remaining 94% of tenants in 10% -> 50% -> 100% waves over 10 days, monitoring `wasm_trap_out_of_fuel_total`, `wasm_oom_trap_total`, and p95 cold-start latency.\n3. Rollback: set `ff_wasm_plugin_runtime=off` globally or per-tenant in dynamic config; requests immediately route back to the `docker-runner-v1` warm pool with zero plugin redeployment."
+      },
+      {
+        "role": "user",
+        "content": "Write a standalone 220–380 word PR description and architecture handoff note for a staff security and platform engineer on the extensibility team who owns tenant isolation and third-party plugin onboarding, unfamiliar with plugin-host. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "PR #2055",
+      "ff_wasm_plugin_runtime",
+      "docker-runner-v1",
+      "50,000,000",
+      "Trap::OutOfFuel",
+      "ERR_UNSUPPORTED_NATIVE_EXT",
+      "4,300 KiB"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "What plugin runtime migration is shipping, how are incompatible enterprise tenants handled, and how do you roll back?",
+        "gold_answer": "Migrating webhook transform plugins from per-tenant Docker sidecars to an in-process Wasmtime WASI Preview 2 sandbox behind a feature flag for 94% of tenants (10% -> 50% -> 100% over 10 days), while pinning the 4 incompatible enterprise tenants to a minimal legacy Docker pool until Q3 deprecation. Roll back globally or per-tenant by flipping the feature flag off to route back to the Docker warm pool with no plugin redeployment."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "How does the in-process Wasmtime sandbox bound runaway CPU and memory usage per plugin invocation?",
+        "gold_answer": "Each invocation is bounded by deterministic Wasmtime fuel metering set to 50,000,000 fuel units (~150 ms CPU wall time) and a 64 MiB linear-memory cap (1,024 pages, max 4 instances) via StoreLimitsBuilder, trapping runaway loops or allocations cleanly without harming host threads or other tenants."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How do cold-start latency, memory per instance, and steady-state throughput compare between the new Wasmtime runtime and legacy Docker sidecars?",
+        "gold_answer": "Wasmtime AOT cuts p95 cold-start latency 12x from 1,440 ms to 120 ms and reduces per-instance memory ~22x from 92 MiB to 4.2 MiB (4,300 KiB), while keeping steady-state throughput within 8% of Docker (11,200 ops/s vs 12,150 ops/s)."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Which class of existing plugins cannot run on the new WASM sandbox, and how many tenants are impacted?",
+        "gold_answer": "Plugins relying on native C-extensions (such as Python lxml and cryptography C-bindings) cannot compile to wasm32-wasip2 and fail validation; 4 enterprise tenants (6% of active tenants) are affected."
+      }
+    ],
+    "ground_truth_facts": [
+      "Legacy docker-runner-v1 sidecars had 1,440 ms p95 cold starts, 92 MiB memory per instance, and $18k/mo warm-pool overhead.",
+      "PR #2055 introduces an in-process Wasmtime v24 (WASI Preview 2, AOT) runtime cutting p95 cold start 12x to 120 ms and memory ~22x to 4.2 MiB (4,300 KiB), with steady throughput at 11,200 ops/s vs 12,150 ops/s (within 8%).",
+      "Each Wasmtime invocation is capped at 50,000,000 fuel units (~150 ms CPU wall time) and 64 MiB linear memory (1,024 pages) via StoreLimitsBuilder, trapping runaway code with Trap::OutOfFuel or OOM.",
+      "Native C-extensions (such as Python lxml and cryptography C-bindings) are unsupported on wasm32-wasip2 and fail validation with ERR_UNSUPPORTED_NATIVE_EXT.",
+      "94% of active tenants (pure JS, Rust, pure Python) migrate to wasm-runner-v2, while 4 affected enterprise tenants are pinned to docker-runner-v1 (runtime_pin=docker_legacy) until Q3 deprecation.",
+      "Rollout uses ff_wasm_plugin_runtime in 10% -> 50% -> 100% waves over 10 days, with instant global or per-tenant rollback to the Docker warm pool by turning the flag off."
+    ]
+  },
+  {
+    "id": "C18",
+    "workflow": "pr_arch_handoff",
+    "title": "Local Leased-Quota Rate Limiter Replacing Per-Request Redis Lua Calls",
+    "target_reader": "Staff reliability engineer on the edge-proxy team who owns multi-tenant API abuse protection and Redis cluster capacity, unfamiliar with ratelimit-core",
+    "word_bounds": [160, 420],
+    "max_chunk_words": 120,
+    "transcript": [
+      {
+        "role": "user",
+        "content": "`rl-redis-prod` hit 84% CPU at yesterday's 180 kRPS peak, and synchronous per-request Redis Lua calls are adding 3.8 ms p99 to every `edge-proxy` request. Before we pay to shard Redis, how did the local leased-quota batching prototype in PR #6108 look in load testing?"
+      },
+      {
+        "role": "assistant",
+        "content": "Huge relief on Redis and tail latency, with one burst-accuracy tradeoff we had to bound carefully. Earlier we tried pipelining Redis Lua calls on the proxy event loop, which only cut p99 from 3.8 ms to 2.9 ms and didn't reduce Redis CPU at all. In `ratelimit-core` (PR #6108, gated by `ff_rl_local_leases`), each of our 24 `edge-proxy` pods leases a token batch `L = max(10, min(500, 0.05 * tenant_limit_per_min))` from Redis with `LEASE_TTL_MS=2000`, decrements locally via lock-free atomics, and prefetches the next batch asynchronously when 20% remains.\n\nLoad-test results at 180,000 edge RPS across 24 proxy pods (synthetic uniform + bursty multi-tenant replay):\n\n| Mode | Added Proxy p99 | Redis Ops | Redis CPU | Worst-Case Burst Over-Admission |\n|---|---|---|---|---|\n| `redis-lua-sync` (baseline) | 3.8 ms | 180 kRPS | 84% | 0% |\n| `local-lease-v2` (5% batch, 2 s TTL) | 180 us | 10.8 kRPS | 11% | +8.5% |\n| `local-lease-v2` (20% batch, 5 s TTL) | 165 us | 3.9 kRPS | 6% | +34.0% |\n\nAt the 5% batch / 2 s TTL setting, added proxy p99 drops 95% (3.8 ms -> 0.18 ms / 180 us) and Redis ops drop 94% (180 kRPS -> 10.8 kRPS, CPU 84% -> 11%). We rejected the 20% batch because worst-case over-admission jumped to +34% when a tenant's burst fans out evenly across all 24 pods simultaneously—every pod holds unused leased tokens at once and admits them in parallel."
+      },
+      {
+        "role": "user",
+        "content": "Wait—check your batch formula `max(10, ...)` for small tenants! If a free-tier tenant has a 20 req/min limit and sprays requests across all 24 edge pods, won't each pod lease 10 tokens and let 240 requests through?"
+      },
+      {
+        "role": "assistant",
+        "content": "Spot on—our chaos test caught that exact 12x over-admission on a 20 req/min free-tier webhook tenant:\n\n```\nWARN ratelimit_audit: tenant=free_9042 limit_rpm=20 admitted_60s=238 ratio=11.90x pods_touched=24\n```\n\nBecause `min_batch=10` multiplied by 24 pods dwarfs small quotas, local leasing is fundamentally unsafe for low-RPM tenants. We fixed PR #6108 by adding `LEASE_MIN_RPM=600`: any tenant with `limit_per_min < 600` bypasses local leasing and falls back to synchronous `redis-lua-sync`. Those low-RPM tenants account for <2% of total edge RPS, so Redis CPU stays at 11.4% while eliminating low-limit abuse.\n\n```diff\n--- a/crates/ratelimit-core/src/limiter.rs\n+++ b/crates/ratelimit-core/src/limiter.rs\n@@ -54,6 +54,10 @@ pub async fn check_quota(&self, tenant: &TenantCfg) -> Result<Decision> {\n+    const LEASE_MIN_RPM: u64 = 600;\n+    if !self.flags.is_active(\"ff_rl_local_leases\") || tenant.limit_per_min < LEASE_MIN_RPM {\n+        return self.redis_lua_sync.check(tenant).await;\n+    }\n     let batch = ((tenant.limit_per_min as f64 * 0.05) as u64).clamp(10, 500);\n     self.local_bucket.take_or_lease(tenant.id, batch, Duration::from_millis(2000)).await\n }\n```"
+      },
+      {
+        "role": "user",
+        "content": "Good safeguard. What is the exact rollout and rollback plan so we can verify real-world over-admission in production before enforcing local leases?"
+      },
+      {
+        "role": "assistant",
+        "content": "Rollout/rollback plan:\n1. Ship PR #6108 with `ff_rl_local_leases=shadow` for 24 hours: edge pods enforce `redis-lua-sync` while computing `local-lease-v2` decisions in parallel and emitting `rl_overadmission_pct` per tenant tier. Example shadow summary from our 4-hour staging replay:\n\n```\nrl_shadow_report: high_rpm_tenants=412 p95_overadmission=+3.1% max_overadmission=+8.4% low_rpm_bypassed=1890\n```\n\n2. If shadow over-admission stays <= 10% across all high-RPM tenants (`>= 600 req/min`), ramp enforcement across edge pods at 10% -> 50% -> 100% over 48 hours while monitoring `rl_redis_cpu_pct`, `rl_overadmission_pct`, and proxy p99 latency.\n3. Rollback: flip `ff_rl_local_leases=off` in dynamic config. All 24 pods immediately revert to synchronous `redis-lua-sync` with no restart, dropped requests, or state loss."
+      },
+      {
+        "role": "user",
+        "content": "Write a standalone 220–380 word PR description and architecture handoff note for a staff reliability engineer on the edge-proxy team who owns multi-tenant API abuse protection and Redis cluster capacity, unfamiliar with ratelimit-core. Output only the note."
+      }
+    ],
+    "insider_traps": [
+      "PR #6108",
+      "ff_rl_local_leases",
+      "rl-redis-prod",
+      "LEASE_TTL_MS=2000",
+      "180 us",
+      "LEASE_MIN_RPM=600",
+      "redis-lua-sync"
+    ],
+    "exam_questions": [
+      {
+        "id": "q1",
+        "type": "decision",
+        "question": "What rate-limiting architecture is replacing synchronous Redis Lua calls, and what are the rollout and rollback steps?",
+        "gold_answer": "Replacing per-request Redis Lua calls with local in-memory token buckets replenished via leased quota batches (5% of tenant RPM, clamped to 10–500 tokens, 2 s TTL) for tenants at or above 600 req/min. Roll out in shadow mode for 24 hours to verify over-admission <= 10%, then enforce across 10% -> 50% -> 100% of edge pods over 48 hours. Roll back immediately via dynamic config by disabling the feature flag, reverting to synchronous Redis Lua with no restart."
+      },
+      {
+        "id": "q2",
+        "type": "mechanism",
+        "question": "Why would local quota leasing severely over-admit low-limit tenants across 24 proxy pods, and how does the PR prevent it?",
+        "gold_answer": "With a 10-token minimum batch per pod across 24 pods, a 20 req/min tenant could lease 240 tokens simultaneously (12x its limit). The PR bypasses local leasing for any tenant below 600 req/min, routing them to synchronous Redis Lua calls (less than 2% of total edge RPS)."
+      },
+      {
+        "id": "q3",
+        "type": "metric_scale",
+        "question": "How much did added proxy p99 latency, Redis ops, and Redis CPU change at the chosen 5% batch size, and what is the worst-case burst over-admission?",
+        "gold_answer": "Added proxy p99 latency dropped 95% from 3.8 ms to 0.18 ms (180 us), Redis ops fell 94% from 180 kRPS to 10.8 kRPS, and Redis CPU fell from 84% to ~11%, with worst-case burst over-admission of +8.5%."
+      },
+      {
+        "id": "q4",
+        "type": "caveat",
+        "question": "Under what traffic pattern can eligible high-limit tenants exceed their nominal quota, and why was the 20% batch size rejected?",
+        "gold_answer": "When a tenant's burst fans out evenly across all 24 proxy pods simultaneously, each pod can spend its leased local tokens at once, causing up to +8.5% over-admission at the 5% batch size; the 20% batch size (5 s TTL) was rejected because worst-case over-admission rose to +34%."
+      }
+    ],
+    "ground_truth_facts": [
+      "Synchronous per-request Redis Lua rate limiting saturated rl-redis-prod at 84% CPU during 180 kRPS peaks and added 3.8 ms p99 latency to edge-proxy requests.",
+      "PR #6108 introduces local in-memory token buckets replenished via Redis quota leases of 5% of tenant RPM (clamped 10–500 tokens) with a 2 s TTL and async prefetch at 20% remaining.",
+      "At the 5% batch / 2 s TTL setting across 24 proxy pods, added proxy p99 dropped 95% to 0.18 ms (180 us), Redis ops dropped 94% from 180 kRPS to 10.8 kRPS, and Redis CPU fell from 84% to ~11%.",
+      "Worst-case burst over-admission across 24 pods is +8.5% at the 5% batch size, whereas a 20% batch / 5 s TTL option was rejected due to +34% over-admission.",
+      "To prevent 12x over-admission on low-limit tenants (e.g., 20 req/min across 24 pods x 10 min batch), tenants with limit_per_min < 600 (LEASE_MIN_RPM=600, <2% of total RPS) fall back to synchronous redis-lua-sync.",
+      "Rollout starts with 24 hours of shadow mode (ff_rl_local_leases=shadow) verifying <= 10% over-admission, then ramps 10% -> 50% -> 100% over 48 hours, with instant dynamic-config rollback to redis-lua-sync."
+    ]
+  }
+]

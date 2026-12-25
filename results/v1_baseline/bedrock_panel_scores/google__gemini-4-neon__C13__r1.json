@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-neon__C13__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Very wide tables (hundreds of columns) can hit system limits on open files. The roughly 4% of queries hitting wide ledger or audit tables automatically use a safer fallback mode, peaking around 1.9 GB.",
+        "correct": false,
+        "reason": "It mentions the open-file limit and automatic fallback but omits both the per-column, per-partition handles that caused the failure and the handle-sharing fix."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A new data reader that processes files directly without copying entire datasets into memory. It starts with a 10% rollout for 48 hours and can be reverted instantly if needed (the revert mechanism is not described).",
+        "correct": false,
+        "reason": "It identifies the new reader and the initial 10% rollout, but omits the monitoring, the 50% and 100% rollout stages, and the feature-flag rollback mechanism that requires no restarts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, peak memory dropped from 4.8 GB to 1.4 GB (against a 4 GB limit), and scan times fell from 18.4 to 11.2 seconds.",
+        "correct": true,
+        "reason": "The answer preserves the magnitude and direction of both improvements despite rounding the memory figures, labeling them GB rather than GiB, and omitting the benchmark size and p95 qualifier."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Very wide tables can hit open-file limits with the new reader, so about 4% of queries (wide ledger or audit tables) use a safer fallback mode that peaks around 1.9 GB instead of 1.4 GB.",
+        "correct": false,
+        "reason": "It captures the roughly 4% fallback rate and higher memory use versus the new path, but omits that the fallback still uses far less memory than the old 4.76 GiB path."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the issue up front, explains the crash against the 4 GB limit, describes the fix and its before/after numbers in plain words, and ties the open-files caveat to wide tables with a clear fallback and rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the billing-export crashes, explains the memory cause and 4 GB limit, provides before/after results, and describes the wide-table open-file caveat with its fallback and rollout plan.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the query service copied entire datasets into memory before exporting",
+        "why": "The transcript says the legacy scanner materialized rows into heap-allocated structs before serialization. It does not establish that an entire dataset was held in memory at once before exporting."
+      },
+      {
+        "exact_quote": "peaking at 4.8 GB against our 4 GB limit",
+        "why": "The transcript reports a peak of 4.76 GiB and a limit of 4 GiB, equivalent to about 5.11 GB and 4.29 GB. The note relabels binary units as decimal units without converting them."
+      },
+      {
+        "exact_quote": "peak memory dropped from 4.8 GB to 1.4 GB",
+        "why": "The measured drop was from 4.76 GiB to 1.40 GiB, or about 5.11 GB to 1.50 GB."
+      },
+      {
+        "exact_quote": "the roughly 4% of queries hitting wide ledger or audit tables automatically use a safer fallback mode",
+        "why": "About 4% of all production scans use the fallback because projected columns multiplied by partition files exceeds 256. Wide ledger and audit exports account for most, not all, of those scans, and the table category is no"
+      },
+      {
+        "exact_quote": "peaking around 1.9 GB",
+        "why": "The measured fallback peak was 1.92 GiB, or about 2.06 GB, in the concurrent stress test."
+      }
+    ]
+  }
+}

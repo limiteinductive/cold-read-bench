@@ -1,0 +1,94 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C16__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database's routine disk-flush housekeeping was running on the main thread during big syncs, which blocked the UI. It was not search reindexing.",
+        "correct": true,
+        "reason": "Both answers identify synchronous database maintenance during large syncs as the cause of the UI freeze; the omitted thresholds and fix do not change that causal claim."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The housekeeping is being moved to a background thread and allowed to batch more work before flushing. It is rolling out gradually behind a flag, which can be turned off instantly if anything looks off.",
+        "correct": false,
+        "reason": "The answer omits the unchanged schema and file format, the rollout percentages and timelines, and the fact that disabling the flag restores default behavior on the next app launch."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, worst-case UI stalls dropped from about 740 ms to 14 ms, so the freezes should be gone. The trade-off is that the next launch after a crash or power loss could take up to ~1.5 s longer to recover, versus ~180 ms today, which is still inside the 3-second startup target.",
+        "correct": false,
+        "reason": "It misstates p99 as the worst case and 1.45 s of total recovery as roughly 1.5 s of added delay, and omits that the 256 MiB setting was rejected because its 6.8 s recovery exceeded the 3-second limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only on the next launch after a crash or power loss. Normal restarts are unchanged.",
+        "correct": false,
+        "reason": "The cold answer limits slower startup to crashes and power loss, but the gold answer says force-kills and OS freezes also trigger it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the issue (wake-from-sleep UI freezes), explains the cause, fix and crash-recovery trade-off in plain words without database jargon or internal IDs, and anchors its numbers (740 ms to 14 ms; ~1.5 s vs ~180 ms against a 3-second startup",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the wake-from-sleep freeze issue, explains in plain terms why database housekeeping blocked the UI, and provides clear before/after stall and recovery numbers, the startup-target context, and the rollout safeguard.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "running on the main thread during big syncs",
+        "why": "The transcript says the checkpoints ran synchronously inside write transactions and blocked UI reads through lock contention and disk I/O. It does not establish that they ran on the main thread."
+      },
+      {
+        "exact_quote": "worst-case UI stalls dropped from about 740 ms to 14 ms",
+        "why": "These figures are 99th-percentile UI stall measurements, not worst-case measurements."
+      },
+      {
+        "exact_quote": "the next launch could take up to ~1.5 s longer to recover, versus ~180 ms today",
+        "why": "The measured crash-recovery time rose from 180 ms to 1.45 s total. The increase was about 1.27 s, not about 1.5 s."
+      },
+      {
+        "exact_quote": "we can turn it off instantly if anything looks off",
+        "why": "The remote flag can be flipped immediately, but the rollback takes effect only on the next app launch."
+      }
+    ]
+  }
+}

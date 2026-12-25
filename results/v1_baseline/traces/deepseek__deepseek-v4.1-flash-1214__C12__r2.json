@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C12__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Tessa — the new DPO checkpoint’s 68% automatic win rate is invalid. The reward scorer was reading the padded end of each response, not the actual answer, because padding and end-of-answer used the same token ID. It therefore preferred verbose boilerplate: on 200 frozen finance prompts, it picked the concise answer only 58 times, versus 151 before the tokenizer change. Fixing the scorer’s endpoint restores 151/200, matching the old scorer exactly. We’re rescanning stored pairs, rebuilding labels, and rerunning DPO from the supervised checkpoint; the 68% result is quarantined. Caveat: responses cut off at the token limit lack an end marker and are currently excluded; we still need to decide whether to drop them or score them differently.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1048,
+  "completion_tokens": 840,
+  "latency_s": 3.05,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

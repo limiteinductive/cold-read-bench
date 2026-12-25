@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C10__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Chris, please disregard the 84% on the boat model's (sail-38) eval curve. It covered only one of eight validation groups, an easy sunny-dock camera. Across all 8,000 validation images, the model scores 76.5%, versus 78% for the old recipe, so we have no evidence that the new image decoder helps.\n\nTraining was also uneven: one of eight GPUs repeated a small set of images while about 7% of the training images went unused. That means 76.5% isn't a fair verdict on the decoder either.\n\nWe've worked out a corrected data layout that uses every image once per pass; a dry run confirmed coverage, not accuracy. Next, we recommend retraining with both decoders on that layout and scoring all validation images.\n\nMain caveat: we found no exact train/validation duplicates, but near-identical boat scenes could still inflate scores.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C12__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tessa, we found a scoring bug that affected both training and evaluation for plum-22. After a tokenizer update, the automated judge was reading padding after answers instead of the answers’ actual endpoints. This favored longer, padded-out responses.\n\nOn 200 previously reviewed examples, the judge preferred the concise answer just 58 times before the fix and 151 times afterward, exactly matching its behavior before the update. Human reviewers preferred concise answers 164 times.\n\nWe can keep the existing judge. We’ll rescore the saved answers, rebuild the training preferences, and retrain plum-22. The reported 68.1% automated win rate is unreliable, so we’ll repeat evaluation with human review.\n\nOne remaining issue: we still need to validate how we score answers cut off by the length limit.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

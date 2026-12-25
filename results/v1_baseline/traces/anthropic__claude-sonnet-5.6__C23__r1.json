@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C23__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Jordan, we shouldn't put the +4.2% in Friday's board update. The test was skewed by bots: our filter removed them much better from the old page than the new one, and some filled in the trial signup form, so they counted as conversions for the new page. With rough after-the-fact cleanup, the gain shrinks to about 1%, which could easily be random noise.\n\nThe new page can stay live, but we can't claim it's better. We're fixing the bot filtering and rerunning for 14 days, with the first readout January 9 at the earliest.\n\nHeads up: that test may also be inconclusive. It can reliably spot an improvement of around 7%, but one as small as 1% would likely be missed.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

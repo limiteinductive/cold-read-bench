@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C03__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Nina, a speed change we shipped at 15:30 today let our shared cache show some logged-in customers another person's name and organization on the dashboard summary card. We estimate about 410 wrong responses, based on a 1-in-10 log sample, so we can't list everyone affected.\n\nWe blocked this on the web app at 17:20. Before that, clearing the entire cache at 17:02 sent our servers about 16 times their normal traffic, causing roughly 6 minutes of errors. The cache normally handles 93% of requests; that fell to 11% and is back to 87%.\n\nThe main catch: older mobile apps (version 4.x, about 3% of mobile sessions) could still see team member details meant for someone else. A small rule change or the full rollback, now in review, would close that gap; neither is live yet.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

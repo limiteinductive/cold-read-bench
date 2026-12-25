@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C06__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Lena,\n\nEarlier today, checkout timed out for about 12 minutes when main database write speeds spiked from 12ms to 9 seconds. \n\nThe root cause was a 31-hour Looker query on the analytics database copy. Because that copy was configured to protect active reports, it prevented our main database from doing routine cleanup. That triggered an emergency cleanup, which collided with a code deploy at 10:47 and stalled customer writes.\n\nWe canceled the deploy and stopped the stuck Looker query. Write speeds are back down to 28ms while the final background cleanup finishes over the next ~4 hours. To prevent a repeat, we disconnected the analytics copy from main database cleanup and added a 30-minute conflict limit.\n\nThe catch: your team's 6-hour nightly cohort export will likely get canceled tonight under this 30-minute cap. Let's sync today on moving heavy exports to a dedicated reporting copy or daily snapshot so they can run uninterrupted.",
+  "finish_reason": "STOP",
+  "error": ""
+}

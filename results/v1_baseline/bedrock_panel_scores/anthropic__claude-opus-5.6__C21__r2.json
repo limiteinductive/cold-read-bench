@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.6__C21__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Payments were slow around Tuesday, and the new iPhone app (7.12) retried some checkouts in a way that looked like a second purchase. It was an error on the company's side.",
+        "correct": false,
+        "reason": "It identifies the app retry but omits that the server failed to detect the duplicate, allowing both charges to go through."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Today a fix is shipping on the company's side that blocks these repeat charges, with no app update needed. Until the author confirms it's live, Marcus should send them any new cases. Refunds for affected customers still need Finance approval.",
+        "correct": false,
+        "reason": "The answer captures today's server-side fix but omits the same-cart, same-amount, 24-hour rule and the corrected iOS update that follows app review."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Tell them: \"You were charged twice because of an error on our side. We're arranging a refund of the duplicate charge. Once issued, it takes 5-10 business days to show on your card.\" Finance still has to approve the refunds, so don't say they've been sent yet.",
+        "correct": true,
+        "reason": "The answer preserves the key point that duplicate charges require separate refunds pending Finance approval and will take 5–10 business days to appear once issued."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "Anyone who cancels and rebuys the same cart for the same amount within 24 hours will be blocked and told to contact support. This should be rare (~0.02% of orders). Send those cases to the note's author.",
+        "correct": true,
+        "reason": "It captures the key side effect: a same-cart, same-amount repurchase within 24 hours is blocked and directed to support, affecting about 0.02% of orders."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains the cause, fix, customer script, refund caveat and the rare cancel-and-rebuy side effect in plain words, with no unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the double-charge problem, explains the slow-payment and app-retry cause, provides actionable refund guidance, and states the fix’s rare false-blocking caveat in plain language.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

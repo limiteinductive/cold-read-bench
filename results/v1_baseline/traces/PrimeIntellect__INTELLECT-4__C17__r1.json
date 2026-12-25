@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C17__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Victor — quick update on the webhook plugin warm pool ($18k/mo). The Docker sidecars were costing us a fortune just to hide 1.44-second cold starts. We tested a WebAssembly sandbox (PR #2055) as the replacement: cold starts drop from 1.44 seconds to 120 milliseconds (~12x faster), memory per instance falls from ~92 MiB to ~4 MiB (~22x less), and steady throughput stays within 8% of native. Runaway plugins now trap cleanly under hard CPU/memory caps instead of taking down hosts. We're rolling this out in waves with instant rollback via a feature flag. One catch: four enterprise tenants ship Python plugins with native C-extensions that can't run under WebAssembly yet — they stay on the legacy Docker runtime while we migrate them before fully retiring the warm pool.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1358,
+  "completion_tokens": 800,
+  "latency_s": 4.28,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

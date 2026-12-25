@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C02__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The dependency update quietly stopped honoring a config flag that told the database client not to cache prepared statements. The older connection pooler can't support that caching, so nearly every query failed and retried three times, piling up traffic behind a 100-connection limit.",
+        "correct": true,
+        "reason": "Both answers identify the same causal chain: the upgrade silently stopped honoring the cache-off setting, incompatible caching caused query failures, and retries overwhelmed the connection pool."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The setting was turned back on via config at 14:12, and errors cleared by 14:15. Why a rollback was not used: NOT_STATED",
+        "correct": false,
+        "reason": "The answer mentions turning on the setting via config but omits the cache flush and retry change, and does not state that the urgent finance fix blocked rollback."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "From 13:20, ledger latency rose from 40ms to 2.8 seconds per request and about 6% of calls failed. Errors cleared by 14:15 and latency is now 45ms, slightly above the original 40ms.",
+        "correct": false,
+        "reason": "The answer captures the latency spike, failure rate, and recovery, but omits the 3.7 attempts per query versus 1.02 normally and the roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two other services use the same library and will break the same way when they next deploy. One runs an hourly batch, so it needs fixing first.",
+        "correct": false,
+        "reason": "It predicts the same deployment failure but omits the key trigger—the merged upgrade interacting with the old setting through the legacy pooler—and the conditions that would prevent it."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger outage up front, explains in plain words how the dependency update led to failed queries, retries and a backlog, and gives the fix, before/after numbers and the follow-up risk without unexplained codenames or jargon.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the ledger outage and clearly explains the caching incompatibility, retry-driven connection saturation, config fix, before-and-after metrics, residual latency, and risk to other services without requiring hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "our ledger service slowed from 40ms to 2.8 seconds per request",
+        "why": "The 40 ms and 2.8 s figures were 99th-percentile latencies, not general per-request response times. The later 45 ms figure was also a 99th-percentile measurement."
+      },
+      {
+        "exact_quote": "Two other services use the same library and will break the same way when they next deploy.",
+        "why": "The transcript says they will hit the same issue if they deploy the merged update without a configuration change or the pending compatibility fix. It does not say their next deployments will fail regardless."
+      },
+      {
+        "exact_quote": "One runs an hourly batch, so it needs fixing first.",
+        "why": "The hourly schedule is supported, but the transcript uses it to explain how the failure would first be noticed, not to establish which service should be fixed first."
+      }
+    ]
+  }
+}

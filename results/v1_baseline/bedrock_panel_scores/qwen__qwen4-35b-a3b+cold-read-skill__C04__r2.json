@@ -1,0 +1,90 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C04__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "When the database moved to a different data centre, its health check was set to give up after a single failure. It flipped unhealthy 31 times over 15 minutes, and each flip briefly answered \"this name doesn't exist.\" DNS caches remember such answers for five minutes, so checkout kept failing well after the database was healthy.",
+        "correct": true,
+        "reason": "Both answers attribute the prolonged checkout failures to repeated database health-check flaps that refreshed cached DNS responses saying the database name did not exist."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The time DNS caches remember \"name doesn't exist\" answers was cut from five minutes to five seconds, and the health check now needs three consecutive failures before acting.",
+        "correct": false,
+        "reason": "It captures the TTL and health-check changes but omits that the TTL changed in both DNS layers, why the restart failed, and the pending last-known-good fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout failed for about 25 minutes end to end; the health check flipped unhealthy 31 times over 15 minutes. The note gives no customer, order or revenue figures.",
+        "correct": false,
+        "reason": "The answer captures the approximate overall duration and flap count but omits that checkout lookup failures persisted about 22 minutes after the 4-minute network blip and that cached 'not found' respo"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Short outages remain possible until the cleaner fix ships mid-January. Failed lookups should last roughly 20 seconds per blip instead of up to ten minutes.",
+        "correct": true,
+        "reason": "Both answers say brief lookup outages remain possible before the fix, but should last roughly 20 seconds per flap rather than several minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "instead of up to ten minutes",
+      "failing_quote_verified": true,
+      "reason": "The note says caches remember the bad answer for five minutes, then cites \"up to ten minutes\" and \"roughly 20 seconds\" without explaining where either figure comes from, and the closing \"cleaner fix\" is never described.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout issue, explains the health-check and caching causal chain in plain language, and provides the fixes, before/after impact, and remaining-outage caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "It flipped unhealthy 31 times over 15 minutes, and each flip briefly answered \"this name doesn't exist.\"",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a failed health check makes the database name disappear or why checkout needs that name to reach the database.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "a cleaner fix ships mid-January",
+        "why": "The fix was still open for review, and mid-January was only an estimated merge date, not a confirmed ship date."
+      }
+    ]
+  }
+}

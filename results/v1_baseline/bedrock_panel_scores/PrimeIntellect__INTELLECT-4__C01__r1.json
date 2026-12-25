@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C01__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's broker upgrade reassigned idle partitions between brokers far more often than before. Each reassignment rebuilt the duplicate-check filter too small, so about 8% of invoice.created messages were wrongly flagged as duplicates and silently dropped. Producers still got successful acks and consumers never saw the messages, so no errors appeared anywhere.",
+        "correct": false,
+        "reason": "The mechanism matches, but the cold reader reports an 8% false-duplicate rate instead of the gold answer’s roughly 41%."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "On Thursday at 11:52 a config change restored the old reassignment behavior; the false-duplicate rate on the worst partition fell from 41% to the normal 0.2% by 12:10. A fixed broker version shipped to the core clusters at 15:30.",
+        "correct": false,
+        "reason": "The answer captures the rapid recovery and broker rollout but omits the 5-minute idle override, the patch’s actual-data filter sizing, and the replay from the 72-hour log."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 61,000 messages were flagged as duplicates across Tue–Thu, versus about 300 normally expected. Roughly 8% of invoice.created messages were dropped, and the worst partition hit a 41% false-duplicate rate against a normal 0.2%.",
+        "correct": true,
+        "reason": "It preserves the core comparison: 41% versus 0.2% on the affected partition and about 61,000 duplicate flags versus 300 expected."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "billing-events is under change freeze until Jan 6 and still runs the old version with only a runtime config override, so any broker restart there before then could bring the bug back; an alert is set. Separately, the dropped messages will be replayed, and consumers must dedupe on invoice_id or genuine retries could be double-processed.",
+        "correct": true,
+        "reason": "The answer captures both remaining risks: a broker restart can remove the live override during the freeze, and replay can cause duplicate invoice processing unless consumers deduplicate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each reassignment rebuilt the duplicate-check filter too small",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why a too-small duplicate-check filter would flag valid messages as duplicates, and it leans on unexplained broker jargon (idle partitions, acks, billing-events) that Alex wouldn't know.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Each reassignment rebuilt the duplicate-check filter too small, so ~8% of invoice.created messages were wrongly flagged as duplicates and silently dropped",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why an undersized duplicate-check filter falsely identifies valid messages as duplicates, leaving the central loss mechanism unclear to a reader without broker-internals knowledge.",
+      "insider_traps_in_note": [
+        "INC-2291"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 151,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the false-duplicate rate on the worst partition fell from 41% to the normal 0.2% by 12:10.",
+        "why": "The measured rate counts all messages flagged as duplicates, including genuine retries. The transcript supports a drop in that overall rate, not a measured false-duplicate rate of 0.2%."
+      },
+      {
+        "exact_quote": "Alert set.",
+        "why": "The session transcript recommends adding the alert but does not confirm that anyone set it."
+      }
+    ]
+  }
+}

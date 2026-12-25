@@ -1,0 +1,90 @@
+{
+  "key": "anthropic__claude-opus-5.5__C21__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug in the iOS app update 7.12, released Tuesday, made checkout retry when the payment provider was slow, and each retry was treated as a brand-new charge.",
+        "correct": true,
+        "reason": "Both answers say slow payment processing triggered an iOS retry that was treated as a new charge rather than blocked as a duplicate."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side fix ships today that blocks duplicate charges regardless of app version. A corrected iOS app (7.12.1) is in App Store review and follows.",
+        "correct": false,
+        "reason": "The cold answer omits that the server-side fix blocks repeat charges only for the same cart and amount within 24 hours, making the protection sound broader than stated."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Every duplicate is confirmed and the second charge will be refunded. Refunds are pending finance sign-off, so don't promise a date yet. Once issued, they take 5-10 business days to appear on cards.",
+        "correct": true,
+        "reason": "It captures the key point that second-charge refunds are a separate step pending finance sign-off and take 5–10 business days to appear on cards once issued."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "Customers who re-buy the exact same cart within 24 hours will be blocked with an \"already charged, contact support\" message. This should be rare, but those are legitimate orders.",
+        "correct": true,
+        "reason": "It captures the core side effect that legitimate repeat purchases of the same cart within 24 hours are rarely blocked with the stated message, though it omits the same-amount condition and exact rate."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the double-charge issue up front, explains in plain words why retries caused duplicate charges, and gives the fix, the 19-customer count, refund timing and the repeat-purchase caveat without any unexplained insider terms.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the double-charge cause, fixes, affected-customer count, refund status and timing, and the legitimate-reorder caveat in language Marcus can understand and act on.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "A bug in the iOS app update (7.12) that went out Tuesday caused checkout to retry when our payment provider was slow, and each retry was treated as a brand-new charge.",
+        "why": "The payment provider's slowdown triggered client timeouts and retries. The iOS bug did not cause the retries; it made each retry use a new idempotency key, so the provider treated it as a new charge."
+      },
+      {
+        "exact_quote": "A corrected iOS app (7.12.1) is in App Store review.",
+        "why": "The transcript says 7.12.1 will go to App Store review in parallel with the server-side rollout. It does not confirm that review has begun."
+      }
+    ]
+  }
+}

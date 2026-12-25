@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C03__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "**Update on SEC-0912 (customers seeing another person's name and organization on their dashboard)**\n\nAt 15:30 we shipped a speed improvement that let our content-delivery network store copies of some personal account data. Some users were then shown another customer's dashboard summary. Logs suggest roughly 410 wrong responses between 15:30 and 17:20. Because logs are sampled, we can't produce an exact list of affected customers.\n\nAt 17:02 an emergency cache clear caused about six minutes of errors. At 17:20 we stopped storing data for logged-in users, which fixed the dashboard issue. Site speed is nearly back to normal.\n\n**Remaining catch:** our older mobile app (version 4.x, about 3% of mobile sessions) can still see other users' team-member details. A full rollback is in review and will close this.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1875,
+  "completion_tokens": 530,
+  "latency_s": 6.83,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C23__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Jordan, we need to keep the +4.2% pricing result out of Friday's board update. When we checked it, we found bots had skewed the numbers: our filter caught them on the old page but missed many on the new one, and some were filling in the trial signup form. With bots removed, the lift shrinks to around 1%, too small to tell apart from luck.\n\nThe new page isn't proven better, but we see no sign it's hurting, so it can stay up for now. We're fixing the bot filtering and running a clean 14-day test, with results Jan 9 at the earliest.\n\nOne catch: that test can only reliably spot a big improvement, roughly 7-8% or more. If the real gain is nearer 1%, we may still not have a clear answer.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

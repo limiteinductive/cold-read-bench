@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C13__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Liam, quick update on the large billing exports that kept crashing. The export service was loading full copies of the data into memory, reaching about 4.8 GB on a 50-million-row export, above its 4 GB limit.\n\nWe've built a new reader that avoids most of that copying. In staging, the same export peaked at 1.4 GB, and its slower runs (95th percentile) dropped from about 18 to 11 seconds.\n\nThe main catch is that very wide tables, about 4% of production exports, made the new reader open too many files at once. Those now automatically use a safer method that needs about 1.9 GB, and it passed a 30-minute stress test.\n\nThis isn't live yet. After merge, we'll start with 10% of analytics servers for 48 hours, then expand if it stays healthy. We can switch it off immediately if needed.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

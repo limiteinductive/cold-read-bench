@@ -1,0 +1,258 @@
+[
+  {
+    "blind_id": "T001",
+    "split": "train",
+    "case_id": "C20",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C20__r1"
+  },
+  {
+    "blind_id": "T002",
+    "split": "dev",
+    "case_id": "C13",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C13__r1"
+  },
+  {
+    "blind_id": "T003",
+    "split": "dev",
+    "case_id": "C07",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C07__r1"
+  },
+  {
+    "blind_id": "T004",
+    "split": "test",
+    "case_id": "C19",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C19__r1"
+  },
+  {
+    "blind_id": "T005",
+    "split": "test",
+    "case_id": "C02",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C02__r1"
+  },
+  {
+    "blind_id": "T006",
+    "split": "train",
+    "case_id": "C02",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C02__r1"
+  },
+  {
+    "blind_id": "T007",
+    "split": "dev",
+    "case_id": "C07",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C07__r1"
+  },
+  {
+    "blind_id": "T008",
+    "split": "dev",
+    "case_id": "C14",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C14__r1"
+  },
+  {
+    "blind_id": "T009",
+    "split": "test",
+    "case_id": "C20",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C20__r1"
+  },
+  {
+    "blind_id": "T010",
+    "split": "test",
+    "case_id": "C14",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C14__r1"
+  },
+  {
+    "blind_id": "T011",
+    "split": "train",
+    "case_id": "C13",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C13__r1"
+  },
+  {
+    "blind_id": "T012",
+    "split": "dev",
+    "case_id": "C08",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C08__r1"
+  },
+  {
+    "blind_id": "T013",
+    "split": "dev",
+    "case_id": "C08",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C08__r1"
+  },
+  {
+    "blind_id": "T014",
+    "split": "test",
+    "case_id": "C14",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C14__r1"
+  },
+  {
+    "blind_id": "T015",
+    "split": "test",
+    "case_id": "C02",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C02__r1"
+  },
+  {
+    "blind_id": "T016",
+    "split": "train",
+    "case_id": "C19",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C19__r1"
+  },
+  {
+    "blind_id": "T017",
+    "split": "dev",
+    "case_id": "C07",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C07__r1"
+  },
+  {
+    "blind_id": "T018",
+    "split": "dev",
+    "case_id": "C02",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C02__r1"
+  },
+  {
+    "blind_id": "T019",
+    "split": "test",
+    "case_id": "C19",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C19__r1"
+  },
+  {
+    "blind_id": "T020",
+    "split": "test",
+    "case_id": "C14",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C14__r1"
+  },
+  {
+    "blind_id": "T021",
+    "split": "train",
+    "case_id": "C13",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C13__r1"
+  },
+  {
+    "blind_id": "T022",
+    "split": "dev",
+    "case_id": "C07",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C07__r1"
+  },
+  {
+    "blind_id": "T023",
+    "split": "dev",
+    "case_id": "C01",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C01__r1"
+  },
+  {
+    "blind_id": "T024",
+    "split": "test",
+    "case_id": "C01",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C01__r1"
+  },
+  {
+    "blind_id": "T025",
+    "split": "test",
+    "case_id": "C01",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C01__r1"
+  },
+  {
+    "blind_id": "T026",
+    "split": "train",
+    "case_id": "C08",
+    "model": "google/gemini-4-neon",
+    "rep": 1,
+    "key": "google__gemini-4-neon__C08__r1"
+  },
+  {
+    "blind_id": "T027",
+    "split": "dev",
+    "case_id": "C20",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C20__r1"
+  },
+  {
+    "blind_id": "T028",
+    "split": "dev",
+    "case_id": "C01",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C01__r1"
+  },
+  {
+    "blind_id": "T029",
+    "split": "test",
+    "case_id": "C08",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C08__r1"
+  },
+  {
+    "blind_id": "T030",
+    "split": "test",
+    "case_id": "C13",
+    "model": "anthropic/claude-opus-5.5",
+    "rep": 1,
+    "key": "anthropic__claude-opus-5.5__C13__r1"
+  },
+  {
+    "blind_id": "T031",
+    "split": "train",
+    "case_id": "C19",
+    "model": "qwen/qwen4-35b-a3b",
+    "rep": 1,
+    "key": "qwen__qwen4-35b-a3b__C19__r1"
+  },
+  {
+    "blind_id": "T032",
+    "split": "dev",
+    "case_id": "C20",
+    "model": "PrimeIntellect/INTELLECT-4",
+    "rep": 1,
+    "key": "PrimeIntellect__INTELLECT-4__C20__r1"
+  }
+]

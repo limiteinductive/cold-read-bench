@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C03__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A performance change at 15:30 accidentally let the web caching layer store personalized dashboard summaries as if they were public, so some logged-in users briefly saw another user's name and organization on the dashboard summary card.",
+        "correct": true,
+        "reason": "Both answers say a performance change made personalized dashboard responses publicly cacheable, causing the cache to briefly serve one user's data to other users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Caching was stopped for signed-in/personalized traffic. During cleanup, an overly broad cache clear overloaded the application for about 6 minutes and caused errors: traffic rose from roughly 1,200 to 19,000 requests per second and cache effectiveness dropped from 93% to 11% (now recovering, around 87%).",
+        "correct": false,
+        "reason": "It captures the cache bypass and traffic spike but omits the key reason the purge backfired: the CDN does not merge logged-in requests."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 410 mismatched responses involving about 17 users. The figure is approximate because the logs are sampled.",
+        "correct": false,
+        "reason": "The 17 users were observed in the sample, not estimated as the total number of affected users, and the answer omits that an exact affected-user list cannot be produced."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Traffic rose from roughly 1,200 to 19,000 requests per second",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that clearing the cache sends requests it normally absorbs straight to the application, so the 16x \"traffic\" jump reads as an unexplained surge, and the closing \"full rollback\" is not tied to anything after \"We fixed this\".",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the dashboard privacy problem, the caching fix, the cleanup-related errors and before/after metrics, and the sampled-log impact caveat without requiring insider context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "During cleanup, there was also an overly broad cache clear that overloaded the application for about 6 minutes, causing errors.",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain why clearing cached content forced more requests through to the application, causing the traffic spike and overload.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 117,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We fixed this by stopping caching for signed-in/personalized traffic.",
+        "why": "The rule bypassed caching for dashboard summary routes and requests with Authorization or a sid cookie, but it did not cover legacy X-Session requests on other personalized routes. Cross-user caching was still possible o"
+      },
+      {
+        "exact_quote": "about 410 mismatched responses involving about 17 users",
+        "why": "The roughly 410 mismatched responses were an extrapolation from sampled logs. The 17 users were distinct users whose data appeared in the sample, not an estimate of the number of users involved across all 410 responses."
+      }
+    ]
+  }
+}

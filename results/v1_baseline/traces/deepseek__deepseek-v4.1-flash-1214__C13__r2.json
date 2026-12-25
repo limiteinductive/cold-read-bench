@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C13__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C13",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Liam — quick update on the billing export OOMs.\n\nThe problem wasn't memory fragmentation; the export reader was building a full in-memory copy of every row before sending it on. On 50M-row billing scans that peaked around 4.8 GiB, over our 4 GiB container limit.\n\nPR #4821 replaces that with a reader that streams directly from the stored files instead of copying. On the same 50M-row scan, peak memory drops to about 1.4 GiB (roughly 3.4x less) and scan time falls from 18.4s to 11.2s.\n\nOne caveat: very wide tables (640 columns, about 4% of scans) hit a file-handle limit, so they use a slightly heavier fallback path at ~1.9 GiB — still comfortably under the limit.\n\nWe're rolling out gradually: 10% of pods first, then full, with an instant off-switch if anything looks off.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1539,
+  "completion_tokens": 448,
+  "latency_s": 1.81,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

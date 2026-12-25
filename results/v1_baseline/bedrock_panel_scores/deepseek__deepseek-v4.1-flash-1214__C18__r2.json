@@ -1,0 +1,77 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C18__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "It uses local quota leasing: each edge server reserves a small batch of quota, serves most checks locally, and refreshes asynchronously. Low-limit tenants stay on central checks because bursty traffic can cause over-admission (up to ~8.5% worst case for high-volume tenants); the note does not explain further why this rules out low-limit tenants.",
+        "correct": false,
+        "reason": "It captures local quota leasing and the fallback to central checks, but omits why small tenants are excluded: leases across 24 proxies can multiply their effective limit, reaching 12× in one test, whe"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It will run in shadow mode first and can be rolled back instantly. The rollback mechanism and any further rollout steps are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer mentions shadow mode and instant rollback but omits the 24-hour validation and 10% over-admission limit, the staged 48-hour rollout, and the live config change that restores the old per-req"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, added p99 latency fell from 3.8 ms to 0.18 ms, central-store calls dropped from 180k/sec to 10.8k/sec, and central-store CPU fell from 84% to 11%.",
+        "correct": true,
+        "reason": "The answer preserves the before-and-after figures for p99 latency, central-store load, and CPU use, conveying the same reductions without explicitly stating the percentages."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. Under bursty traffic, high-volume tenants can be over-admitted by up to ~8.5% in the worst case. Low-limit tenants stay on central checks.",
+        "correct": true,
+        "reason": "Both answers say tenants can exceed their limits during bursts and give about 8.5% as the worst-case over-admission."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why per-request central calls added latency and how local quota leasing fixes it, gives clear before/after numbers, and states the over-admission caveat and rollout plan without unexplained insider te",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the edge rate-limiting problem, explains how local quota leasing reduces latency and central-store load, provides before/after metrics, and states the over-admission caveat and rollout safeguards.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 120,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

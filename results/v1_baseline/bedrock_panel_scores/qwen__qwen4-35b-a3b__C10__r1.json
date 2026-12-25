@@ -1,0 +1,94 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C10__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The data pipeline fed some images to the model twice while others never got their share, so the run trained on less unique footage than intended. The note does not give a deeper technical cause. It says this is now fixed and verified, with every image given exactly once.",
+        "correct": false,
+        "reason": "The answer describes repeated and skipped images but omits the cause: files were split evenly across GPUs by file count, not by record count."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Do a session-level split audit and a clean head-to-head rerun before crediting the decoder with a win.",
+        "correct": false,
+        "reason": "The cold answer calls for a rerun but omits the rebalanced layout that sees each image once, accuracy aggregated over all validation data, and keeping the current weights for diagnosis only."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Measured properly, the new decoder is at 76.5%, versus 78% for the previous recipe. The gain does not hold up: the 84% figure came from one easy slice of test footage (sunny-dock clips), not the whole held-out set.",
+        "correct": true,
+        "reason": "Both answers report 76.5% on the full set versus 78% for the old recipe and explain that the 84% came from an easier subset, so the claimed gain does not hold up."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether training and test footage overlap visually, since many boats have around 100 near-identical frames. The session-level split audit and the clean head-to-head rerun are still to be done.",
+        "correct": false,
+        "reason": "The answer recognizes possible visual overlap but omits that the dry run checked coverage rather than accuracy and that the train/validation check ruled out only exact duplicates."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "session-level split audit",
+      "failing_quote_verified": true,
+      "reason": "The note uses \"session-level split audit\" without ever saying what a session is, and also drops \"the new decoder\" and \"previous recipe\" without introducing them, so a cold reader cannot tell what is being compared or what the follow-up check involves.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the boat-classifier evaluation, explains the inflated 84% result and uneven image feeding, provides the corrected 76.5% versus 78% comparison and both fixes, and states the visual-overlap caveat and next steps in self-contained language",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We want a session-level split audit and a clean head-to-head rerun before crediting the decoder with a win.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what a session-level split audit is or how checking that footage from the same recording session stays together would address the risk of visual overlap.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 138,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Both are fixed and verified: logging now reports one consistent number over the full test set, and the data distribution gives every image exactly once.",
+        "why": "The transcript confirms the full-set accuracy by aggregating the validation counts and confirms one-pass coverage in a dry run. It does not establish that either fix was deployed in the live pipeline."
+      },
+      {
+        "exact_quote": "many boats have around 100 near-identical frames",
+        "why": "The transcript says some boats have about 100 frames of the same scene; it does not establish that this is true of many boats."
+      }
+    ]
+  }
+}

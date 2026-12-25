@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C19__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new system was matching email signatures, legal disclaimers and old reply chains instead of focusing on the customer's actual problem.",
+        "correct": false,
+        "reason": "The answer identifies boilerplate matching but omits the key cause: an import change stopped stripping that boilerplate from tickets."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping now: a fix, with all 1.9 million tickets updated over the weekend so agents see more relevant suggestions by Monday. Deferred: a more advanced ranking upgrade, held until next quarter because it would slow down searches.",
+        "correct": false,
+        "reason": "The answer captures the weekend update and the speed-related deferral, but it omits that the fix shipping for Monday strips boilerplate."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The fix can occasionally mistake technical error logs for old email replies. If agents notice poor suggestions on tickets containing error logs, they should send the ticket numbers to the team.",
+        "correct": true,
+        "reason": "The answer captures the occasional misclassification of error logs as quoted replies and tells agents to report affected tickets, though it omits the exact frequency."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note names the feature and symptom up front, explains the cause in plain words (matching on signatures, disclaimers and old replies), gives the fix timing and agent impact, gives a reason for the deferred ranking upgrade, and states an actionable caveat, w",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the Similar Tickets problem, its cause, the fix’s scope and timing, the delayed upgrade’s tradeoff, and the error-log caveat with a concrete action, without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 122,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "email signatures",
+        "why": "The transcript identifies email headers, not email signatures, as retained text that contributed to the relevance drop. Headers and signatures are distinct parts of an email."
+      }
+    ]
+  }
+}

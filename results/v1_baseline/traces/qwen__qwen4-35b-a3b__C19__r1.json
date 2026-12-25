@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C19__r1",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C19",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Quick update on the similar-ticket search your agents have been testing.\n\nWhat broke: when we switched ticket ingestion paths this month, we stopped cleaning up the raw text. Long tickets kept their email headers, entire chains of quoted replies, and the confidentiality footer. That filler crowded out the real problem description, so long tickets matched other long tickets that shared the same boilerplate. Short tickets were barely affected, which is why it felt random.\n\nWe're re-cleaning that text and rebuilding the index over the weekend. Monday should look right for long tickets.\n\nNot doing yet: a bigger accuracy upgrade, scoped for next quarter since it needs extra hardware.\n\nOne thing to watch: rarely, a customer's pasted error output gets mistaken for a quoted reply and removed. If an agent notices their own error text missing from a ticket, send it to me.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1207,
+  "completion_tokens": 588,
+  "latency_s": 2.09,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

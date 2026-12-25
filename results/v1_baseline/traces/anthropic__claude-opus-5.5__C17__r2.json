@@ -1,0 +1,15 @@
+{
+  "key": "anthropic__claude-opus-5.5__C17__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Victor, quick update on webhook plugin hosting.\n\n**The problem:** Customer plugins run in containers that take about 1.4 seconds to start, so we pay roughly $18k/month to keep idle containers warm.\n\n**What we're shipping:** A lightweight sandbox that runs plugins directly inside our service. In testing, startup dropped from 1.4 to 0.12 seconds (12x faster), memory per plugin fell about 22x, and throughput stayed within 8% of today. Strict per-plugin limits stop runaway plugins within milliseconds without affecting other customers.\n\n**The catch:** Four enterprise customers use Python libraries the sandbox can't run. They stay on a small container pool until a Q3 migration. Everyone else (94%) moves over in stages across 10 days, with instant rollback. Most of the $18k is reclaimable, but we still need to size the exact savings and keep enough reserve capacity for rollback.",
+  "finish_reason": "stop",
+  "prompt_tokens": 2064,
+  "completion_tokens": 1057,
+  "latency_s": 10.56,
+  "error": "",
+  "model_used": "anthropic/claude-opus-5.5"
+}

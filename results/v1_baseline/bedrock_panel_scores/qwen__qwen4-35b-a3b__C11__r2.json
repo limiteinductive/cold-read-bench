@@ -1,0 +1,86 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C11__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The serving admission limit was raised from 24 to 64. With long finance conversations, too many active requests competed for cached context, so after a tool call the model often had to reread most of the conversation instead of reusing it. The new tokenizer image was not the cause.",
+        "correct": true,
+        "reason": "Both answers attribute the post-tool pause to the increase from 24 to 64 concurrent requests, which displaced cached conversation history and forced the model to reprocess it, not to the new tokenizer"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Return the admission limit to 24 (shipping now) and keep the current tokenizer image. Run a burst test before promising launch latency.",
+        "correct": false,
+        "reason": "It preserves the limit and image decisions but substitutes a burst test for the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In replay, p95 first response time was about 0.5 seconds at the old limit of 24 and about 1.9 seconds at the new limit of 64. Going back to 24 is the fix.",
+        "correct": false,
+        "reason": "It captures the roughly 4× slowdown and the recovery at the old limit, but mislabels the observed 1.94 s latency as a replay result and omits that the 92% cache-hit figure measured replay tokens rathe"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not fully yet. Replay only covered up to 11 requests/sec and launch may hit 16, so a burst test is still needed before promising latency.",
+        "correct": true,
+        "reason": "Both answers say not to rely on the fix yet because replay reached only 11 requests per second and the forecast 16-request-per-second burst needs testing before making latency commitments."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "quick update on Birch-9: the slowdown was not the new tokenizer image",
+      "failing_quote_verified": true,
+      "reason": "The note opens with the unexplained internal label \"Birch-9\" and refers to \"the slowdown\" and \"the new tokenizer image\" as if Rami already knew them, so a cold reader cannot tell what system or incident this is about.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Birch-9",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what Birch-9 refers to, so Rami cannot tell what system or deployment the update concerns despite the otherwise clear mechanism, numbers, and caveat.",
+      "insider_traps_in_note": [
+        "birch-9"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We’re shipping the return to 24 now while keeping the current image.",
+        "why": "The transcript recommends restoring the limit to 24 and keeping the current image, but does not confirm that the rollback is underway."
+      }
+    ]
+  }
+}

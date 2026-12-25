@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C14__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chloe — quick update on the accounts plan-field rename. We’re not doing a direct rename of `acct_tier` to `billing_plan_code` on the 180M-row billing database. In staging, that kind of change broke checkout for about 20 minutes because, during a rolling deploy, some old pods still expected the old column while new pods expected the new one.\n\nWhat we’re shipping instead: add the new field alongside the old one, slowly backfill existing rows, keep both fields in sync, then switch traffic over gradually with feature flags. The slower backfill adds about 5 hours, but keeps database replica lag under 0.4 seconds instead of hitting 4.8 seconds.\n\nMain caveat: we can’t safely drop the old field until every service has fully moved off it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1530,
+  "completion_tokens": 413,
+  "latency_s": 1.79,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

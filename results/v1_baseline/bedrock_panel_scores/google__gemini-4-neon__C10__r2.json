@@ -1,0 +1,90 @@
+{
+  "key": "google__gemini-4-neon__C10__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Uneven training files caused one GPU to repeat photos while skipping about 23,000 of the 307,200 training images each pass.",
+        "correct": true,
+        "reason": "It captures the core mechanism and scale: uneven file sizes caused one GPU to repeat images while about 23,000 of roughly 307,000 training images went unseen in the epoch."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Ship a fix to report full validation scores, rebalance the files so every training image is seen once, and rerun both decoders cleanly.",
+        "correct": false,
+        "reason": "The answer captures the rebalanced rerun and full-validation scoring but omits the decision to retain the current weights for diagnosis only."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "True accuracy across all 8,000 validation images is 76.5%, versus a 78% baseline. The gain does not hold up: the 84% was a reporting bug, because the dashboard logged only one-eighth of the validation set (the easier sunny dock cameras).",
+        "correct": false,
+        "reason": "The accuracy, baseline, and conclusion match, but the cold reader replaces the single easy camera with an unsupported one-eighth logging bug involving multiple cameras."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether near-identical frames from the same boat sequences are leaking between training and validation. Exact duplicates have been ruled out.",
+        "correct": false,
+        "reason": "It captures the remaining risk of near-duplicate leakage but omits that the dry run checked coverage rather than accuracy and that performance on unseen scenes requires a separate check."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "uneven training files caused one GPU to repeat photos while skipping ~23,000 of 307,200 training images each pass",
+      "failing_quote_verified": true,
+      "reason": "The note never says how training images are split across GPUs, so Chris cannot tell why uneven files would make one GPU repeat photos while others are skipped, or why the dashboard logged only one-eighth of validation.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "uneven training files caused one GPU to repeat photos while skipping ~23,000 of 307,200 training images each pass",
+      "failing_quote_verified": true,
+      "reason": "The note does not explain how uneven training files make a GPU repeat and skip images, leaving the training bug and why rebalancing fixes it unclear without distributed-dataloader knowledge.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "excluding harder night scenes",
+        "why": "The dashboard excluded the night shards, but the transcript gives no night-specific scores. The lower overall score does not establish that the night scenes were harder."
+      },
+      {
+        "exact_quote": "one GPU to repeat photos while skipping ~23,000 of 307,200 training images each pass",
+        "why": "The roughly 23,000 missed images were a job-wide total. One GPU repeated its records, while the other GPUs reached their batch limits with records still unread."
+      },
+      {
+        "exact_quote": "We're shipping a fix to report full validation scores, rebalancing the files so every training image is seen once, and rerunning both decoders cleanly.",
+        "why": "Full-set scoring was verified and balanced coverage was demonstrated in a dry run. The transcript does not confirm a rollout or say that the decoder reruns were underway; it only recommends rerunning them."
+      }
+    ]
+  }
+}

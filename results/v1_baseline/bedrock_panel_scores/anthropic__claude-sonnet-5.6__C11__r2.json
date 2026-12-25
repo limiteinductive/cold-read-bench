@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C11__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "On Monday the number of requests each model server handles at once was raised from 24 to 64. That crowds out saved conversation history, so the server has to reprocess it after each tool call.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to the increase from 24 to 64 concurrent requests, which evicts cached conversation history and forces the model to reprocess it after a tool call."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Go back to 24 requests at once per server and keep Tuesday's software update. This has not been applied yet.",
+        "correct": false,
+        "reason": "The answer captures the rollback to 24 and retaining the update, but omits the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Users wait about two seconds for a reply to start after each tool call. In a replay of Monday's traffic, 95% of follow-up replies started within 1.9 seconds at 64, versus 0.5 seconds at 24. Reused input rose from 34% to 86%, with slightly more queueing.",
+        "correct": false,
+        "reason": "It gives roughly the right replay timings but misstates p95 as a wait after every tool call and omits that the 92% cache-hit figure counted tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. Testing only went up to 11 requests per second, but launch bursts are forecast at 16. That load needs to be tested before committing to latency or capacity.",
+        "correct": true,
+        "reason": "Both answers say the fix cannot be relied on for launch planning until the forecast 16 requests per second is tested, since testing only reached 11."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keeping Tuesday's software update",
+      "failing_quote_verified": true,
+      "reason": "The note refers to \"Tuesday's software update\" without ever saying what it is, what it changed, or why keeping it matters, so a cold reader cannot tell how it relates to the recommendation or the replay results.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "keeping Tuesday's software update",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what Tuesday's software update changed or why it should be kept, leaving Rami with an unintroduced internal referent in the core recommendation.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 130,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "agent users have been waiting about two seconds for a reply to start after each tool call.",
+        "why": "About two seconds was the 95th-percentile time to first token for measured returning turns on one replica, not the wait after every tool call."
+      }
+    ]
+  }
+}

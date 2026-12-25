@@ -1,0 +1,81 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C04__r1",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The service directory repeatedly declared the database missing after just one failed health check, and servers remembered each \"not found\" answer for five minutes. As a result, checkout couldn't find the database's network address until about 09:28, even though the failover itself worked.",
+        "correct": true,
+        "reason": "Both answers identify repeated health-check failures and cached database-not-found responses as the reason checkout stayed down until about 09:28 despite a successful failover."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Servers now remember a \"not found\" answer for five seconds instead of five minutes. It also now takes three failed checks in a row (about six seconds), instead of one, to declare the database unhealthy.",
+        "correct": false,
+        "reason": "The answer captures both numerical changes but omits that the DNS cache change applied to both layers, that the second layer made the restart ineffective, and that the last-known-good-address fix is s"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The network problem ran 09:02–09:06, and checkout couldn't find the database until about 09:28, so roughly 22–26 minutes. The note gives no figures for orders, revenue or customers affected.",
+        "correct": false,
+        "reason": "The answer captures the incident timeline but omits two key measures of impact: 31 health-check flaps and a cached ‘not found’ rate of about 2,100/s versus the normal 40/s."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A slow failover can still cause an outage of about 20 seconds. The fix for that (continuing to give out the last working address) is still in review, with merge expected mid-January.",
+        "correct": true,
+        "reason": "Both answers say that until the last-known-good fix merges, a slow failover can still cause a roughly 20-second interruption."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The incident ID is explained in the same sentence, DNS caching is put in plain words (a service directory, servers remembering \"not found\" answers), and the cause, fix, before/after numbers and remaining caveat all read clearly without insider context.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident, plainly explains how premature \"not found\" responses and five-minute caching prolonged the database lookup failure, and clearly states the changes, expected improvement, and remaining slow-failover caveat.",
+      "insider_traps_in_note": [
+        "INC-3307"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

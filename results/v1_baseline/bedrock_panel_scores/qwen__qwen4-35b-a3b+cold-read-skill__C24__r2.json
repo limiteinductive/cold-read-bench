@@ -1,0 +1,104 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C24__r2",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During the overnight catalog rebuild, search got overloaded. Some queries failed outright, and most returned incomplete results, so customers saw half the catalog and assumed items were out of stock.",
+        "correct": false,
+        "reason": "It captures the search overload and incomplete results, but substitutes a catalog rebuild for the search-index rebuild, omits the 38-minute duration and roughly 25% error rate, and adds an unsupported"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping this week (backend merges Thursday): search will never return partial results; if it can't answer reliably it serves slightly older cached results (`stale: true` plus `as_of`) or a 503 with `Retry-After`. The results page changes (stale banner and a \"try again shortly\" state) must land before or alongside it. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures what ships now but says what waits is not stated, omitting that rebuilding on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Cached results can be up to an hour old, so prices and stock on the card may lag (the cart still checks live before add-to-cart). Requests beyond page 5 will error. Unusual queries aren't cached, so those error too.",
+        "correct": true,
+        "reason": "Both answers identify the same three catches: prices and stock can be up to an hour stale, deep pages fail, and rare searches return errors."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Beyond page 5 it'll error.",
+      "failing_quote_verified": true,
+      "reason": "The note never says why page 5 is the cutoff (presumably only the first five pages are cached) or whether this applies only during cached-fallback mode, so Sam, who owns pagination on the results page, has to guess at both cause and scope.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note promptly explains the search-overload incident, the cached-results-or-error fix, Sam’s exact frontend changes, and the cache-age, pagination, unusual-query, and timing caveats without requiring session-only context.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "Hey Sam — INC-6620 recap plus one ask.",
+      "failing_quote_verified": true,
+      "reason": "The opening introduces an internal incident ID without explaining in the same sentence that it refers to the search overload and incomplete results.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 169,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": false,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "customers saw half the catalog and assumed we were out of stock.",
+        "why": "The transcript confirms incomplete results, but not that customers saw exactly half the catalog or concluded that items were out of stock. The user raised that as a concern, not an observed outcome."
+      },
+      {
+        "exact_quote": "search will never hand back partial results.",
+        "why": "The replay showed zero silent partial results during the incident window. That supports the fix's behavior when it detects shard failures, not an unconditional guarantee that search will never return partial results."
+      },
+      {
+        "exact_quote": "cart still checks live before add-to-cart",
+        "why": "The transcript attributes the live stock check before add-to-cart to the product page, not the cart."
+      }
+    ]
+  }
+}

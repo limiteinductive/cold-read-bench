@@ -1,0 +1,85 @@
+{
+  "key": "anthropic__claude-opus-5.6__C03__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A speed change shipped at 15:30 today let the shared cache show some logged-in customers another person's name and organization on the dashboard summary card. The note does not explain the mechanism beyond that.",
+        "correct": false,
+        "reason": "The answer reports the cross-user exposure but omits the mechanism: the change made private responses publicly cacheable, and the CDN reused the same URL’s cached response across users."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It was blocked on the web app at 17:20. Before that, the entire cache was cleared at 17:02, which sent about 16 times normal traffic to the servers and caused roughly 6 minutes of errors. The share of requests the cache handles fell from the normal 93% to 11% and is now back to 87%.",
+        "correct": false,
+        "reason": "The answer matches the traffic surge and error duration but misidentifies the CDN cache-bypass rule as a web-app block and omits both the origin revert in review and why the purge backfired: the CDN d"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "About 410 wrong responses. This is an estimate from a 1-in-10 log sample, so the team cannot list everyone affected. The number of individual users is not given.",
+        "correct": false,
+        "reason": "It correctly gives the estimate of about 410 wrong responses but incorrectly says no individual-user count was given, when the sample identified 17 users."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Older mobile apps (version 4.x, about 3% of mobile sessions) could still see team member details meant for someone else. A small rule change or the full rollback would close the gap; the note says this is in review and neither is live yet.",
+        "correct": false,
+        "reason": "The answer captures the cross-user exposure for older mobile apps but omits that their login header falls outside the bypass rule and that other API routes remain marked public until the origin revert"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A small rule change or the full rollback, now in review, would close that gap",
+      "failing_quote_verified": true,
+      "reason": "The note never says why older 4.x mobile apps stay exposed after the web block, and it refers to an unexplained \"rule change\" and \"the full rollback\" that were never introduced, so Nina cannot tell what the remaining gap is or how either option closes it.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the dashboard data leak, explains the mitigation and cache-clearing traffic spike with understandable numbers, and states the estimated impact and unresolved older-mobile caveat, including that neither follow-up fix is live.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "a speed change we shipped at 15:30 today let our shared cache show some logged-in customers another person's name and organization",
+      "failing_quote_verified": true,
+      "reason": "Nina is never told that the shared cache stores responses for reuse or why the speed change caused one customer's saved response to be served to another.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

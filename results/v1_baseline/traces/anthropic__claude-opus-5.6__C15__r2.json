@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C15__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Omar, search pages have been missing their 250 ms target because product catalog lookups stall whenever one server briefly pauses. We're preparing a fix: if a lookup takes longer than 45 ms, we send a second copy and use whichever answer arrives first.\n\nIn load tests, the slowest 1% of lookups went from 312 ms or more to 131 ms or more, for about 4% extra traffic. An early version also duplicated some stock reservations in staging. Now only calls explicitly marked as safe to repeat qualify, and a retest showed no duplicates.\n\nIt isn't live yet. We'll start with 25% of traffic in one region, and can switch it off within seconds. The main catch: it helps when one server is slow, not when the whole catalog service is, so duplicates are capped to avoid adding load.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

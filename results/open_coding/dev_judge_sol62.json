@@ -1,0 +1,79 @@
+{
+  "openai/gpt-6.2-sol": {
+    "metrics": {
+      "n": 0,
+      "tpr": 0.0,
+      "tnr": 0.0,
+      "accuracy": 0.0,
+      "kappa": 0.0
+    },
+    "invalids": 13,
+    "details": [
+      {
+        "blind_id": "T002",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T003",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T007",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T008",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T012",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T013",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T017",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T018",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T022",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T023",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T027",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T028",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      },
+      {
+        "blind_id": "T032",
+        "status": "invalid",
+        "error": "NotFoundError: Error code: 404 - Requested resource not found."
+      }
+    ]
+  }
+}

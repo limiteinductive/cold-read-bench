@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C12__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Tessa—we’re holding plum-22 from human evaluation and quarantining its 68.1% automated win rate. A recent formatting change reused the \"end-of-answer\" marker as blank padding. Because our automated scorer grades at the last marker, it was reading empty padding instead of the actual response, biasing training data and evaluations toward bloated answers.\n\nOn 200 prompts where humans preferred concise answers 164 times, the broken scorer picked them just 58 times. Fixing it to read the true end of each answer restored concise wins to 151 of 200, matching our prior baseline exactly. We’re rescoring the training data, retraining, and re-evaluating—no new scorer needed.\n\nOne caveat: our check excluded answers cut off at the length limit, which this fix currently rejects until we decide whether to drop or score them.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1134,
+  "completion_tokens": 4701,
+  "latency_s": 49.12,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

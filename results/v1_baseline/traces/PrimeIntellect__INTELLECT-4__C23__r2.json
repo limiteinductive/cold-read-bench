@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C23__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hey Jordan — quick heads up before Friday's board update: we're holding off on announcing pricing-v2's +4.2%.\n\nThe test had a contamination problem. Automated crawlers were slipping into the new pricing page but getting filtered out of the old one, and some of them auto-filled trial signups — part of that \"win\" was bots, not real users. The traffic split between the two versions was also off.\n\nWe fixed the root cause (bots now get filtered before assignment) and rerunning a clean test starting now, with an alert on day 2 if anything looks off. Earliest readout is Jan 9.\n\nOne honest catch: the real effect may be small, so the new test might come back inconclusive — no clear winner either way. If so, we'll tell you straight rather than stretch the numbers.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1024,
+  "completion_tokens": 1724,
+  "latency_s": 7.77,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

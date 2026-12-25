@@ -1,0 +1,106 @@
+{
+  "key": "google__gemini-4-carbon__C12__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C12",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A recent text-processing update made empty batch padding identical to end-of-answer markers. The scorer therefore read past the real end of each response into trailing padding, which penalized concise answers in favor of verbose filler.",
+        "correct": true,
+        "reason": "It captures the core mechanism: the update made padding indistinguishable from the end-of-answer token, so the scorer read into padding and favored verbose answers over concise ones."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "This model will not be promoted; it is being discarded. The team will rescore the training pairs, retrain, and then rerun evaluation (human evaluation is currently paused). Specific promotion criteria are NOT_STATED.",
+        "correct": false,
+        "reason": "It says the model is being discarded rather than setting aside the 68.1% result, and omits the scorer fix, candidate rescoring, pair rebuilding, supervised checkpoint restart, and human check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On a 200-prompt benchmark, humans preferred the concise answer 164 times. The buggy scorer picked it only 58 times, and the fixed scorer picks it 151 times, matching last month's baseline with zero disagreements. The 68.1% automated win rate against the baseline was artificially inflated by the bug.",
+        "correct": false,
+        "reason": "The answer preserves the 58-to-151 scorer change but adds an unsupported human preference count and claims the bug inflated the 68.1% win rate, whereas the gold only establishes that the faulty scorer"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "A policy for truncated outputs is still needed, because the fixed scorer rejects responses cut off by length limits.",
+        "correct": true,
+        "reason": "Both answers identify the unresolved policy for handling outputs truncated by the length limit."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "matching last month's baseline with zero disagreements",
+      "failing_quote_verified": true,
+      "reason": "\"Baseline\" earlier meant the comparison model, so a cold reader cannot tell what \"last month's baseline\" is (presumably the pre-update scorer) or what has zero disagreements, given 151 still differs from the human 164.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the evaluation pause, explains the padding/end-marker bug and its bias, quantifies the scorer’s improvement from 58 to 151 concise-answer picks against 164 human preferences, and clearly states the retraining plan and truncated-output caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "A recent text-processing update made empty batch padding identical to end-of-answer markers, causing the scorer to read past the actual response into trailing padding. This penalized concise answers in favor of verbose filler",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what batch padding is, why identical markers made the scorer read past the answer, or why scoring padding disproportionately penalized shorter responses.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 149,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "We paused human evaluation on our new preference-tuned model",
+        "why": "Human evaluation was planned, but the transcript does not confirm that it was paused. The explicit recommendation was to quarantine the automated result."
+      },
+      {
+        "exact_quote": "artificially inflating the automated win rate against our baseline to 68.1%",
+        "why": "The faulty scorer reported a 68.1% automated win rate against the supervised policy, but no corrected policy evaluation was run. The frozen-pair audit does not establish that the bug inflated that win rate."
+      },
+      {
+        "exact_quote": "matching last month's baseline with zero disagreements",
+        "why": "The fixed scorer matched the previous tokenizer bundle's decisions with zero disagreements. The transcript dates the human review and the last reward training to last month, not the previous-bundle scoring result."
+      },
+      {
+        "exact_quote": "We are discarding this model",
+        "why": "The transcript recommends rebuilding the labels and rerunning training from the supervised checkpoint, but it does not state that the current checkpoint will be discarded."
+      },
+      {
+        "exact_quote": "the fix rejects responses cut off by length limits",
+        "why": "The endpoint check rejects truncated responses if they lack an end marker, not simply because they were truncated. The audit excluded all token-budget truncations."
+      }
+    ]
+  }
+}

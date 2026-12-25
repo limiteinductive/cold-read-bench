@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C08__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "The cheap small-batch retriever was winning because the large batch’s loss included relisted near-duplicates from the same product family as hard negatives, so the model was penalized for separating interchangeable listings. It wasn’t simply that more negatives hurt. With the same training budget and update count, keeping the large optimizer batch but splitting the comparison into smaller 512-item candidate pools raised exact top-10 accuracy on 12,000 held-out queries from 71.3% to 76.2%. We’re shipping that 512-pool recipe into the next relevance trial. Main caveat: the gain comes largely from removing same-family competition, and we haven’t checked size-specific queries. Some sibling products are valid negatives, so we should not globally mask product families yet.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1035,
+  "completion_tokens": 1615,
+  "latency_s": 4.36,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C04__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Tomás — quick summary of INC-3307. During the 09:02–09:06 network blip, checkout's database failover worked, but our service registry briefly reported the database as unavailable. Our internal name lookup cached that \"not found\" answer for five minutes, and repeated health-check failures kept refreshing it until 09:18, so checkout servers couldn't find the database until 09:28 — 22 minutes after the network recovered.\n\nWe've cut that cache window from 300 seconds to 5, and made the health check require three consecutive failures instead of one. Failed lookups should now last about 20 seconds per failure instead of up to 10 minutes.\n\nCaveat: until a registry fix lands mid-January, a slow failover can still cause a short (~20s) lookup outage.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1477,
+  "completion_tokens": 1013,
+  "latency_s": 2.59,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

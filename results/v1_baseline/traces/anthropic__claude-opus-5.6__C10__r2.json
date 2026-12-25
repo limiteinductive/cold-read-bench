@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C10__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chris, please disregard the six-point gain for the new image decoder on the boat model (sail-38). The 84% on the dashboard covered only the first 1,000 validation images, all from one easy, sunny camera. On all 8,000 images, the model scores 76.5%, versus 78% for the old recipe.\n\nThat isn't a fair verdict on the decoder either. A data-loading problem made one of eight GPUs repeat images, so training missed about 23,000 of 307,200 images per pass.\n\nWe've corrected the score for this model and tested a data layout that covers every image once, but haven't retrained with it. Next step is to rerun both decoders on that layout with full validation scoring. Until then, we can't say which is better. Near-identical boat scenes in training and validation could still inflate scores; that needs a separate check.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

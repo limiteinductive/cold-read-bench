@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C20__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Priya! We tracked down why mobile checkout was jumping after the brand refresh. The new font and promo banner were loading late, moving Pay out from under customers’ fingers and causing them to tap Apply Coupon instead.\n\nTomorrow’s fix keeps the brand font and banner but reserves space upfront so everything stays put as it loads. We expect the jumping to be almost entirely gone, making Pay much easier to tap reliably.\n\nOne remaining catch: customers on very slow connections may still see a small jump with taller holiday banners. We’ll ask Marketing to cap their height.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

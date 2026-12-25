@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C03__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-sonnet-5-6",
+  "case_id": "C03",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Nina, a speed change shipped at 15:30 today let our delivery network save one customer's personal data and show it to others, including name and organization on the dashboard card. A 17:20 fix stopped that card leak.\n\nWe estimate about 410 wrong views from a 1-in-10 log sample, involving at least 17 customers' details. We can't list everyone affected.\n\nSeparately, clearing all saved copies at 17:02 overloaded our servers, causing errors for about 6 minutes. The share of requests served from saved copies fell from 93% to 11%, and is back to 87%.\n\n**Still open:** older mobile app (4.x) users, about 3% of mobile sessions, may still see data meant for someone else, such as team member details. A fix is identified; full rollback is in review.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

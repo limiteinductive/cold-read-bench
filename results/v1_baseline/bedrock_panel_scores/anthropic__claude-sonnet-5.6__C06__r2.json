@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C06__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A 31-hour quarterly cohort report on a reporting copy of the database blocked routine cleanup on the main database. The overdue forced cleanup then collided with a software update, which stalled new writes.",
+        "correct": false,
+        "reason": "The answer identifies the cleanup delay but omits the decisive lock chain: the schema migration waited behind the forced cleanup, and inserts queued behind the migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The report was stopped, and the reporting copy was stopped from delaying cleanup. The software update was moved to January 3 and will give up after 5 seconds rather than stall others. Another way to run the nightly export, such as a dedicated copy, still needs to be arranged.",
+        "correct": false,
+        "reason": "The answer gets the January 3 rescheduling right but gives a 5-second timeout instead of the 30-minute replica cap and omits both the write recovery and the cleanup progress."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Writes slowed from 0.012 seconds to 9 seconds starting at 10:47, causing checkout timeouts. They recovered by 10:59, about 12 minutes later. Writes were 0.028 seconds at 15:40.",
+        "correct": true,
+        "reason": "It matches the core severity and duration: write latency rose from 12 ms to 9 s at 10:47 and recovered at 10:59, about 12 minutes later."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Reports on the reporting copy that run over 30 minutes may now be cancelled, and data can lag up to 30 minutes. The 6-hour nightly export will likely fail tonight, so another way to run it, such as a dedicated copy, needs to be arranged.",
+        "correct": false,
+        "reason": "The cold answer turns the 30-minute lag limit into a query runtime threshold, omits that cancellations are triggered by conflicts with primary updates, and overstates the export risk as likely failure"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout incident up front, explains cause, fix, before/after numbers and the impact on Lena's nightly export in plain words, with no unexplained jargon, IDs or callbacks.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note plainly explains the checkout timeout, its report/cleanup/update cause, the fixes and recovery timings, and the 30-minute reporting caveat with its impact on Lena’s nightly export.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 140,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

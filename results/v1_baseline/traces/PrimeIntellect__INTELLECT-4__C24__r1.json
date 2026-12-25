@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C24__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hey Sam — quick heads-up on yesterday's search outage (INC-6620). During the nightly rebuild, some searches silently returned half the catalog with no error — customers saw missing products and assumed we were out of stock. That's the part we're fixing this sprint.\n\nWe're shipping a safety switch in search-api. When it trips, we serve results from a snapshot cache instead of live data, so customers always see a full page.\n\nWhat you need to build on the results page:\n\n- If the response has `stale: true`, show a banner like \"Results may be out of date\" using the timestamp in `as_of`.\n- On a 503 with `Retry-After`, show a \"try again shortly\" state — not an empty results page.\n\nCatch: cached results can be up to an hour old, so prices/stock on results may lag (product page still live-checks stock before add-to-cart). Only the top 100 results per query are cached, so pagination past page 5 returns the 503, and rare queries may error.\n\nBackend merge is Thursday — UI needs to land before or with it.",
+  "finish_reason": "stop",
+  "prompt_tokens": 953,
+  "completion_tokens": 523,
+  "latency_s": 2.72,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

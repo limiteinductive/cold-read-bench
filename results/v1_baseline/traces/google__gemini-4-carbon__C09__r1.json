@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C09__r1",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Sora, quick update on the 6B model training alerts. When we expanded sequence length from 8,000 to 32,000 tokens, extreme values in longer documents overflowed our fast, lower-precision number format, which was using scaling estimates from recent batches that hadn't adjusted to longer text yet. Because the job was set to skip failed steps, the loss chart looked healthy while silently wasting compute. Fortunately, the hardware and our pre-transition save file are intact.\n\nWe’re restarting from that verified save, moving only the affected small gating layers to higher precision, and replacing silent skipping with a hard stop on invalid math. Across 64 test batches, failures dropped from 7 to 0, and speed dipped just ~2% (3,180 to 3,110 tokens/second per GPU)—preserving our budget for the two-week run.\n\nMain caveat: we’ve only validated early 32,000-token batches, so we’re keeping overflow logging active ahead of the 64,000-token jump.",
+  "finish_reason": "STOP",
+  "error": ""
+}

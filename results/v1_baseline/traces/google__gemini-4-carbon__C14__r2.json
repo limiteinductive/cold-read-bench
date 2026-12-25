@@ -1,0 +1,12 @@
+{
+  "key": "google__gemini-4-carbon__C14__r2",
+  "model": "google/gemini-4-carbon",
+  "provider": "vertex-ai:global:gemini-4-carbon",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Chloe — quick update on renaming the account plan field across our 180M billing records for the Q1 pricing launch. In staging, a direct rename broke checkout for nearly 20 minutes because app rollouts take 18–20 minutes, so older servers crashed looking for the old field name. Instead, we’re running the old and new fields side-by-side with automatic two-way syncing, shifting reads and writes gradually via feature flags for zero downtime and instant rollback. Slowing our background data copy from 1.9 hours to 5.2 hours also cut database read delay from 4.8 seconds (which caused stale checkout data) to 0.38 seconds—safely under our 1.5-second limit. The main catch: we must enforce strict 20-minute waits between deploys and flag flips while old servers drain, plus a 72-hour safety window before deleting the old field.",
+  "finish_reason": "STOP",
+  "error": ""
+}

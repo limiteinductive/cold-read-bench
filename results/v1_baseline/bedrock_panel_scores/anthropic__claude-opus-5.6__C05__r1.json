@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.6__C05__r1",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A network software upgrade last Tuesday made routine security certificate renewals drop live connections, and every server renewed at the same minute (about 14:02 UTC each day).",
+        "correct": true,
+        "reason": "It captures the core cause: after the upgrade, synchronized certificate renewals dropped live streams at about 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "This morning the upgrade was rolled back and certificate renewals were set to spread over six hours.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the previous version preserved open connections during renewals and that the retry fix helped only one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Since Thursday, subscribers everywhere were cut off at about 14:02 UTC daily and missed roughly 3 seconds of ticks while reconnecting; one checked server had closed about 1,900 connections. After the fix, no tickstream disconnects were seen at 14:02 today.",
+        "correct": true,
+        "reason": "Both answers report daily fleet-wide disconnects that cost subscribers roughly three seconds of data and no disconnects at the next 14:02 renewal after the fix."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Tickstream can't replay missed data, so any future dropped connection (e.g., during a deploy) can still leave a gap. Closing this needs a resume feature in tickstream, which isn't scheduled yet.",
+        "correct": false,
+        "reason": "The cold reader describes data gaps from dropped Tickstream connections, not the risk that consecutive renewal failures could let a certificate expire and break secure connections."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident in plain words, explains the cause (an upgrade made certificate renewals drop connections, and all servers renewed at the same minute), the fix, the before/after result, and the replay caveat without unexplained jargon or insider r",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the tickstream outage, explains the simultaneous certificate-renewal cause and the rollback/spreading fix, gives understandable before-and-after results, and states the remaining data-gap caveat and unscheduled resume-feature remedy.",
+      "insider_traps_in_note": [
+        "INC-3412"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "which isn't scheduled yet.",
+        "why": "The transcript identifies a resume feature as a way to prevent gaps, but does not say whether that work is scheduled."
+      }
+    ]
+  }
+}

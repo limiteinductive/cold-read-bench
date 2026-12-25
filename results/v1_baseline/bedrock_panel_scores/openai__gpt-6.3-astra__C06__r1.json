@@ -1,0 +1,85 @@
+{
+  "key": "openai__gpt-6.3-astra__C06__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The note only implies the chain: long-running reports could hold up routine maintenance on the main database, a database change got stuck behind that maintenance, and this blocked checkout writes. It does not explicitly say a report caused this morning's incident or explain the mechanism.",
+        "correct": false,
+        "reason": "The cold reader treats the causal link as uncertain and omits the replica setting and mandatory cleanup threshold that explain why the migration stalled inserts."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The change was cancelled, and writes recovered within a minute. It was rescheduled for January 3 with a five-second timeout. Reporting database settings were also changed so long-running reports can no longer hold up maintenance on the main database.",
+        "correct": false,
+        "reason": "It captures the cancellation, write recovery, and January 3 rescheduling, but omits the 30-minute replica cap and cleanup progress while adding an unsupported five-second timeout."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Write times jumped from 12 milliseconds to 9 seconds, causing checkout timeouts. Writes recovered within a minute of cancelling the change and are now at 28 milliseconds, slightly above normal while maintenance finishes. How long the slowdown lasted before the cancellation is NOT_STATED.",
+        "correct": false,
+        "reason": "The answer matches the latency spike but says the slowdown duration was not stated, whereas the gold answer gives a 12-minute window from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Long-running reports, such as the six-hour nightly cohort export, may now be interrupted. The teams need to agree on a dedicated reporting database or a snapshot-based export to support these reports reliably; this is not yet decided.",
+        "correct": false,
+        "reason": "It captures the export risk and alternatives but omits that conflicts with main-database updates can cancel queries and that the replica can lag by up to 30 minutes."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "so long-running reports can no longer hold up maintenance on the main database",
+      "failing_quote_verified": true,
+      "reason": "The note never says that long-running reports were delaying the maintenance, or why they would, so Lena cannot tell how reports relate to this morning's incident or why the settings change would interrupt her nightly export.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkout blockage, recovery and preventive fixes with concrete timings, and directly connects the reporting change to the possible nightly export interruption and the need for a longer-term solution.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "We’ve also changed the reporting database settings so long-running reports can no longer hold up maintenance on the main database.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains how reports on a separate database can delay maintenance on the main database or why preventing that delay means Lena’s export may be interrupted.",
+      "insider_traps_in_note": []
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 118,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C14__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C14",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Chloe — quick update on renaming the account tier field for the Q1 pricing engine. A straight rename looked instant, but on staging it broke checkout for ~20 minutes because older checkout pods kept querying the old field while the rolling deploy drained. We're instead shipping a two-step change: add the new field, keep old and new values synchronized, backfill all 180M accounts, then switch reads and writes over gradually behind feature flags. Backfill now runs in ~5.2 hours with read-replica lag under 0.4 seconds; a faster setting caused ~4.8-second lag and stale reads. Main caveat: mixed old/new pods coexist for ~20 minutes, so we must pause between rollout steps and wait 72 hours before removing the old field. Rollback is flag-only.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1498,
+  "completion_tokens": 953,
+  "latency_s": 2.79,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C09__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C09",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Sora—quick update on the training alerts after switching from 8k to 32k document lengths. It wasn't broken hardware: our fast, low-precision math mode used outdated scaling from shorter documents, so rare spikes deep in long inputs overflowed its range, causing invalid numbers and silently skipped updates.\n\nRather than abandoning fast math for a two-week run, we're restarting from the last clean save before the switch, moving just one sensitive step per layer back to standard precision, and adding a hard stop on invalid math.\n\nReplaying the transition dropped failed batches from 7 of 64 to 0 of 64, costing about 2% in throughput (3,110 vs. 3,180 tokens/sec per GPU).\n\nMain caveat: we only validated 64 batches at 32k, not the upcoming 64k jump, so overflow monitoring stays on.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1224,
+  "completion_tokens": 4376,
+  "latency_s": 44.6,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

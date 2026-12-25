@@ -1,0 +1,86 @@
+{
+  "key": "anthropic__claude-opus-5.5__C20__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "After the brand refresh, the new font arrived late and reshuffled the order summary, and the marketing banner popped in above Pay. This pushed Pay down as people tapped, so they hit Apply Coupon instead.",
+        "correct": true,
+        "reason": "Both answers identify the late-loading font and banner as shifting Pay downward, causing users to tap Apply Coupon instead."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release keeps the font and banner but saves space for them, so the Pay button stays put.",
+        "correct": false,
+        "reason": "It gets the timing and banner spacing right but omits the size-matched fallback font, explicit image sizes, and the decision not to preload the font."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In testing, taps landed on Pay 50 of 50 times, versus 31 of 50 before.",
+        "correct": false,
+        "reason": "It captures the improvement in Pay tap accuracy but omits the roughly 90% reduction in page jumpiness."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections (about 6% of mobile checkouts), a taller holiday banner can still nudge things slightly. Marketing has been asked to cap the banner height (MKT-311).",
+        "correct": false,
+        "reason": "The answer captures the small shift and its roughly 6% scope but omits the banner’s late arrival and the specific 72px cap."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the checkout wrong-tap issue up front, explains in plain words how the late font and banner pushed Pay down, and gives the fix, the before/after numbers (31 vs 50 of 50) and the slow-connection caveat, with MKT-311 explained in its own sentence",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the checkout problem, its loading-related cause, the reserved-space fix, before/after tap results, and the slow-connection caveat in self-contained language.",
+      "insider_traps_in_note": [
+        "MKT-311"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 105,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "saves space for them",
+        "why": "The fix reserves space for the banner, not the font. It adjusts the fallback font's metrics so that switching to the brand font causes less reflow."
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C05__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Kenji — quick update on the daily 14:02 tickstream disconnects.\n\nCause: Tuesday's mesh upgrade made daily certificate renewals restart the connection listener on every sidecar at once. Certificates all renewed in the same minute each day, so every subscriber got cut at 14:02. Wednesday's certificate re-key made it visible.\n\nFix shipped: rolled the mesh back this morning and spread certificate renewals over a 6-hour window. Today's 14:02 passed clean — zero forced connection closes, down from ~1,900 per sidecar, and no subscriber drops. A permanent mesh fix lands in January.\n\nRemaining catch: the client retry change doesn't help streams, so any future connection reset still means a short gap unless tickstream can resume from a sequence number. That's the durable fix.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1364,
+  "completion_tokens": 951,
+  "latency_s": 2.54,
+  "error": "",
+  "model_used": "deepseek/deepseek-v4.1-flash-1214"
+}

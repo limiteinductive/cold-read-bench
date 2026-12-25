@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-opus-5.5__C02__r1",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C02",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The upgrade in the 13:05 deploy renamed a database configuration setting and silently ignored the old one. That switched on a query-caching feature that doesn't work with the shared database proxy, so queries started failing. Automatic retries then multiplied the load.",
+        "correct": true,
+        "reason": "It captures the core causal chain: the renamed setting silently enabled incompatible caching, causing query failures that automatic retries amplified."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Applying the new setting at 14:12 fixed it, with errors cleared by 14:15. The team also stopped retrying these errors and has a library fix in review that honors the old setting. Why they did not roll back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the setting change and retry fix but omits the pooler cache flush and marks the rollback reason as NOT_STATED, missing that the build contained an urgent finance fix."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Slowest requests went from 40ms to 2.8 seconds, and about 6% of requests errored. Errors cleared by 14:15 and response times are back to normal at 45ms.",
+        "correct": false,
+        "reason": "It captures the latency spike, failure rate, and latency recovery but omits the increase from 1.02 to 3.7 attempts per query and the roughly 900 clients waiting for connections."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The payout batch job and the reporting service have the same upgrade merged but not yet deployed. Each will break on its next deploy unless the library fix lands or they add the new setting first. Their owners are tagged but haven't responded yet.",
+        "correct": true,
+        "reason": "Both answers say the two services will fail on their next deployment unless the library fix lands or they adopt the new setting; the omitted legacy pooler detail does not change that recurrence condit"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the incident up front, explains the cause chain in plain words (upgrade ignored the old setting, which turned on caching incompatible with the proxy, and retries amplified the load), and gives clear before/after numbers, the fix, and a self-con",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the incident and explains the cause, remediation, before/after metrics, and remaining deployment risk without requiring hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 149,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

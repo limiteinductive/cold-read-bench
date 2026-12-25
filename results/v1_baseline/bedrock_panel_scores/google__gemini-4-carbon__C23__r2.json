@@ -1,0 +1,98 @@
+{
+  "key": "google__gemini-4-carbon__C23__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C23",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug let the new page bypass the bot filter while the old page blocked bots normally. Crawlers auto-filled the signup form on the new page, inflating its trial starts.",
+        "correct": false,
+        "reason": "The gold answer attributes the skew to uneven bot removal after assignment, leaving a 53/47 split, while the cold answer attributes it to a filter bypass and inflated trial starts."
+      },
+      "q2": {
+        "type": "metric_scale",
+        "reader_answer": "With bot traffic stripped out, the lift drops to about 1%, which can't be told apart from normal day-to-day noise.",
+        "correct": true,
+        "reason": "Both answers say that removing bot traffic reduces the lift to about +1%, which is within normal noise and thus indistinguishable from no effect."
+      },
+      "q3": {
+        "type": "decision",
+        "reader_answer": "Holding it out of Friday's board deck, keeping the new page live since it isn't hurting real conversions, fixing the bot filter today, and starting a clean 14-day rerun with the earliest readout on Jan 9.",
+        "correct": false,
+        "reason": "The answer captures withholding the result and rerunning the 14-day test for a Jan 9 readout, but it omits the automatic imbalance alert and does not specify that the bot-filter order is what needs fi"
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Two weeks of traffic is only enough to confirm a big jump (about 7% or more), so a smaller gain will likely still come back inconclusive.",
+        "correct": false,
+        "reason": "The answer matches the two-week window and roughly 7% detection threshold, but hedges the outcome for smaller gains with “likely,” which the grading rule disallows."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front why it is written (hold the +4.2% pricing page lift from the board deck), explains in plain words how bots bypassing the filter inflated trial starts, gives the corrected ~1% figure, the next steps, the Jan 9 date and the reason a small ",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the pricing-page experiment, how the bot-filter bug inflated the reported lift, the corrected result, and the rerun timeline and limitations in self-contained terms.",
+      "insider_traps_in_note": [
+        "pricing-v2"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the new page accidentally bypassed our bot filter while the old page blocked bots normally",
+        "why": "The new page did not bypass the filter. Both arms went through it after assignment, but it caught bots less reliably on the new page because that page did not load the JavaScript challenge."
+      },
+      {
+        "exact_quote": "Since the new page isn't hurting real conversions",
+        "why": "The decision to leave the page live was stated, but the analysis did not establish that real conversions were unharmed. The corrected results were also consistent with a decline."
+      },
+      {
+        "exact_quote": "fixing the filter today",
+        "why": "The transcript calls for merging the fix but does not say it will happen that day."
+      },
+      {
+        "exact_quote": "two weeks of traffic is only enough to confirm a big jump (~7%+), so a smaller gain will likely still come back inconclusive",
+        "why": "About 7% relative lift is the effect size the test has 80% power to detect, not a cutoff for what it can confirm. The transcript says a gain around 1% would likely be inconclusive, not that every gain below about 7% woul"
+      }
+    ]
+  }
+}

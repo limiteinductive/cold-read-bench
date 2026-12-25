@@ -1,0 +1,82 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C07__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The adapters on the experts' down projections were being zeroed when their full-precision master copy was restored from CPU offload, so training made no real progress. The green sync checks only showed rollout/trainer agreement, and the .31–.38 reward bump was one-batch noise.",
+        "correct": true,
+        "reason": "Both answers identify the CPU restore zeroing the adapters as the reason training stalled and explain that green sync checks showed agreement, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Restart training from base rather than reusing the step 80 checkpoint (initialization order is fixed, offload stays enabled).",
+        "correct": true,
+        "reason": "It preserves the core decision to restart from the base model with the initialization fix and offloading enabled rather than reuse the step-80 checkpoint."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Before the fix: adapter init RMS 0 and the fixed probe changed by 0 logits; the .31–.38 reward bump was one-batch noise. After the fix: adapter init RMS .009, gradients flow, and by update 12 the second adapter weight is nonzero (RMS .0013) with the fixed probe changing by up to .19 logits.",
+        "correct": false,
+        "reason": "The cold answer captures the probe results and the noisy reward bump, but zero RMS at initialization does not establish the gold answer’s key finding that every adapter weight was still zero after 80 "
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Checkpoint reload after an update has not been validated yet.",
+        "correct": false,
+        "reason": "The cold reader reverses the order: what remains untested is taking a training update after reloading a checkpoint, not reloading a checkpoint after an update."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The adapters on the experts' down projections",
+      "failing_quote_verified": true,
+      "reason": "The note drops insider terms such as \"the adapters\", \"experts' down projections\", \"full-precision master copy\", \"green sync checks\" and \"step 80\" without introducing them, and never explains why restoring from offload zeroed the adapters, so a reader new to th",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The adapters on the experts' down projections were being zeroed when their full-precision master copy was restored from CPU offload",
+      "failing_quote_verified": true,
+      "reason": "Maya is not told what these run-specific adapters are or why restoring the offloaded master copy zeroed them, so the central bug and initialization-order fix are not self-contained.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 116,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "we haven't validated checkpoint reload after an update yet",
+        "why": "This reverses the order of the missing test. The smoke checkpoint was written successfully; what remained unverified was taking a training update after reloading it."
+      }
+    ]
+  }
+}

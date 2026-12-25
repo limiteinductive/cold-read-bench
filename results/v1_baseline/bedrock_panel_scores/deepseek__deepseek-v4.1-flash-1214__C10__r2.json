@@ -1,0 +1,90 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C10__r2",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C10",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "One of the eight parallel training processes kept re-drawing a small subset (15,360 different images across 38,400 draws) while the others saw full data. The note does not state the underlying cause of that.",
+        "correct": false,
+        "reason": "The answer identifies repeated sampling but omits the uneven record counts across GPUs and incorrectly says the other workers saw all their data."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the current checkpoint for diagnosis only, since it is not a clean decoder comparison, and rerun both decoders. The corrected evaluation and balanced loader are being shipped.",
+        "correct": true,
+        "reason": "Both answers keep the current checkpoint for diagnosis only and call for rerunning both decoders with balanced data loading and corrected evaluation."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "76.5% when all 8,000 validation images are scored, which is below the old recipe's 78%. The six-point gain was not real: the dashboard's 84% came from only one of eight validation slices, the easy sunny-dock camera.",
+        "correct": true,
+        "reason": "It gives the same full-set accuracy of 76.5% versus the old recipe’s 78% and explains that the claimed gain came from reporting 84% on a single easy camera."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Near-duplicate frames have not been audited yet; that must happen before claiming unseen-scene gains. The rerun of both decoders is also still to be done.",
+        "correct": false,
+        "reason": "It captures the need to check for near-duplicate frames before claiming unseen-scene gains, but omits that the dry run checked coverage rather than accuracy and adds an unsupported decoder rerun."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "audit near-duplicate frames before claiming unseen-scene gains",
+      "failing_quote_verified": true,
+      "reason": "The closing caveat introduces near-duplicate frames and unseen-scene gains without ever explaining what they are or why they matter, and \"both decoders\" / \"decoder comparison\" likewise appear without the note ever saying the experiment compared two decoders.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "audit near-duplicate frames before claiming unseen-scene gains",
+      "failing_quote_verified": true,
+      "reason": "The closing caveat does not explain that near-duplicate frames could leak across training and validation and make previously seen scenes look unseen, leaving Chris to infer why this audit is necessary.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 127,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "while the others saw full data",
+        "why": "The other seven processes filled their sample slots without repeating records, but each hit its batch cap with assigned records still unread."
+      },
+      {
+        "exact_quote": "We've fixed the metric to combine all validation results",
+        "why": "The session verified the combined accuracy and showed a validation reduction in the dry run, but did not establish that the dashboard metric had been fixed."
+      },
+      {
+        "exact_quote": "We're shipping the corrected evaluation and balanced loader.",
+        "why": "The session reported a dry run and recommended rerunning both decoders with the balanced layout and combined metric. It did not record a decision to ship either change."
+      }
+    ]
+  }
+}

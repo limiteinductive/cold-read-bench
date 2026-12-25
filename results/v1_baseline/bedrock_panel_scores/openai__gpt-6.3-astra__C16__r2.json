@@ -1,0 +1,91 @@
+{
+  "key": "openai__gpt-6.3-astra__C16__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The likely cause is that the app was pausing to save accumulated database changes to disk, not slowing down because of search indexing. This happened when users woke their computers and synced large workspaces.",
+        "correct": false,
+        "reason": "The cold reader hedges with “likely” and does not identify the synchronous write-log checkpoint that blocked the UI."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The plan is to move the saving of database changes to disk into the background. It will roll out gradually, starting with 5% of beta users, with responsiveness, recovery times and disk usage monitored before expanding. How it is rolled back: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer mischaracterizes database housekeeping as saving changes to disk, omits the rollout timing and stable-user targets, and marks the feature-flag rollback as NOT_STATED."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Preliminary figures suggest severe freezes could drop from 740 milliseconds to 14 milliseconds, a 98% improvement that makes them practically imperceptible. The trade-off is slower recovery after an unexpected crash: roughly 1.45 seconds instead of 0.18 seconds.",
+        "correct": false,
+        "reason": "It captures the main performance trade-off but omits that the 256 MiB setting was rejected because its 6.8-second crash recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when recovering after an unexpected crash; normal restarts should remain unaffected.",
+        "correct": false,
+        "reason": "The answer correctly excludes normal restarts but limits the slowdown to crashes, whereas the gold answer applies it to any unclean exit."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The main trade-off is slower recovery after an unexpected crash",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why moving saves into the background slows crash recovery (unsaved changes pile up and must be replayed), and \"disk usage\" appears in the monitoring list with no stated reason it would be affected.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop-freeze problem, explains the disk-save cause and background fix in plain language, and provides self-contained before/after freeze and crash-recovery figures, the caveat’s scope, and the rollout plan.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "The main trade-off is slower recovery after an unexpected crash: roughly 1.45 seconds instead of 0.18 seconds.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains why moving database saves into the background makes crash recovery slower while leaving normal restarts unaffected.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 114,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

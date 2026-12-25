@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C11__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's config change raised simultaneous requests per server from 24 to 64. The extra active traffic overwrote saved conversation histories in memory while agents waited on tools, so the model had to re-read the entire thread from scratch on every turn. Tuesday's container update was not the cause.",
+        "correct": true,
+        "reason": "Both answers say that raising concurrency from 24 to 64 caused cached conversation histories to be evicted during tool waits, forcing the model to reprocess the full thread, and that the image update "
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Revert the per-server simultaneous request limit to 24 and keep Tuesday's container update. Before locking in server counts or latency targets, test at 16 requests/second.",
+        "correct": false,
+        "reason": "It restores the limit to 24 and keeps the new image, but recommends a load test instead of monitoring both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "With the limit at 64, 95th-percentile response start time was 1.9s and conversation history reuse was 34%. In realistic traffic replays with the limit back at 24, response start time fell to 0.5s and reuse rose to 86%, with queue wait staying low at 78ms.",
+        "correct": false,
+        "reason": "It conveys the roughly fourfold slowdown and recovery after restoring the old limit, but omits that the 92% cache-hit figure counted tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The replay peaked at 11 requests/second, below the forecasted 16 requests/second burst. A test at 16 requests/second is needed to confirm the lower limit doesn't cause queueing before server counts or latency targets are locked in.",
+        "correct": true,
+        "reason": "Both answers say launch planning cannot yet rely on the fix because the replay peaked at 11 requests per second and the forecasted 16 requests per second must be tested for queueing before committing "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem up front, explains in plain words why raising the per-server request limit from 24 to 64 forced full thread re-reads, and gives the fix, before/after numbers and the 16 requests/second capacity caveat without unexplained insider ter",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the finance-thread symptom, how higher concurrency caused saved histories to be overwritten, the revert and before/after metrics, and the remaining capacity caveat at the forecasted 16 requests/second.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 143,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "forcing the model to re-read entire threads from scratch on every turn.",
+        "why": "The trace showed zero cached tokens on one returning turn after its first prefix block was evicted. At the 64-request limit, the replay still reused 34% of queried prompt tokens, contradicting the claim that every turn r"
+      }
+    ]
+  }
+}

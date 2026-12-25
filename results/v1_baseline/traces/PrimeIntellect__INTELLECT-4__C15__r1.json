@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C15__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Search pages should get faster soon. `catalog-svc` reads were slow at the tail—312ms for the slowest 1%, 890ms for the slowest 0.1%—whenever a single Go replica paused for garbage collection, and standard retries waited 500ms, far too late for interactive requests.\n\nWe prototyped hedged requests: if a read hasn't answered within 45ms, send a duplicate to another replica and use whichever returns first, cancelling the loser. That cut the slowest 1% to 131ms and the slowest 0.1% to 245ms—roughly 58% and 72% faster—for only ~4% extra backend load.\n\nWe locked it to explicitly annotated read-only RPCs after prefix matching accidentally hit a mutating call and double-reserved inventory; a retry budget caps duplicates at 10% so hedging self-throttles during outages.\n\nCaveat: rollout is staged at 25% traffic first, and hedging won't rescue a full backend outage—only slow-replica spikes.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1407,
+  "completion_tokens": 2203,
+  "latency_s": 9.69,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

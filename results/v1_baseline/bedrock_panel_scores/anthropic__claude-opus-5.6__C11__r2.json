@@ -1,0 +1,82 @@
+{
+  "key": "anthropic__claude-opus-5.6__C11__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Monday's settings change raised each server's concurrent request limit from 24 to 64. The extra load pushed paused conversations out of memory, so the model had to reread most of their history when they resumed.",
+        "correct": true,
+        "reason": "Both answers attribute the pause to the increase from 24 to 64 concurrent requests, which evicted cached conversation history during tool waits and forced the model to reprocess it on resumption."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep Tuesday's software update, which isn't to blame, and return the per-server limit to 24.",
+        "correct": false,
+        "reason": "It captures keeping the update and restoring the limit to 24, but omits the recommendation to monitor both queueing time and time to first response."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "The agent pauses about two seconds after each tool call on long finance threads. In a replay of Monday's traffic, returning the limit to 24 cut the wait before a reply starts from 1.9 to 0.5 seconds, measured at the level 95% of requests beat, and queueing rose only slightly.",
+        "correct": false,
+        "reason": "It captures the approximate p95 slowdown and recovery in replay, but omits the key caveat that the 92% cache-hit figure measured tokens in an idealized replay, not real requests."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Not yet. The fix has been tested only up to 11 requests per second, and the forecast launch burst is 16. That needs testing before promising response times or deciding how many servers to add.",
+        "correct": true,
+        "reason": "Both answers say not to count on the fix until the forecast 16 requests per second is tested, since the replay reached only 11, before making latency or scaling commitments."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue (two-second pauses on long finance threads), explains in plain words why raising the per-server limit from 24 to 64 caused it, and gives the fix, the 1.9 to 0.5 second result, and the untested 16 requests-per-second launch caveat with",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the finance-agent slowdown, explains how increasing concurrency to 24-to-64 requests caused memory evictions and slow history rereads, and clearly states the revert fix, 1.9-to-0.5-second improvement, and 11-versus-16-requests-per-second launch",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 139,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the agent has been pausing about two seconds after each tool call.",
+        "why": "Support reported this as happening every time, but the measured 1.94 seconds was the 95th-percentile time to first token on returning turns. The measurement does not establish a two-second pause after every tool call."
+      }
+    ]
+  }
+}

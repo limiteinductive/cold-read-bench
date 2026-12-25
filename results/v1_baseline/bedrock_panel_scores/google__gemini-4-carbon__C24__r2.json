@@ -1,0 +1,81 @@
+{
+  "key": "google__gemini-4-carbon__C24__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The nightly catalog update overloaded search (INC-6620): 25% of searches errored out, and the rest silently hid whole categories of products.",
+        "correct": false,
+        "reason": "It misidentifies the search-index rebuild as a catalog update, omits the 38-minute duration, and overstates missing products in most remaining searches as whole categories hidden in all of them."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping: a `search-api` fallback cache targeting Thursday, which serves hourly snapshots of top searches when search struggles. The results page needs a stale banner and a 503 'try again shortly' state by then. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The answer captures the immediate cache fallback and UI states but omits that the proper fix, rebuilding on separate machines, waits until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "Cached prices and stock can be up to an hour old (product pages still live-check). Rare queries and paging past page 5 aren't cached, so they get the 503 'try again shortly' state.",
+        "correct": true,
+        "reason": "Both answers identify the same three catches: prices and stock can be up to an hour stale, deep pages are not cached, and rare searches return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage and the upcoming search-api change up front, explains the incident ID in the same sentence, and gives Sam the fix, the two frontend tasks, and the caveats in plain terms a frontend developer can follow without hidden context.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the search outage and its cause, explains the cached-snapshot fallback and required results-page changes, and states the staleness and uncached-query caveats in self-contained terms.",
+      "insider_traps_in_note": [
+        "INC-6620"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

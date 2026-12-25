@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C01__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 1,
+  "status": "ok",
+  "note": "Since Tuesday’s release, roughly 8% of new invoice notifications were reported missing. A software change caused the messaging system to mistake legitimate notifications for duplicates, even though senders received confirmation of delivery.\n\nWe applied a temporary fix that brought the duplicate rate on one affected partition from 41% back to its normal 0.2%. A permanent fix was deployed to both core US and European clusters at 15:30.\n\nTwo risks remain. The billing system is still running the temporary fix until its January 6 change freeze ends, so we need to monitor for recurrence. We also need to confirm how many notifications were missed and whether we can safely recover them without processing any invoices twice.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

@@ -1,0 +1,12 @@
+{
+  "key": "anthropic__claude-opus-5.6__C04__r2",
+  "model": "anthropic/claude-opus-5.6",
+  "provider": "aws-bedrock:us-east-1:global.anthropic.claude-opus-5-6",
+  "case_id": "C04",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Tomás, quick update on this morning's checkout incident (INC-3307). A four-minute AWS network problem triggered a planned-for switch to our backup orders database. The switch worked, but checkout kept getting \"address not found\" errors until about 09:28, 22 minutes after the network recovered. An oversensitive health check repeatedly marked the healthy database as down, and our address lookup systems remembered each \"not found\" answer for up to five minutes.\n\nWe've cut that memory to five seconds, and the health check now needs three failures in a row, not one. We estimate a repeat would now cause roughly 20 seconds of errors per failover, not 25 minutes.\n\nThe catch: brief errors are still possible until the lookup service can keep using the last known good address. That fix is in review, expected mid-January.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

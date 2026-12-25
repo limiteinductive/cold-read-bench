@@ -1,0 +1,98 @@
+{
+  "key": "anthropic__claude-opus-5.5__C05__r2",
+  "model": "anthropic/claude-opus-5.5",
+  "case_id": "C05",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Tuesday's upgrade to the internal networking layer made every security-certificate refresh force-close all open connections. Wednesday's certificate reissue then put every server on the same daily refresh time, so the whole fleet dropped connections at 14:02 UTC.",
+        "correct": true,
+        "reason": "Both answers say the networking upgrade made certificate renewals drop streams, and a synchronized certificate reissue caused fleet-wide disconnections around 14:02 UTC each day."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The upgrade was rolled back this morning, and certificate refresh times were spread across a six-hour window.",
+        "correct": false,
+        "reason": "It captures the rollback and six-hour renewal window but omits that the rollback kept renewals from disrupting open connections and that client-side retries helped one-off requests, not streams."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Each server cut about 1,900 connections and subscribers missed roughly 3 seconds of ticks. After the fix, today's 14:02 had zero dropped connections and zero disconnects.",
+        "correct": false,
+        "reason": "It captures the roughly three-second data loss and successful 14:02 renewal, but omits that the disconnects happened daily and simultaneously across the fleet."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The older version occasionally misses a refresh (3 times in 30 days, never twice in a row on one server). This is being alerted on, and a permanent fix ships after the January 4 freeze. Separately, streams can't resume after any connection drop, so any future drop still means lost ticks.",
+        "correct": false,
+        "reason": "The answer reports the missed renewals but omits the core risk that two consecutive misses on one server could let its certificate expire and break secure connections, and adds an unsupported claim ab"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the issue up front, explains in plain words why the certificate refresh change dropped the whole fleet at 14:02, and gives the fix, the before/after numbers and the caveats without unexplained jargon or IDs.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the tickstream issue, explains how synchronized certificate refreshes caused the disconnects, and clearly states the rollback and staggered-refresh fix, the before/after impact, and the remaining caveats without requiring session-specific conte",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 142,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Every refresh force-closed all open connections.",
+        "why": "Each refresh triggered a listener drain. Unary calls could finish during the drain; long-lived streams were force-closed after two seconds."
+      },
+      {
+        "exact_quote": "Each server cut about 1,900 connections",
+        "why": "The transcript reports 1,874 drain-related connection closes on one sampled sidecar, not about 1,900 on every server."
+      },
+      {
+        "exact_quote": "spread refresh times across a six-hour window",
+        "why": "The team configured six hours of jitter, but that day's 14:02 refresh was still synchronized. Only subsequent refreshes were scheduled across the window."
+      },
+      {
+        "exact_quote": "zero dropped connections",
+        "why": "The transcript reports zero drain-related connection closes on sampled sidecars, not zero dropped connections of every kind across the fleet."
+      },
+      {
+        "exact_quote": "The older version occasionally misses a refresh (3 times in 30 days, never twice in a row on one server).",
+        "why": "The three events were certificate update rejections caused by keymint's separate certificate and key writes. A rejection can recover on a second file event, so the transcript does not establish three missed refreshes."
+      }
+    ]
+  }
+}

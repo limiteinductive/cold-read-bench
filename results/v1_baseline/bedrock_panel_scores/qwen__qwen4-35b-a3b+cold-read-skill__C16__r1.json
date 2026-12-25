@@ -1,0 +1,81 @@
+{
+  "key": "qwen__qwen4-35b-a3b+cold-read-skill__C16__r1",
+  "model": "qwen/qwen4-35b-a3b+cold-read-skill",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The database paused to flush a chunk of data to disk during sync, which blocked the interface. It was not search reindexing, as had been suspected.",
+        "correct": true,
+        "reason": "It captures the core cause of the freeze: synchronous database writes to disk blocked the UI during sync."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A change that moves the database flushes onto a background thread and makes them happen less often. It ships behind a flag: 5% of beta first, then a full ramp over two weeks. One remote setting turns it off again, with no data migration needed.",
+        "correct": false,
+        "reason": "It omits the five-day beta period, the stable rollout’s 25% starting point, and the fact that disabling the flag restores default behavior on the next app launch."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Interface stalls drop from roughly 740 ms to 14 ms, which is no longer perceptible. The trade-off is that after an unexpected crash or power loss, reopening the app takes about 1.45 seconds instead of 0.2 seconds, judged acceptable against the 3-second startup target.",
+        "correct": false,
+        "reason": "It captures the stall reduction and recovery slowdown but omits that the 256 MiB setting was rejected because its 6.8-second recovery exceeded the 3-second startup limit."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Only when reopening the app after an unexpected crash or power loss, while it catches up on unsynced work.",
+        "correct": true,
+        "reason": "Both answers say the slower startup occurs only after an unclean exit, so normal restarts are unaffected."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The title frames the issue, and the cause, fix, before/after numbers (740 ms to 14 ms), rollout plan and crash-recovery trade-off against the 3-second target are all explained in plain English with no unexplained jargon or insider references.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the desktop wake-from-sleep issue and explains the disk-flush cause, background-thread fix, before/after stall and recovery numbers, rollout plan, and startup-target trade-off without requiring hidden context.",
+      "insider_traps_in_note": [
+        "1.45 s"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C07__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Maya, run-7c, our math tool-use training run, wasn’t learning. A memory-saving feature overwrote the adapters’ random initialization with zeros, leaving them unable to learn. After 80 updates, the model’s predictions were identical to the base model’s on 32 fixed problems. The brief reward increase from 31% to 38% was consistent with batch variation.\n\nWe fixed the initialization order without increasing GPU memory requirements. In a 12-update test, the adapters started learning and the model’s prediction scores changed by up to 0.19. That confirms the fix is working, not that math accuracy has improved.\n\nWe recommend restarting from the base model rather than reusing step 80. The main outstanding check is whether training continues correctly after restoring a checkpoint.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

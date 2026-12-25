@@ -1,0 +1,77 @@
+{
+  "key": "google__gemini-4-neon__C24__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "During the overnight catalog update, search struggled and silently hid chunks of products, which made items look out of stock.",
+        "correct": false,
+        "reason": "It captures the silently incomplete results but omits the search-index rebuild overloading the cluster and the fact that about a quarter of searches errored during the 38-minute outage."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping Thursday: a fallback that serves an hourly cached snapshot when live search has trouble. The results page needs two updates by then: a stale banner using `as_of`, and a \"try again shortly\" state on 503. What waits: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader identifies the cache fallback and UI updates but omits the key decision to defer rebuilding on separate machines until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "During fallback, prices and stock can be up to an hour old (product pages still check live). Rare searches or going past page 5 return a 503 with Retry-After.",
+        "correct": true,
+        "reason": "It preserves the one-hour staleness limit and the failures for rare searches and deep pages, expressing the cache cutoff in pages rather than results."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage, explains the cached-snapshot fallback in plain words, gives Sam two concrete results-page tasks with a deadline, and states the staleness and 503 caveats without unexplained insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the outage, explains the hourly cached-snapshot fallback and required results-page changes, and clearly states the staleness and 503 coverage caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 123,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C18__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each front-end server reserves small batches of a customer's allowance and counts them locally instead of checking the central database on every request. Small customers (under 600 requests per minute) are excluded and keep the exact, slower check because testing showed they could get nearly 12 times their limit.",
+        "correct": true,
+        "reason": "It captures local batch accounting and correctly explains that tenants under 600 requests per minute retain per-request checks because batching could let them reach roughly 12 times their limit."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "It is not enforced in production yet. It will first be observed for 24 hours, then expanded gradually if excess stays within 10%. It can be switched off instantly.",
+        "correct": false,
+        "reason": "The answer omits the 10%–50%–100% ramp over 48 hours and does not state that a live config change instantly restores the old per-request check."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In load tests, database processor load fell from 84% (at yesterday's peak) to about 11%, and added delay for the slowest 1% of requests fell from 3.8 milliseconds to 0.18 milliseconds.",
+        "correct": false,
+        "reason": "It matches the latency and CPU figures but omits the 94% reduction in central Redis operations, from 180k to 10.8k per second."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Yes. During bursts some customers can exceed their limits, by about 8.5% in testing. Small customers could get nearly 12 times their limit, which is why those under 600 requests per minute keep the exact check.",
+        "correct": false,
+        "reason": "The answer mentions 8.5% but omits that it is the worst case when all 24 proxies are hit at once and replaces the rejected 34% batch-setting result with a nearly 12-fold figure for small customers."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (rate-limit database overloaded at peak), explains the fix in plain words (each server reserves and counts batches locally), gives before/after numbers, and states the overshoot caveat, small-customer exception and rollout plan with",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the overloaded rate-limiting database, explains the local batching fix and its accuracy tradeoff, provides before/after metrics, and states the small-customer safeguard, gradual rollout, and instant rollback option.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 129,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

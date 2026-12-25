@@ -1,0 +1,12 @@
+{
+  "key": "openai__gpt-6.3-astra__C16__r1",
+  "model": "openai/gpt-6.3-astra",
+  "provider": "aws-bedrock:us-east-1:global.openai.gpt-6.3-astra",
+  "case_id": "C16",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hannah, we traced the desktop freezes after waking from sleep to database housekeeping running during large syncs, rather than search indexing. We’re moving that work into the background so the app stays responsive.\n\nIn our 50,000-event sync benchmark, worst-case UI stalls dropped from 740 milliseconds to 14 milliseconds—a 98% improvement that should eliminate noticeable freezing.\n\nThe main trade-off is that reopening the app after an unexpected crash could take around 1.45 seconds instead of 180 milliseconds. Normal restarts should be unaffected.\n\nWe’re planning a gradual rollout, starting with 5% of beta users. We’ll monitor responsiveness, startup times, and disk usage, with the ability to switch back remotely if needed. No database migration is required.",
+  "finish_reason": "end_turn",
+  "error": ""
+}

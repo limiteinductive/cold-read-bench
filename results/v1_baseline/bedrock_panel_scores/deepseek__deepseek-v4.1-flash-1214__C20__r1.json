@@ -1,0 +1,100 @@
+{
+  "key": "deepseek__deepseek-v4.1-flash-1214__C20__r1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "The new brand font loads late and rewraps the order summary, and the promo banner drops in late above Pay. Together they push Pay down so Apply Coupon lands where Pay was.",
+        "correct": true,
+        "reason": "Both answers identify late font loading and late banner insertion as the causes of the layout shift that moved Pay down and put Apply Coupon in its former position."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping tomorrow: a fallback font that matches the brand font's spacing, reserved space for the banner, and logo sizing.",
+        "correct": false,
+        "reason": "The cold answer substitutes spacing for font size, narrows image sizing to logos, and omits the decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Typical mobile page jump drops from 0.31 to about 0.02, and correct Pay taps in the tap test went from 31 of 50 to 50 of 50.",
+        "correct": true,
+        "reason": "It reports the same improvement in correct Pay taps, from 31 of 50 to 50 of 50, and a drop in page jumpiness from 0.31 to about 0.02, consistent with a roughly 90% reduction."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On slow connections (about 6% of sessions), a taller holiday banner can still nudge the page slightly. Marketing has been asked to cap it at 72px.",
+        "correct": true,
+        "reason": "It preserves the core point that a taller holiday banner can still cause a small layout shift on slow connections affecting about 6% of sessions, and that marketing was asked to cap its height at 72px"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": false,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we've asked marketing to cap it at 72px",
+      "failing_quote_verified": true,
+      "reason": "The note never says the reserved banner space is 72px, so Priya can't tell why 72px is the cap; \"logo sizing\" and the unitless \"0.31 to ~0.02\" page-jump score are also unexplained for a non-performance reader.",
+      "insider_traps_in_note": [
+        "0.31"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout issue, explains how the late font and banner cause wrong taps, and provides understandable fixes, before/after results, and a slow-connection caveat.",
+      "insider_traps_in_note": [
+        "0.31"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "we've asked marketing to cap it at 72px.",
+      "failing_quote_verified": true,
+      "reason": "The note never explains that the reserved banner space is 72px tall, so Priya cannot tell why that specific cap would prevent further movement.",
+      "insider_traps_in_note": [
+        "0.31"
+      ]
+    },
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 107,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "together they push Pay down so Apply Coupon lands where Pay was",
+        "why": "Both changes moved the Pay button, but the transcript specifically attributes the wrong taps to the late banner insertion, not to the two changes jointly."
+      },
+      {
+        "exact_quote": "Typical mobile page jump drops from 0.31 to ~0.02",
+        "why": "This presents two different measurements as a before-and-after comparison. The 0.31 figure was the mobile field p75 after the regression; the 0.02 figure was the patched median in 4G lab tests, where the baseline was 0.2"
+      }
+    ]
+  }
+}

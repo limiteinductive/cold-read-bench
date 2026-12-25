@@ -1,0 +1,15 @@
+{
+  "key": "google__gemini-4-neon__C11__r1",
+  "model": "google/gemini-4-neon",
+  "case_id": "C11",
+  "workflow": "ml_debug_note",
+  "rep": 1,
+  "status": "ok",
+  "note": "Hi Rami,\n\nWe found why long finance threads were stalling for two seconds after tool calls. Tuesday’s update wasn’t the cause, so we’re keeping it. Monday’s change raising each server’s simultaneous request limit from 24 to 64 caused active requests to crowd out saved conversation history while threads waited on tools, forcing servers to re-read most of the thread from scratch.\n\nWe’re reverting the limit to 24. In replay tests, 95th-percentile wait time before a response starts drops from 1.9 seconds to 0.5 seconds, while queuing barely shifts (55 ms to 78 ms).\n\nOne caveat for launch planning: our test topped out at 11 requests/second versus our 16/second burst forecast. We must test that peak before locking in latency targets or server counts.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1228,
+  "completion_tokens": 2798,
+  "latency_s": 29.82,
+  "error": "",
+  "model_used": "google/gemini-4-neon"
+}

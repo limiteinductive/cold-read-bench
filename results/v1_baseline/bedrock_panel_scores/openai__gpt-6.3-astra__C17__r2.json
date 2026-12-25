@@ -1,0 +1,82 @@
+{
+  "key": "openai__gpt-6.3-astra__C17__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C17",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.0,
+    "correct_count": 0,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A lighter way to run customer webhook plugins is shipping. It is rolled out gradually to the 94% of customers who can move, while four enterprise customers stay on the existing system. If failures rise, customers can be switched back to the existing system without having to redeploy anything.",
+        "correct": false,
+        "reason": "It captures the approximate rollout scope and redeploy-free rollback but omits the feature flag that controls both, its global and per-tenant rollback options, and the 10%, 50%, and 100% rollout waves"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In benchmarks, startup drops from 1.44 seconds to 120 milliseconds and memory per plugin drops from 92 MB to about 4 MB. The old containers also cost $18,000 a month to keep on standby; most of that is expected to be recovered, depending on how much standby capacity the four remaining customers and the rollback plan need.",
+        "correct": false,
+        "reason": "The answer captures the startup and memory improvements and the warm-pool savings, but omits that throughput stayed within 8% of the old setup."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Plugins from four enterprise customers can't move because they rely on software libraries the new system doesn't support. They will stay on the existing system.",
+        "correct": false,
+        "reason": "The answer captures the four affected customers and the temporary fallback in broad terms, but omits the native C extension dependency and the decision to keep those tenants on the legacy Docker pool "
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note explains the cost problem (standby containers needed because of slow 1.44s startup), the fix in plain words, the before/after numbers, and the caveat about four unsupported customers and rollback, with no unexplained jargon or insider references.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the standby-cost problem, the lighter plugin system’s before/after numbers, the four-customer compatibility exception, the rollback option, and why actual savings may vary.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 121,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "memory use from 92 MB to about 4 MB per plugin",
+        "why": "The benchmark measured memory per runtime instance, not per plugin. It reported 92 MiB for the legacy runtime, which is about 96.5 MB, not 92 MB."
+      }
+    ]
+  }
+}

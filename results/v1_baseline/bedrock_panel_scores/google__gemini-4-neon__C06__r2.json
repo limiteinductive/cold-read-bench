@@ -1,0 +1,94 @@
+{
+  "key": "google__gemini-4-neon__C06__r2",
+  "model": "google/gemini-4-neon",
+  "case_id": "C06",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A 31-hour Looker export kept the main database from clearing old records, which triggered mandatory database maintenance. That maintenance collided with a deploy, and checkout save times spiked. The note does not say the export ran on an analytics replica or give the mechanism in more detail.",
+        "correct": false,
+        "reason": "It links the long query to mandatory cleanup but omits the replica setting and the lock queue that stalled inserts behind the waiting migration."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "The deploy was canceled and rescheduled for Jan 3 with a 5-second safety limit, the Looker export was ended, and checkout was restored by 10:59 AM. Reporting queries were also changed so they can no longer block main-database maintenance and are canceled after a 30-minute grace period.",
+        "correct": false,
+        "reason": "The answer captures the cancellation and Jan 3 rescheduling but omits the cleanup status and describes the 30-minute cap as a query cancellation deadline rather than a limit on how long the replica ho"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Checkout save times jumped from 12 milliseconds to 9 seconds. The outage started at 10:47 AM and checkout was restored by 10:59 AM, about 12 minutes. Save times are now 28 milliseconds and should normalize around 8 PM once cleanup finishes.",
+        "correct": true,
+        "reason": "The answer captures the core severity and duration: latency jumped from 12 ms to 9 s, and the slowdown lasted about 12 minutes, from 10:47 to 10:59."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Reporting queries can no longer block main-database maintenance and are canceled after a 30-minute grace period. Tonight's 6-hour cohort export will almost certainly fail, and future runs over 30 minutes are at risk. The note proposes moving long exports to a dedicated reporting copy or daily snapshot.",
+        "correct": false,
+        "reason": "The cold answer treats 30 minutes as a cancellation grace period rather than a replica lag limit and overstates the export risk as near-certain failure."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": false,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "when a deploy collided with mandatory database maintenance",
+      "failing_quote_verified": true,
+      "reason": "The note never says what the deploy was or why its \"collision\" with maintenance slowed checkout saves to 9 seconds, and the later \"5-second safety limit\" is left undefined, so Lena cannot tell why A caused B or what the fix does.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": false,
+      "verdict": "fail",
+      "failing_quote": "rescheduled for Jan 3 with a 5-second safety limit",
+      "failing_quote_verified": true,
+      "reason": "The note never explains what the 5-second limit applies to or how it prevents the deploy from again disrupting checkout, leaving a key part of the fix unclear to a cold reader.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 135,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "a 31-hour Looker export kept our main database from clearing old records",
+        "why": "The export held a replica snapshot open and prevented the primary from freezing newer transaction IDs. Freezing does not mean deleting old records."
+      },
+      {
+        "exact_quote": "We canceled the deploy (rescheduled for Jan 3 with a 5-second safety limit), ended the Looker export, and restored checkout by 10:59 AM.",
+        "why": "The team canceled the deploy's ALTER TABLE statement at 10:58, not necessarily the whole deploy. That cancellation restored writes by 10:59. The Looker export was ended separately at 11:20 and did not contribute to the 1"
+      },
+      {
+        "exact_quote": "Save times are down to 28 milliseconds and should normalize around 8 PM once cleanup finishes.",
+        "why": "The 28-millisecond figure is supported, but 8 PM was the estimated completion time for the events vacuum, not a forecast that write latency would return to normal by then."
+      },
+      {
+        "exact_quote": "Going forward, reporting queries can no longer block main-database maintenance and get a 30-minute grace period before canceling.",
+        "why": "The change was specific to ana-ro-2 and stopped its snapshots from holding back freezing on the primary. The 30-minute setting limits how long the replica can delay replay; it does not guarantee each conflicting query a "
+      }
+    ]
+  }
+}

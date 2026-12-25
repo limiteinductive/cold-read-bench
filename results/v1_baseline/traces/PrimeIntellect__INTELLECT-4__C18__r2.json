@@ -1,0 +1,15 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C18__r2",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C18",
+  "workflow": "pr_arch_handoff",
+  "rep": 2,
+  "status": "ok",
+  "note": "Hi Grace — quick update on the edge-proxy rate limiter. Redis hit 84% CPU at yesterday's peak, and every request made a slow round trip to Redis, adding 3.8 ms to the worst 1% of requests.\n\nWe're shipping a fix that lets each proxy server borrow a batch of quota from Redis ahead of time, count requests locally, and refresh batches in the background. Load tests show added delay dropping from 3.8 ms to about 0.2 ms, and Redis CPU falling from 84% to roughly 11%.\n\nCaveats: sudden bursts could briefly let about 8% more requests through than limits allow, and very small customers keep the old direct-to-Redis path because batching could let up to 12x too many through — they're under 2% of traffic.\n\nWe'll roll out gradually, watching real-world over-admission first, and can revert instantly if needed.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1341,
+  "completion_tokens": 5176,
+  "latency_s": 22.86,
+  "error": "",
+  "model_used": "PrimeIntellect/INTELLECT-4"
+}

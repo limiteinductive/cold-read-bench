@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C24__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C24",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Yesterday's nightly catalog rebuild overloaded search for about 40 minutes. About 25% of searches errored, and the rest silently hid whole categories, which made the site look out of stock.",
+        "correct": false,
+        "reason": "The answer preserves the overload, duration, and error rate, but changes a search-index rebuild to a catalog rebuild and claims all remaining searches hid whole categories rather than most returning i"
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Shipping, targeting Thursday: a search API update that serves an hourly cache instead of incomplete results when search struggles. Before then the results page needs two changes: a \"Results may be out of date\" banner when responses include `stale: true` and `as_of`, and a \"try again shortly\" state on `503` (`Retry-After`). What waits or is deferred: NOT_STATED.",
+        "correct": false,
+        "reason": "The cold reader captures the immediate cache fallback and UI changes but omits that rebuilding on separate machines is deferred until Q1."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "During fallbacks, grid prices and stock can be up to an hour old, though product pages still live-check stock. Only 5 pages of popular searches are cached, so rare queries and page 6+ will get the 503.",
+        "correct": true,
+        "reason": "It captures the same three limitations: prices and stock can be up to an hour stale, only the first few pages are cached, and rare queries or deeper pages return an error."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "NOT_STATED",
+        "correct": false,
+        "reason": "NOT_STATED"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note says up front what it is about and what Sam must do, then explains the incident, the cache fallback, both page changes and the caveats in terms a frontend developer can follow without hidden context.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the search incident and API fallback, gives Sam two concrete results-page changes with their triggers, and clearly explains the stale-data and uncached-query 503 caveats.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 137,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Before Thursday, we need the results page to:",
+        "why": "The transcript says the UI change can land before or with the backend merge, which targets Thursday. The note incorrectly makes the deadline strictly before Thursday."
+      }
+    ]
+  }
+}

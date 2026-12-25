@@ -1,0 +1,77 @@
+{
+  "key": "openai__gpt-6.3-astra__C08__r2",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Larger training batches made it more likely that multiple listings for the same product appeared together, and the model treated all but one as wrong answers, so it learned to push down relevant products.",
+        "correct": true,
+        "reason": "It captures the key mechanism: larger batches more often included valid duplicate listings that training mistakenly treated as negatives and pushed down."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Keep the large training batch but split it into smaller groups for comparisons.",
+        "correct": false,
+        "reason": "The answer captures the general idea of splitting the large batch but omits the eight independent pools of 512 candidates and the decision not to permanently adopt the same-product sibling exemption y"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "On the same 12,000 searches against a frozen catalog, the exact target product appeared in the top 10 76.2% of the time, up from 71.3%, which is 588 more successful searches.",
+        "correct": false,
+        "reason": "It correctly reports the 71.3% to 76.2% improvement but omits the 76.6% small-pool result and the 76.0% same-product exemption result that shows most of the gap came from sibling listings rather than "
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Whether fewer comparisons hurt the model's ability to distinguish similar products when details like size matter.",
+        "correct": true,
+        "reason": "The answer captures the unresolved risk that removing comparisons between similar variants could impair the model’s ability to distinguish them when size matters."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (same-product listings in large batches being treated as wrong answers), gives the fix, a self-contained before/after on 12,000 searches, and a clear size-related caveat, with no unexplained IDs or jargon that would stop an ML lead.",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains how same-product listings in larger batches caused relevant products to be treated as wrong answers, describes the smaller-group fix with self-contained before/after results, and states the remaining size-related risk.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

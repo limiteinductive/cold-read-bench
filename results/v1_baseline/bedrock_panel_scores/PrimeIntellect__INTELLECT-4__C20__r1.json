@@ -1,0 +1,90 @@
+{
+  "key": "PrimeIntellect__INTELLECT-4__C20__r1",
+  "model": "PrimeIntellect/INTELLECT-4",
+  "case_id": "C20",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.5,
+    "correct_count": 2,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Two things: the new brand font loaded late and pushed everything down, and the promo banner appeared after the page loaded, shoving the Pay button away just as people tapped, so they hit Apply Coupon instead.",
+        "correct": true,
+        "reason": "Both answers identify the late-loading font and banner as the causes of the layout shifts that made users tap Apply Coupon instead of Pay."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Tomorrow's release: the font swaps in without moving text, the promo banner gets a reserved 72px slot so it fills space instead of pushing content, and images have proper sizes.",
+        "correct": false,
+        "reason": "It gets the timing and layout fixes right but omits the size-matched fallback font mechanism and the decision not to preload fonts."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In lab tests the page jumping drops from bad to nearly nothing, and in tap tests the Pay button was hit correctly almost every time versus about half before.",
+        "correct": false,
+        "reason": "It captures the drop in page jumping, but 31 out of 50 is over 60%, not about half, and 50 out of 50 means every tap succeeded, not almost every tap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "On very slow connections (~6% of mobile checkout users), if marketing sends a holiday banner taller than the reserved 72px slot, the button can still nudge a little. Marketing has been asked to cap banner height at 72px; the note does not say whether they have agreed.",
+        "correct": true,
+        "reason": "It preserves the core point that a taller holiday banner can still cause a small shift on very slow connections and that marketing was asked to cap its height at 72px, despite saying users rather than"
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by naming the checkout page jumping issue, explains both causes and the fixes in plain words, gives an understandable before/after (Pay hit about half the time vs. almost always), and explains the 72px banner slot behind the slow-connection cave",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the checkout issue, explains the causes and fixes, provides before/after tap-test results, and makes the slow-connection and 72px banner caveat understandable.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 153,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "the font now swaps in without moving text",
+        "why": "The transcript says the adjusted fallback makes the font swap barely move text, not that it eliminates text movement."
+      },
+      {
+        "exact_quote": "Pay hit correctly almost every time vs. about half before",
+        "why": "Pay was hit correctly in all 50 runs after the fix, versus 31 of 50 runs (62%) on the baseline."
+      },
+      {
+        "exact_quote": "~6% of mobile checkout users",
+        "why": "The transcript gives 6% of mobile checkout sessions, not 6% of distinct users."
+      }
+    ]
+  }
+}

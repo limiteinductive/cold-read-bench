@@ -1,0 +1,82 @@
+{
+  "key": "google__gemini-4-carbon__C07__r2",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C07",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A startup bug in CPU memory offload snapshotted the master weights before LoRA initialization, which overwrote the adapters back to zero. With both adapter matrices at zero, gradients stayed at zero and the model never updated. The brief reward bump from 0.31 to 0.38 was just batch noise.",
+        "correct": false,
+        "reason": "It matches the zeroed-adapter mechanism but omits why the sync checks looked healthy: they measured agreement, not learning."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Request eight H100s tonight and restart the LoRA run cleanly from the base model, with the snapshot moved to after LoRA initialization and offload kept on to stay under 80 GB.",
+        "correct": true,
+        "reason": "It recommends a clean restart from the base model with the snapshot taken after LoRA initialization and offloading kept on, implicitly discarding the old checkpoint and optimizer state."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "Old 80-step run: gradients stayed at zero and step-80 logits were identical to the base model (0 max difference). Fixed 12-step smoke test: input adapters kept their 0.009 initial RMS, output adapters grew from 0 to 0.0013 RMS, and fixed evaluation logits shifted up to 0.19 from base.",
+        "correct": true,
+        "reason": "Both answers show no change from the base model after 80 steps in the old run, but nonzero adapter weights and changed outputs by update 12 in the fixed run, without claiming a quality gain."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "The smoke test only confirms that weights move. Resuming training from a checkpoint uses a separate code path that is untested.",
+        "correct": true,
+        "reason": "Both answers state that resuming training from a saved checkpoint follows a separate, untested code path, so the smoke test does not verify recovery."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the run and the GPU request up front, explains why the snapshot-before-initialization bug zeroed the adapters and so locked gradients at zero, and gives the fix, the smoke-test numbers and the untested-resume caveat in terms an AI research lead",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the training run, explains how the premature offload snapshot zeroed the LoRA adapters and blocked learning, provides clear smoke-test before/after numbers, and states the remaining checkpoint-resume caveat.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 147,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "In a 12-step smoke test, input adapters kept their 0.009 initial RMS, output adapters grew from 0 to 0.0013 RMS",
+        "why": "These measurements were for one expert, not the adapters generally. The input factor's RMS was confirmed at the first forward pass, not throughout the 12 updates; only the output factor's RMS was reported at update 12."
+      }
+    ]
+  }
+}

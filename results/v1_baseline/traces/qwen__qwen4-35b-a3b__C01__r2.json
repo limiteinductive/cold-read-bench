@@ -1,0 +1,15 @@
+{
+  "key": "qwen__qwen4-35b-a3b__C01__r2",
+  "model": "qwen/qwen4-35b-a3b",
+  "case_id": "C01",
+  "workflow": "incident_postmortem",
+  "rep": 2,
+  "status": "ok",
+  "note": "Since Tuesday’s Hopper rollout, some invoice.created events were being silently treated as duplicates because a duplicate-detection filter was rebuilt too small after partitions moved between brokers. That caused about 8% of events to be acknowledged by the broker but never delivered, with no errors or DLQ entries. The false duplicate rate rose from roughly 0.2% to 40% on affected partitions. We reduced unnecessary partition moves, bringing the rate back down to about 0.2%, and a proper sizing fix is shipping in 3.8.1. Remaining catch: the billing-events cluster is under change freeze, so it only has a temporary workaround that may not survive a restart. Lost events can be replayed, but consumers must deduplicate by invoice ID during replay.",
+  "finish_reason": "stop",
+  "prompt_tokens": 1828,
+  "completion_tokens": 486,
+  "latency_s": 1.69,
+  "error": "",
+  "model_used": "qwen/qwen4-35b-a3b"
+}

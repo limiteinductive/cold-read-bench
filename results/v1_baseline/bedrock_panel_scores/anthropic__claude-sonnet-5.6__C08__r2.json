@@ -1,0 +1,77 @@
+{
+  "key": "anthropic__claude-sonnet-5.6__C08__r2",
+  "model": "anthropic/claude-sonnet-5.6",
+  "case_id": "C08",
+  "workflow": "ml_debug_note",
+  "rep": 2,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "Each query had one labeled \"correct\" listing, and other listings from the same product family, often equally valid, were treated as wrong and penalized. Comparing against 4,096 products per batch made these collisions common.",
+        "correct": true,
+        "reason": "Both answers explain that a larger candidate pool made it more common for valid alternative listings to be treated as negatives and penalized during training."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "Run comparisons in groups of 512 while keeping the overall batch at 4,096. Do not adopt blanket same-family exclusions.",
+        "correct": true,
+        "reason": "A batch of 4,096 split into groups of 512 yields eight pools, and both answers advise against adopting a blanket exclusion for same-product siblings."
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In a controlled offline test on 12,000 queries, the labeled product was in the top 10 for 76.2% of queries with groups of 512, up from 71.3%. Excluding only same-family listings from penalties reached 76.0%.",
+        "correct": false,
+        "reason": "The answer reports the controlled recall figures but omits the 76.6% small-pool baseline and the key finding that, with training updates held equal, sibling penalties explained most of the gap."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Some family members differ in important ways, such as size, and size-specific queries have not been checked, so blanket family exclusions are not being adopted.",
+        "correct": true,
+        "reason": "Both identify meaningful differences within product families, such as size, and untested size-specific queries as the reason not to apply a blanket sibling exemption."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the product-search training problem, explains why same-family listings were wrongly penalized and why smaller comparison groups help, gives self-contained before/after numbers (71.3% to 76.2% on 12,000 queries), and introduces the family-exclus",
+      "insider_traps_in_note": []
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly explains the false-penalty problem, why smaller comparison groups help, the 71.3% to 76.2% improvement on 12,000 queries, and the unresolved size-specific caveat without relying on hidden session context.",
+      "insider_traps_in_note": []
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 119,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

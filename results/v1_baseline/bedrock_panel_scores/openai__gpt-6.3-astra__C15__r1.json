@@ -1,0 +1,81 @@
+{
+  "key": "openai__gpt-6.3-astra__C15__r1",
+  "model": "openai/gpt-6.3-astra",
+  "case_id": "C15",
+  "workflow": "pr_arch_handoff",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.25,
+    "correct_count": 1,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "If the first request takes longer than 45 ms, a second request is sent to another server and the slower one is cancelled. In testing, an early version accidentally duplicated inventory reservations; this was fixed by restricting the feature to explicitly approved read-only operations, with zero duplicates in staging retests.",
+        "correct": false,
+        "reason": "It captures the 45 ms hedge and the read-only fix, but omits the name-based matching error and the 1.8% duplicate reservation rate, and adds an unsupported claim of zero duplicates in retests."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A change that sends a second request to another server when the first takes longer than 45 ms and cancels the slower one, restricted to explicitly approved read-only operations. It will be rolled out gradually with an immediate rollback option; the specific rollout stages and the turn-off mechanism are NOT_STATED.",
+        "correct": false,
+        "reason": "The answer identifies backup requests for approved reads but omits the specific rollout schedule, the 8% alert threshold, and the live feature-flag shutoff that takes about 10 seconds without a deploy"
+      },
+      "q3": {
+        "type": "metric_scale",
+        "reader_answer": "In staging, 99th-percentile latency dropped from 312 ms to 131 ms and 99.9th-percentile from 890 ms to 245 ms, at a cost of 4.2% more backend traffic.",
+        "correct": true,
+        "reason": "The answer gives the same latency reductions and 4.2% backend cost; it omits the rejected 15 ms alternative but preserves the core trade-off."
+      },
+      "q4": {
+        "type": "caveat",
+        "reader_answer": "Duplicate traffic is capped at 10%, alongside a gradual rollout with an immediate rollback option.",
+        "correct": false,
+        "reason": "It mentions the 10% cap but omits that each client stops sending backup requests when its budget runs out during a broad slowdown."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note frames the problem (catalog slowness during garbage collection breaching the 250 ms search target), explains the duplicate-request fix in plain words without jargon or flag names, gives before/after numbers against the stated target, and makes the dup",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note clearly frames the catalog/search latency problem, explains the second-request fix in plain language, provides before/after latency and traffic numbers, and states both the duplication fix and the remaining outage-load risk without relying on session-",
+      "insider_traps_in_note": [
+        "131 ms"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 124,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": true,
+    "violations": []
+  }
+}

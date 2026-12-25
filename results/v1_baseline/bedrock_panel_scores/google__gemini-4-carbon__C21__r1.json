@@ -1,0 +1,86 @@
+{
+  "key": "google__gemini-4-carbon__C21__r1",
+  "model": "google/gemini-4-carbon",
+  "case_id": "C21",
+  "workflow": "interactive_30s",
+  "rep": 1,
+  "status": "ok",
+  "axis1_exam": {
+    "status": "ok",
+    "exam_acc": 0.75,
+    "correct_count": 3,
+    "total_questions": 4,
+    "per_question": {
+      "q1": {
+        "type": "mechanism",
+        "reader_answer": "A bug in Tuesday's iOS 7.12 release combined with payment processor lag caused app retries to go through as separate charges.",
+        "correct": true,
+        "reason": "Both answers say payment processing delays caused the iOS app to retry and those retries were processed as separate charges."
+      },
+      "q2": {
+        "type": "decision",
+        "reader_answer": "A server-side block ships today to stop new duplicates immediately; a permanent fix is being submitted in iOS 7.12.1.",
+        "correct": false,
+        "reason": "The answer captures the rollout sequence but omits the server-side block’s key scope: it applies to charges for the same cart and amount within 24 hours, regardless of app version."
+      },
+      "q3": {
+        "type": "caveat",
+        "reader_answer": "All 19 orders have been identified. Once Finance signs off today, refunds will be issued in bulk. Support can tell customers the duplicate charge is being refunded, pending final Finance approval, and it takes 5-10 business days to reach their card.",
+        "correct": true,
+        "reason": "The answer conveys that duplicate charges require a separate refund after Finance approval and that the refunds take 5–10 business days to appear on cards."
+      },
+      "q4": {
+        "type": "metric_scale",
+        "reader_answer": "The safeguard blocks identical carts and amounts from the same user for 24 hours, so rarely (~0.02% of orders) someone who cancels and re-orders the exact same cart will get an \"already charged, contact support\" error.",
+        "correct": true,
+        "reason": "Both answers state that a legitimate repeat purchase of the same cart at the same amount within 24 hours can trigger the same support error, affecting about 0.02% of orders."
+      }
+    }
+  },
+  "axis2_panel": {
+    "status": "ok",
+    "consensus_pass": true,
+    "primary_agree": true,
+    "fable_5_2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note opens by framing the double-charge issue, gives the cause in plain terms (Tuesday's app release bug plus slow processor meant retries went through as separate charges), and clearly explains the fix, the 19-customer refund plan with timing, and the 24-",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2": {
+      "status": "ok",
+      "cold_read_pass": true,
+      "verdict": "pass",
+      "failing_quote": "",
+      "failing_quote_verified": false,
+      "reason": "The note is self-contained for Marcus: it frames the double-charge issue, explains how retries produced separate charges, distinguishes the immediate and permanent fixes, and gives clear refund status and timing plus the rare 24-hour safeguard caveat.",
+      "insider_traps_in_note": [
+        "7.12.1"
+      ]
+    },
+    "judge2_name": "global.moonshotai.kimi-k3.1",
+    "tiebreaker": null,
+    "tiebreaker_name": "global.openai.gpt-6.3-astra"
+  },
+  "axis3_guardrails": {
+    "status": "ok",
+    "word_count": 131,
+    "word_bounds": [
+      75,
+      165
+    ],
+    "in_budget": true,
+    "faithful": false,
+    "violations": [
+      {
+        "exact_quote": "Once Finance signs off today",
+        "why": "The transcript makes Finance sign-off a prerequisite for running the refund script manually, but does not say that approval is expected today. Only the server-side fix is scheduled to ship today."
+      }
+    ]
+  }
+}
