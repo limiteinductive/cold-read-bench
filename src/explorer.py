@@ -96,7 +96,7 @@ function exportVotes() {{
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Build a blind comparison of two models offline. To inspect all published judgments open results/v1_baseline/explorer.html.')
     p.add_argument("--cases", type=Path, required=True)
     p.add_argument("--traces-dir", type=Path, required=True)
     p.add_argument("--model-a", required=True)

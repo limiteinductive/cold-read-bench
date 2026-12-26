@@ -109,7 +109,7 @@ def run_one(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Paid Vertex AI generation. Write new updates into a fresh traces directory.')
     p.add_argument("--project", default=os.environ.get("GOOGLE_CLOUD_PROJECT", ""), help="GCP project ID (or set GOOGLE_CLOUD_PROJECT)")
     p.add_argument("--location", default="global")
     p.add_argument("--vertex-model", default="gemini-4-carbon")

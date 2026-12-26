@@ -135,7 +135,7 @@ async def run_benchmark(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Paid generation and optional older single-judge scoring. Use --generate-only followed by src.bedrock_panel_eval for the v1 panel. For offline replay run python3 -S reproduce.py.')
     p.add_argument("--cases", type=Path, default=ROOT / "protocol" / "cases.json")
     p.add_argument("--provider", choices=["prime", "openrouter", "openai"], default="prime")
     p.add_argument("--models", nargs="+", required=True)

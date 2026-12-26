@@ -301,7 +301,7 @@ def analyze_panel(panel_scores_dir: Path) -> dict[str, Any]:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Offline analysis of saved v1 panel scores. Expects two attempts on each of 24 sessions per configuration. Use python3 -S reproduce.py to verify the published results.')
     p.add_argument("--panel-scores-dir", type=Path, required=True)
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()
@@ -312,7 +312,7 @@ def main() -> None:
     )
     for m, d in sorted(s["by_model"].items(), key=lambda kv: -kv[1]["strict_pass"]):
         print(
-            f"{m:36s} | STRICT={d['strict_pass']:.1%} {d['strict_pass_ci95']} (p^2={d['strict_pass2']:.1%}) | "
+            f"{m:36s} | STRICT={d['strict_pass']:.1%} {d['strict_pass_ci95']} (both attempts pass={d['strict_pass2']:.1%}) | "
             f"COLD={d['cold_pass']:.1%} (Fable={d['fable_5_2_cold_pass']:.1%}, J2={d['judge2_cold_pass']:.1%}) | "
             f"EXAM={d['exam_acc']:.1%} | FAITH={d['faithful_rate']:.1%} | BUDG={d['in_budget_rate']:.1%} | INV={d['invalid_rate']:.1%}"
         )

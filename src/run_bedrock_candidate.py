@@ -88,7 +88,7 @@ def run_one(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Paid AWS Bedrock generation. Write new updates into a fresh traces directory.')
     p.add_argument("--profile", default=None, help="AWS profile name (defaults to AWS_PROFILE or standard credential chain)")
     p.add_argument("--region", default="us-east-1")
     p.add_argument("--bedrock-model-id", default="global.anthropic.claude-opus-5-6")

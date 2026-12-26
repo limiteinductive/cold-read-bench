@@ -140,7 +140,7 @@ def analyze_dir(scores_dir: Path, *, judge_tpr: float = 0.857, judge_tnr: float 
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Offline analysis for the older single-judge score format. Use src.analyze_panel for the v1 panel.')
     p.add_argument("--scores-dir", type=Path, required=True)
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()

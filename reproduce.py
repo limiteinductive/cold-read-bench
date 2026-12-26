@@ -2,6 +2,7 @@
 
 from collections import Counter
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import tempfile
 
 from src.analyze_panel import analyze_panel
-from src.chart import chart
+from src.chart import NAMES, chart
 from src.chunker import count_words
 from src.faith_probe import build as probes
 from src.faith_repair import build as repairs
@@ -99,7 +100,8 @@ def calibration():
             counts[y, vote] += 1
         hits = counts["pass", "pass"] + counts["fail", "fail"]
         print(
-            f"Clarity {split}: {hits}/{len(ids)} agree. Human, panel: {dict(sorted(counts.items()))}"
+            f"  {split} · The clarity panel matched {hits}/{len(ids)} human labels "
+            f"({counts['pass', 'pass']} passes and {counts['fail', 'fail']} failures)."
         )
 
 
@@ -178,6 +180,7 @@ def replay():
         and all({p.stem for p in d.glob("*.json")} == keys for d in (traces, scores)),
         "Expected matching complete grids of 480 runs",
     )
+    outcomes = Counter()
     for key in sorted(keys):
         tr = read(traces / (key + ".json"))
         require(
@@ -186,7 +189,13 @@ def replay():
             == f"{tr['model'].replace('/', '__')}__{tr['case_id']}__r{tr['rep']}",
             key,
         )
-        check_run(tr, read(scores / (key + ".json")), cases[tr["case_id"]])
+        score = read(scores / (key + ".json"))
+        check_run(tr, score, cases[tr["case_id"]])
+        if score["status"] == "ok":
+            outcomes[
+                score["axis2_panel"]["consensus_pass"],
+                score["axis3_guardrails"]["faithful"],
+            ] += 1
     actual = analyze_panel(scores)
     require(actual == expected, "Recomputed summary differs from release")
     require(chart(actual) == (BASE / "chart.svg").read_text(), "Stale figure")
@@ -216,14 +225,28 @@ def replay():
         cross == {(True, False): 159, (False, False): 85, (True, True): 72},
         "Cache comparison changed",
     )
-    print("Earlier pass, Sol pass:", dict(cross))
-    print("480 runs verified. Rates include all 48 scheduled runs per configuration.")
-    for m, row in sorted(
-        actual["by_model"].items(), key=lambda x: -x[1]["strict_pass"]
-    ):
+    clear = outcomes[True, True] + outcomes[True, False]
+    print(
+        f"Verified {len(keys)} scheduled runs. {sum(outcomes.values())} produced usable updates."
+    )
+    print(
+        f"The panel found {clear} updates clear. Sol flagged a factual concern in {outcomes[True, False]} of those."
+    )
+    print(
+        "\nPass rates include all 48 attempts per setting. Unusable attempts count as failures."
+    )
+    print("Strict requires clarity, no factual flag from Sol and 75 to 165 words.\n")
+    for model, name in NAMES.items():
+        row = actual["by_model"][model]
         print(
-            f"{m:38} clear {row['cold_pass']:.1%}  faithful {row['faithful_rate']:.1%}  strict {row['strict_pass']:.1%}"
+            f"{name:22} clear {row['cold_pass']:6.1%}    no flag {row['faithful_rate']:6.1%}    strict {row['strict_pass']:6.1%}"
         )
+    print("\nScoring sensitivity")
+    print(
+        f"  {sum(cross.values())} runs had a usable earlier factuality decision. "
+        f"The earlier pass accepted {cross[True, True] + cross[True, False]} and Sol accepted {cross[True, True] + cross[False, True]}."
+    )
+    print("  The archive cannot isolate the cause of that difference.")
 
 
 def diagnostics():
@@ -245,17 +268,23 @@ def diagnostics():
                 (r["original_score"]["faithful"], r["repaired_score"]["faithful"])
                 for r in rows
             )
-            print("Original, repaired pass flags:", dict(pairs))
-        else:
             print(
-                name,
-                sum(r["expected"] == r["score"]["faithful"] for r in rows),
-                "of",
-                len(rows),
+                f"  Of {len(rows)} edited pairs, {pairs[False, True]} failed only before editing, "
+                f"{pairs[True, True]} passed both times and {pairs[False, False]} failed both times."
             )
+        else:
+            label = (
+                "clean and altered updates" if name == "faith_probe" else "paraphrases"
+            )
+            hits = sum(r["expected"] == r["score"]["faithful"] for r in rows)
+            print(f"  Sol returned the expected verdict on {hits}/{len(rows)} {label}.")
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(
+        description="Check the archived ColdReadBench v1 pilot offline. Verify inputs, run tests and recompute all scores from saved votes. No API calls."
+    ).parse_args()
+    print("Checking file integrity and running offline tests…", flush=True)
     verify_hashes(ROOT / "release.sha256")
     verify_hashes(ROOT / "protocol/frozen.sha256")
     subprocess.run(
@@ -263,6 +292,12 @@ if __name__ == "__main__":
         cwd=ROOT,
         check=True,
     )
-    calibration()
-    diagnostics()
     replay()
+    print("\nHuman clarity check on separate drafts")
+    calibration()
+    print(
+        "  Sessions overlap across splits. Always predicting failure matched 8/12 test labels."
+    )
+    print("\nFollow-up checks of Sol's behavior")
+    diagnostics()
+    print("\nReplay complete. The summary, figure and explorer match the release.")

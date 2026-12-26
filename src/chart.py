@@ -23,9 +23,9 @@ def chart(summary):
     if rows.keys() != NAMES.keys():
         raise ValueError("Unexpected v1 configurations")
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 514" role="img">',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 578" role="img">',
         "<title>ColdReadBench v1. Automated pass rates with 95% case bootstrap intervals</title>",
-        '<rect width="840" height="514" fill="white"/>',
+        '<rect width="840" height="578" fill="white"/>',
         '<g font-family="Arial, sans-serif" font-size="17" fill="#223342">',
     ]
 
@@ -34,12 +34,31 @@ def chart(summary):
             f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" font-weight="{weight}">{text}</text>'
         )
 
-    label(18, 31, "ColdReadBench v1", 700)
-    label(18, 58, "48 runs per configuration", size=15)
+    label(
+        18,
+        30,
+        "Can AI explain a technical session to someone who missed it?",
+        700,
+        size=23,
+    )
+    label(
+        18,
+        57,
+        "ColdReadBench v1   ·   24 sessions, two attempts per session for each model setting",
+        size=17,
+    )
+    parts.append('<g transform="translate(0 64)">')
+    label(18, 31, "Model setting", 700)
+    label(18, 58, "48 attempts each", size=15)
     for col, (title, metric, ci, color) in enumerate(
         [
-            ("Clear to the panel", "cold_pass", "cold_pass_ci95", "#036983"),
-            ("No error flagged by Sol", "faithful_rate", "faithful_ci95", "#8541a2"),
+            ("AI panel found it clear", "cold_pass", "cold_pass_ci95", "#036983"),
+            (
+                "GPT-6.2 Sol flagged no error",
+                "faithful_rate",
+                "faithful_ci95",
+                "#8541a2",
+            ),
         ]
     ):
         x = 235 + col * 303
@@ -63,10 +82,10 @@ def chart(summary):
     label(
         18,
         490,
-        "Lines show 95% bootstrap intervals across 24 sessions. Invalid runs count as failures.",
+        "Lines show 95% bootstrap intervals across sessions. Unusable attempts count as failures.",
         size=16,
     )
-    return "\n".join(parts + ["</g></svg>", ""])
+    return "\n".join(parts + ["</g></g></svg>", ""])
 
 
 if __name__ == "__main__":

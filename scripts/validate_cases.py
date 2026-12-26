@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate ColdReadBench case shards and merge into protocol/cases.json."""
+"""Check draft sessions and optionally write a merged draft. Published inputs are in protocol/cases.json."""
 
 from __future__ import annotations
 
@@ -79,10 +79,16 @@ def validate_case(c: dict, idx: int, src: Path) -> list[str]:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("shards", nargs="+", type=Path)
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    if args.out and args.out.resolve() == (root / "protocol/cases.json").resolve():
+        p.error("Choose a separate draft output. protocol/cases.json contains the archived evaluation inputs.")
+    drafts = (root / "data/shards").resolve()
+    if any(drafts in path.resolve().parents for path in args.shards):
+        print("These are historical drafts. For the published sessions use protocol/cases.json.", file=sys.stderr)
 
     all_cases: list[dict] = []
     seen_ids: set[str] = set()

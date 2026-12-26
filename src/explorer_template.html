@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColdReadBench v1 · Explore the updates</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,#192f3d);background:var(--background,#fff);font:16px/1.5 var(--font-sans,system-ui,sans-serif)}
+main{max-width:1130px;margin:auto;padding:24px clamp(14px,3vw,36px) 48px}
+h1,h2,h3,p{margin:0 0 12px} h1{font-size:clamp(23px,3vw,32px);line-height:1.18;letter-spacing:-.025em}
+h2{font-size:19px}h3{font-size:16px}p:last-child{margin-bottom:0}
+header p:first-child,label,th,small{color:var(--muted-foreground,#51646e);font-size:14px;font-weight:600}
+header p:first-child{margin-bottom:6px}
+#controls{display:grid;grid-template-columns:1.55fr 1fr 110px;gap:12px;margin:20px 0}
+label,select{min-width:0}select,button{font:inherit;color:inherit;border:1px solid var(--border,#b9c7cf);border-radius:6px;background:var(--card,#fff);cursor:pointer}
+select{display:block;width:100%;padding:10px 6px;margin-top:4px;font-size:15px;color:var(--foreground,#192f3d)}
+section,details{border-top:1px solid var(--border,#ced7dd);padding:14px 0}
+section{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding:20px 0;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--primary,#116aa1);outline-offset:2px}
+summary{cursor:pointer;font-weight:600} details[open]>summary{margin-bottom:14px}
+aside{font-size:15px} .note{line-height:1.6;white-space:pre-wrap}
+.meta{font-size:14px;color:var(--muted-foreground,#526675)}
+.yes{color:#166346;background:#e3f4ea}.no{color:#922933;background:#fce9e9}.mixed{background:#fff1d2;color:#71460c}.none{background:#edf0f3;color:#485669}
+.tag{font-weight:650;font-size:14px;padding:3px 7px;border-radius:4px;display:inline-block}
+.quote{font-weight:600}article+article{margin-top:16px;padding-top:16px;border-top:1px solid var(--border,#ced7dd)}
+pre{font:14px/1.55 var(--font-mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{max-height:540px;overflow:auto} table{width:100%;border-spacing:0;font-size:13px}
+th,td{text-align:center;padding:5px;background:var(--card,#fff);border-bottom:1px solid var(--border,#ced7dd)}
+thead th{position:sticky;top:0;z-index:1;vertical-align:bottom}th:first-child{position:sticky;left:0;min-width:68px}thead th:first-child{z-index:2}
+td button{display:block;width:100%;white-space:nowrap;border:0;padding:5px 7px}button+button{margin-top:4px}button:hover,button[aria-current=true]{outline:2px solid var(--foreground,#20323e)}
+@media(max-width:720px){#controls{grid-template-columns:minmax(0,1fr) 106px}#controls label:first-child{grid-column:1/-1}section{grid-template-columns:1fr;gap:18px}main{padding-top:15px}}
+</style></head><body>
+<main>
+<header><p>ColdReadBench v1</p>
+<h1>Read the update, then check the evidence</h1>
+<p>Models wrote short updates for people who missed a technical session. Choose a session to compare two attempts per model setting.</p></header>
+<div id="controls">
+<label>Session<select id="session"></select></label>
+<label>Model setting<select id="model"></select></label>
+<label>Attempt<select id="rep"><option value="1">1 of 2</option><option value="2">2 of 2</option></select></label>
+</div>
+<div id="detail" aria-live="polite"></div>
+<details id="all"><summary>Compare all 480 attempts</summary>
+<p>Select a numbered result to open it above. Each column shows attempt 1 followed by attempt 2.</p>
+<p><span class="tag yes">All pass</span> Clear, no factual flag and within length.
+<span class="tag mixed">Clear only</span> Clear but failed faithfulness or length.
+<span class="tag no">Unclear</span> Failed clarity.
+<span class="tag none">No score</span> Unusable attempt, counted as zero.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="All sessions and model settings"><table id="grid"></table></div>
+</details>
+</main>
+<script>
+const D = /* DATA */;
+const byId = id => document.getElementById(id);
+const session = byId("session"), model = byId("model"), rep = byId("rep");
+const shortTitles = [
+"Missing invoice notifications","Slow database requests","Dashboard data shown to other users",
+"Checkout outage after a database switch","Daily connection drops","A blocked database migration",
+"Training that left weights unchanged","Larger batches hurt product search","Training failed on longer inputs",
+"Repeated training data","Slow responses despite cache hits","A scoring model read past the answer",
+"Memory use on large exports","Renaming a database column","When to send a second request",
+"Freezes during desktop sync","Reducing plugin memory use","Enforcing request limits locally",
+"Search failures on long support tickets","Buttons moved during checkout","Customers charged twice",
+"Delayed upgrades at month end","Misleading trial signup numbers","Incomplete search results"
+];
+const esc = text => String(text ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const ids = Object.keys(D.cases).sort();
+for (const cid of ids) session.add(new Option(cid+" · "+(shortTitles[Number(cid.slice(1))-1] || D.cases[cid].title),cid));
+for (const m of D.models) model.add(new Option(D.names[m],m));
+const keyOf = (m,cid,n) => m.replaceAll("/","__")+"__"+cid+"__r"+n;
+const outcomes = {STRICT:["yes","All pass"],COLD_ONLY:["mixed","Clear only"],FAIL:["no","Unclear"],INV:["none","No score"]};
+const grid = byId("grid");
+grid.innerHTML = '<thead><tr><th>Session</th>'+D.models.map(m=>'<th scope="col">'+esc(D.names[m])+'</th>').join("")+'</tr></thead>';
+const body = grid.createTBody();
+for(const cid of ids){
+  const row=body.insertRow();
+  const title=document.createElement("th");
+  title.scope="row"; title.textContent=cid; row.append(title);
+  for(const m of D.models){
+    const td=row.insertCell();
+    D.summary.by_model[m].heatmap[cid].forEach((st,i)=>{
+      const button=document.createElement("button");
+      const [kind,name]=outcomes[st];
+      button.className=kind; button.textContent=(i+1)+" · "+name;
+      button.dataset.key=keyOf(m,cid,i+1);
+      button.setAttribute("aria-label",[cid,D.names[m],"attempt "+(i+1),name].join(", "));
+      td.append(button);
+    });
+  }
+}
+const tag=(ok,label)=>'<span class="tag '+(ok?"yes":"no")+'">'+label+'</span>';
+const paragraph = text => '<p>'+esc(text)+'</p>';
+const fold=(title,text)=>'<details><summary>'+esc(title)+'</summary>'+text+'</details>';
+function render(key){
+  const r=D.records[key];
+  if(!r) return;
+  session.value=r.case_id; model.value=r.model; rep.value=String(r.rep);
+  for(const b of grid.querySelectorAll("button")) b.setAttribute("aria-current",String(b.dataset.key===key));
+  const c=D.cases[r.case_id], g=r.guardrails, ex=r.exam, p=r.panel;
+  let html='<section><div><h2>The update</h2><p class="meta">For '+esc(c.target_reader)+'</p>';
+  html+='<div class="note">'+(r.note?esc(r.note).replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>"):"No update returned.")+'</div></div>';
+  html+='<aside><h2>What the AI judges found</h2>';
+  if(r.status!=="ok"){
+    html+=paragraph("No judgment was made. This attempt counted as zero on all checks.")+
+          paragraph("Recorded outcome · "+r.status+" ("+r.finish+")");
+  }else{
+    html+='<p>'+tag(p.consensus_pass,p.consensus_pass?"Clear to the panel":"Unclear to the panel")+' '+
+      tag(g.faithful,g.faithful?"No factual flag":"Factual concern")+'</p>';
+    html+=paragraph("GPT-6.2 Sol checked the update against the session and reference facts.");
+    html+=g.violations.map(v=>'<article><p class="quote">“'+esc(v.exact_quote)+'”</p>'+paragraph(v.why)+'</article>').join("");
+    const votes=[["Claude Fable 5.2",p.fable_5_2],["Kimi K3.1",p.judge2]];
+    if(p.tiebreaker) votes.push(["GPT-6.3 Astra (tie-breaker)",p.tiebreaker]);
+    const count=votes.filter(([,v])=>v.cold_read_pass).length;
+    html+=paragraph(count+" of "+votes.length+" judges found the update clear for this reader.");
+    html+='<p class="meta">'+g.word_count+' words · '+(g.in_budget?"Within":"Outside")+' the 75 to 165 word limit</p>';
+    html+=fold("Read the clarity votes",votes.map(([name,v])=>'<article><strong>'+esc(name)+' · '+esc(v.verdict)+'</strong>'+
+      paragraph(v.reason)+(v.failing_quote?paragraph("Quoted by the judge: “"+v.failing_quote+"”"):"")+'</article>').join("")+
+      '<p class="meta">Some saved explanations end mid-sentence.</p>');
+  }
+  html+='</aside></section>';
+  html+=fold("Source conversation and writing request",c.transcript.map((m,i)=>'<article><strong>'+(i+1)+' · '+esc(m.role)+'</strong><pre>'+esc(m.content)+'</pre></article>').join(""));
+  html+=fold("Reference facts shown to Sol",paragraph("The writer saw the conversation. Sol also saw this reference list, which can contain errors.")+'<ul>'+c.ground_truth_facts.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>');
+  if(r.status==="ok"){
+    html+=fold("Reader questions · "+ex.correct_count+" of "+ex.total_questions+" correct",
+      paragraph("Claude Fable 5.2 saw only the update, reader description and questions. GPT-6.2 Sol compared its answers with the references. This check is separate from clarity and faithfulness.")+
+      c.exam_questions.map(q=>{
+        const a=ex.per_question[q.id];
+        return '<article><h3>'+esc(q.question)+'</h3><p><strong>Reader answer</strong> · '+esc(a.reader_answer==="NOT_STATED"?"Missing from the update":a.reader_answer)+'</p><p><strong>Reference</strong> · '+esc(q.gold_answer)+'</p>'+tag(a.correct,a.correct?"Correct":"Incorrect")+paragraph(a.reason)+'</article>';
+      }).join(""));
+  }
+  byId("detail").innerHTML=html;
+}
+function choose(key){
+  location.hash=encodeURIComponent(key);
+  render(key);
+}
+grid.addEventListener("click",event=>{
+  const b=event.target.closest("button");
+  if(b){choose(b.dataset.key);session.focus();window.scrollTo(0,0);}
+});
+for(const el of [session,model,rep]) el.addEventListener("change",()=>choose(keyOf(model.value,session.value,rep.value)));
+function restore(){
+  let key="";
+  try{key=decodeURIComponent(location.hash.slice(1));}catch{}
+  const start=keyOf("anthropic/claude-sonnet-5.6","C22",1);
+  render(Object.hasOwn(D.records,key)?key:D.records[start]?start:Object.keys(D.records)[0]);
+}
+window.addEventListener("hashchange",restore);
+restore();
+</script></body></html>

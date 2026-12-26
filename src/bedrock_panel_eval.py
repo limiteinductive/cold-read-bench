@@ -132,7 +132,7 @@ async def run_bedrock_panel(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Paid AWS Bedrock scoring. Reads new updates under OUT_DIR/traces and writes OUT_DIR/bedrock_panel_scores. For offline replay run python3 -S reproduce.py.')
     p.add_argument("--profile", default=None, help="AWS profile name (defaults to AWS_PROFILE or standard credential chain)")
     p.add_argument("--region", default="us-east-1")
     p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "run1")

@@ -228,7 +228,7 @@ render();
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Open a local review tool for new drafts. Use a separate output file to preserve existing human labels.')
     p.add_argument("--cases", type=Path, required=True)
     p.add_argument("--traces-dir", type=Path, required=True)
     p.add_argument("--blind-key", type=Path, required=True)

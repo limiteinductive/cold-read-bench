@@ -241,7 +241,7 @@ async def run_panel(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Historical paid scoring and Qwen self-check. For the reported panel use src.bedrock_panel_eval. For offline replay run python3 -S reproduce.py.')
     p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "run1")
     p.add_argument("--concurrency", type=int, default=12)
     p.add_argument("--skip-skill", action="store_true")

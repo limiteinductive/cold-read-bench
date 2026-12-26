@@ -128,7 +128,7 @@ async def evaluate_models(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Request paid judge votes on separate human-labeled pilot notes. To check the archived votes offline run python3 -S reproduce.py.')
     p.add_argument("--split", choices=["train", "dev", "test"], default="dev")
     p.add_argument("--models", nargs="+", required=True)
     p.add_argument(

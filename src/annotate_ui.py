@@ -174,7 +174,7 @@ render();
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Build an offline review page and blind key for a new annotation batch.')
     p.add_argument("--cases", type=Path, required=True)
     p.add_argument("--traces-dir", type=Path, required=True)
     p.add_argument("--out-html", type=Path, required=True)

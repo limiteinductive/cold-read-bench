@@ -163,7 +163,7 @@ async def run_calibration(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(description='Paid judge checks against the original example set. For the reported human comparison use python3 -S reproduce.py.')
     p.add_argument("--gold", type=Path, default=ROOT / "protocol" / "gold_calibration.json")
     p.add_argument("--split", default="", help="Optional filter: train | dev | test")
     p.add_argument("--min-tpr", type=float, default=0.85)
