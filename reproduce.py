@@ -197,9 +197,24 @@ def replay():
             dest.read_bytes() == (BASE / "explorer.html").read_bytes(), "Stale explorer"
         )
     earlier = read(BASE / "earlier_votes.json")
+    matches = sum(
+        hashlib.sha256(
+            json.dumps(
+                read(scores / (k + ".json"))["axis2_panel"]["fable_5_2"], sort_keys=True
+            ).encode()
+        ).hexdigest()
+        == r["fable_sha256"]
+        for k, r in earlier.items()
+    )
+    require(matches == 320, "Fable cache agreement changed")
     cross = Counter(
         (r["faithful"], read(scores / (k + ".json"))["axis3_guardrails"]["faithful"])
         for k, r in earlier.items()
+        if r["faithful"] is not None
+    )
+    require(
+        cross == {(True, False): 159, (False, False): 85, (True, True): 72},
+        "Cache comparison changed",
     )
     print("Earlier pass, Sol pass:", dict(cross))
     print("480 runs verified. Rates include all 48 scheduled runs per configuration.")

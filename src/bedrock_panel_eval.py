@@ -1,4 +1,4 @@
-"""Score new traces with the v1 judge panel. See README for historical cache provenance."""
+"""Score new traces with the v1 judge panel. See docs/methods.md for historical cache provenance."""
 from __future__ import annotations
 
 import argparse

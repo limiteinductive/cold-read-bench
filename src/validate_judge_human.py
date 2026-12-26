@@ -15,12 +15,29 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 async def evaluate_models(args: argparse.Namespace) -> None:
-    labels = [json.loads(ln) for ln in args.labels.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    rows = [r for r in labels if r.get("split") == args.split and r.get("verdict") in ("pass", "fail")]
-    key = {x["blind_id"]: x for x in json.loads(args.blind_key.read_text(encoding="utf-8"))}
-    cases = {c["id"]: c for c in json.loads(args.cases.read_text(encoding="utf-8"))["cases"]}
+    labels = [
+        json.loads(ln)
+        for ln in args.labels.read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    rows = [
+        r
+        for r in labels
+        if r.get("split") == args.split and r.get("verdict") in ("pass", "fail")
+    ]
+    key = {
+        x["blind_id"]: x for x in json.loads(args.blind_key.read_text(encoding="utf-8"))
+    }
+    cases = {
+        c["id"]: c for c in json.loads(args.cases.read_text(encoding="utf-8"))["cases"]
+    }
     tmpl = args.prompt.read_text(encoding="utf-8")
 
+    notes = (
+        {}
+        if args.traces_dir
+        else {x["key"]: x for x in json.loads(args.notes.read_text(encoding="utf-8"))}
+    )
     client = LLMClient()
     all_reports = {}
 
@@ -32,23 +49,48 @@ async def evaluate_models(args: argparse.Namespace) -> None:
 
         async def eval_row(r: dict) -> tuple[dict, bool, bool | None, str, str]:
             k = key[r["blind_id"]]
-            tr = json.loads((args.traces_dir / f"{k['key']}.json").read_text(encoding="utf-8"))
+            tr = (
+                notes[k["key"]]
+                if not args.traces_dir
+                else json.loads(
+                    (args.traces_dir / f"{k['key']}.json").read_text(encoding="utf-8")
+                )
+            )
             c = cases[r["case_id"]]
             prompt = tmpl.format(target_reader=c["target_reader"], note=tr["note"])
-            res = await client.complete(model=model, messages=[{"role": "user", "content": prompt}], temperature=0.0, max_tokens=6144)
-            if res.status == "invalid":
+            res = await client.complete(
+                model=model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.0,
+                max_tokens=6144,
+            )
+            if res.status != "ok":
                 return r, (r["verdict"] == "fail"), None, "", res.error
             obj = parse_json_object(res.text)
             v = str(obj.get("verdict", "")).strip().lower()
             if v not in ("pass", "fail"):
-                return r, (r["verdict"] == "fail"), None, "", f"bad verdict: {res.text[:120]}"
-            return r, (r["verdict"] == "fail"), (v == "fail"), str(obj.get("failing_quote", "")), str(obj.get("reason", ""))
+                return (
+                    r,
+                    (r["verdict"] == "fail"),
+                    None,
+                    "",
+                    f"bad verdict: {res.text[:120]}",
+                )
+            return (
+                r,
+                (r["verdict"] == "fail"),
+                (v == "fail"),
+                str(obj.get("failing_quote", "")),
+                str(obj.get("reason", "")),
+            )
 
         outs = await asyncio.gather(*(eval_row(r) for r in rows))
         for r, yt, yp, q, reason in outs:
             if yp is None:
                 invalids += 1
-                details.append({"blind_id": r["blind_id"], "status": "invalid", "error": reason})
+                details.append(
+                    {"blind_id": r["blind_id"], "status": "invalid", "error": reason}
+                )
                 continue
             y_true_fail.append(yt)
             y_pred_fail.append(yp)
@@ -75,7 +117,9 @@ async def evaluate_models(args: argparse.Namespace) -> None:
         )
         for d in details:
             if d.get("status") != "invalid" and not d["agree"]:
-                print(f"    DISAGREE {d['blind_id']} ({d['case_id']}): human={d['human']} ({d['human_critique']!r}) vs judge={d['judge']} ({d['judge_reason'][:110]!r})")
+                print(
+                    f"    DISAGREE {d['blind_id']} ({d['case_id']}): human={d['human']} ({d['human_critique']!r}) vs judge={d['judge']} ({d['judge_reason'][:110]!r})"
+                )
         all_reports[model] = {"metrics": m, "invalids": invalids, "details": details}
 
     await client.close()
@@ -87,10 +131,25 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--split", choices=["train", "dev", "test"], default="dev")
     p.add_argument("--models", nargs="+", required=True)
-    p.add_argument("--prompt", type=Path, default=ROOT / "protocol" / "cold_read_judge_prompt.txt")
-    p.add_argument("--labels", type=Path, default=ROOT / "results" / "open_coding" / "human_labels.jsonl")
-    p.add_argument("--blind-key", type=Path, default=ROOT / "results" / "open_coding" / "blind_key.json")
-    p.add_argument("--traces-dir", type=Path, default=ROOT / "results" / "open_coding" / "traces")
+    p.add_argument(
+        "--prompt", type=Path, default=ROOT / "protocol" / "cold_read_judge_prompt.txt"
+    )
+    p.add_argument(
+        "--labels",
+        type=Path,
+        default=ROOT / "results" / "open_coding" / "human_labels.jsonl",
+    )
+    p.add_argument(
+        "--blind-key",
+        type=Path,
+        default=ROOT / "results" / "open_coding" / "blind_key.json",
+    )
+    p.add_argument(
+        "--traces-dir", type=Path, help="Optional directory of separate pilot traces"
+    )
+    p.add_argument(
+        "--notes", type=Path, default=ROOT / "results" / "open_coding" / "notes.json"
+    )
     p.add_argument("--cases", type=Path, default=ROOT / "protocol" / "cases.json")
     p.add_argument("--out", type=Path, default=None)
     asyncio.run(evaluate_models(p.parse_args()))
