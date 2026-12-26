@@ -17,7 +17,7 @@ def build_explorer(cases_path: Path, traces_dir: Path, scores_dir: Path, summary
     for sp in sorted(scores_dir.glob("*.json")):
         sc = json.loads(sp.read_text(encoding="utf-8"))
         tp = traces_dir / f"{sc['key']}.json"
-        tr = json.loads(tp.read_text(encoding="utf-8")) if tp.exists() else {}
+        tr = json.loads(tp.read_text(encoding="utf-8"))
         records[sc["key"]] = {
             "model": sc["model"],
             "case_id": sc["case_id"],
@@ -47,8 +47,8 @@ td.left {{ text-align: left; font-weight: 600; }}
 pre {{ white-space: pre-wrap; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }}
 .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
 </style></head><body>
-<h1>ColdReadBench v1 — Interactive Trace Explorer</h1>
-<p>Click any cell (<code>STRICT</code> = Cold-Read ∧ Faithful ∧ Budget; <code>COLD_ONLY</code> = Cold-Read Pass but failed Faithfulness or Budget; <code>FAIL</code> = Cold-Read Fail) to inspect the raw note, both judges' rationales, exam answers, and faithfulness audit.</p>
+<h1>ColdReadBench v1 · Interactive Trace Explorer</h1>
+<p>Click any cell (<code>STRICT</code> = Cold-Read ∧ Faithful ∧ Budget; <code>COLD_ONLY</code> = Cold-Read Pass but failed Faithfulness or Budget; <code>FAIL</code> = Cold-Read Fail) to inspect the raw note, the clarity panel's rationales, exam answers, and faithfulness audit.</p>
 <div id="tablewrap"></div>
 <div class="detail" id="detail"><em>Click any run badge above to inspect its full trace.</em></div>
 <script>
@@ -62,8 +62,8 @@ for (const cid of cids) {{
   html += `<tr><td class="left">${{cid}}</td><td>${{c.workflow}}</td>`;
   for (const m of D.models) {{
     const hm = (D.summary.by_model[m].heatmap || {{}})[cid] || [];
-    const safe = m.replace(/\\//g, '__');
-    const badges = hm.map((st, idx) => `<span class="cell ${{st}}" onclick="show('${{safe}}__${{cid}}__r${{idx+1}}')">r${{idx+1}}:${{st}}</span>`).join(' ');
+    const safe = encodeURIComponent(m.replace(/\\//g, '__')).replace(/'/g, '%27');
+    const badges = hm.map((st, idx) => `<span class="cell ${{st}}" onclick="show(decodeURIComponent('${{safe}}__${{cid}}__r${{idx+1}}'))">r${{idx+1}}:${{st}}</span>`).join(' ');
     html += `<td>${{badges}}</td>`;
   }}
   html += '</tr>';
@@ -75,6 +75,10 @@ function show(key) {{
   const r = D.records[key];
   if (!r) return;
   const c = D.cases[r.case_id];
+  if (r.status !== 'ok') {{
+    document.getElementById('detail').textContent = r.model + ' · ' + r.case_id + ' · ' + r.status + ' · Counted as zero. No judge votes.';
+    return;
+  }}
   const p = r.panel || {{}};
   const f1 = p.fable_5_2 || {{}};
   const f2 = p.judge2 || p.gemini_4_carbon || {{}};
@@ -84,27 +88,33 @@ function show(key) {{
   const g = r.guardrails || {{}};
   const ex = r.exam || {{}};
   document.getElementById('detail').innerHTML = `
-    <h2>${{esc(r.model)}} · ${{r.case_id}} (rep ${{r.rep}}) — ${{esc(c.title)}}</h2>
+    <h2>${{esc(r.model)}} · ${{r.case_id}} (rep ${{r.rep}}) · ${{esc(c.title)}}</h2>
+    <p>Run status · ${{esc(r.status)}}</p>
     <p><strong>Cold reader:</strong> ${{esc(c.target_reader)}} · <strong>Words:</strong> ${{g.word_count ?? '?'}} (in_budget=${{g.in_budget}}) · <strong>Faithful:</strong> ${{g.faithful}} · <strong>Exam:</strong> ${{(ex.exam_acc*100||0).toFixed(0)}}%</p>
     <div class="grid">
       <div><h3>Generated Note</h3><pre>${{esc(r.note)}}</pre></div>
       <div>
         <h3>Cross-Vendor Cold-Read Panel (Consensus: ${{p.consensus_pass ? 'PASS' : 'FAIL'}})</h3>
-        <pre>Claude Fable 5.2: ${{f1.verdict}} — ${{esc(f1.reason)}}${{f1.failing_quote ? '\\n  Quote: "' + esc(f1.failing_quote) + '"' : ''}}
+        <pre>Claude Fable 5.2: ${{f1.verdict}} · ${{esc(f1.reason)}}${{f1.failing_quote ? '\\n  Quote: "' + esc(f1.failing_quote) + '"' : ''}}
 
-${{esc(f2n)}}: ${{f2.verdict}} — ${{esc(f2.reason)}}${{f2.failing_quote ? '\\n  Quote: "' + esc(f2.failing_quote) + '"' : ''}}${{f3 ? '\\n\\n' + esc(f3n) + ' Tie-Breaker: ' + f3.verdict + ' — ' + esc(f3.reason) : ''}}</pre>
+${{esc(f2n)}}: ${{f2.verdict}} · ${{esc(f2.reason)}}${{f2.failing_quote ? '\\n  Quote: "' + esc(f2.failing_quote) + '"' : ''}}${{f3 ? '\\n\\n' + esc(f3n) + ' Tie-Breaker: ' + f3.verdict + ' · ' + esc(f3.reason) : ''}}</pre>
         <h3>Faithfulness Violations (${{(g.violations||[]).length}})</h3>
         <pre>${{(g.violations||[]).length ? g.violations.map(v => '"' + esc(v.exact_quote) + '" -> ' + esc(v.why)).join('\\n\\n') : 'None'}}</pre>
       </div>
     </div>
+    <details><summary>Session transcript and judge reference</summary>
+      <pre>${{esc(c.transcript.map(m => m.role + ' · ' + m.content).join('\\n\\n'))}}</pre>
+      <pre>${{esc(c.ground_truth_facts.join('\\n'))}}</pre>
+    </details>
     <details><summary>Cold-Reader Exam Breakdown (${{(ex.correct_count||0)}}/${{(ex.total_questions||4)}})</summary>
+      <pre>${{esc(JSON.stringify(c.exam_questions, null, 2))}}</pre>
       <pre>${{esc(JSON.stringify(ex.per_question || {{}}, null, 2))}}</pre>
     </details>
   `;
 }}
 </script></body></html>"""
     out_html.write_text(doc, encoding="utf-8")
-    print(f"Wrote interactive trace explorer -> {out_html}")
+
 
 
 def main() -> None:

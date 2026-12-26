@@ -1,16 +1,4 @@
-#!/usr/bin/env python3
-"""100% AWS Bedrock 3-vendor panel evaluator for ColdReadBench v1.
-
-Scores ALL 9 models (432 traces) under ONE completely uniform, human-calibrated Bedrock judge panel:
-  - Cold-Read Judge 1: global.anthropic.claude-fable-5-2 (reuses valid cached Fable 5.2 votes)
-  - Cold-Read Judge 2: global.moonshotai.kimi-k3.1 (human dev 76.9%, untouched test pure 81.8%, 0% inv)
-  - Tie-Breaker (3rd vendor on disagreements): global.openai.gpt-6.3-astra
-    -> Verified 3-vendor panel: human dev TPR=85.7% TNR=83.3% acc=84.6% k=0.691;
-       untouched test pure TPR=85.7% TNR=75.0% acc=81.8% k=0.607 (0% inv).
-  - Faithfulness Judge (uniform across all 9 models, 4/4 gold): global.openai.gpt-6.2-sol
-  - Cold-Reader Exam (uniform across all 9 models): global.anthropic.claude-fable-5-2 + global.openai.gpt-6.2-sol
-"""
-
+"""Score new traces with the v1 judge panel. See README for historical cache provenance."""
 from __future__ import annotations
 
 import argparse
@@ -33,17 +21,6 @@ J3_MODEL = "global.openai.gpt-6.3-astra"
 FAITH_MODEL = "global.openai.gpt-6.2-sol"
 EXAM_READER = "global.anthropic.claude-fable-5-2"
 EXAM_GRADER = "global.openai.gpt-6.2-sol"
-
-
-def _load_cached_fable(out_dir: Path, key: str) -> dict | None:
-    for sub in ("panel_scores", "opus56_partial_scores"):
-        p = out_dir / sub / f"{key}.json"
-        if p.exists():
-            d = json.loads(p.read_text(encoding="utf-8"))
-            f1 = d.get("axis2_panel", {}).get("fable_5_2", {})
-            if f1.get("status") == "ok":
-                return f1
-    return None
 
 
 async def run_bedrock_panel(args: argparse.Namespace) -> None:
@@ -84,12 +61,7 @@ async def run_bedrock_panel(args: argparse.Namespace) -> None:
                 done += 1
                 return
 
-            cached_fable = _load_cached_fable(args.out_dir, key)
-            t_j1 = (
-                asyncio.sleep(0, result=cached_fable)
-                if cached_fable
-                else score_axis2_cold_read(client=client, judge_model=J1_MODEL, note=tr["note"], case=c)
-            )
+            t_j1 = score_axis2_cold_read(client=client, judge_model=J1_MODEL, note=tr["note"], case=c)
             t_j2 = score_axis2_cold_read(client=client, judge_model=J2_MODEL, note=tr["note"], case=c)
             t_faith = score_axis3_guardrails(client=client, faithfulness_model=FAITH_MODEL, note=tr["note"], case=c)
             t_exam = score_axis1_exam(
@@ -163,7 +135,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--profile", default=None, help="AWS profile name (defaults to AWS_PROFILE or standard credential chain)")
     p.add_argument("--region", default="us-east-1")
-    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "v1_baseline")
+    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "run1")
     p.add_argument("--concurrency", type=int, default=14)
     asyncio.run(run_bedrock_panel(p.parse_args()))
 

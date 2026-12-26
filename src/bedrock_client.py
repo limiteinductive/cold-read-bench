@@ -8,8 +8,6 @@ import os
 import time
 from typing import Any
 
-import boto3
-from botocore.config import Config
 
 from src.clients import CompletionResult
 
@@ -23,6 +21,9 @@ class BedrockClient:
         max_workers: int = 16,
         max_retries: int = 5,
     ) -> None:
+        import boto3
+        from botocore.config import Config
+
         resolved_profile = profile or os.environ.get("AWS_PROFILE") or None
         self.profile = resolved_profile
         self.region = region

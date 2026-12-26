@@ -13,3 +13,9 @@ results/v1_baseline/panel_scores/
 results/v1_baseline/panel_summary.json
 results/v1_baseline/opus56_partial_scores/
 results/v1_baseline/editorial_chart/
+
+# Private annotations, credentials and local runs
+.env
+.env.*
+results/faithfulness_calibration/
+results/run1/

@@ -1,0 +1,1898 @@
+{
+  "PrimeIntellect__INTELLECT-4__C01__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C01__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C02__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C02__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C03__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C03__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C04__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C04__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C05__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C05__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C06__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C07__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C07__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C08__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C09__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C09__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C10__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C10__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C11__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C11__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C12__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C12__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C13__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C13__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C14__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C14__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C15__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C15__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C16__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C16__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C17__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C17__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C18__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C18__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C19__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C19__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C20__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C20__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C21__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C21__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C22__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C22__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C23__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C23__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C24__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "PrimeIntellect__INTELLECT-4__C24__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C01__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C01__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C02__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C02__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C03__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C03__r2": {
+    "source": "panel_scores",
+    "old_status": "invalid",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C04__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C04__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C05__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C05__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C06__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C06__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C07__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C07__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C08__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C08__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C09__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C09__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C10__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C10__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C11__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C11__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C12__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C12__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C13__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C13__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C14__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C14__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C15__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C15__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C16__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C16__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C17__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C17__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C18__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C18__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C19__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C19__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C20__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C20__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C21__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C21__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C22__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C22__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C23__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C23__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C24__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.5__C24__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C01__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C02__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C02__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C03__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C03__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C04__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C04__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C05__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C05__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C06__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C06__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C07__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C07__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C08__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C08__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C10__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C10__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C11__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C11__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "invalid",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C12__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C12__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C13__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C13__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C14__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C14__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "invalid",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C15__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C15__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C16__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C16__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C17__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C17__r2": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "anthropic__claude-opus-5.6__C18__r1": {
+    "source": "opus56_partial_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C01__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C01__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C02__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C02__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C03__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C03__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C04__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C04__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C05__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C05__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C06__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C06__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C07__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C07__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C08__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C08__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C09__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C09__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C10__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C10__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C11__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C11__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C12__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C12__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C13__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C13__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C14__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C14__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C15__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C15__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C16__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C16__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C17__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C17__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C18__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C18__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C19__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C19__r2": {
+    "source": "panel_scores",
+    "old_status": "invalid",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C20__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C20__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C21__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C21__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C22__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C22__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C23__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C23__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C24__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "deepseek__deepseek-v4.1-flash-1214__C24__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C01__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C01__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C02__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C02__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C03__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C03__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C04__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C04__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C05__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C05__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C06__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C06__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C07__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C07__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C08__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C08__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C09__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C09__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C10__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C11__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C11__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C12__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C12__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C13__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C13__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C14__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C14__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C15__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C15__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C16__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C16__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C17__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C17__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C18__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C18__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C19__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C19__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C20__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C20__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C21__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C21__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C22__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C22__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C23__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C23__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C24__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "google__gemini-4-neon__C24__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C01__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C01__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C02__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C02__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C03__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C03__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C04__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C04__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C05__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C05__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C06__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C06__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C07__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C07__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C08__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C08__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C09__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C09__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C10__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C10__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C11__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C11__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C12__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C12__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C13__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C13__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C14__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C14__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C15__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C15__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C16__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C16__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C17__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C17__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C18__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C18__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C19__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C20__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C20__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C21__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C21__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C22__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C22__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C23__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C23__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C24__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b+cold-read-skill__C24__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C01__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C01__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C02__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C02__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C03__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C03__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C04__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C04__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C05__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C05__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C06__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C06__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C07__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C07__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C08__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C08__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C09__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C09__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C10__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C10__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C11__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C11__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C12__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C12__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C13__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C13__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C14__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C14__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C15__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C15__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C16__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C16__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C17__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C17__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C18__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C18__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C19__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C19__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C20__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C20__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C21__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C21__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C22__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C22__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": false,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C23__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C23__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C24__r1": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  },
+  "qwen__qwen4-35b-a3b__C24__r2": {
+    "source": "panel_scores",
+    "old_status": "ok",
+    "faithful": true,
+    "matching_fable_record": true
+  }
+}

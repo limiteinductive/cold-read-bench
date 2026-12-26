@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze ColdReadBench results: ITT summaries, case-clustered 95% CIs, exact paired sign-flip tests, and pass^2."""
+"""Analyze ColdReadBench results: ITT summaries, case-clustered 95% CIs, Monte Carlo paired sign-flip tests, and pass^2."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def bootstrap_ci95(values: list[float], *, resamples: int = 10000, seed: int = 2
         return (0.0, 0.0)
     rng = random.Random(seed)
     n = len(values)
-    means = sorted(statistics.mean(rng.choices(values, k=n)) for _ in range(resamples))
+    means = sorted(math.fsum(rng.choices(values, k=n)) / n for _ in range(resamples))
     return (round(means[int(0.025 * resamples)], 4), round(means[int(0.975 * resamples)], 4))
 
 

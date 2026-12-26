@@ -31,7 +31,7 @@ async def run_benchmark(args: argparse.Namespace) -> None:
     traces_dir.mkdir(parents=True, exist_ok=True)
     scores_dir.mkdir(parents=True, exist_ok=True)
 
-    client = LLMClient()
+    client = LLMClient(provider=args.provider)
     sem = asyncio.Semaphore(args.concurrency)
 
     # Interleaved randomized schedule across all (rep, case, model) cells
@@ -137,6 +137,7 @@ async def run_benchmark(args: argparse.Namespace) -> None:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--cases", type=Path, default=ROOT / "protocol" / "cases.json")
+    p.add_argument("--provider", choices=["prime", "openrouter", "openai"], default="prime")
     p.add_argument("--models", nargs="+", required=True)
     p.add_argument("--reps", type=int, default=2)
     p.add_argument("--case-ids", nargs="+", default=None)

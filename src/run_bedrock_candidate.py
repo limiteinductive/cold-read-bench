@@ -93,7 +93,7 @@ def main() -> None:
     p.add_argument("--region", default="us-east-1")
     p.add_argument("--bedrock-model-id", default="global.anthropic.claude-opus-5-6")
     p.add_argument("--display-model", default="anthropic/claude-opus-5.6")
-    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "v1_baseline" / "traces")
+    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "run1" / "traces")
     p.add_argument("--replicates", type=int, default=2)
     p.add_argument("--workers", type=int, default=6)
     args = p.parse_args()

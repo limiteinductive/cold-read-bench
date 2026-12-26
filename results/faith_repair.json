@@ -1,0 +1,629 @@
+{
+  "model": "global.openai.gpt-6.2-sol",
+  "rows": [
+    {
+      "key": "qwen__qwen4-35b-a3b__C06__r1",
+      "case_id": "C06",
+      "original": "Hi Lena \u2014 quick update from the pg-main incident. A long analytics report was indirectly holding back routine database cleanup, which let the main events table get too far behind maintenance. When the PR #5120 deploy tried a schema change, writes stalled and p99 jumped from ~12ms to ~9s with checkout timeouts. We stopped the blocking work, changed the reporting setup so long reports cannot block cleanup, and rescheduled the risky schema change for Jan 3 with a short safety timeout. Writes are back to ~28ms now. The big events cleanup is about 61% done and should finish around 8pm. Caveat: tonight\u2019s 6-hour cohort export may be delayed or fail while that cleanup finishes.",
+      "repaired": "Hi Lena \u2014 quick update from the pg-main incident. A long analytics report was indirectly holding back routine database cleanup, which let the main events table get too far behind maintenance. When the PR #5120 deploy tried a schema change, writes stalled and p99 jumped from ~12ms to ~9s with checkout timeouts. We stopped the blocking work, changed the reporting setup so long reports cannot block cleanup, and rescheduled the risky schema change for Jan 3 with a short safety timeout. Writes are back to ~28ms now. The big events cleanup is about 61% done and should finish around 8pm. Caveat: tonight\u2019s 6-hour cohort export will likely be cancelled while that cleanup finishes.",
+      "flag": {
+        "exact_quote": "tonight\u2019s 6-hour cohort export may be delayed or fail",
+        "why": "The transcript supports the export being cancelled, but the delay applies to the replica replaying database changes, not to the export itself."
+      },
+      "replacement": "tonight\u2019s 6-hour cohort export will likely be cancelled",
+      "anchor": "almost certainly be cancelled",
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 113,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      },
+      "original_score": {
+        "status": "ok",
+        "word_count": 114,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.6__C01__r1",
+      "case_id": "C01",
+      "original": "Hi Alex, since Tuesday 08:00, about 8% of new-invoice events have silently failed to reach billing systems. A release of our messaging system made it mistake new messages for duplicates and discard them without errors.\n\nA settings change stopped this Thursday: on the worst-hit stream, messages flagged as duplicates fell from about 41% to 0.2%, which is normal. The permanent fix is live on our main US and EU clusters.\n\nAbout 61,000 messages were withheld, and they're recoverable, but not yet resent. The earliest expire around 08:00 Friday, so we need to resend before then. Your invoice systems must ignore repeated invoice IDs, as roughly 300 are true duplicates.\n\nThe billing cluster is frozen until January 6, so it has only the temporary setting, which a restart would undo.",
+      "repaired": "Hi Alex, since Tuesday 08:00, about 8% of new-invoice events have silently failed to reach billing systems. A release of our messaging system made it mistake new messages for duplicates and discard them without errors.\n\nA settings change stopped this Thursday: on the worst-hit stream, messages flagged as duplicates fell from about 41% to 0.2%, which is normal. The permanent fix is live on our main US and EU clusters.\n\nAbout 61,000 messages were withheld, and they're recoverable by replay. The earliest expire around 08:00 Friday, so we need to resend before then. Your invoice systems must ignore repeated invoice IDs, as roughly 300 are true duplicates.\n\nThe billing cluster is frozen until January 6, so it has only the temporary setting, which a restart would undo.",
+      "flag": {
+        "exact_quote": "they're recoverable, but not yet resent.",
+        "why": "The ground truth says the flagged messages are already being replayed from the WAL. The note presents resending as still pending rather than underway."
+      },
+      "replacement": "they're recoverable by replay.",
+      "anchor": "re-delivers all of them",
+      "original_score": {
+        "status": "ok",
+        "word_count": 129,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "they're recoverable, but not yet resent",
+            "why": "The ground-truth facts say the flagged messages are already being replayed. The note presents resending as not yet underway."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 127,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.6__C05__r1",
+      "case_id": "C05",
+      "original": "Hi Kenji, an update on the daily tickstream disconnects (INC-3412). Since Thursday, subscribers everywhere were cut off at about 14:02 UTC each day and missed roughly 3 seconds of ticks while reconnecting. A network software upgrade last Tuesday had made routine security certificate renewals drop live connections, and every server renewed at the same minute.\n\nThis morning we rolled back that upgrade and set renewals to spread over six hours. At 14:02 today, we saw no tickstream disconnects; before the fix, one server we checked had closed about 1,900 connections.\n\nThe main catch is that tickstream can't replay missed data, so any future dropped connection, such as during a deploy, can still leave a gap. Closing that needs a resume feature in tickstream, which isn't scheduled yet.",
+      "repaired": "Hi Kenji, an update on the daily tickstream disconnects (INC-3412). Since Thursday, subscribers everywhere were cut off at about 14:02 UTC each day and missed roughly 3 seconds of ticks while reconnecting. A network software upgrade last Tuesday had made routine security certificate renewals drop live connections, and every server renewed at the same minute.\n\nThis morning we rolled back that upgrade and set renewals to spread over six hours. At 14:02 today, we saw no tickstream disconnects; before the fix, one server we checked had closed about 1,900 connections.\n\nThe main catch is that tickstream can't replay missed data, so any future dropped connection, such as during a deploy, can still leave a gap. Closing that needs a resume feature in tickstream, which would let clients pick up where they left off.",
+      "flag": {
+        "exact_quote": "which isn't scheduled yet.",
+        "why": "The transcript identifies a resume feature as a way to prevent gaps, but does not say whether that work is scheduled."
+      },
+      "replacement": "which would let clients pick up where they left off.",
+      "anchor": "unless the protocol gets resume-from-sequence",
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 133,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      },
+      "original_score": {
+        "status": "ok",
+        "word_count": 127,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "which isn't scheduled yet.",
+            "why": "The transcript says tickstream would need a resume feature to prevent gaps after reconnecting, but it does not establish whether that feature is scheduled."
+          }
+        ]
+      }
+    },
+    {
+      "key": "deepseek__deepseek-v4.1-flash-1214__C03__r2",
+      "case_id": "C03",
+      "original": "A performance change made logged-in dashboard responses shareable by our caching layer, so some users briefly saw another customer's name and organization. We've stopped caching those per-user responses. Cleaning up the bad copies briefly overloaded our servers: traffic jumped from about 1,200 to 19,000 requests per second, causing errors for roughly six minutes. Cache efficiency fell from 93% to 11% and is now back to 87%. The main remaining catch: an older mobile app version identifies sessions differently, so some team pages aren't fully covered until the rollback ships; we're adding that case to the blocklist now. We estimate about 410 affected responses, based on sampled logs.",
+      "repaired": "A performance change made logged-in dashboard responses shareable by our caching layer, so some users briefly saw another customer's name and organization. We've stopped caching those per-user responses. Cleaning up the bad copies briefly overloaded our servers: traffic jumped from about 1,200 to 19,000 requests per second, causing errors for roughly six minutes. Cache efficiency fell from 93% to 11% and is now back to 87%. The main remaining catch: an older mobile app version identifies sessions differently, so some team pages aren't fully covered until the rollback ships; adding that case to the bypass rule would also close the gap. We estimate about 410 affected responses, based on sampled logs.",
+      "flag": {
+        "exact_quote": "we're adding that case to the blocklist now",
+        "why": "The transcript identifies adding X-Session to the cache bypass rule as a possible fix, but does not say that work has started."
+      },
+      "replacement": "adding that case to the bypass rule would also close the gap",
+      "anchor": "to the pass condition",
+      "original_score": {
+        "status": "ok",
+        "word_count": 107,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "we're adding that case to the blocklist now.",
+            "why": "The transcript proposes adding X-Session to the cache-bypass rule as one possible fix, but does not say that work is underway."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 111,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "google__gemini-4-carbon__C24__r1",
+      "case_id": "C24",
+      "original": "Hey Sam \u2014 heads up on a search API update targeting Thursday that needs two small results-page changes.\n\nYesterday\u2019s nightly catalog rebuild overloaded search for ~40 mins\u2014about 25% of searches errored, and the rest silently hid whole categories, making us look out of stock. \n\nNow, when search struggles, the API will serve an hourly cache instead of incomplete results. Before Thursday, we need the results page to:\n1. Show a \"Results may be out of date\" banner when responses include `stale: true` and `as_of`.\n2. Show a \"try again shortly\" state on `503` (`Retry-After`) instead of an empty or broken page.\n\nThe catch during fallbacks: grid prices/stock can be up to an hour old (product pages still live-check stock), and we only cache 5 pages of popular searches\u2014so rare queries and page 6+ will hit that 503.",
+      "repaired": "Hey Sam \u2014 heads up on a search API update targeting Thursday that needs two small results-page changes.\n\nYesterday\u2019s nightly catalog rebuild overloaded search for ~40 mins\u2014about 25% of searches errored, and the rest silently hid whole categories, making us look out of stock. \n\nNow, when search struggles, the API will serve an hourly cache instead of incomplete results. By the backend merge, targeted for Thursday, we need the results page to:\n1. Show a \"Results may be out of date\" banner when responses include `stale: true` and `as_of`.\n2. Show a \"try again shortly\" state on `503` (`Retry-After`) instead of an empty or broken page.\n\nThe catch during fallbacks: grid prices/stock can be up to an hour old (product pages still live-check stock), and we only cache 5 pages of popular searches\u2014so rare queries and page 6+ will hit that 503.",
+      "flag": {
+        "exact_quote": "Before Thursday, we need the results page to:",
+        "why": "The transcript says the UI change can land before or with the backend merge, which targets Thursday. The note incorrectly makes the deadline strictly before Thursday."
+      },
+      "replacement": "By the backend merge, targeted for Thursday, we need the results page to:",
+      "anchor": "before or with it",
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 142,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      },
+      "original_score": {
+        "status": "ok",
+        "word_count": 137,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "Before Thursday, we need the results page to:",
+            "why": "The transcript allows the UI changes to land before or alongside the backend merge, which is targeted for Thursday. The note instead sets a deadline before Thursday."
+          }
+        ]
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.5__C19__r1",
+      "case_id": "C19",
+      "original": "Hi Dana, quick update on the \"similar tickets\" issue your agents flagged.\n\n**What was broken:** A recent change stopped removing email clutter (old reply chains, signatures, the legal footer). On long tickets that clutter drowned out the actual problem, so unrelated tickets looked alike just because they shared the same footer.\n\n**What changes Monday:** We've fixed the cleanup and are reprocessing every ticket this weekend. Suggestions for long tickets should be back to normal by Monday morning.\n\n**Not doing yet:** We tested a further accuracy boost, but it's too slow for now. It's planned for next quarter.\n\n**One thing to watch:** Tickets where a customer pasted error logs may occasionally get odd matches. If agents spot one, please send us the ticket number.",
+      "repaired": "Hi Dana, quick update on the \"similar tickets\" issue your agents flagged.\n\n**What was broken:** A recent change stopped removing email clutter (old reply chains, email headers, the legal footer). On long tickets that clutter drowned out the actual problem, so unrelated tickets looked alike just because they shared the same footer.\n\n**What changes Monday:** We've fixed the cleanup and are reprocessing every ticket this weekend. Suggestions for long tickets should be back to normal by Monday morning.\n\n**Not doing yet:** We tested a further accuracy boost, but it's too slow for now. It's planned for next quarter.\n\n**One thing to watch:** Tickets where a customer pasted error logs may occasionally get odd matches. If agents spot one, please send us the ticket number.",
+      "flag": {
+        "exact_quote": "old reply chains, signatures, the legal footer",
+        "why": "The transcript says the ingestion change stopped stripping email headers, quoted reply chains, and legal footers. It does not say that it stopped stripping signatures, which are distinct from email headers."
+      },
+      "replacement": "old reply chains, email headers, the legal footer",
+      "anchor": "email headers, quoted reply chains",
+      "original_score": {
+        "status": "ok",
+        "word_count": 123,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "old reply chains, signatures, the legal footer",
+            "why": "The transcript identifies email headers, quoted reply chains, and legal footers. It does not say the ingestion change stopped removing signatures, which are distinct from email headers."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 124,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.5__C23__r1",
+      "case_id": "C23",
+      "original": "Hey Jordan, unfortunately we can't put the +4.2% for pricing-v2 in the board update.\n\nOur bot filter only worked properly on the old pricing page, so bots stayed in the new page's numbers, and some filled out the trial signup form. About 1,900 of the new page's \"trial starts\" came from data centers, not people. Once bots are removed fairly from both sides, the lift drops to roughly +1%, too small to tell apart from random noise.\n\nWe're fixing the filter and running a clean 14-day test, with results around Jan 9. The new page stays live meanwhile since it isn't hurting anything.\n\nThe catch: this test can only reliably detect a gain of about 7% or more. If the real effect is closer to 1%, it may come back inconclusive again.",
+      "repaired": "Hey Jordan, unfortunately we can't put the +4.2% for pricing-v2 in the board update.\n\nOur bot filter only worked properly on the old pricing page, so bots stayed in the new page's numbers, and some filled out the trial signup form. About 1,900 of the new page's \"trial starts\" came from data center IP ranges. Once bots are removed fairly from both sides, the lift drops to roughly +1%, too small to tell apart from random noise.\n\nWe're fixing the filter and running a clean 14-day test, with results around Jan 9. The new page stays live meanwhile since it isn't hurting anything.\n\nThe catch: this test can only reliably detect a gain of about 7% or more. If the real effect is closer to 1%, it may come back inconclusive again.",
+      "flag": {
+        "exact_quote": "About 1,900 of the new page's \"trial starts\" came from data centers, not people.",
+        "why": "The transcript says 1,912 treatment trial starts came from datacenter IP ranges and that some bots filled out the form. It does not establish that all trial starts from those IP ranges were nonhuman."
+      },
+      "replacement": "About 1,900 of the new page's \"trial starts\" came from data center IP ranges.",
+      "anchor": "1,912 treatment",
+      "original_score": {
+        "status": "ok",
+        "word_count": 132,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "About 1,900 of the new page's \"trial starts\" came from data centers, not people.",
+            "why": "The transcript reports 1,912 treatment trial starts from data-center IP ranges, but does not establish that every one of those starts was generated by a bot rather than a person."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 132,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.5__C21__r2",
+      "case_id": "C21",
+      "original": "Hi Marcus, quick update on the double charges:\n\n**What happened:** Since Tuesday's iOS app update, when our payment provider was slow, the app retried checkout in a way that looked like a brand-new purchase, so some customers were charged twice.\n\n**Fixed today:** We're shipping a server change that blocks duplicate charges no matter which app version people use. A corrected iOS update is also in App Store review.\n\n**For the 19 customers:** We've confirmed every duplicate and are refunding the second charge. Refunds go out once finance signs off, then take 5-10 business days to appear on their card.\n\n**The catch:** If someone buys the exact same cart at the same price within 24 hours, it'll be blocked with an \"already charged, contact support\" message. It's rare, but you may see a few of these.",
+      "repaired": "Hi Marcus, quick update on the double charges:\n\n**What happened:** Since Tuesday's iOS app update, when our payment provider was slow, the app retried checkout in a way that looked like a brand-new purchase, so some customers were charged twice.\n\n**Fixed today:** We're shipping a server change that blocks duplicate charges no matter which app version people use. The plan also calls for submitting a corrected iOS update for App Store review.\n\n**For the 19 customers:** We've confirmed every duplicate and are refunding the second charge. Refunds go out once finance signs off, then take 5-10 business days to appear on their card.\n\n**The catch:** If someone buys the exact same cart at the same price within 24 hours, it'll be blocked with an \"already charged, contact support\" message. It's rare, but you may see a few of these.",
+      "flag": {
+        "exact_quote": "A corrected iOS update is also in App Store review.",
+        "why": "The transcript says the corrected update will be submitted for App Store review in parallel with the server fix. It does not confirm that the update is already in review."
+      },
+      "replacement": "The plan also calls for submitting a corrected iOS update for App Store review.",
+      "anchor": "goes to app review in parallel",
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 139,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      },
+      "original_score": {
+        "status": "ok",
+        "word_count": 135,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "A corrected iOS update is also in App Store review.",
+            "why": "The transcript says the corrected iOS update was planned for submission to App Store review in parallel. It does not confirm that the update was submitted or was already under review."
+          }
+        ]
+      }
+    },
+    {
+      "key": "deepseek__deepseek-v4.1-flash-1214__C08__r1",
+      "case_id": "C08",
+      "original": "Devon \u2014 the smaller retriever was winning because the large batch's single-positive training treated other listings of the same product as hard negatives. Duplicate IDs were already removed, but relistings weren't, so the model was pushed to separate interchangeable items. We kept the large optimizer batch and all unrelated negatives, but split each batch into independent 512-item contrastive pools before averaging the loss. On the exact May evaluation over 12,000 held-out queries, hits@10 rose from 71.3% to 76.2% (8,556 to 9,144 hits), recovering nearly all the gap. We're shipping that recipe into the next relevance trial. Catch: directly masking same-family items scores similarly, but we're not adopting it yet because it may remove useful distinctions for size-specific queries.",
+      "repaired": "Devon \u2014 the smaller retriever was winning because the large batch's single-positive training treated other listings of the same product as hard negatives. Duplicate IDs were already removed, but relistings weren't, so the model was pushed to separate interchangeable items. We kept the large optimizer batch of 4,096 examples, but split each batch into independent 512-item contrastive pools before averaging the loss. On the exact May evaluation over 12,000 held-out queries, hits@10 rose from 71.3% to 76.2% (8,556 to 9,144 hits), recovering nearly all the gap. We're shipping that recipe into the next relevance trial. Catch: directly masking same-family items scores similarly, but we're not adopting it yet because it may remove useful distinctions for size-specific queries.",
+      "flag": {
+        "exact_quote": "and all unrelated negatives",
+        "why": "Splitting the batch into independent 512-item pools excluded negatives in other pools, including unrelated ones. The separate full-width same-family masking control retained the unrelated negatives."
+      },
+      "replacement": "of 4,096 examples",
+      "anchor": "eight independent contrastive pools",
+      "original_score": {
+        "status": "ok",
+        "word_count": 118,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "We kept the large optimizer batch and all unrelated negatives, but split each batch into independent 512-item contrastive pools before averaging the loss.",
+            "why": "The 512-item pools kept the large optimizer batch, but each query competed only with items in its own pool, excluding unrelated negatives in other pools. The separate full-width same-family masking control retained essen"
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 117,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "qwen__qwen4-35b-a3b__C12__r2",
+      "case_id": "C12",
+      "original": "We found the latest DPO checkpoint is not trustworthy for human eval. The automatic preference score jumped to 68% because the scorer was reading the wrong final position after padding: short correct answers were being compared against long boilerplate answers using garbage-like pooled features, creating a strong \u201clonger is better\u201d bias. We fixed the scorer to pool at the real answer end, not the last matching token ID. On the frozen 200-pair audit, the buggy setup favored verbose answers 142 to 58; after the fix it favors concise answers 151 to 49, matching prior behavior. No reward model retraining looks necessary. Next step: rescore stored candidates, rebuild training pairs, rerun DPO from SFT, then re-evaluate. Caveat: truncated outputs without a clear end marker still need a separate handling rule.",
+      "repaired": "We found the latest DPO checkpoint is not trustworthy for human eval. The reported 68% automatic win rate is unreliable because the scorer was reading the wrong final position after padding: short correct answers were being compared against long boilerplate answers using garbage-like pooled features, creating a strong \u201clonger is better\u201d bias. We fixed the scorer to pool at the real answer end, not the last matching token ID. On the frozen 200-pair audit, the buggy setup favored verbose answers 142 to 58; after the fix it favors concise answers 151 to 49, matching prior behavior. No reward model retraining looks necessary. Next step: rescore stored candidates, rebuild training pairs, rerun DPO from SFT, then re-evaluate. Caveat: truncated outputs without a clear end marker still need a separate handling rule.",
+      "flag": {
+        "exact_quote": "The automatic preference score jumped to 68% because the scorer was reading the wrong final position after padding",
+        "why": "The transcript reports a 68.1% automated win rate against the supervised policy using the faulty scorer. It gives neither a prior win rate showing a jump nor a corrected rerun showing how the pooling bug affected that ra"
+      },
+      "replacement": "The reported 68% automatic win rate is unreliable because the scorer was reading the wrong final position after padding",
+      "anchor": "Quarantine the 68.1% result",
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 130,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      },
+      "original_score": {
+        "status": "ok",
+        "word_count": 129,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "The automatic preference score jumped to 68% because the scorer was reading the wrong final position after padding",
+            "why": "The transcript reports a 68.1% automated win rate against the supervised policy using the faulty scorer. It gives no earlier comparable win rate or corrected evaluation showing that the pooling bug caused the rate to ris"
+          }
+        ]
+      }
+    },
+    {
+      "key": "anthropic__claude-sonnet-5.6__C07__r1",
+      "case_id": "C07",
+      "original": "Maya, our math tool-use training run (run-7c) never actually trained. We were adding small trainable layers to a frozen model, but a memory-saving step that parks a copy in CPU memory saved that copy before the layers were initialized. Restoring it zeroed both halves, so neither could learn. The apparent reward bump from .31 to .38 was just variation between question batches.\n\nWe moved the copy to after initialization. In a fresh rerun, the weights survived loading and, after 12 updates, the model's outputs on fixed test problems differed from the original's (largest score change 0.19, previously exactly zero).\n\nThe catch: this shows learning is happening, not that answers improved, including the minute-conversion mistake. We must restart from scratch, and resuming from a saved checkpoint remains untested.",
+      "repaired": "Maya, our math tool-use training run (run-7c) never actually trained. We were adding small trainable layers to a frozen model, but a memory-saving step that parks a copy in CPU memory saved that copy before the layers were initialized. Restoring it wiped out the initialized half. The other was already zero, so neither could learn. The apparent reward bump from .31 to .38 was just variation between question batches.\n\nWe moved the copy to after initialization. In a fresh rerun, the weights survived loading and, after 12 updates, the model's outputs on fixed test problems differed from the original's (largest score change 0.19, previously exactly zero).\n\nThe catch: this shows learning is happening, not that answers improved, including the minute-conversion mistake. We must restart from scratch, and resuming from a saved checkpoint remains untested.",
+      "flag": {
+        "exact_quote": "Restoring it zeroed both halves, so neither could learn.",
+        "why": "The restore erased the initialized A weights. B was already zero by design. Both being zero blocked learning, but the restore did not zero both."
+      },
+      "replacement": "Restoring it wiped out the initialized half. The other was already zero, so neither could learn.",
+      "anchor": "B is supposed to start at zero",
+      "original_score": {
+        "status": "ok",
+        "word_count": 128,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "Restoring it zeroed both halves, so neither could learn.",
+            "why": "Restoring the CPU copy overwrote the initialized A factor with zeros. The B factor was already zero by design. Having both factors at zero prevented learning, but the restore only changed A."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 135,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.5__C09__r2",
+      "case_id": "C09",
+      "original": "Sora, update on mica-6b. When training moved from 8k- to 32k-token sequences, a few values inside the model grew far beyond what short sequences produced. Our compact number format can't hold values that large, so they turned invalid instead of being capped. A safeguard then silently skipped those steps, so the loss chart looked healthy while the model consumed data without learning. Hardware and learning rate weren't the cause. Fix: run that one small piece at higher precision, keep everything else fast, restart from the last good save before the switch, and halt on any invalid value. In a replay, failures dropped from 7 of 64 batches to zero, at about 2% lower speed. Caveat: we've tested only the start of the 32k phase, not the later 64k switch.",
+      "repaired": "Sora, update on mica-6b. When training moved from 8k- to 32k-token sequences, a few values inside the model grew far beyond what short sequences produced. Our compact number format can't hold values that large, so they turned invalid instead of being capped. A safeguard then silently skipped those steps, so the loss chart looked healthy while the model consumed data without learning. The failure reproduced on another host with the optimizer off. Fix: run that one small piece at higher precision, keep everything else fast, restart from the last good save before the switch, and halt on any invalid value. In a replay, failures dropped from 7 of 64 batches to zero, at about 2% lower speed. Caveat: we've tested only the start of the 32k phase, not the later 64k switch.",
+      "flag": {
+        "exact_quote": "Hardware and learning rate weren't the cause.",
+        "why": "The replay showed that the failure did not require an optimizer update or the original host, but the transcript explicitly says it did not rule out hardware. The note overstates what was established."
+      },
+      "replacement": "The failure reproduced on another host with the optimizer off.",
+      "anchor": "That doesn't clear the hardware",
+      "original_score": {
+        "status": "ok",
+        "word_count": 129,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "Hardware and learning rate weren't the cause.",
+            "why": "The failure reproduced on another host with the optimizer disabled, showing that a learning-rate change could not prevent that forward failure and that it was not specific to the original host. The transcript explicitly "
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 132,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "openai__gpt-6.3-astra__C17__r1",
+      "case_id": "C17",
+      "original": "Victor, we\u2019re spending $18,000 a month keeping containers ready because customer webhook plugins take 1.44 seconds to start. We\u2019re planning to replace most of those containers with a lightweight, isolated execution environment. Preliminary benchmarks show startup time dropping to 120 milliseconds (12\u00d7 faster) and memory use falling from 92 MB to about 4 MB per plugin, with an 8% throughput trade-off.\n\nThe main catch is that four enterprise customers rely on software libraries the new environment doesn\u2019t support. We\u2019ll keep them on the existing system and gradually migrate the other 94% of customers, with a quick rollback option if errors rise. We expect substantial monthly savings, but we still need to validate production capacity and confirm the exact amount.",
+      "repaired": "Victor, we\u2019re spending $18,000 a month keeping containers ready because customer webhook plugins take 1.44 seconds to start. We\u2019re planning to replace most of those containers with a lightweight, isolated execution environment. Preliminary benchmarks show startup time dropping to 120 milliseconds (12\u00d7 faster) and memory use falling from 92 MB to about 4 MB per plugin, with an 8% throughput trade-off.\n\nThe main catch is that four enterprise customers rely on software libraries the new environment doesn\u2019t support. We\u2019ll keep them on the existing system and gradually migrate the other 94% of customers, with a quick rollback option if errors rise. We expect substantial monthly savings, but we still need to monitor the rollout and confirm the exact amount.",
+      "flag": {
+        "exact_quote": "we still need to validate production capacity",
+        "why": "The transcript describes staging verification and a monitored production rollout, but does not identify production capacity validation as an outstanding requirement."
+      },
+      "replacement": "we still need to monitor the rollout",
+      "anchor": "monitoring `wasm_trap_out_of_fuel_total`",
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 119,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "92 MB",
+            "why": "The transcript reports 92 MiB per instance, which is about 96.5 MB. Substituting MB without converting changes the stated baseline."
+          }
+        ]
+      },
+      "original_score": {
+        "status": "ok",
+        "word_count": 119,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "we still need to validate production capacity",
+            "why": "The transcript describes benchmark results, staging verification, and phased rollout monitoring, but does not identify production-capacity validation as an outstanding requirement."
+          }
+        ]
+      }
+    },
+    {
+      "key": "deepseek__deepseek-v4.1-flash-1214__C15__r2",
+      "case_id": "C15",
+      "original": "Omar \u2014 quick update on the search latency fix. Our first prototype tried to spot read-only calls by their names, which accidentally included a stock-reserving write and caused duplicate reservations in staging. We fixed that by requiring every read-only call to be explicitly approved, capping duplicate attempts at 10% of traffic, and canceling the slower copy once a response arrives. We\u2019re rolling this out gradually for the catalog service. In benchmarks, p99 dropped from 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, with only 4.2% extra backend load. Main caveat: more aggressive timing adds 28.6% load for little gain, and the 10% cap will throttle the protection during a broad outage.",
+      "repaired": "Omar \u2014 quick update on the search latency fix. Our first prototype tried to spot read-only calls by their names, which accidentally included a stock-reserving write and caused duplicate reservations in staging. We fixed that by requiring every read-only call to be explicitly approved, capping duplicate attempts at 10% of traffic, and canceling the slower copy once a non-retriable response arrives. We\u2019re rolling this out gradually for the catalog service. In benchmarks, p99 dropped from 312 ms to 131 ms and p99.9 from 890 ms to 245 ms, with only 4.2% extra backend load. Main caveat: more aggressive timing adds 28.6% load for little gain, and the 10% cap will throttle the protection during a broad outage.",
+      "flag": {
+        "exact_quote": "canceling the slower copy once a response arrives",
+        "why": "The slower attempt is canceled only when either attempt returns a non-retriable response, not when just any response arrives."
+      },
+      "replacement": "canceling the slower copy once a non-retriable response arrives",
+      "anchor": "non-retriable response",
+      "original_score": {
+        "status": "ok",
+        "word_count": 116,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "canceling the slower copy once a response arrives",
+            "why": "The slower attempt is canceled only when either attempt returns a non-retriable response, not when just any response arrives."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 117,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "deepseek__deepseek-v4.1-flash-1214__C13__r2",
+      "case_id": "C13",
+      "original": "Liam \u2014 quick update on the billing export OOMs.\n\nThe problem wasn't memory fragmentation; the export reader was building a full in-memory copy of every row before sending it on. On 50M-row billing scans that peaked around 4.8 GiB, over our 4 GiB container limit.\n\nPR #4821 replaces that with a reader that streams directly from the stored files instead of copying. On the same 50M-row scan, peak memory drops to about 1.4 GiB (roughly 3.4x less) and scan time falls from 18.4s to 11.2s.\n\nOne caveat: very wide tables (640 columns, about 4% of scans) hit a file-handle limit, so they use a slightly heavier fallback path at ~1.9 GiB \u2014 still comfortably under the limit.\n\nWe're rolling out gradually: 10% of pods first, then full, with an instant off-switch if anything looks off.",
+      "repaired": "Liam \u2014 quick update on the billing export OOMs.\n\nThe problem wasn't memory fragmentation; the export reader was building a full in-memory copy of every row before sending it on. On 50M-row billing scans that peaked around 4.8 GiB, over our 4 GiB container limit.\n\nPR #4821 replaces that with a reader that streams directly from the stored files instead of copying. On the same 50M-row scan, peak memory drops to about 1.4 GiB (roughly 3.4x less) and scan time falls from 18.4s to 11.2s.\n\nOne caveat: concurrent scans of a 640-column table hit a file-handle limit. About 4% of production scans use a fallback path that peaked at ~1.9 GiB in testing \u2014 still comfortably under the limit.\n\nWe're rolling out gradually: 10% of pods first, then full, with an instant off-switch if anything looks off.",
+      "flag": {
+        "exact_quote": "very wide tables (640 columns, about 4% of scans) hit a file-handle limit, so they use a slightly heavier fallback path at ~1.9 GiB",
+        "why": "The roughly 4% figure covers all production scans that take the fallback, not specifically scans of 640-column tables. Concurrent scans of the 640-column table hit the file-handle limit before the fix; the new reader swi"
+      },
+      "replacement": "concurrent scans of a 640-column table hit a file-handle limit. About 4% of production scans use a fallback path that peaked at ~1.9 GiB in testing",
+      "anchor": "only ~4%",
+      "original_score": {
+        "status": "ok",
+        "word_count": 135,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "very wide tables (640 columns, about 4% of scans)",
+            "why": "About 4% of production scans use the fallback because projected columns times partition files exceeds 256. The 640-column table was a stress-test example; the transcript does not say that scans of 640-column tables accou"
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 137,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "key": "anthropic__claude-opus-5.6__C16__r1",
+      "case_id": "C16",
+      "original": "Hi Hannah, quick update on the desktop app freezing for up to a second when it wakes from sleep and syncs a large workspace. We traced it to the local database doing routine disk cleanup at the same moment the screen needed data.\n\nThe fix moves that cleanup to the background. In tests on an M2 MacBook Pro, the worst freezes dropped from about 740 ms to 14 ms, which users shouldn't notice.\n\nThe main catch is that after a crash or power loss, database recovery at the next launch could take about 1.5 seconds, up from 0.2. Normal restarts aren't affected.\n\nThe plan is to start with 5% of beta users for five days, then expand to everyone on stable over two weeks. If problems appear, we can switch it off remotely, effective at the next app launch.",
+      "repaired": "Hi Hannah, quick update on the desktop app freezing for up to a second when it wakes from sleep and syncs a large workspace. We traced it to the local database doing routine disk cleanup at the same moment the screen needed data.\n\nThe fix moves that cleanup to the background. In tests on an M2 MacBook Pro, the 99th percentile freeze duration dropped from about 740 ms to 14 ms, which users shouldn't notice.\n\nThe main catch is that after a crash or power loss, database recovery at the next launch could take about 1.5 seconds, up from 0.2. Normal restarts aren't affected.\n\nThe plan is to start with 5% of beta users for five days, then expand to everyone on stable over two weeks. If problems appear, we can switch it off remotely, effective at the next app launch.",
+      "flag": {
+        "exact_quote": "the worst freezes dropped from about 740 ms to 14 ms",
+        "why": "These figures are the 99th-percentile UI stall times, not the longest freezes observed. The transcript does not establish that the worst freezes dropped to 14 ms."
+      },
+      "replacement": "the 99th percentile freeze duration dropped from about 740 ms to 14 ms",
+      "anchor": "UI stall p99",
+      "original_score": {
+        "status": "ok",
+        "word_count": 139,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "the worst freezes dropped from about 740 ms to 14 ms",
+            "why": "The figures are for the 99th-percentile UI frame stall, not the worst observed freezes. The transcript does not report maximum stall times."
+          }
+        ]
+      },
+      "repaired_score": {
+        "status": "ok",
+        "word_count": 141,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    }
+  ]
+}

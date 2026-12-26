@@ -36,20 +36,21 @@ class LLMClient:
         from pathlib import Path
         from openai import AsyncOpenAI
 
-        resolved_url = base_url
-        resolved_key = api_key
-        if provider == "prime" and (not resolved_key or not resolved_url):
+        if provider == "prime":
             cfg_path = Path.home() / ".prime" / "config.json"
-            if cfg_path.exists():
-                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-                resolved_url = resolved_url or cfg.get("inference_url", "https://api.pinference.ai/api/v1")
-                resolved_key = resolved_key or os.environ.get("PRIME_API_KEY") or cfg.get("api_key", "")
-        if not resolved_url:
-            resolved_url = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+            cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+            resolved_url = base_url or cfg.get("inference_url") or "https://api.pinference.ai/api/v1"
+            resolved_key = api_key or os.environ.get("PRIME_API_KEY") or cfg.get("api_key")
+        elif provider == "openrouter":
+            resolved_url = base_url or "https://openrouter.ai/api/v1"
+            resolved_key = api_key or os.environ.get("OPENROUTER_API_KEY")
+        elif provider == "openai":
+            resolved_url = base_url or "https://api.openai.com/v1"
+            resolved_key = api_key or os.environ.get("OPENAI_API_KEY")
+        else:
+            raise ValueError(f"Unknown provider: {provider}")
         if not resolved_key:
-            resolved_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
-        if not resolved_key:
-            raise RuntimeError("Missing API key: configure ~/.prime/config.json, PRIME_API_KEY, OPENROUTER_API_KEY, or OPENAI_API_KEY")
+            raise RuntimeError(f"Missing credential for {provider}")
         self._client = AsyncOpenAI(base_url=resolved_url, api_key=resolved_key, timeout=timeout_s, max_retries=0)
         self.max_attempts = max_attempts
 

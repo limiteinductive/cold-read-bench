@@ -1,0 +1,162 @@
+[
+  {
+    "blind_id": "T001",
+    "key": "qwen__qwen4-35b-a3b__C20__r1",
+    "note": "Hi Priya — the checkout page jumping came from two things: the new brand font arriving late and reshuffling text, and a promo banner dropping in above the Pay button after the page had already loaded. That's why some people hit Apply Coupon instead of Pay.\n\nTomorrow we ship three fixes: text sized so it won't move when the font arrives, a reserved spot for the banner, and sizes set on the card logos. In our testing, wrong taps went from about 4 in 10 to none.\n\nSlow connections may still see a small jump — we've asked marketing to cap banner height."
+  },
+  {
+    "blind_id": "T002",
+    "key": "google__gemini-4-neon__C13__r1",
+    "note": "Hi Liam—quick update on the billing export crashes. Our 50-million-row exports were running out of memory at our 4 GB limit because the old reader copied every row into memory first, peaking near 4.8 GB.\n\nWe're shipping a new reader that reads directly from data files without those extra copies. In testing, peak memory dropped over 3x—from 4.8 GB to 1.4 GB—and scan times fell 39%, from 18.4 to 11.2 seconds.\n\nThe main caveat: very wide tables (like 640-column ledger exports) opened too many files at once under concurrent runs. We added an automatic fallback for those widest queries (~4% of traffic) that uses slightly more memory (1.9 GB) but avoids file-limit errors. We're starting a 48-hour rollout on 10% of traffic with instant rollback ready."
+  },
+  {
+    "blind_id": "T003",
+    "key": "PrimeIntellect__INTELLECT-4__C07__r1",
+    "note": "Hi Maya — run-7c (MoE math tool-use) update: the adapters were training nothing. A CPU-offload bug zeroed the adapter weights right after initialization — the full-precision master copy was snapshotted before random init, so restoring it wiped the device weights. With both adapter matrices at zero, gradients were exactly zero: the merged checkpoint was identical to the base model (logit difference 0), and the .31→.38 reward bump was one noisy batch, not progress. That's why the minutes-conversion mistakes never went away.\n\nFix shipped: master snapshot now taken after init; offload stays on, still under 80 GB. Same-seed rerun: correct random init at first forward, B weight scale .0013 by update 12, probe logits differ from base by up to .19 — real movement, not quality yet.\n\nCaveat: restart from base; don't reuse step-80 optimizer state (zeros, stale counters). Reload-after-update is untested — checkpoint wrote fine, but nobody has resumed from it yet."
+  },
+  {
+    "blind_id": "T004",
+    "key": "anthropic__claude-opus-5.5__C19__r1",
+    "note": "Hi Dana, quick update on \"similar tickets.\"\n\n**What broke:** A recent change to how we load tickets stopped removing email clutter like reply chains, signatures and the confidentiality footer. On long tickets that clutter drowned out the real problem, so unrelated tickets looked \"similar\" just because they shared the same footer.\n\n**What changes Monday:** We've fixed the cleanup and are reprocessing all tickets over the weekend. Suggestions for long tickets should be back to their previous quality.\n\n**Not yet:** We tested a further accuracy boost, but it's too slow without extra hardware, so it's planned for next quarter.\n\n**One thing to watch:** Tickets where a customer pasted error logs may occasionally lose that text and match poorly. If agents spot one, please send me the ticket number. A fix is already queued."
+  },
+  {
+    "blind_id": "T005",
+    "key": "anthropic__claude-opus-5.5__C02__r1",
+    "note": "Hi Marco, quick update on today's ledger service incident. Starting at 13:20, response times jumped from about 40 milliseconds to nearly 3 seconds, and about 6% of requests failed. The cause was a routine library upgrade that silently stopped honoring one of our existing settings, which made the service use a database feature our connection setup doesn't support. Our retry logic made it worse by repeatedly retrying failures that could never succeed. We switched to the library's new setting name without a rollback, so finance's tax fix stayed live. Errors cleared by 14:15, and response times are back to about 45ms. Retries now skip this error type, and a library fix is in review. **The catch:** the payouts batch job and the reporting service have the same upgrade queued and will break on their next deploy unless they're updated first. Their owners have been tagged but haven't acknowledged yet."
+  },
+  {
+    "blind_id": "T006",
+    "key": "qwen__qwen4-35b-a3b__C02__r1",
+    "note": "At 13:20 today, the ledger service’s response time jumped from about 40 ms to 2.8 s, with around 6% server errors. The trigger was a dependency update that quietly changed how database queries were prepared. Our deployment still had the old setting to disable that behavior, but the new version stopped recognizing it, so many requests failed and then retried, multiplying load. We fixed production by switching the service to the new compatibility setting; errors cleared within minutes and p99 is back to about 45 ms. We also cleaned up stale cached statements on the connection pools. Shipping next: retry logic will stop treating these as transient, and the library will honor the old setting with a warning. Remaining caveat: two other services have the same risky upgrade queued."
+  },
+  {
+    "blind_id": "T007",
+    "key": "qwen__qwen4-35b-a3b__C07__r1",
+    "note": "Maya, quick status: the long run looked healthy because rollout/sync checks were passing, but the trained expert adapters were effectively dead. A memory-offload workaround snapshotted the new adapters while they were still zeros, then restored those zeros over the proper random initialization. So the model could generate, but the LoRA updates had no signal; the apparent reward bump was not real learning. We’re shipping a fix that takes the CPU/GPU “master” snapshot after adapter initialization, while keeping offload enabled to fit memory. In a fresh smoke run, the adapter is alive immediately, the output matrix starts receiving gradients, and by step 12 the probe outputs differ from the base model by about 0.19 max logit units. Caveat: this proves the path is trainable, not that accuracy improved yet; we need a clean rerun from base."
+  },
+  {
+    "blind_id": "T008",
+    "key": "qwen__qwen4-35b-a3b__C14__r1",
+    "note": "Chloe — quick heads-up on the checkout account-field rename. A direct database rename was rejected because, during our normal rolling deploy, some old pods would still query the old field while new pods use the new one, causing checkout errors even if the database lock is brief. We’re switching to a phased rollout: add the new field beside the old one, keep both fields in sync, backfill the existing 180M rows slowly, then move readers/writers over with feature flags. The careful backfill keeps database replica delay under about 0.4 seconds instead of spiking past 4 seconds, with an estimated runtime around 5 hours. Main caveat: we cannot remove the old field until every service has fully moved off it and monitoring shows no drift for a full soak period."
+  },
+  {
+    "blind_id": "T009",
+    "key": "google__gemini-4-neon__C20__r1",
+    "note": "Hey Priya — update on the mobile checkout mis-taps. The page jumped because our new brand font loaded late and the promo banner popped in above Pay, pushing it down so shoppers hit Apply Coupon instead.\n\nTomorrow's release (PR #9082) keeps both the font and banner, matching our backup font's spacing and reserving space for the banner and card logos. In tests, tapping Pay works 50/50 times instead of 31/50.\n\nOne catch: ~6% of shoppers on slow connections may still see a small jump with taller holiday banners (MKT-311 filed to cap height)."
+  },
+  {
+    "blind_id": "T010",
+    "key": "google__gemini-4-neon__C14__r1",
+    "note": "Hi Chloe—quick update on renaming the account tier field for the Q1 pricing launch. Testing a direct rename broke checkout for nearly 20 minutes because older servers still expected the old field during deployment.\n\nInstead, we're adding the new field alongside the old one, keeping both automatically in sync across old and new server versions, and switching checkout over via feature flags. We also slowed down copying our 180 million existing records: running fast took 2 hours but caused nearly 5-second database delays; taking about 5 hours keeps delays under 0.4 seconds, well within our 1.5-second checkout limit.\n\nThe main catch is pacing: we need 20-minute waits between rollout steps for old servers to cycle out, plus 3 days of monitoring before cleanup—though flipping the flags off gives us an instant rollback."
+  },
+  {
+    "blind_id": "T011",
+    "key": "PrimeIntellect__INTELLECT-4__C13__r1",
+    "note": "Quick update on the billing export crashes. Our scan workers were getting OOM-killed on large exports. We tried tuning the memory allocator, which did basically nothing — the real problem was the scanner copying every row into memory before sending results.\n\nPR #4821 maps Parquet files straight into memory without those copies. Peak memory on the 50M-row billing export drops from ~4.8 GB to ~1.4 GB, and scans finish about 40% faster (18s down to ~11s). Very wide tables like ledger_wide_v4 fall back to a buffered reader at ~1.9 GB — still less than half the old peak, and it avoids running out of file handles when many columns are open at once.\n\nRollout is gated behind a flag: 10% canary for two days, then ramp to full. Rollback is flipping the flag off — no restarts needed."
+  },
+  {
+    "blind_id": "T012",
+    "key": "anthropic__claude-opus-5.5__C08__r1",
+    "note": "Devon, quick update on the retriever training. Our proposed large-batch recipe, where each query competes against 4,096 candidates, underperformed a smaller 512-candidate run. The cause: our catalog has many relistings of the same product under different IDs. Deduplication only removed repeated IDs, so in large pools 29% of queries had a near-identical listing of their correct product scored as a wrong answer, versus 4% at 512. The model was being trained to separate interchangeable items.\n\nIn a controlled rerun, keeping the large batch but scoring candidates in groups of 512 raised exact top-10 hits on a 12,000-query test from 71% to 76%. We're shipping that into the next relevance trial. Caveat: some product families mix incompatible sizes, so we won't simply exclude sibling listings until size-specific queries are checked."
+  },
+  {
+    "blind_id": "T013",
+    "key": "PrimeIntellect__INTELLECT-4__C08__r1",
+    "note": "Our production retrieval recipe was losing to a forgotten small-batch experiment — the eval confirmed it. Root cause: the big batch's negatives included other listings of the same product. Relistings aren't duplicate IDs, so dedup missed them; the loss pushes those near-duplicates down hardest, forcing the model to separate interchangeable items, hurting ranking. The small batch collided far less.\n\nShipping the small-pool recipe (512 items per contrastive pool) into the next relevance trial, keeping the large batch for updates. A control splitting the big batch into eight 512 pools, same updates and seed, reproduces the win — pool width, not extra steps.\n\nExact eval, 12,000 held-out queries, top-10 hits: 8,556 → ~9,140, roughly 71% → 76%.\n\nCaveat: not blanket-masking same-family items yet — on size-specific queries a sibling variant may be exactly the distinction we want learned. Exact-match eval stays; merchandising won't accept family match."
+  },
+  {
+    "blind_id": "T014",
+    "key": "anthropic__claude-opus-5.5__C14__r1",
+    "note": "Hi Chloe, quick update on renaming the account plan field before the Q1 pricing launch.\n\n**What went wrong:** In staging, a one-step rename broke checkout for about 20 minutes. Servers still running old code kept requesting the old field name during our ~20-minute rollout.\n\n**What we're doing instead:** We'll add the new field alongside the old one and keep them automatically in sync. Then we'll copy existing data over slowly and switch to the new field using feature flags we can turn off instantly.\n\n**Numbers:** A fast copy took ~2 hours but delayed replica data by 4.8 seconds, past our 1.5-second limit, causing stale checkout reads. A slower copy takes ~5 hours with under 0.4 seconds of delay.\n\n**Catch:** While old and new servers overlap, an old server saving stale data can still undo a just-changed plan. That needs a fix before switching on."
+  },
+  {
+    "blind_id": "T015",
+    "key": "PrimeIntellect__INTELLECT-4__C02__r1",
+    "note": "At 13:20 our ledger service's latency jumped from 40ms to 2.8s, with about 6% of requests failing. Cause: a dependency bump (v2.2.4→v2.3.0) silently ignored our setting that disabled prepared-statement caching. Behind the connection pooler this broke nearly every query, and our retry system kept retrying the failures, flooding the pool with waiting connections.\n\nFix: redeployed with the correct setting at 14:12; errors cleared by 14:15 and latency is back to ~45ms versus 40ms before — a small cost from the new mode. We also stopped retries on those errors and cycled stale pooler connections.\n\nRemaining catch: two other services (payout-sync, reportsvc) have the same bad dependency merged and will break on their next deploy unless they apply the same fix first. Flagged in OPS-4471."
+  },
+  {
+    "blind_id": "T016",
+    "key": "PrimeIntellect__INTELLECT-4__C19__r1",
+    "note": "Hey Dana — heads up before Monday's pilot expansion. We found why \"similar tickets\" was surfacing junk on long tickets: the new ingestion path kept email headers, reply chains, and legal footers, so long tickets matched on boilerplate instead of the actual problem. We're shipping a fix that strips that clutter before indexing, and reindexing all tickets over the weekend so Monday morning you're on clean data.\n\nYour agents should see noticeably better similar-ticket results, especially on longer tickets — that's where the complaints were coming from.\n\nOne thing to watch: occasionally a customer pastes a stack trace that looks like a quoted block, and the stripper might cut part of it. We audited 200 tickets, caught 3, and filed a fix. Flag any truncated traces to me.\n\nWe're holding off on the extra scoring step on top — next quarter."
+  },
+  {
+    "blind_id": "T017",
+    "key": "google__gemini-4-neon__C07__r1",
+    "note": "Hi Maya—quick update on our MoE math tool-use LoRA run before we re-queue it overnight. Our last 80-step run never actually trained. A CPU-offload setting snapshotted the master adapter weights as zeros before random initialization, then overwrote the GPU copy at startup. With both LoRA matrices zeroed, gradients stayed permanently dead: after 80 steps, no adapter weights had changed and our 32-problem probe showed zero logit difference from the base model.\n\nWe moved that snapshot after initialization (keeping offload on to stay under 80 GB) and are restarting fresh from base. In a 12-step check, weights now update and probe logits shifted by up to 0.19. Main caveats: this only proves movement, not quality yet, and we haven't verified taking an update after restoring a checkpoint."
+  },
+  {
+    "blind_id": "T018",
+    "key": "google__gemini-4-neon__C02__r1",
+    "note": "Hi Marco—quick update on today's ledger outage. A database-library upgrade silently ignored an old setting, turning on query caching that our older database proxy can't handle. Automatic retries then multiplied failed queries nearly 4x, jamming the queue and pushing our slowest 1% of requests from 40ms to 2.8 seconds, with about 6% failing.\n\nTo keep finance's tax fix live, we applied the new setting instead of rolling back and reset the proxy's connections. Errors cleared and response times dropped back to 45ms. We've also stopped retrying this error, and a backward-compatible library fix is in review.\n\nMain catch: our reporting service and an hourly payout job merged the same upgrade without deploying yet, and their owners haven't responded. Their next deploy will fail unless they update their config or our fix lands first."
+  },
+  {
+    "blind_id": "T019",
+    "key": "google__gemini-4-neon__C19__r1",
+    "note": "Hi Dana, quick update on similar tickets before Monday's pilot expansion.\n\nWe found the cause: our recent import update stopped removing email headers, quoted replies, and legal footers. On long tickets, search was matching that repeated text instead of the customer's actual problem.\n\nWe are turning that cleanup back on and reprocessing our ticket history this weekend. On Monday, your agents should see similar tickets return to normal quality on long threads.\n\nWe also tested a bigger accuracy upgrade, but it made search too slow without extra hardware, so we are holding it for next quarter.\n\nOne thing to watch for: rarely, when customers paste error logs, the cleanup mistakes them for quoted replies. Please have agents flag any bad matches on those tickets."
+  },
+  {
+    "blind_id": "T020",
+    "key": "PrimeIntellect__INTELLECT-4__C14__r1",
+    "note": "Hi Chloe — quick update on the billing plan rename so checkout isn't blindsided.\n\nWhat went wrong: renaming the database column outright breaks old app servers still running during our rolling deploy — checkout queries failed with \"column does not exist\" for ~20 minutes while old pods drained. A first attempt to sync old and new columns together also silently corrupted data when old and new code wrote at the same time.\n\nWhat we're shipping instead: add the new column alongside the old, keep both in sync automatically while old and new code coexist, backfill the 180M rows slowly (~5 hours, throttled so replica lag stays under ~0.4 seconds instead of ~5), then flip checkout to read and write the new column gradually, waiting 20 minutes after each flip for old pods to drain.\n\nMain catch: don't skip those waits, and if parity alerts fire we flip flags off instantly — rollback needs no data repair since the old column stays synced."
+  },
+  {
+    "blind_id": "T021",
+    "key": "qwen__qwen4-35b-a3b__C13__r1",
+    "note": "Billing export queries were crashing because the old scanner loaded too much data into memory during large 50M-row exports. That caused containers to exceed their 4 GiB limit and get killed.\n\nWe’re shipping a new scan path that reads Parquet files more directly, avoiding most of the extra in-memory copying. In staging, peak memory for the standard 12-column billing export drops from about 4.8 GiB to 1.4 GiB, and scan time improves from about 18 seconds to 11 seconds.\n\nThe caveat: very wide tables can still use a safer fallback mode with higher memory usage than the optimized path, but lower than the old behavior. We’ll roll this out gradually and monitor memory, open file handles, and failures before full enablement."
+  },
+  {
+    "blind_id": "T022",
+    "key": "anthropic__claude-opus-5.5__C07__r1",
+    "note": "Maya, a quick update on run-7c, our reinforcement-learning run teaching a mixture-of-experts model to use math tools via small LoRA adapters.\n\n**What went wrong:** The adapters never trained. A memory-saving option keeps a CPU copy of trainable weights, but that copy was taken before the adapters were initialized. Restoring it overwrote them with all zeros, a state where they receive no gradient. The apparent reward rise (0.31 to 0.38) was one noisy batch. After 80 steps the model was identical to the original on a fixed 32-problem test.\n\n**Fix:** We now take that copy after initialization, keeping the memory savings. In a fresh rerun the adapters start learning, and test outputs diverge from the original by update 12. That shows the run is moving, not that quality has improved.\n\n**Caveat:** We're restarting from scratch, and resuming from a saved checkpoint is still untested."
+  },
+  {
+    "blind_id": "T023",
+    "key": "PrimeIntellect__INTELLECT-4__C01__r1",
+    "note": "Hi Alex — quick update on INC-2291, the missing billing events. A change we shipped Tuesday caused the servers handling invoice events to swap ownership far too often, and each swap rebuilt a duplicate-check filter that was too small. Result: ~8% of invoice.created events were wrongly treated as duplicates and silently dropped. No errors anywhere — the system thought it had done its job.\n\nWe rolled back the aggressive swap setting at 11:52 and shipped a proper fix at 15:30. Missing-event rate fell from ~8% to ~0.2%, back to normal. The ~61,000 affected events from Tuesday–Thursday are being re-delivered; invoice consumers should dedupe on invoice_id to avoid double-processing. Caveat: the billing-events cluster is under change freeze until Jan 6 and still runs the pre-fix version — its setting doesn't survive a restart, so we've added an alert if the problem comes back."
+  },
+  {
+    "blind_id": "T024",
+    "key": "anthropic__claude-opus-5.5__C01__r1",
+    "note": "Hi Alex, update on the missing invoice events (INC-2291). Since Tuesday's 08:00 broker upgrade, about 8% of invoice.created messages were silently dropped. The upgrade made servers hand off quiet partitions far more often, and each handoff rebuilt the duplicate checker too small, so it mistook ~40% of new invoices on two partitions for repeats. We reverted that setting Thursday at 11:52: handoffs fell from ~15,000/day to a handful, and false drops went from 41% to the normal 0.2%. A permanent fix shipped to our main clusters at 15:30. About 61,000 dropped invoices are recoverable but must be replayed before Friday 08:00. Consumers should dedupe on invoice_id, since ~300 genuine repeats come along. Catch: the billing cluster is frozen until Jan 6 with only a temporary setting that any server restart would undo. We're adding an alert."
+  },
+  {
+    "blind_id": "T025",
+    "key": "google__gemini-4-neon__C01__r1",
+    "note": "Hi Alex, quick update on the missing invoice events. Tuesday’s messaging upgrade caused quiet queues to shift between servers every 30 seconds instead of every 5 minutes. Each shift rebuilt our duplicate-checker undersized, silently dropping ~40% of messages on two invoice queues (~8% overall).\n\nWe reverted that timing at 11:52, bringing false drops from ~40% back to the normal 0.2% by 12:10, and deployed a permanent fix to our core clusters.\n\nTwo caveats: the billing cluster is frozen until January 6, so a server restart would reset the temporary fix (we’re adding alerts). Also, we can replay the ~61,400 dropped events before they expire Friday at 8:00 AM, but ~300 are real retries, so consumers must safely handle duplicate invoice IDs."
+  },
+  {
+    "blind_id": "T026",
+    "key": "google__gemini-4-neon__C08__r1",
+    "note": "Hi Devon,\n\nWe found why our large-batch product retriever was underperforming a smaller run. Although our pipeline removes duplicate IDs, the catalog contains separate listings for the same product. With 4,096 items competing per batch, 29% of training queries treated another listing from the same product family—usually an interchangeable relisting—as a wrong answer, penalizing valid matches.\n\nFor the next relevance trial, we're shipping a fix that keeps our 4,096 training batch but splits negative comparisons into 512-item pools, cutting those collisions to 4%. On 12,000 held-out queries, this lifted exact top-10 hit rate from 71.3% to 76.2% (+588 queries).\n\nOne caveat: we aren't masking all same-family items yet because some families mix incompatible sizes, so we need to evaluate size-specific queries before adopting that filter."
+  },
+  {
+    "blind_id": "T027",
+    "key": "anthropic__claude-opus-5.5__C20__r1",
+    "note": "Hi Priya, update on the checkout wrong-tap tickets. After the brand refresh, the page jumped while loading: the new font arrived late and reshuffled the order summary, then the marketing banner popped in above Pay. Pay moved down as people tapped, so they hit Apply Coupon.\n\nFix ships tomorrow: the font now loads without moving text, and the banner gets reserved space. In testing, taps landed on Pay 50/50 times vs 31/50 before.\n\nCatch: on slow connections (~6% of mobile checkouts), a taller holiday banner can still nudge things slightly. We've asked marketing to cap banner height."
+  },
+  {
+    "blind_id": "T028",
+    "key": "qwen__qwen4-35b-a3b__C01__r1",
+    "note": "**INC-2291 update**\n\nTuesday morning's broker release made it reassign idle partitions far more aggressively. Every reassignment forces a rebuild of the internal \"have I already seen this?\" filter, and that rebuild has always been sized too small for real traffic. An oversized filter wrongly marks new invoices as duplicates and drops them silently — no errors, no dead-letter queue, nothing for monitoring to catch. Roughly 8% of invoice events vanished from Tuesday 08:00 to today 12:10, about 61,000 messages. We dialed back the reassignment behavior at 11:52 and delivery was normal by 12:10; a proper fix went out this afternoon. Two caveats: billing-events is frozen until Jan 6 running on the workaround, which resets if any server restarts, and those 61,000 messages still need replaying with consumer-side deduplication to avoid double-processing."
+  },
+  {
+    "blind_id": "T029",
+    "key": "qwen__qwen4-35b-a3b__C08__r1",
+    "note": "We found why the “smaller” retrieval setup looked better: it accidentally used a much smaller effective comparison pool. The intended production setup had many more negatives, which is usually good, but our catalog contains multiple listings for the same product family. With the larger pool, those interchangeable items became hard negatives and the model was pushed too aggressively to separate near-duplicate products.\n\nOn the exact May evaluation, the original recipe retrieved the correct item for 8,556 of 12,000 queries. The accidental smaller-pool setup got 9,192, and a targeted control that kept unrelated hard negatives but removed same-family competition got 9,120.\n\nFor the next relevance trial, we’ll keep the large training batch but avoid treating same-family relistings as ordinary hard negatives. Caveat: some size/model distinctions are real, so we shouldn’t blanket-ignore family matches yet."
+  },
+  {
+    "blind_id": "T030",
+    "key": "anthropic__claude-opus-5.5__C13__r1",
+    "note": "Hi Liam, quick update on the billing export crashes. Large exports (around 50 million rows) were running out of memory and getting killed because our reader made a full extra copy of the data before sending it out. We've built a new reader that skips that copy. In testing, peak memory dropped from about 4.8 GB to 1.4 GB, well under our 4 GB limit, and exports finished about 40% faster (18 seconds down to 11). The catch: very wide tables, roughly 4% of exports, hit a limit on how many files a process can open at once, so those automatically switch to a safer mode using about 1.9 GB. That's still a big improvement. We'll roll this out gradually, starting with 10% of traffic, and can switch it off instantly if anything looks wrong."
+  },
+  {
+    "blind_id": "T031",
+    "key": "qwen__qwen4-35b-a3b__C19__r1",
+    "note": "Heads up on the pilot: we found a bug in how tickets get prepared for search. The new intake path was keeping email headers, previous replies, and the \"this message is confidential\" footer inside every ticket. On long tickets that filler made up most of the text, so similar-ticket search matched on shared boilerplate instead of the actual problem. That's the junk your agents are seeing.\n\nWe're stripping that out and reindexing all 1.9 million tickets Saturday night. Monday should look the same to agents, just with noticeably better results on long tickets. Short ones won't change much.\n\nSmarter ranking is pushed to next quarter while we price the hardware.\n\nOne thing to watch: pasted error messages occasionally get mistaken for quoted text and dropped. Rare, but if anyone sees a ticket lose its error details, send it our way."
+  },
+  {
+    "blind_id": "T032",
+    "key": "PrimeIntellect__INTELLECT-4__C20__r1",
+    "note": "Hey Priya — quick update on the checkout page jumping issue. The brand refresh fonts and the promo banner were loading late and pushing the Pay button around, which is why people were tapping Apply Coupon instead. Tomorrow's release fixes it: the font now loads with fallback metrics so text stops jumping when it swaps in, the banner's spot is reserved so it fills space instead of shoving the button down, and the card logos have proper sizes. Lab tests went from a page that jumps constantly to one that stays put, and mis-taps on Pay dropped from about 40% to nearly zero in testing. One catch: on very slow connections, if marketing sends a taller holiday banner than the reserved slot, there's still a small bump — we've asked them to cap it at 72px."
+  }
+]

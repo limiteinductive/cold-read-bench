@@ -114,7 +114,7 @@ def main() -> None:
     p.add_argument("--location", default="global")
     p.add_argument("--vertex-model", default="gemini-4-carbon")
     p.add_argument("--display-model", default="google/gemini-4-carbon")
-    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "v1_baseline" / "traces")
+    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "run1" / "traces")
     p.add_argument("--replicates", type=int, default=2)
     p.add_argument("--workers", type=int, default=8)
     args = p.parse_args()

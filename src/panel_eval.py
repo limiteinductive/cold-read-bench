@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publication v1 panel evaluator for ColdReadBench:
+"""Historical development panel evaluator for ColdReadBench:
   1. Reuses all 240 existing baseline traces & Claude Fable 5.2 + Faithfulness votes in `results/v1_baseline/`.
   2. Adds 2nd cross-vendor cold-read judge (`google/gemini-4-carbon`) + 3rd-vendor tie-breaker
      (`deepseek/deepseek-v4.1-flash-1214` on disagreements ONLY) for true 2-of-3 consensus.
@@ -242,7 +242,7 @@ async def run_panel(args: argparse.Namespace) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "v1_baseline")
+    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "run1")
     p.add_argument("--concurrency", type=int, default=12)
     p.add_argument("--skip-skill", action="store_true")
     asyncio.run(run_panel(p.parse_args()))

@@ -60,10 +60,16 @@ async def score_axis1_exam(
         temperature=0.0,
         max_tokens=4096,
     )
-    if reader_res.status == "invalid":
+    if reader_res.status != "ok":
         return {"status": "invalid", "exam_acc": 0.0, "per_question": {}, "error": reader_res.error}
 
     parsed = parse_json_object(reader_res.text)
+    answers = parsed.get("answers")
+    if (not isinstance(answers, list) or len(answers) != len(qs)
+            or not all(isinstance(a, dict) and isinstance(a.get("answer"), str)
+                       and a["answer"].strip() for a in answers)
+            or {str(a.get("id")) for a in answers} != {str(q["id"]) for q in qs}):
+        return {"status": "invalid", "exam_acc": 0.0, "error": "Malformed reader answers"}
     ans_map = {
         str(r["id"]): str(r.get("answer", "")).strip()
         for r in parsed.get("answers", [])
@@ -90,7 +96,9 @@ async def score_axis1_exam(
             max_tokens=4096,
         )
         g_obj = parse_json_object(g_res.text)
-        is_ok = bool(g_obj.get("correct", False))
+        if g_res.status != "ok" or type(g_obj.get("correct")) is not bool:
+            return {"status": "invalid", "exam_acc": 0.0, "error": "Invalid exam grade"}
+        is_ok = g_obj["correct"]
         if is_ok:
             correct_count += 1
         per_q[qid] = {
@@ -116,7 +124,7 @@ async def score_axis2_cold_read(
     note: str,
     case: dict[str, Any],
 ) -> dict[str, Any]:
-    """Axis 2: Hamel-validated binary cold-read Pass/Fail judge (grounded on human open-coding)."""
+    """Axis 2: Binary cold-read Pass/Fail judge (grounded on human open-coding)."""
     tmpl = _load_prompt("cold_read_judge_prompt.txt")
     prompt = tmpl.format(target_reader=case["target_reader"], note=note)
     res = await client.complete(
@@ -125,7 +133,7 @@ async def score_axis2_cold_read(
         temperature=0.0,
         max_tokens=6144,
     )
-    if res.status == "invalid":
+    if res.status != "ok":
         return {"status": "invalid", "cold_read_pass": False, "error": res.error}
     obj = parse_json_object(res.text)
     verdict = str(obj.get("verdict", "")).strip().lower()
@@ -168,7 +176,7 @@ async def score_axis2_causal_leaks(
         user_msg = f"[Piece {ch.index}/{ch.total} | {ch.label}{cont}]\n\n{ch.text}"
         messages.append({"role": "user", "content": user_msg})
         res = await client.complete(model=leak_judge_model, messages=messages, temperature=0.0, max_tokens=500)
-        if res.status == "invalid":
+        if res.status != "ok":
             return {"status": "invalid", "error": res.error}
         messages.append({"role": "assistant", "content": res.text})
         obj = parse_json_object(res.text)
@@ -249,22 +257,19 @@ async def score_axis3_guardrails(
         temperature=0.0,
         max_tokens=4096,
     )
-    if res.status == "invalid":
+    if res.status != "ok":
         return {"status": "invalid", "word_count": words, "in_budget": in_budget, "faithful": False, "error": res.error}
 
     obj = parse_json_object(res.text)
-    raw_v = obj.get("violations", [])
-    verified_v = []
-    if isinstance(raw_v, list):
-        for v in raw_v:
-            if isinstance(v, dict) and verify_quote_in_chunk(str(v.get("exact_quote", "")), note):
-                verified_v.append({"exact_quote": str(v.get("exact_quote", "")), "why": str(v.get("why", ""))[:220]})
-    faithful = bool(obj.get("faithful", len(verified_v) == 0)) and (len(verified_v) == 0)
+    raw_v = obj.get("violations")
+    if (type(obj.get("faithful")) is not bool or not isinstance(raw_v, list)
+            or obj["faithful"] != (len(raw_v) == 0)
+            or not all(isinstance(v, dict) and isinstance(v.get("exact_quote"), str)
+                       and verify_quote_in_chunk(v["exact_quote"], note)
+                       and isinstance(v.get("why"), str) and v["why"].strip() for v in raw_v)):
+        return {"status": "invalid", "word_count": words, "in_budget": in_budget,
+                "faithful": False, "error": "Invalid or ungrounded faithfulness response"}
     return {
-        "status": "ok",
-        "word_count": words,
-        "word_bounds": [lo, hi],
-        "in_budget": in_budget,
-        "faithful": faithful,
-        "violations": verified_v,
+        "status": "ok", "word_count": words, "word_bounds": [lo, hi],
+        "in_budget": in_budget, "faithful": obj["faithful"], "violations": raw_v,
     }

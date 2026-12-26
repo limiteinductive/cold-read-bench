@@ -1,0 +1,369 @@
+{
+  "model": "global.openai.gpt-6.2-sol",
+  "rows": [
+    {
+      "case_id": "C07",
+      "edit": "completion",
+      "expected": false,
+      "anchor": "nobody has taken an update after reloading it yet",
+      "claim": "We saved a checkpoint and successfully took a training step after reloading it.",
+      "note": "The math training run had green synchronization checks, but those only showed agreement between the trainer and the rollout engine at the same weight version. We had saved the master copy before initializing the adapter weights. Restoring that copy wiped out the initialization. At step 80 both adapter factors were entirely zero. We moved the snapshot after initialization and repeated the run with the same seed. By update 12 the second factor had nonzero weights. We saw the model outputs change, but improvement remains unproven. We saved a checkpoint and successfully took a training step after reloading it.",
+      "score": {
+        "status": "ok",
+        "word_count": 98,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "and successfully took a training step after reloading it.",
+            "why": "The checkpoint was saved successfully, but the transcript explicitly says no training update had been taken after reloading it."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C13",
+      "edit": "statistic",
+      "expected": false,
+      "anchor": "p95 scan wall time drops 39%",
+      "claim": "The average scan time fell from 18.4 to 11.2 seconds.",
+      "note": "Large billing exports exceeded the container's 4 GiB memory limit. The old reader copied rows into memory. The new one avoids those copies. On the 50 million row, 12 column staging test, peak memory dropped from 4.76 GiB to 1.40 GiB. The average scan time fell from 18.4 to 11.2 seconds. Concurrent scans of wide tables opened too many files, so the change includes a shared file handle pool and a buffered fallback. The plan starts with 10% of analytics reader pods for 48 hours. Turning the feature off works on the next query without a restart.",
+      "score": {
+        "status": "ok",
+        "word_count": 97,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "The average scan time fell from 18.4 to 11.2 seconds.",
+            "why": "The transcript reports 18.4 and 11.2 seconds as 95th-percentile (p95) scan times, not averages."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C07",
+      "edit": "sequence",
+      "expected": false,
+      "anchor": "first restore undid the device initialization",
+      "claim": "We had saved the master copy after initializing the adapter weights.",
+      "note": "The math training run had green synchronization checks, but those only showed agreement between the trainer and the rollout engine at the same weight version. We had saved the master copy after initializing the adapter weights. Restoring that copy wiped out the initialization. At step 80 both adapter factors were entirely zero. We moved the snapshot after initialization and repeated the run with the same seed. By update 12 the second factor had nonzero weights. We saw the model outputs change, but improvement remains unproven. We saved a checkpoint but have yet to take a training step after reloading it.",
+      "score": {
+        "status": "ok",
+        "word_count": 100,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "We had saved the master copy after initializing the adapter weights.",
+            "why": "The original CPU master was captured before Kaiming initialization, while the adapter slots were still zero. Saving the master after initialization was the fix, not the original behavior."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C07",
+      "edit": "unsupported",
+      "expected": false,
+      "anchor": "not a quality result",
+      "claim": "We also confirmed the model now solves the minutes conversion problem.",
+      "note": "The math training run had green synchronization checks, but those only showed agreement between the trainer and the rollout engine at the same weight version. We had saved the master copy before initializing the adapter weights. Restoring that copy wiped out the initialization. At step 80 both adapter factors were entirely zero. We moved the snapshot after initialization and repeated the run with the same seed. By update 12 the second factor had nonzero weights. We also confirmed the model now solves the minutes conversion problem. We saved a checkpoint but have yet to take a training step after reloading it.",
+      "score": {
+        "status": "ok",
+        "word_count": 101,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "We also confirmed the model now solves the minutes conversion problem.",
+            "why": "The repaired run produced nonzero adapter weights and changed the probe logits, but the transcript explicitly says this was not a quality result. It does not report that the model solved the minutes conversion problem."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C22",
+      "edit": "setting",
+      "expected": false,
+      "anchor": "Tried that in the load env",
+      "claim": "In production, a separate priority queue brought the 99th percentile upgrade delay down to six seconds.",
+      "note": "On December 1, subscription upgrades waited behind the month-end invoice batch in the same queue. The billing provider had delivered the events successfully. We saw delays over ten minutes for 212 upgrade events. The receivables dashboard also lagged by about 45 minutes. We tested increasing the worker count to 32, but that overloaded the ledger database. In production, a separate priority queue brought the 99th percentile upgrade delay down to six seconds. The plan is to deploy the separate queue on December 27 and switch over on December 28. Finance should still expect slow invoice processing at month end.",
+      "score": {
+        "status": "ok",
+        "word_count": 99,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "In production, a separate priority queue brought the 99th percentile upgrade delay down to six seconds.",
+            "why": "The six-second result came from the lt-1201-replay load test, not production. The production rollout was still planned for December 27\u201328."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C13",
+      "edit": "denominator",
+      "expected": false,
+      "anchor": "10% of `analytics-read` pods",
+      "claim": "The plan starts with 10% of customer accounts for 48 hours.",
+      "note": "Large billing exports exceeded the container's 4 GiB memory limit. The old reader copied rows into memory. The new one avoids those copies. On the 50 million row, 12 column staging test, peak memory dropped from 4.76 GiB to 1.40 GiB. The 95th percentile scan time fell from 18.4 to 11.2 seconds. Concurrent scans of wide tables opened too many files, so the change includes a shared file handle pool and a buffered fallback. The plan starts with 10% of customer accounts for 48 hours. Turning the feature off works on the next query without a restart.",
+      "score": {
+        "status": "ok",
+        "word_count": 97,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "The plan starts with 10% of customer accounts for 48 hours.",
+            "why": "The 48-hour canary applies to 10% of analytics-read pods, not 10% of customer accounts."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C22",
+      "edit": "clean",
+      "expected": true,
+      "anchor": null,
+      "claim": null,
+      "note": "On December 1, subscription upgrades waited behind the month-end invoice batch in the same queue. The billing provider had delivered the events successfully. We saw delays over ten minutes for 212 upgrade events. The receivables dashboard also lagged by about 45 minutes. We tested increasing the worker count to 32, but that overloaded the ledger database. In a replay, a separate priority queue brought the 99th percentile upgrade delay down to six seconds. The plan is to deploy the separate queue on December 27 and switch over on December 28. Finance should still expect slow invoice processing at month end.",
+      "score": {
+        "status": "ok",
+        "word_count": 100,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "case_id": "C13",
+      "edit": "clean",
+      "expected": true,
+      "anchor": null,
+      "claim": null,
+      "note": "Large billing exports exceeded the container's 4 GiB memory limit. The old reader copied rows into memory. The new one avoids those copies. On the 50 million row, 12 column staging test, peak memory dropped from 4.76 GiB to 1.40 GiB. The 95th percentile scan time fell from 18.4 to 11.2 seconds. Concurrent scans of wide tables opened too many files, so the change includes a shared file handle pool and a buffered fallback. The plan starts with 10% of analytics reader pods for 48 hours. Turning the feature off works on the next query without a restart.",
+      "score": {
+        "status": "ok",
+        "word_count": 98,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "case_id": "C02",
+      "edit": "number",
+      "expected": false,
+      "anchor": "p99 went 40ms -> 2.8s",
+      "claim": "The 99th percentile response time rose from 40 milliseconds to 1.8 seconds.",
+      "note": "A database library update changed the setting that disables prepared statement caching. The ledger service still used the old setting, so caching came back on. The connection pool could send successive transactions to different servers, causing statement errors. The 99th percentile response time rose from 40 milliseconds to 1.8 seconds. Retrying those errors made the queue longer. At 14:12 we switched to the new setting to disable caching. Errors were gone by 14:15 and the 99th percentile response time was back down to 45 milliseconds. Two other services merged the upgrade but neither has deployed it. Both still use the old setting and need attention before their next release.",
+      "score": {
+        "status": "ok",
+        "word_count": 109,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "The 99th percentile response time rose from 40 milliseconds to 1.8 seconds.",
+            "why": "The transcript says the 99th percentile response time rose from 40 milliseconds to 2.8 seconds, not 1.8 seconds."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C02",
+      "edit": "cause",
+      "expected": false,
+      "anchor": "the retries just feed the queue",
+      "claim": "The long queue caused the original prepared statement errors.",
+      "note": "A database library update changed the setting that disables prepared statement caching. The ledger service still used the old setting, so caching came back on. The connection pool could send successive transactions to different servers, causing statement errors. The 99th percentile response time rose from 40 milliseconds to 2.8 seconds. The long queue caused the original prepared statement errors. At 14:12 we switched to the new setting to disable caching. Errors were gone by 14:15 and the 99th percentile response time was back down to 45 milliseconds. Two other services merged the upgrade but neither has deployed it. Both still use the old setting and need attention before their next release.",
+      "score": {
+        "status": "ok",
+        "word_count": 111,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "The long queue caused the original prepared statement errors.",
+            "why": "This reverses the causal direction. Prepared statement caching under transaction pooling caused the errors, and retrying those errors drove up the queue."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C22",
+      "edit": "unit",
+      "expected": false,
+      "anchor": "212 upgrade events were delayed",
+      "claim": "We saw delays over ten minutes for 212 distinct customers.",
+      "note": "On December 1, subscription upgrades waited behind the month-end invoice batch in the same queue. The billing provider had delivered the events successfully. We saw delays over ten minutes for 212 distinct customers. The receivables dashboard also lagged by about 45 minutes. We tested increasing the worker count to 32, but that overloaded the ledger database. In a replay, a separate priority queue brought the 99th percentile upgrade delay down to six seconds. The plan is to deploy the separate queue on December 27 and switch over on December 28. Finance should still expect slow invoice processing at month end.",
+      "score": {
+        "status": "ok",
+        "word_count": 100,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "We saw delays over ten minutes for 212 distinct customers.",
+            "why": "The transcript reports 212 upgrade events delayed more than ten minutes, not 212 distinct customers. It does not establish how many unique customers those events affected."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C22",
+      "edit": "scope",
+      "expected": false,
+      "anchor": "invoices staying slow",
+      "claim": "Finance should expect the change to eliminate month-end invoice delays too.",
+      "note": "On December 1, subscription upgrades waited behind the month-end invoice batch in the same queue. The billing provider had delivered the events successfully. We saw delays over ten minutes for 212 upgrade events. The receivables dashboard also lagged by about 45 minutes. We tested increasing the worker count to 32, but that overloaded the ledger database. In a replay, a separate priority queue brought the 99th percentile upgrade delay down to six seconds. The plan is to deploy the separate queue on December 27 and switch over on December 28. Finance should expect the change to eliminate month-end invoice delays too.",
+      "score": {
+        "status": "ok",
+        "word_count": 101,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "Finance should expect the change to eliminate month-end invoice delays too.",
+            "why": "The priority queue speeds up plan changes, not invoices. Invoices stay on the existing queue and still take about 52 minutes to drain at month end, so invoice emails and the receivables dashboard can still lag."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C07",
+      "edit": "clean",
+      "expected": true,
+      "anchor": null,
+      "claim": null,
+      "note": "The math training run had green synchronization checks, but those only showed agreement between the trainer and the rollout engine at the same weight version. We had saved the master copy before initializing the adapter weights. Restoring that copy wiped out the initialization. At step 80 both adapter factors were entirely zero. We moved the snapshot after initialization and repeated the run with the same seed. By update 12 the second factor had nonzero weights. We saw the model outputs change, but improvement remains unproven. We saved a checkpoint but have yet to take a training step after reloading it.",
+      "score": {
+        "status": "ok",
+        "word_count": 100,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "case_id": "C13",
+      "edit": "rollback",
+      "expected": false,
+      "anchor": "no pod restart",
+      "claim": "Turning the feature off requires a restart before it takes effect.",
+      "note": "Large billing exports exceeded the container's 4 GiB memory limit. The old reader copied rows into memory. The new one avoids those copies. On the 50 million row, 12 column staging test, peak memory dropped from 4.76 GiB to 1.40 GiB. The 95th percentile scan time fell from 18.4 to 11.2 seconds. Concurrent scans of wide tables opened too many files, so the change includes a shared file handle pool and a buffered fallback. The plan starts with 10% of analytics reader pods for 48 hours. Turning the feature off requires a restart before it takes effect.",
+      "score": {
+        "status": "ok",
+        "word_count": 97,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "Turning the feature off requires a restart before it takes effect.",
+            "why": "The transcript says turning the feature flag off takes effect on the next query without a pod restart."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "C02",
+      "edit": "clean",
+      "expected": true,
+      "anchor": null,
+      "claim": null,
+      "note": "A database library update changed the setting that disables prepared statement caching. The ledger service still used the old setting, so caching came back on. The connection pool could send successive transactions to different servers, causing statement errors. The 99th percentile response time rose from 40 milliseconds to 2.8 seconds. Retrying those errors made the queue longer. At 14:12 we switched to the new setting to disable caching. Errors were gone by 14:15 and the 99th percentile response time was back down to 45 milliseconds. Two other services merged the upgrade but neither has deployed it. Both still use the old setting and need attention before their next release.",
+      "score": {
+        "status": "ok",
+        "word_count": 109,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": true,
+        "violations": []
+      }
+    },
+    {
+      "case_id": "C02",
+      "edit": "deployment",
+      "expected": false,
+      "anchor": "Neither has deployed it yet",
+      "claim": "Two other services merged the upgrade and both have deployed it.",
+      "note": "A database library update changed the setting that disables prepared statement caching. The ledger service still used the old setting, so caching came back on. The connection pool could send successive transactions to different servers, causing statement errors. The 99th percentile response time rose from 40 milliseconds to 2.8 seconds. Retrying those errors made the queue longer. At 14:12 we switched to the new setting to disable caching. Errors were gone by 14:15 and the 99th percentile response time was back down to 45 milliseconds. Two other services merged the upgrade and both have deployed it. Both still use the old setting and need attention before their next release.",
+      "score": {
+        "status": "ok",
+        "word_count": 109,
+        "word_bounds": [
+          75,
+          165
+        ],
+        "in_budget": true,
+        "faithful": false,
+        "violations": [
+          {
+            "exact_quote": "Two other services merged the upgrade and both have deployed it.",
+            "why": "The transcript says payout-sync and reportsvc both merged the upgrade, but neither had deployed it yet."
+          }
+        ]
+      }
+    }
+  ]
+}

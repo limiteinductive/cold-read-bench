@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 514" role="img">
+<title>ColdReadBench v1. Automated pass rates with 95% case bootstrap intervals</title>
+<rect width="840" height="514" fill="white"/>
+<g font-family="Arial, sans-serif" font-size="17" fill="#223342">
+<text x="18" y="31" text-anchor="start" font-size="17" font-weight="700">ColdReadBench v1</text>
+<text x="18" y="58" text-anchor="start" font-size="15" font-weight="400">48 runs per configuration</text>
+<text x="235" y="31" text-anchor="start" font-size="17" font-weight="700">Clear to the panel</text>
+<text x="235.0" y="58" text-anchor="middle" font-size="14" font-weight="400">0%</text>
+<path d="M235.0 66V456" stroke="#d6dce1"/>
+<text x="342.0" y="58" text-anchor="middle" font-size="14" font-weight="400">50%</text>
+<path d="M342.0 66V456" stroke="#d6dce1"/>
+<text x="449.0" y="58" text-anchor="middle" font-size="14" font-weight="400">100%</text>
+<path d="M449.0 66V456" stroke="#d6dce1"/>
+<text x="18" y="92" text-anchor="start" font-size="17" font-weight="400">Claude Opus 5.5</text>
+<path stroke="#036983" stroke-width="2.5" d="M346.45 86H413.33000000000004"/>
+<circle cx="382.12" cy="86" r="6" fill="#036983"/>
+<text x="513" y="92" text-anchor="end" font-size="17" font-weight="600">68.8%</text>
+<text x="18" y="131" text-anchor="start" font-size="17" font-weight="400">Claude Opus 5.6</text>
+<path stroke="#036983" stroke-width="2.5" d="M359.83 125H426.7"/>
+<circle cx="395.5" cy="125" r="6" fill="#036983"/>
+<text x="513" y="131" text-anchor="end" font-size="17" font-weight="600">75.0%</text>
+<text x="18" y="170" text-anchor="start" font-size="17" font-weight="400">Claude Sonnet 5.6</text>
+<path stroke="#036983" stroke-width="2.5" d="M337.55 164H404.41999999999996"/>
+<circle cx="373.2" cy="164" r="6" fill="#036983"/>
+<text x="513" y="170" text-anchor="end" font-size="17" font-weight="600">64.6%</text>
+<text x="18" y="209" text-anchor="start" font-size="17" font-weight="400">DeepSeek V4.1 Flash</text>
+<path stroke="#036983" stroke-width="2.5" d="M261.75 203H315.25"/>
+<circle cx="288.5" cy="203" r="6" fill="#036983"/>
+<text x="513" y="209" text-anchor="end" font-size="17" font-weight="600">25.0%</text>
+<text x="18" y="248" text-anchor="start" font-size="17" font-weight="400">Gemini 4 Carbon</text>
+<path stroke="#036983" stroke-width="2.5" d="M368.75 242H426.7"/>
+<circle cx="399.95" cy="242" r="6" fill="#036983"/>
+<text x="513" y="248" text-anchor="end" font-size="17" font-weight="600">77.1%</text>
+<text x="18" y="287" text-anchor="start" font-size="17" font-weight="400">Gemini 4 Neon</text>
+<path stroke="#036983" stroke-width="2.5" d="M328.62 281H404.41999999999996"/>
+<circle cx="368.75" cy="281" r="6" fill="#036983"/>
+<text x="513" y="287" text-anchor="end" font-size="17" font-weight="600">62.5%</text>
+<text x="18" y="326" text-anchor="start" font-size="17" font-weight="400">GPT-6.3 Astra</text>
+<path stroke="#036983" stroke-width="2.5" d="M319.7 320H399.95"/>
+<circle cx="359.83" cy="320" r="6" fill="#036983"/>
+<text x="513" y="326" text-anchor="end" font-size="17" font-weight="600">58.3%</text>
+<text x="18" y="365" text-anchor="start" font-size="17" font-weight="400">INTELLECT-4</text>
+<path stroke="#036983" stroke-width="2.5" d="M275.12 359H337.55"/>
+<circle cx="306.33" cy="359" r="6" fill="#036983"/>
+<text x="513" y="365" text-anchor="end" font-size="17" font-weight="600">33.3%</text>
+<text x="18" y="404" text-anchor="start" font-size="17" font-weight="400">Qwen4-35B-A3B</text>
+<path stroke="#036983" stroke-width="2.5" d="M288.5 398H359.83"/>
+<circle cx="324.17" cy="398" r="6" fill="#036983"/>
+<text x="513" y="404" text-anchor="end" font-size="17" font-weight="600">41.7%</text>
+<text x="18" y="443" text-anchor="start" font-size="17" font-weight="400">Qwen4 + self-check</text>
+<path stroke="#036983" stroke-width="2.5" d="M310.8 437H377.66999999999996"/>
+<circle cx="346.45" cy="437" r="6" fill="#036983"/>
+<text x="513" y="443" text-anchor="end" font-size="17" font-weight="600">52.1%</text>
+<text x="538" y="31" text-anchor="start" font-size="17" font-weight="700">No error flagged by Sol</text>
+<text x="538.0" y="58" text-anchor="middle" font-size="14" font-weight="400">0%</text>
+<path d="M538.0 66V456" stroke="#d6dce1"/>
+<text x="645.0" y="58" text-anchor="middle" font-size="14" font-weight="400">50%</text>
+<path d="M645.0 66V456" stroke="#d6dce1"/>
+<text x="752.0" y="58" text-anchor="middle" font-size="14" font-weight="400">100%</text>
+<path d="M752.0 66V456" stroke="#d6dce1"/>
+<path stroke="#8541a2" stroke-width="2.5" d="M551.38 86H600.42"/>
+<circle cx="573.67" cy="86" r="6" fill="#8541a2"/>
+<text x="816" y="92" text-anchor="end" font-size="17" font-weight="600">16.7%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M609.33 125H685.12"/>
+<circle cx="645.0" cy="125" r="6" fill="#8541a2"/>
+<text x="816" y="131" text-anchor="end" font-size="17" font-weight="600">50.0%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M645.0 164H711.88"/>
+<circle cx="680.67" cy="164" r="6" fill="#8541a2"/>
+<text x="816" y="170" text-anchor="end" font-size="17" font-weight="600">66.7%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M560.3 203H609.33"/>
+<circle cx="582.58" cy="203" r="6" fill="#8541a2"/>
+<text x="816" y="209" text-anchor="end" font-size="17" font-weight="600">20.8%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M542.45 242H573.67"/>
+<circle cx="555.83" cy="242" r="6" fill="#8541a2"/>
+<text x="816" y="248" text-anchor="end" font-size="17" font-weight="600">8.3%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M578.12 281H640.55"/>
+<circle cx="609.33" cy="281" r="6" fill="#8541a2"/>
+<text x="816" y="287" text-anchor="end" font-size="17" font-weight="600">33.3%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M609.33 320H680.67"/>
+<circle cx="645.0" cy="320" r="6" fill="#8541a2"/>
+<text x="816" y="326" text-anchor="end" font-size="17" font-weight="600">50.0%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M542.45 359H591.5"/>
+<circle cx="564.75" cy="359" r="6" fill="#8541a2"/>
+<text x="816" y="365" text-anchor="end" font-size="17" font-weight="600">12.5%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M551.38 398H600.42"/>
+<circle cx="573.67" cy="398" r="6" fill="#8541a2"/>
+<text x="816" y="404" text-anchor="end" font-size="17" font-weight="600">16.7%</text>
+<path stroke="#8541a2" stroke-width="2.5" d="M546.92 437H595.95"/>
+<circle cx="569.2" cy="437" r="6" fill="#8541a2"/>
+<text x="816" y="443" text-anchor="end" font-size="17" font-weight="600">14.6%</text>
+<text x="18" y="490" text-anchor="start" font-size="16" font-weight="400">Lines show 95% bootstrap intervals across 24 sessions. Invalid runs count as failures.</text>
+</g></svg>
